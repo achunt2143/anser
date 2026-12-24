@@ -10,7 +10,8 @@ function $$(expr) {
   return document.querySelectorAll(expr);
 }
 
-// XXX fake mozFMRadio object for UI testing on PC
+// Without a tuner the app says so instead of pretending to play.
+var hasTuner = !!(navigator.mozFM || navigator.mozFMRadio);
 var mozFMRadio = navigator.mozFM || navigator.mozFMRadio || {
   speakerEnabled: false,
 
@@ -18,7 +19,7 @@ var mozFMRadio = navigator.mozFM || navigator.mozFMRadio || {
 
   enabled: false,
 
-  antennaAvailable: true,
+  antennaAvailable: false,
 
   signalStrength: 1,
 
@@ -177,6 +178,10 @@ function updatePowerUI() {
 
 var airplaneModeEnabled = false;
 function updateWarningModeUI() {
+  if (!hasTuner) {
+    $('antenna-warning-header').setAttribute('data-l10n-id', 'noTuner');
+    $('antenna-warning-body').setAttribute('data-l10n-id', 'noTunerMsg');
+  }
   $('airplane-mode-warning').hidden = !airplaneModeEnabled;
   $('antenna-warning').hidden = mozFMRadio.antennaAvailable ||
     airplaneModeEnabled;

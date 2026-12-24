@@ -19,3 +19,7 @@ html body #messages-to-field, html body .messages-to-field { background: var(--r
 
 html body #messages-compose-form #messages-input { padding-inline: 1.4rem 0.8rem; }
 html body #messages-compose-form .composer-button-container { background: none; }
+html body #messages-send-button { background-color: transparent; border: 0; }
+html body #messages-compose-form .composer-button-container { width: 5.2rem; }
+html body #messages-compose-form .composer-message-input-container :is(#messages-input, .content-composer, .composer-placeholder, [contenteditable]) { margin-inline-start: 0.4rem; }
+html body .composer-message-input-container .message-composer-placeholder, html body .composer-message-input-container::before { inset-inline-start: 1.6rem; }

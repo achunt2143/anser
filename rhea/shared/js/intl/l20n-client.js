@@ -373,11 +373,17 @@
   }
 
   function applyTranslations(view, elems, translations) {
+    // Changes that wait in the queue are lost on disconnecting; keep them.
+    const obs = observers.get(view);
+    const waiting = obs ? obs.observer.takeRecords() : [];
     disconnect(view, null, true);
     for (let i = 0; i < elems.length; i++) {
       overlayElement(elems[i], translations[i]);
     }
     reconnect(view);
+    if (waiting.length) {
+      translateMutations(view, waiting);
+    }
   }
 
   const observerConfig = {

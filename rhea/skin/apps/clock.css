@@ -167,8 +167,11 @@ html body #stopwatch-controls button, html body li #timer-create, html body #tim
 }
 
 html body #timer-create { justify-content: center; margin-bottom: 1.6rem; }
-html body :is(.stopwatch-reset, .stopwatch-lap, .stopwatch-pause, #timer-cancel, #timer-plus, #timer-pause) { background: var(--rh-fill); color: var(--rh-text); }
+html body #stopwatch-controls :is(.stopwatch-reset, .stopwatch-lap), html body #timer-controls :is(#timer-cancel, #timer-pause), html body #timer-active #timer-plus { background: var(--rh-fill); color: var(--rh-text); }
 html body :is(#stopwatch-controls, #timer-controls) button[disabled], html body #timer-create[disabled] { opacity: 0.4; }
 html body .stopwatch-laps li.lap-cell { border-color: rgba(255, 255, 255, 0.1); color: var(--rh-text); font: 500 1.8rem/1.4 Inter, sans-serif; }
 
 html body li #timer-create { display: block; padding: 0; line-height: 5.6rem; }
+html body #digital-clock-face, html body #digital-clock-face :is(#clock-time, .time, span) { white-space: nowrap; }
+html body #digital-clock-face #clock-time { font-size: 7.6rem; letter-spacing: -0.04em; }
+html body #digital-clock-face :is(small, #clock-hour24-state) { font-size: 2.4rem; letter-spacing: 0; }

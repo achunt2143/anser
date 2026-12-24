@@ -65,7 +65,7 @@ gaia-radio.inline,
 }
 
 #radio.checkone.checked span:after {
-  background: url(images/checked.png) no-repeat right center / 100%;
+  background: var(--rh-accent, #4357e8);
 }
 
 #radio.checkone.checked span {

@@ -28,7 +28,7 @@
   "network.captive-portal-service.enabled": false,
   "network.connectivity-service.enabled": false,
   "extensions.getAddons.cache.enabled": false,
-  "geo.provider.network.url": "",
+  "geo.provider.network.url": "data:application/json,{}",
   "services.settings.server": "data:,#remote-settings-dummy/v1",
   "font.default.x-western": "sans-serif",
   "font.name.sans-serif.x-western": "Inter",

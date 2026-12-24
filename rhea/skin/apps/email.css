@@ -21,3 +21,5 @@ html body header.sup-account-header h1, html body section[role="region"] > heade
   color: var(--rh-text);
   font-style: normal;
 }
+
+html body #cards > .card { background-color: var(--rh-bg); }

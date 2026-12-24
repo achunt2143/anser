@@ -1,0 +1,45 @@
+/* ---- Camera options --------------------------------------------------------- */
+html body .settings { background: rgba(16, 17, 20, 0.94); font-family: Inter, sans-serif; }
+
+html body .settings_title {
+  padding-inline-start: 0.8rem;
+  color: var(--rh-text);
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+html body .settings_close { background-color: var(--rh-fill); }
+
+html body .settings_items > :is(ul, .inner), html body ul.settings_items,
+html body .setting-options_items > .inner {
+  padding: 0;
+  overflow: hidden auto;
+  border-radius: var(--rh-radius);
+  background: none;
+}
+
+html body .setting, html body .setting:last-child {
+  height: 6.8rem;
+  margin-bottom: 0.8rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body .setting::before { width: 5.6rem; padding: 0; color: var(--rh-text-2); font-size: 2.6rem; text-align: center; }
+html body .setting:active, html body .setting-option:active { background: var(--rh-fill); }
+html body .setting_title { margin-bottom: 0.5rem; color: var(--rh-text); font-size: 1.65rem; font-weight: 550; }
+html body .setting_value { color: var(--rh-text-2); font-size: 1.35rem; font-weight: 400; }
+
+html body .setting-option, html body .setting-option:last-child {
+  height: 5.6rem;
+  margin-bottom: 0.8rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+  font-size: 1.65rem;
+  line-height: 5.6rem;
+}
+
+html body .setting-option.selected { color: var(--rh-accent); }

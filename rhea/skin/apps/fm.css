@@ -61,3 +61,13 @@ html body #action-bar a#power-switch { background-color: #ff6b57; background-ima
 html body #action-bar a#power-switch[data-enabled="true"] { background-image: url("/style/images/stop.png"); }
 html body #action-bar a#frequency-op-seekdown { background-image: url("/style/images/seekdown.png"); background-position: center; }
 html body #action-bar a#frequency-op-seekup { background-image: url("/style/images/seekup.png"); background-position: center; }
+
+/* No tuner, no headset, airplane mode */
+html body .warning { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3.2rem; background: var(--rh-bg); text-align: center; }
+html body .warning[hidden] { display: none; }
+html body .warning-header { color: var(--rh-text); font-size: 1.9rem; font-weight: 650; }
+html body .warning-body { margin-top: 0.6rem; color: var(--rh-text-2); font-size: 1.5rem; line-height: 1.5; }
+html body #antenna-warning > div:first-child { display: none; }
+html body #antenna-warning .warning-header { margin: 0; padding: 0; }
+html body .warning .warning-body { padding: 0; border: 0; }
+html body .warning { box-sizing: border-box; }
