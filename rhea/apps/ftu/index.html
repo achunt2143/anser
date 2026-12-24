@@ -3,7 +3,7 @@
 <head>
   <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1">
   <meta charset="utf-8">
-  <meta name="theme-color" content="#eeeeee">
+  <meta name="theme-color" content="#f4f4f7">
 
   <!-- Common style -->
   <link rel="stylesheet" href="/shared/style/input_areas.css">
@@ -248,6 +248,7 @@
     </gaia-header>
     <article role="main">
       <section role="region" id="languages">
+        <header class="hello"><i class="brand" aria-hidden="true"></i><h2 data-l10n-id="hello"></h2></header>
         <article data-type="list">
           <ul>
             <!-- filled by js/language.js -->
@@ -406,8 +407,6 @@
         </gaia-subheader>
         <section class="content">
           <p id="geolocationInfo" data-l10n-id="geolocationInfo2">Some text here</p>
-          <p id="geolocationInfoMore" data-l10n-id="geolocationInfoMore">Some text here</p>
-          <p><a href="#about-your-privacy" data-l10n-id="aboutYourPrivacy">Your Privacy</a></p>
         </section>
       </section>
       <section role="region" id="import_contacts">
@@ -425,12 +424,12 @@
               </button>
               <p id="no-memorycard" data-l10n-id="noMemoryCardMsg">To import insert a SD card</p>
             </li>
-            <li id="gmail_import" class="importOption">
+            <li id="gmail_import" class="importOption" hidden>
               <button id="gmail-import-button" class="icon icon-gmail" data-l10n-id="importGmail">
                   GMail
               </button>
             </li>
-            <li id="live_import" class="importOption">
+            <li id="live_import" class="importOption" hidden>
               <button id="live-import-button" class="icon icon-wlive" data-l10n-id="importOutlook">
                 Outlook
               </button>
@@ -588,54 +587,25 @@
   <section id="finish-screen" class="finish-screen-base" role="region">
     <section class="content">
 
-      <!-- for tiny devices -->
-      <div class="for-tiny">
-        <h1 data-l10n-id="startYourPhone">
-          Start your Phone Tour!
-        </h1>
-        <h2 data-l10n-id="joinTutorial">
-          Join us for a quick tutorial about your new phone.
-        </h2>
-        <p data-l10n-id="optionsAvailable">
-          You can alter the language, Date / Time, Wi-Fi connection in the settings area.
-        </p>
-      </div>
-
-      <!-- for large devices -->
-      <div class="for-large">
-        <p data-l10n-id="startYourTablet">
-          Start your tablet tour!
-        </p>
-      </div>
-
-      </section>
-      <gaia-buttons skin="dark" class="nav">
-        <button id="skip-tutorial-button" class="button-left" data-l10n-id="skip">
-          Skip
-        </button>
-        <button id="lets-go-button" class="recommend" data-l10n-id="startTour">
-          Start Tour!
-        </button>
-      </gaia-buttons>
+      <i class="brand" aria-hidden="true"></i>
+      <h1 data-l10n-id="allSet"></h1>
+      <p data-l10n-id="optionsAvailable"></p>
     </section>
+    <gaia-buttons skin="dark" class="nav">
+      <button id="skip-tutorial-button" class="recommend" data-l10n-id="getStarted"></button>
+      <button id="lets-go-button" hidden data-l10n-id="startTour"></button>
+    </gaia-buttons>
   </section>
 
   <section id="update-screen" class="finish-screen-base" role="region">
     <section class="content">
-      <h1 data-l10n-id="startYourPhone">
-        Start your phone tour!
-      </h1>
-      <p data-l10n-id="joinTutorialUpdated">
-        Join us for a quick tutorial about the updates to your phone!
-      </p>
+      <i class="brand" aria-hidden="true"></i>
+      <h1 data-l10n-id="upToDate"></h1>
+      <p data-l10n-id="enjoyYourPhoneUpdated"></p>
     </section>
     <gaia-buttons skin="dark" class="nav">
-      <button id="update-skip-tutorial-button" class="button-left" data-l10n-id="skip">
-        Skip
-      </button>
-      <button id="update-lets-go-button" class="recommend" data-l10n-id="startTour">
-        Start Tour!
-      </button>
+      <button id="update-skip-tutorial-button" class="recommend" data-l10n-id="getStarted"></button>
+      <button id="update-lets-go-button" hidden data-l10n-id="startTour"></button>
     </gaia-buttons>
   </section>
 

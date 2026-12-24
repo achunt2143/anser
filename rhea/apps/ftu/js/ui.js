@@ -112,8 +112,8 @@ var UIManager = {
 
   dataConnectionChangedByUsr: false,
   timeZoneNeedsConfirmation: true,
-  DARK_THEME: '#242d33',
-  LIGHT_THEME: '#eeeeee',
+  DARK_THEME: '#101114',
+  LIGHT_THEME: '#f4f4f7',
 
   init: function ui_init() {
     // Initialization of the DOM selectors

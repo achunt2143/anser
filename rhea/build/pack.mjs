@@ -157,7 +157,7 @@ for (const name of apps) {
   pack(path.join(stage, name), target, name);
   fs.cpSync(path.join(rhea, 'compat'), path.join(target, 'rhea'),
     { recursive: true });
-  for (const part of ['skin.css', `apps/${name}.css`, 'icons',
+  for (const part of ['skin.css', `apps/${name}.css`, 'icons', 'brand',
     `images/${name}`]) {
     const from = path.join(rhea, 'skin', part);
     if (fs.existsSync(from)) {

@@ -1,0 +1,108 @@
+/* ---- First-time setup ------------------------------------------------------ */
+html body, html body #activation-screen, html body #main-activation-screen,
+html body #activation-screen section[role="region"] { background: var(--rh-bg); color: var(--rh-text); }
+
+html body .brand {
+  display: block;
+  width: 8.8rem;
+  height: 8.8rem;
+  margin: 0 auto;
+  border-radius: 26%;
+  background:
+    url("../brand/anser.svg") center / 66% no-repeat,
+    linear-gradient(#5b6bff, #c0457f);
+}
+
+/* Every list on these pages is a card. */
+html body #activation-screen [data-type="list"] { padding: 0 1.6rem; box-sizing: border-box; }
+
+html body #activation-screen [data-type="list"] > ul {
+  margin: 0.8rem 0 1.6rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body #activation-screen [data-type="list"] > ul:empty { display: none; }
+html body #activation-screen [data-type="list"] li { margin: 0; padding: 0 1.6rem; border-color: var(--rh-line); }
+html body #activation-screen [data-type="list"] li > p { line-height: 6rem; font-size: 1.6rem; }
+html body #activation-screen gaia-radio, html body #activation-screen gaia-switch { height: 6rem; }
+html body #activation-screen [data-type="list"] li[hidden] { display: none; }
+
+/* Hello, and the languages */
+html body #languages .hello { padding: 3.2rem 0 1.6rem; text-align: center; }
+html body #languages .hello h2 { margin: 1.6rem 0 0; color: var(--rh-text); font-size: 3.2rem; font-weight: 700; letter-spacing: -0.03em; }
+html body #languages { background: var(--rh-bg); overflow-y: auto; }
+html body #languages [data-type="list"] { top: 0; height: auto; overflow: visible; }
+
+/* Networks */
+html body #wifi #no-result-container { background: none; }
+
+html body #wifi #no-result-message {
+  width: auto;
+  margin: 0;
+  border: 0;
+  color: var(--rh-text-2);
+  font-size: 1.7rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Date and time: the zone in words is enough */
+html body #time_zone_map, html body #time_zone_overlay { background-image: none; }
+html body #time_zone_map { position: static; height: auto; padding: 0; }
+html body #time_zone_overlay { display: none; }
+
+html body #date_and_time #time_zone_map h1 { margin: 1.6rem 2.4rem 0.2rem; padding: 0; color: var(--rh-text-2); font-size: 1.3rem; font-weight: 600; }
+html body #date_and_time #time-zone-title { margin: 0 2.4rem 1.6rem; padding: 0; color: var(--rh-text); font-size: 1.8rem; font-weight: 600; line-height: 1.3; }
+html body #date_and_time #time-form { position: static; }
+html body #date_and_time .change { margin-top: 0.8rem; }
+
+/* Location */
+html body #geolocation .content { padding: 0 2.4rem; }
+html body #geolocation .content p { color: var(--rh-text-2); font-size: 1.5rem; line-height: 1.5; }
+html body #geolocationNotice { display: none; }
+
+/* Contacts from a memory card */
+html body #import_contacts .importOption button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--rh-text);
+  font-size: 1.65rem;
+  font-weight: 500;
+  text-align: start;
+}
+
+html body #import_contacts .importOption button::before { position: static; margin: 0 1.4rem 0 0; }
+html body #import_contacts .importOption button[disabled] { opacity: 0.45; }
+
+/* The bar at the foot of each page */
+html body gaia-buttons.nav { background: transparent; border: 0; box-shadow: none; }
+html body #activation-screen gaia-buttons.nav { background: var(--rh-bg); }
+
+/* All set */
+html body .finish-screen-base { background: #101114; color: #f3f3f6; transition-duration: 0.4s; }
+
+html body .finish-screen-base .content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 10rem);
+  padding: 0 3.2rem;
+  background: none;
+  text-align: center;
+}
+
+html body .finish-screen-base .content::before { content: none; }
+html body .finish-screen-base .brand { width: 11.2rem; height: 11.2rem; margin: 0 0 2.4rem; }
+html body .finish-screen-base h1 { padding: 0; color: #f3f3f6; font-size: 3.2rem; font-weight: 700; letter-spacing: -0.03em; }
+html body .finish-screen-base p { margin: 1.2rem 0 0; color: #a5a7b2; font-size: 1.6rem; line-height: 1.5; }
+html body .finish-screen-base button[hidden] { display: none; }

@@ -32,19 +32,12 @@ var AppManager = {
       window.performance.mark('fullyLoaded');
     });
 
-    // if it's an upgrade we can jump to tutorial directly
+    // After an upgrade there is nothing to set up again
     if (versionInfo && versionInfo.isUpgrade()) {
-      var stepsKey = versionInfo.delta();
-      // Play the FTU Tuto steps directly on update
       UIManager.changeStatusBarColor(UIManager.DARK_THEME);
       UIManager.splashScreen.classList.remove('show');
       UIManager.activationScreen.classList.remove('show');
       UIManager.updateScreen.classList.add('show');
-
-      // Load and play the what's new tutorial
-      Tutorial.init(stepsKey, function() {
-        Tutorial.start();
-      });
       return;
     }
 

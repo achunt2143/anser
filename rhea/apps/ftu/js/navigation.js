@@ -42,21 +42,6 @@ var steps = [
     onlyForward: false,
     hash: '#import_contacts',
     requireSIM: false
-  },
-  {
-    onlyForward: false,
-    hash: '#firefox_accounts',
-    requireSIM: false
-  },
-  {
-    onlyForward: false,
-    hash: '#welcome_browser',
-    requireSIM: false
-  },
-  {
-    onlyForward: false,
-    hash: '#browser_privacy',
-    requireSIM: false
   }
 ];
 
@@ -193,17 +178,10 @@ exports.Navigation = {
       self.previousStepIndex = self.currentStepIndex;
       self.currentStepIndex++;
       if (self.currentStepIndex >= self.stepCount) {
-        // Try to send Newsletter here
-        UIManager.sendNewsletter(function newsletterSent(result) {
-          if (result) { // sending process ok, we advance
-            UIManager.activationScreen.classList.remove('show');
-            UIManager.changeStatusBarColor(UIManager.DARK_THEME);
-            UIManager.finishScreen.classList.add('show');
-            UIManager.hideActivationScreenFromScreenReader();
-          } else { // error on sending, we stay where we are
-            self.currentStepIndex--;
-          }
-        });
+        UIManager.activationScreen.classList.remove('show');
+        UIManager.changeStatusBarColor(UIManager.DARK_THEME);
+        UIManager.finishScreen.classList.add('show');
+        UIManager.hideActivationScreenFromScreenReader();
         return;
       }
       self.manageStep();

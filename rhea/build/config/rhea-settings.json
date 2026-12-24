@@ -1,5 +1,5 @@
 {
-  "ftu.manifestURL": null,
+  "ftu.manifestURL": "http://ftu.localhost:8081/manifest.webapp",
   "lockscreen.enabled": true,
   "screen.timeout": 0,
   "software-button.enabled": true,
@@ -10,6 +10,7 @@
   "metrics.selectedMetrics.level": "None",
   "app.reportCrashes": "never",
   "ftu.pingURL": "",
+  "devtools.pseudolocalization.enabled": false,
   "latecustomization.url": "",
   "tethering.wifi.ssid": "Anser"
 }
