@@ -1,0 +1,21 @@
+/* ---- A conversation -------------------------------------------------------- */
+html body .composer-container, html body #messages-container, html body .panel { background: var(--rh-bg); }
+
+html body .message .bubble { border-radius: 2rem; box-shadow: none; }
+html body .message.incoming .bubble { background: var(--rh-card); color: var(--rh-text); border-bottom-left-radius: 0.6rem; }
+html body .message.outgoing .bubble { background: var(--rh-accent); color: var(--rh-on-accent); border-bottom-right-radius: 0.6rem; }
+html body .message.outgoing .bubble::after, html body .message.incoming .bubble::after { content: none; }
+
+html body #messages-compose-form { background: var(--rh-bg); }
+
+html body #messages-compose-form .composer-message-input-container {
+  margin: 0.2rem 0 0.4rem;
+  border-radius: 2rem;
+  background: var(--rh-card);
+}
+
+html body #messages-compose-form .composer-button-container::before { content: none; }
+html body #messages-to-field, html body .messages-to-field { background: var(--rh-bg); }
+
+html body #messages-compose-form #messages-input { padding-inline: 1.4rem 0.8rem; }
+html body #messages-compose-form .composer-button-container { background: none; }

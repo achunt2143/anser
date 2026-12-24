@@ -148,8 +148,8 @@ Storage.prototype.createVideoFilepath = function(done) {
   var self = this;
 
   this.createFilename(this.video, 'video', function(filepath) {
-    var dummyFilepath = getDir(filepath) + '.tmp.3gp';
-    var blob = new Blob([''], { type: 'video/3gpp' });
+    var dummyFilepath = getDir(filepath) + '.tmp.webm';
+    var blob = new Blob([''], { type: 'video/webm' });
     var req = videoStorage.addNamed(blob, dummyFilepath);
 
     req.onerror = function(e) {
@@ -249,10 +249,10 @@ Storage.prototype.checkFilepath = function(filepath) {
 
   // Check whether filepath is a video poster image or not. If filepath
   // contains 'VID' and ends with '.jpg', consider it a video poster
-  // image and get the video filepath by changing '.jpg' to '.3gp'
+  // image and get the video filepath by changing '.jpg' to '.webm'
   if (filepath.indexOf('VID') != -1 &&
       filepath.lastIndexOf('.jpg') === filepath.length - 4) {
-    filepath = filepath.replace('.jpg', '.3gp');
+    filepath = filepath.replace('.jpg', '.webm');
   }
 
   return filepath;
@@ -380,7 +380,7 @@ Storage.prototype.deletePicture = function(filepath, done) {
  * @param  {String} filepath
  */
 Storage.prototype.deleteVideo = function(filepath) {
-  var poster = filepath.replace('.3gp', '.jpg');
+  var poster = filepath.replace('.webm', '.jpg');
 
   this.video.delete(filepath).onerror = function(e) {
     console.warn(

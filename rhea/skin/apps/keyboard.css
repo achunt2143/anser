@@ -5,8 +5,6 @@
   background-color: #dfe0e6;
 }
 
-#keyboard .keyboard-row:first-child { padding-top: 0.4rem; }
-#keyboard .keyboard-row:last-child { padding-bottom: 0.4rem; }
 
 #keyboard .keyboard-key > .visual-wrapper > .key-element {
   inset: 0 0.28rem;

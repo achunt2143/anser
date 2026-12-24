@@ -24,7 +24,7 @@ function showFileInformation(fileinfo) {
     var req = videostorage.get(fileinfo.metadata.video);
     req.onsuccess = function() {
       fileinfo.size = req.result.size;
-      fileinfo.type = req.result.type || 'video/3gp';
+      fileinfo.type = req.result.type || 'video/webm';
       populateMediaInfo(fileinfo);
     };
   } else {

@@ -649,7 +649,7 @@ var metadataParser = (function() {
 
   function videoMetadataParser(file, metadataCallback, errorCallback) {
     var metadata = {};
-    var videofilename = file.name.replace('.jpg', '.3gp');
+    var videofilename = file.name.replace('.jpg', '.webm');
     metadata.video = videofilename;
 
     var getreq = videostorage.get(videofilename);

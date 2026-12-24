@@ -22,7 +22,9 @@ function getVideoRotation(blob, rotationCallback) {
     BlobView.get(blob, 0, Math.min(1024, blob.size), function(data, error) {
       // Make sure that the blob is, in fact, some kind of MP4 file
       if (data.byteLength <= 8 || data.getBinaryText(4, 4) !== 'ftyp') {
-        handlers.errorHandler('not an MP4 file');
+        // WebM, which is what the camera records here, is stored upright.
+        rotationCallback(data.byteLength > 8 &&
+          data.getUint32(0) === 0x1A45DFA3 ? 0 : 'not an MP4 file');
         return;
       }
       parseAtom(data);

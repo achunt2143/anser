@@ -57,3 +57,118 @@ html body #alarm-new {
   background-color: var(--rh-fill);
   background-size: 2.4rem;
 }
+
+html body #alarm-new { background: var(--rh-fill) url("/rhea/skin/images/clock/add.svg") center / 2.8rem no-repeat; }
+
+/* An alarm: a switch instead of a ring. */
+html body #alarms .alarmEnable input[type="checkbox"] + span {
+  top: calc(50% - 1.6rem);
+  right: 1.6rem;
+  width: 5.2rem;
+  height: 3.2rem;
+  border-radius: 1.6rem;
+  background: radial-gradient(circle at 1.6rem 50%, #fff 1.25rem, transparent 1.32rem) var(--rh-fill);
+}
+
+html body #alarms .alarmEnable input[type="checkbox"]:checked + span {
+  background: radial-gradient(circle at 3.6rem 50%, #fff 1.25rem, transparent 1.32rem) var(--rh-accent);
+}
+
+html body #alarms a.alarm-item > .time { color: var(--rh-text); font-weight: 500; letter-spacing: -0.02em; }
+html body #alarms a.alarm-item > :not(.time) { color: var(--rh-text-2); font-weight: 450; }
+
+/* ---- The screen that rings ------------------------------------------------ */
+html body:has(.ring-display) {
+  background: radial-gradient(120% 70% at 80% 100%, #c0457f, transparent 70%),
+    radial-gradient(120% 70% at 10% 0, #4357e8, transparent 75%), #15161b;
+}
+
+html body #ring-icon {
+  left: calc(50% - 5.6rem);
+  top: 16%;
+  width: 11.2rem;
+  height: 11.2rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16) url("/rhea/skin/images/clock/bell.svg") center / 6rem no-repeat;
+  animation: rh-ring 1.6s ease-in-out infinite;
+}
+
+@keyframes rh-ring {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(9deg); }
+  20%, 40% { transform: rotate(-9deg); }
+}
+
+html body #ring-clock-display { margin-top: 34vh; border: 0; }
+html body #ring-clock-time { color: #fff; font-size: 7.2rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; }
+html body #ring-clock-time small { font-size: 2.4rem; letter-spacing: 0; }
+html body #ring-label { margin-top: 0.4rem; color: rgba(255, 255, 255, 0.85); font-size: 2rem; font-weight: 500; }
+
+html body #footer-button-container {
+  gap: 1.2rem;
+  padding: 2rem 1.6rem 2.4rem;
+  border: 0;
+  background: none;
+}
+
+html body #footer-button-container button {
+  height: 6rem;
+  margin: 0;
+  border-radius: 3rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 6rem;
+}
+
+html body #footer-button-container button.recommend { background: #fff; color: #17181c; }
+
+/* ---- Timer and stopwatch --------------------------------------------------- */
+html body [data-type="picker"] .picker-container {
+  width: calc(100% - 3.2rem);
+  border: 0;
+  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+
+html body [data-type="picker"] .picker-labels { z-index: 3; }
+html body [data-type="picker"] .picker-label { background: none; color: var(--rh-text-2); font-weight: 600; }
+html body [data-type="picker"] .picker-hours-wrapper { border: 0; }
+
+html body [data-type="picker"] .value-indicator {
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+html body [data-type="picker"] .value-indicator * { background: none; }
+html body [data-type="picker"] .picker-unit { font-family: inherit; font-weight: 500; }
+
+html body .stopwatch-time {
+  color: var(--rh-text);
+  font-size: 7.4rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+html body #stopwatch-controls { gap: 1.2rem; margin: 2.4rem 1.6rem 0; }
+
+html body #stopwatch-controls button, html body li #timer-create, html body #timer-controls button, html body #timer-plus {
+  height: 5.6rem;
+  margin: 0;
+  border: 0;
+  border-radius: 2.8rem;
+  background: var(--rh-accent);
+  color: var(--rh-on-accent);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 5.6rem;
+  text-align: center;
+}
+
+html body #timer-create { justify-content: center; margin-bottom: 1.6rem; }
+html body :is(.stopwatch-reset, .stopwatch-lap, .stopwatch-pause, #timer-cancel, #timer-plus, #timer-pause) { background: var(--rh-fill); color: var(--rh-text); }
+html body :is(#stopwatch-controls, #timer-controls) button[disabled], html body #timer-create[disabled] { opacity: 0.4; }
+html body .stopwatch-laps li.lap-cell { border-color: rgba(255, 255, 255, 0.1); color: var(--rh-text); font: 500 1.8rem/1.4 Inter, sans-serif; }
+
+html body li #timer-create { display: block; padding: 0; line-height: 5.6rem; }

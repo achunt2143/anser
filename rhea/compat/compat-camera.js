@@ -101,6 +101,8 @@
 
     setConfiguration(options) {
       const configuration = this._configuration(options);
+      // As the hardware did: the preview stops, then starts in the new mode.
+      fire(this, 'previewstatechange', { newState: 'stopped' });
       setTimeout(() =>
         fire(this, 'previewstatechange', { newState: 'started' }));
       return Promise.resolve(configuration);

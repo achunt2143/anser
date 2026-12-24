@@ -279,7 +279,9 @@
       // The home bar continues the app's colour below it.
       var homeBar = document.getElementById('software-buttons');
       if (homeBar) {
-        var color = app.isHomescreen ? '' : app.themeColor || '';
+        // Pages that name no colour get white, as their address bar does.
+        var color = app.isHomescreen ? '' : app.themeColor ||
+          (app.isBrowser && app.isBrowser() ? '#ffffff' : '');
         ['communications', 'media', 'productivity', 'settings'].forEach(
           group => homeBar.classList.toggle('theme-' + group,
             app.element.classList.contains('theme-' + group)));

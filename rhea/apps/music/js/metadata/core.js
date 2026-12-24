@@ -43,11 +43,11 @@ var AudioMetadata = (function() {
     // otherwise it should be an audio blob that probably from network/process
     // we can still parse it but we don't need to care about the filename
     if (filename) {
-      // If the file is in the DCIM/ directory and has a .3gp extension
+      // If the file is in the DCIM/ directory and has a .3gp or .webm extension
       // then it is a video, not a music file and we ignore it
       if (filename.slice(0, 5) === 'DCIM/' &&
-          filename.slice(-4).toLowerCase() === '.3gp') {
-        return Promise.reject('skipping 3gp video file');
+          /\.(3gp|webm)$/i.test(filename)) {
+        return Promise.reject('skipping camera video file');
       }
     }
 

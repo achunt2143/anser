@@ -1256,6 +1256,17 @@
   }
 
   define(nav, 'requestWakeLock', topic => ({ topic, unlock() {} }));
+  // No modem yet: a phone without SIM cards, rather than one that lacks the
+  // interface. The telephony service takes these places later.
+  if (!('mozIccManager' in nav)) {
+    const cards = new (class MozIccManager extends EventTarget {
+      get iccIds() { return []; }
+      getIccById() { return null; }
+    })();
+    cards.oniccdetected = cards.oniccundetected = null;
+    define(nav, 'mozIccManager', cards);
+  }
+
   // No Wi-Fi control yet: say so in the way Gaia understands, as switched off
   // and with nothing in reach. A device service takes this place later.
   if (!('mozWifiManager' in nav)) {

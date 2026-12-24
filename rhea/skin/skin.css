@@ -17,6 +17,9 @@
   --rh-radius-small: 1.2rem;
   --rh-ease: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Every slide and fade in Gaia is timed by this; not every app set it. */
+  --transition-duration: 0.25s;
+
   /* The names Gaia's components read. */
   --color-destructive: var(--rh-danger);
   --color-blue: var(--rh-accent);
@@ -511,3 +514,21 @@ html.theme-media body #empty-overlay button {
 }
 
 :is(html, #rh) body input[type="range"] { height: 3.6rem; overflow: visible; }
+
+/* Short messages at the bottom of the screen. */
+:is(html, #rh) body section[role="status"] {
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  border-radius: 1.8rem;
+  background: #2b2d35;
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.25);
+}
+
+:is(html, #rh) body section[role="status"] p {
+  margin: 1.4rem 2rem;
+  font-size: 1.5rem;
+  font-weight: 450;
+}
+
+:is(html, #rh) body section[role="status"] p strong { font-weight: 650; }

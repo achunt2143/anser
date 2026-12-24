@@ -1194,7 +1194,7 @@ Camera.prototype.getFreeVideoStorageSpace = function(done) {
  * @param  {Function} done
  */
 Camera.prototype.createVideoFilepath = function(done) {
-  done(null, Date.now() + '_tmp.3gp');
+  done(null, Date.now() + '_tmp.webm');
 };
 
 /**

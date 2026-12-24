@@ -106,3 +106,93 @@ html body section[data-type="list"] .facebook {
   border: 0;
   border-radius: var(--rh-radius);
 }
+
+/* ---- The contact list ----------------------------------------------------- */
+html body #groups-container-background, html body #groups-container, html body #groups-list-container { background: var(--rh-bg); }
+
+html body #groups-list header, html body #groups-container section > header {
+  height: 3.2rem;
+  padding: 0 2rem;
+  border: 0;
+  background: none;
+  color: var(--rh-text-2);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 3.2rem;
+}
+
+html body #groups-container header abbr { border: 0; text-decoration: none; color: inherit; }
+
+html body #groups-container .contact-item {
+  width: auto;
+  margin: 0 1.6rem 0.6rem -0.3rem;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body #groups-container .contact-item::after { content: none; }
+html body #groups-container .contact-item p { border: 0; font-weight: 500; }
+
+html body aside span[data-type="img"][data-group] {
+  background: linear-gradient(#12a795, #08796c) !important;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+}
+
+html body #search-start { display: block; margin: 0; padding: 0; }
+html body #search-start input { text-indent: 1.4rem; }
+
+/* ---- One contact ---------------------------------------------------------- */
+html body #contact-detail-wrapper, html body #contact-detail-wrapper .view-body-inner { background: var(--rh-bg); }
+
+html body #contact-detail li > h2 {
+  margin: 1.6rem 0.8rem 0.6rem;
+  color: var(--rh-text-2);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+html body #contact-detail li :is(button, .button, a.action) {
+  display: flex;
+  align-items: center;
+  min-height: 5.6rem;
+  margin: 0 0 0.6rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background-color: var(--rh-card);
+  color: var(--rh-text);
+  font-size: 1.65rem;
+  font-weight: 500;
+}
+
+html body #contact-detail li button[disabled] { opacity: 0.45; }
+
+/* ---- No calls yet --------------------------------------------------------- */
+html body #no-result-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  text-align: center;
+}
+
+html body #no-result-container[hidden] { display: none; }
+
+html body #no-result-container::before {
+  content: "";
+  width: 7.2rem;
+  height: 7.2rem;
+  margin-bottom: 1.6rem;
+  background: url("/rhea/skin/icons/dialer.svg") center / 100% no-repeat;
+}
+
+html body #no-result-message { position: static; width: auto; margin: 0; padding: 0; text-align: center; }
+html body #no-result-message > p { margin: 0; color: var(--rh-text-2); font-size: 1.5rem; font-weight: 400; line-height: 1.5; }
+html body #no-result-message > p:first-child { color: var(--rh-text); font-size: 1.9rem; font-weight: 650; }
+html body #call-log-view .bb-tablist, html body #call-log-filter { background: var(--rh-bg); border: 0; }

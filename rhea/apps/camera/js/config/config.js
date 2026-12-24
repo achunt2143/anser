@@ -186,7 +186,7 @@ module.exports = {
     icon: 'picture-size',
     options: [],
     include: {
-      aspects: ['4:3'],
+      aspects: ['4:3', '16:9'],
     },
     persistent: true,
     optionsLocalizable: false,
@@ -198,7 +198,7 @@ module.exports = {
     icon: 'picture-size',
     options: [],
     include: {
-      aspects: ['4:3'],
+      aspects: ['4:3', '16:9'],
     },
     persistent: true,
     optionsLocalizable: false,

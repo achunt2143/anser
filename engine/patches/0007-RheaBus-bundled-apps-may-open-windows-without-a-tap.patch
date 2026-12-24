@@ -1,0 +1,26 @@
+From ee467fb34f64b1b501e970aa164f389c7b62b282 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Thu, 24 Dec 2026 17:04:28 -0500
+Subject: [PATCH 7/7] RheaBus: bundled apps may open windows without a tap
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/RheaBus.sys.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+index 1d14cd913f..49e14befaf 100644
+--- a/b2g/components/RheaBus.sys.mjs
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -207,7 +207,7 @@ export const RheaBus = {
+         Services.scriptSecurityManager.createContentPrincipalFromOrigin(
+           app.origin
+         );
+-      const asked = new Set(["autoplay-media"]);
++      const asked = new Set(["autoplay-media", "popup"]);
+       for (const name of Object.keys(app.manifest.permissions || {})) {
+         for (const type of PERMISSIONS[name] || []) {
+           asked.add(type);
+-- 
+2.53.0
+
