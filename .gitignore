@@ -1,0 +1,7 @@
+/src/
+/tools/
+/logs/
+/.mozbuild-state/
+/out/
+/run/
+node_modules/

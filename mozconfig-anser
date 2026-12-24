@@ -1,0 +1,36 @@
+# Anser engine: gecko-b2g 123 for desktop Linux.
+. "$topsrcdir/mozconfig-capyloon-env"
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-anser
+mk_add_options MOZ_MAKE_FLAGS="-j10 -k"
+mk_add_options AUTOCLOBBER=1
+
+ac_add_options --enable-application=b2g
+ac_add_options --with-app-basename=b2g
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+ac_add_options --disable-updater
+ac_add_options --disable-crashreporter
+ac_add_options --disable-bootstrap
+ac_add_options --disable-elf-hack
+ac_add_options --enable-linker=lld
+ac_add_options --enable-forkserver
+ac_add_options --disable-sandbox
+ac_add_options --with-api-daemon-port=8081
+ac_add_options MOZ_TELEMETRY_REPORTING=
+export MOZILLA_OFFICIAL=1
+
+M=$HOME/.mozbuild
+export CC=$M/clang/bin/clang
+export CXX=$M/clang/bin/clang++
+ac_add_options --with-libclang-path=$M/clang/lib
+ac_add_options --with-clang-path=$M/clang/bin/clang
+ac_add_options --with-wasi-sysroot=$M/sysroot-wasm32-wasi
+ac_add_options --with-sysroot=$M/sysroot-trixie-x86_64
+export CBINDGEN=$HOME/anser/tools/bin/cbindgen
+export NASM=$M/nasm/nasm
+export NODEJS=/usr/bin/node
+export RUSTC=$(rustup which --toolchain 1.75.0 rustc)
+export CARGO=$(rustup which --toolchain 1.75.0 cargo)
+ac_add_options --with-ccache=$M/sccache/sccache
