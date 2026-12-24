@@ -6,5 +6,10 @@
   "homegesture.enabled": false,
   "debugger.remote-mode": "disabled",
   "app.update.interval": 0,
-  "grid.cols": 4
+  "grid.cols": 4,
+  "metrics.selectedMetrics.level": "None",
+  "app.reportCrashes": "never",
+  "ftu.pingURL": "",
+  "latecustomization.url": "",
+  "tethering.wifi.ssid": "Anser"
 }

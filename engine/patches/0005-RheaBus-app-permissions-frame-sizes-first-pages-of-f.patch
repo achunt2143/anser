@@ -1,0 +1,163 @@
+From 047b8dcdcd826ca0b10786649662e4b1d248b832 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Thu, 24 Dec 2026 16:13:05 -0500
+Subject: [PATCH 5/6] RheaBus: app permissions, frame sizes, first pages of
+ frames
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/ProcessGlobal.sys.mjs       |  1 +
+ b2g/components/RheaBus.sys.mjs             | 60 ++++++++++++++++++++++
+ b2g/components/actors/RheaBusChild.sys.mjs |  8 ++-
+ 3 files changed, 68 insertions(+), 1 deletion(-)
+
+diff --git a/b2g/components/ProcessGlobal.sys.mjs b/b2g/components/ProcessGlobal.sys.mjs
+index cafbd04a62..2a36c78f05 100644
+--- a/b2g/components/ProcessGlobal.sys.mjs
++++ b/b2g/components/ProcessGlobal.sys.mjs
+@@ -340,6 +340,7 @@ ProcessGlobal.prototype = {
+           esModuleURI: "resource://gre/actors/RheaBusChild.sys.mjs",
+           events: {
+             DOMWindowCreated: {},
++            DOMDocElementInserted: {},
+           },
+         },
+         matches: ["http://*.localhost/*", "chrome://system/*"],
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+index e7f59af2da..f26a1b58c0 100644
+--- a/b2g/components/RheaBus.sys.mjs
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -28,6 +28,16 @@ const SYSTEM = "system";
+ const SAVE_DELAY_MS = 400;
+ const MAX_TIMEOUT_MS = 0x7fffffff;
+ 
++// Manifest permissions that today's engine checks, under its own names.
++const PERMISSIONS = {
++  systemXHR: ["systemXHR"],
++  camera: ["video-capture", "audio-capture"],
++  "video-capture": ["video-capture"],
++  "audio-capture": ["audio-capture"],
++  geolocation: ["geolocation", "geo"],
++  "desktop-notification": ["desktop-notification"],
++};
++
+ // What a keyboard may do to the focused field: nsIEditableSupport's methods.
+ const INPUT_METHODS = [
+   "SetComposition",
+@@ -164,6 +174,7 @@ export const RheaBus = {
+       this._apps.set(app.manifestURL, app);
+       this._byOrigin.set(app.origin, app);
+     }
++    this._grantPermissions();
+     this._defaults = await readJSON("settings-default.json", {});
+     this._settings = await readJSON("settings.json", {});
+     this._settingsFile = new SavedFile("settings.json", () => this._settings);
+@@ -182,6 +193,31 @@ export const RheaBus = {
+     log(`ready with ${this._apps.size} apps`);
+   },
+ 
++  // The apps in the registry come with the system. What their manifests ask
++  // for is granted until the next start, when it is granted again.
++  _grantPermissions() {
++    for (const app of this._apps.values()) {
++      const principal =
++        Services.scriptSecurityManager.createContentPrincipalFromOrigin(
++          app.origin
++        );
++      const asked = new Set(["autoplay-media"]);
++      for (const name of Object.keys(app.manifest.permissions || {})) {
++        for (const type of PERMISSIONS[name] || []) {
++          asked.add(type);
++        }
++      }
++      for (const type of asked) {
++        Services.perms.addFromPrincipal(
++          principal,
++          type,
++          Ci.nsIPermissionManager.ALLOW_ACTION,
++          Ci.nsIPermissionManager.EXPIRE_SESSION
++        );
++      }
++    }
++  },
++
+   // What pages need without waiting: the app list, and which system messages
+   // are queued for them (navigator.mozHasPendingMessage is synchronous).
+   _publish() {
+@@ -431,6 +467,7 @@ export const RheaBus = {
+   // The focused field, wherever it is, as seen by the keyboard app.
+ 
+   _input: null,
++  _inputContext: null,
+ 
+   _onInputContext(subject, data) {
+     if (data === null) {
+@@ -458,6 +495,7 @@ export const RheaBus = {
+       context.choices = choices ? JSON.parse(JSON.stringify(choices)) : null;
+       this._input = subject.editableSupport;
+     }
++    this._inputContext = context;
+     this._broadcast({ type: "input-context", context }, a =>
+       this._handlesInput(a)
+     );
+@@ -589,9 +627,31 @@ export const RheaBus = {
+           this._send(actor, message);
+         }
+       }
++      if (this._inputContext && app.manifest?.role === "input") {
++        this._send(actor, {
++          type: "input-context",
++          context: this._inputContext,
++        });
++      }
+       return { manifestURL: app.manifestURL };
+     },
+ 
++    // window.resizeTo(): the page tells the system app how big it wants to be.
++    "frame.resize"(actor, app, { width, height }) {
++      const browser = actor.browsingContext.top.embedderElement;
++      const frame = browser?.parentNode;
++      if (frame?.localName !== "web-view") {
++        return;
++      }
++      const win = frame.ownerGlobal;
++      frame.dispatchEvent(
++        new win.CustomEvent("mozbrowserresize", {
++          bubbles: true,
++          detail: { width: Number(width), height: Number(height) },
++        })
++      );
++    },
++
+     "settings.get"(actor, app, { name }) {
+       this._requirePermission(actor, app, "settings");
+       const all = { ...this._defaults, ...this._settings };
+diff --git a/b2g/components/actors/RheaBusChild.sys.mjs b/b2g/components/actors/RheaBusChild.sys.mjs
+index fb4649939e..4b5f3422b9 100644
+--- a/b2g/components/actors/RheaBusChild.sys.mjs
++++ b/b2g/components/actors/RheaBusChild.sys.mjs
+@@ -11,7 +11,12 @@
+  */
+ export class RheaBusChild extends JSWindowActorChild {
+   handleEvent(event) {
+-    if (event.type === "DOMWindowCreated") {
++    // A frame's first page may move into the window that held about:blank, and
++    // then only the second of these events is about that page.
++    if (
++      event.type === "DOMWindowCreated" ||
++      (event.type === "DOMDocElementInserted" && !this.exposed)
++    ) {
+       this.expose();
+     }
+   }
+@@ -25,6 +30,7 @@ export class RheaBusChild extends JSWindowActorChild {
+     if (!win) {
+       return;
+     }
++    this.exposed = true;
+     const bus = Cu.createObjectIn(win, { defineAs: "__rheaBus" });
+     const define = (name, fn) => Cu.exportFunction(fn, bus, { defineAs: name });
+ 
+-- 
+2.53.0
+

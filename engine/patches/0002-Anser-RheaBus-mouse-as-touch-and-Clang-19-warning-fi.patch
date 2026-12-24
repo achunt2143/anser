@@ -1,0 +1,1146 @@
+From e09a9de97114d8a70241a60cf4f0d862fbab3704 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Thu, 24 Dec 2026 15:30:10 -0500
+Subject: [PATCH 2/6] Anser: RheaBus, mouse as touch, and Clang 19 warning
+ fixes
+
+RheaBus gives Gaia's apps the shared state and messaging that the removed
+moz* device APIs used to provide.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/ProcessGlobal.sys.mjs        |  15 +
+ b2g/components/RheaBus.sys.mjs              | 872 ++++++++++++++++++++
+ b2g/components/actors/RheaBusChild.sys.mjs  |  52 ++
+ b2g/components/actors/RheaBusParent.sys.mjs |  15 +
+ b2g/components/actors/moz.build             |   2 +
+ b2g/components/moz.build                    |   1 +
+ dom/canvas/moz.build                        |   2 +-
+ dom/webgpu/moz.build                        |   2 +-
+ widget/gtk/nsWindow.cpp                     |  52 ++
+ 9 files changed, 1011 insertions(+), 2 deletions(-)
+ create mode 100644 b2g/components/RheaBus.sys.mjs
+ create mode 100644 b2g/components/actors/RheaBusChild.sys.mjs
+ create mode 100644 b2g/components/actors/RheaBusParent.sys.mjs
+
+diff --git a/b2g/components/ProcessGlobal.sys.mjs b/b2g/components/ProcessGlobal.sys.mjs
+index 72a669c10d..cafbd04a62 100644
+--- a/b2g/components/ProcessGlobal.sys.mjs
++++ b/b2g/components/ProcessGlobal.sys.mjs
+@@ -332,6 +332,21 @@ ProcessGlobal.prototype = {
+         messageManagerGroups: ["browsers"],
+       },
+ 
++      RheaBus: {
++        parent: {
++          esModuleURI: "resource://gre/actors/RheaBusParent.sys.mjs",
++        },
++        child: {
++          esModuleURI: "resource://gre/actors/RheaBusChild.sys.mjs",
++          events: {
++            DOMWindowCreated: {},
++          },
++        },
++        matches: ["http://*.localhost/*", "chrome://system/*"],
++        includeChrome: true,
++        allFrames: true,
++      },
++
+       EncryptedMedia: {
+         parent: {
+           esModuleURI: "resource://gre/actors/EncryptedMediaParent.sys.mjs",
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+new file mode 100644
+index 0000000000..d83a9b7a4c
+--- /dev/null
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -0,0 +1,872 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * RheaBus: the parent-process half of Anser's compatibility layer.
++ *
++ * Gaia apps were written against device APIs that Gecko removed after 2016.
++ * rhea/compat re-creates those APIs in page script; whatever needs shared
++ * state or has to cross between apps comes here: settings, the app registry,
++ * launching, web activities, system messages, inter-app connections, alarms,
++ * contacts and device storage.
++ *
++ * The profile provides:
++ *   rhea/registry.json          apps, written by the Rhea build
++ *   rhea/settings-default.json  default settings, written by the Rhea build
++ * State is kept next to them (settings.json, store-*.json, sdcard/).
++ */
++
++const lazy = {};
++
++ChromeUtils.defineESModuleGetters(lazy, {
++  clearTimeout: "resource://gre/modules/Timer.sys.mjs",
++  setTimeout: "resource://gre/modules/Timer.sys.mjs",
++});
++
++const SYSTEM = "system";
++const SAVE_DELAY_MS = 400;
++const MAX_TIMEOUT_MS = 0x7fffffff;
++
++function log(msg) {
++  if (Services.prefs.getBoolPref("rhea.bus.log", false)) {
++    dump(`RheaBus: ${msg}\n`);
++  }
++}
++
++function dirPath(...parts) {
++  return PathUtils.join(PathUtils.profileDir, "rhea", ...parts);
++}
++
++async function readJSON(name, fallback) {
++  try {
++    return await IOUtils.readJSON(dirPath(name));
++  } catch (e) {
++    if (!DOMException.isInstance(e) || e.name !== "NotFoundError") {
++      console.error(`RheaBus: cannot read ${name}: ${e}`);
++    }
++    return fallback;
++  }
++}
++
++/** Writes a JSON file at most once per SAVE_DELAY_MS. */
++class SavedFile {
++  constructor(name, getValue) {
++    this.name = name;
++    this.getValue = getValue;
++    this.timer = null;
++  }
++
++  touch() {
++    if (!this.timer) {
++      this.timer = lazy.setTimeout(() => this.flush(), SAVE_DELAY_MS);
++    }
++  }
++
++  async flush() {
++    lazy.clearTimeout(this.timer);
++    this.timer = null;
++    const path = dirPath(this.name);
++    try {
++      await IOUtils.writeJSON(path, this.getValue(), { tmpPath: `${path}.tmp` });
++    } catch (e) {
++      console.error(`RheaBus: cannot write ${this.name}: ${e}`);
++    }
++  }
++}
++
++/** Activity filters, with the matching rules of the original service. */
++function matchesFilters(filters, data) {
++  const values = v => (Array.isArray(v) ? v : [v]);
++  for (const [key, spec] of Object.entries(filters || {})) {
++    const given = data ? data[key] : undefined;
++    const isRule =
++      spec !== null && typeof spec === "object" && !Array.isArray(spec);
++    const rule = isRule ? spec : { value: spec };
++    if (given === undefined || given === null) {
++      if (rule.required) {
++        return false;
++      }
++      continue;
++    }
++    const givenList = values(given);
++    if (rule.value !== undefined) {
++      const allowed = values(rule.value);
++      if (!givenList.some(g => allowed.includes(g))) {
++        return false;
++      }
++    }
++    if (rule.pattern !== undefined) {
++      const re = new RegExp(`^(?:${rule.pattern})$`, rule.patternFlags || "");
++      if (!givenList.some(g => re.test(String(g)))) {
++        return false;
++      }
++    }
++    if (rule.regexp !== undefined) {
++      const m = /^\/(.*)\/([a-z]*)$/.exec(rule.regexp);
++      const re = m ? new RegExp(m[1], m[2]) : new RegExp(rule.regexp);
++      if (!givenList.some(g => re.test(String(g)))) {
++        return false;
++      }
++    }
++    if (rule.min !== undefined && !givenList.some(g => g >= rule.min)) {
++      return false;
++    }
++    if (rule.max !== undefined && !givenList.some(g => g <= rule.max)) {
++      return false;
++    }
++  }
++  return true;
++}
++
++export const RheaBus = {
++  _ready: null,
++  _apps: new Map(), // manifestURL -> registry entry
++  _byOrigin: new Map(), // origin -> registry entry
++  _defaults: {},
++  _settings: {},
++  _settingsFile: null,
++  _stores: new Map(),
++  _actors: new Set(),
++  _systemQueue: [],
++  _pending: [], // system messages waiting for a page to ask for them
++  _activities: new Map(),
++  _ports: new Map(),
++  _alarmTimers: new Map(),
++  _nextId: 1,
++
++  ready() {
++    this._ready ||= this._load();
++    return this._ready;
++  },
++
++  async _load() {
++    const registry = await readJSON("registry.json", { apps: [] });
++    for (const app of registry.apps) {
++      this._apps.set(app.manifestURL, app);
++      this._byOrigin.set(app.origin, app);
++    }
++    this._defaults = await readJSON("settings-default.json", {});
++    this._settings = await readJSON("settings.json", {});
++    this._settingsFile = new SavedFile("settings.json", () => this._settings);
++    this._publish();
++    await this._armAlarms();
++    Services.obs.addObserver(() => {
++      this._settingsFile.flush();
++      for (const store of this._stores.values()) {
++        store.file.flush();
++      }
++    }, "profile-before-change");
++    log(`ready with ${this._apps.size} apps`);
++  },
++
++  // What pages need without waiting: the app list, and which system messages
++  // are queued for them (navigator.mozHasPendingMessage is synchronous).
++  _publish() {
++    const pending = {};
++    for (const { app, type } of this._pending) {
++      (pending[app] ||= []).push(type);
++    }
++    const shared = Services.ppmm.sharedData;
++    shared.set("rhea", { apps: [...this._apps.values()], pending });
++    shared.flush();
++  },
++
++  // Who is asking. Only pages from registered apps, and the system app.
++  _identify(actor) {
++    const principal = actor.manager.documentPrincipal;
++    if (principal.isSystemPrincipal) {
++      return this._apps.get(this._systemManifestURL()) || { name: SYSTEM };
++    }
++    return this._byOrigin.get(principal.originNoSuffix) || null;
++  },
++
++  _systemManifestURL() {
++    for (const app of this._apps.values()) {
++      if (app.name === SYSTEM) {
++        return app.manifestURL;
++      }
++    }
++    return null;
++  },
++
++  _isSystem(actor) {
++    return actor.manager.documentPrincipal.isSystemPrincipal;
++  },
++
++  _requirePermission(actor, app, name, write = false) {
++    if (this._isSystem(actor)) {
++      return;
++    }
++    const permission = app.manifest.permissions?.[name];
++    const access = permission?.access || "";
++    if (!permission || (write && access && !/write|create/.test(access))) {
++      throw new Error(`PERMISSION_DENIED: ${app.name} needs "${name}"`);
++    }
++  },
++
++  async handle(actor, { op, args }) {
++    await this.ready();
++    const app = this._identify(actor);
++    if (!app) {
++      throw new Error("PERMISSION_DENIED: not a registered app");
++    }
++    if (!Object.hasOwn(this._ops, op)) {
++      throw new Error(`Unknown operation ${op}`);
++    }
++    actor.rheaApp = app;
++    this._actors.add(actor);
++    return this._ops[op].call(this, actor, app, args || {});
++  },
++
++  forget(actor) {
++    this._actors.delete(actor);
++    for (const [id, port] of this._ports) {
++      if (port.actor === actor) {
++        this._ports.delete(id);
++      }
++    }
++    for (const [id, activity] of this._activities) {
++      if (activity.handler === actor && !activity.done) {
++        this._finishActivity(id, false, "ActivityCanceled");
++      }
++    }
++  },
++
++  _send(actor, message) {
++    try {
++      actor.sendAsyncMessage("rhea", message);
++      return true;
++    } catch (e) {
++      this._actors.delete(actor);
++      return false;
++    }
++  },
++
++  _broadcast(message, filter = () => true) {
++    for (const actor of [...this._actors]) {
++      if (filter(actor)) {
++        this._send(actor, message);
++      }
++    }
++  },
++
++  // Fires a DOM event on the system app's window.
++  toSystem(name, detail) {
++    const message = { type: "window-event", name, detail };
++    const system = [...this._actors].find(a => a.rheaIsSystem);
++    if (!system || !this._send(system, message)) {
++      this._systemQueue.push(message);
++    }
++  },
++
++  _openApp(app, url, extra) {
++    this.toSystem("open-app", {
++      url,
++      manifestURL: app.manifestURL,
++      isActivity: false,
++      showApp: false,
++      onlyShowApp: false,
++      expectingSystemMessage: true,
++      ...extra,
++    });
++  },
++
++  // ---- System messages -------------------------------------------------
++
++  _messageURL(app, type) {
++    for (const entry of app.manifest.messages || []) {
++      if (typeof entry === "object" && Object.hasOwn(entry, type)) {
++        return new URL(entry[type], app.origin).href;
++      }
++    }
++    return new URL(app.manifest.launch_path || "/index.html", app.origin).href;
++  },
++
++  /** Delivers a system message, starting the app if no page is listening. */
++  sendSystemMessage(app, type, message, { url, open } = {}) {
++    const target = url || this._messageURL(app, type);
++    const path = new URL(target).pathname;
++    const listening = [...this._actors].filter(
++      a => a.rheaApp === app && a.rheaHandlers?.has(type)
++    );
++    const actor =
++      listening.find(a => a.rheaPath === path) ||
++      (app.name === SYSTEM ? listening[0] : null);
++    if (actor && this._send(actor, { type: "system-message", name: type, message })) {
++      return actor;
++    }
++    this._pending.push({ app: app.manifestURL, type, message, path });
++    this._publish();
++    if (app.name !== SYSTEM) {
++      this._openApp(app, target, open);
++    }
++    return null;
++  },
++
++  // ---- Activities ------------------------------------------------------
++
++  _activityHandlers(name, data) {
++    const found = [];
++    for (const app of this._apps.values()) {
++      const declared = app.manifest.activities?.[name];
++      if (declared && matchesFilters(declared.filters, data)) {
++        found.push({ app, declared });
++      }
++    }
++    return found;
++  },
++
++  _finishActivity(id, success, value) {
++    const activity = this._activities.get(id);
++    if (!activity || activity.done) {
++      return;
++    }
++    activity.done = true;
++    this._activities.delete(id);
++    if (success) {
++      activity.resolve(value);
++    } else {
++      activity.reject(new Error(String(value || "ActivityCanceled")));
++    }
++    // The system app closes the handler's window in response to this event.
++    const frame = activity.handler?.browsingContext?.top?.embedderElement;
++    const view = frame?.closest("web-view");
++    if (view) {
++      view.dispatchEvent(
++        new view.ownerGlobal.CustomEvent("mozbrowseractivitydone", {
++          bubbles: true,
++          detail: { success },
++        })
++      );
++    }
++    this.toSystem("mozChromeEvent", {
++      type: "activity-done",
++      success,
++      manifestURL: activity.app?.manifestURL,
++    });
++  },
++
++  // ---- Alarms ----------------------------------------------------------
++
++  async _store(name) {
++    if (!/^[a-z]+$/.test(name)) {
++      throw new Error(`Bad store name ${name}`);
++    }
++    let store = this._stores.get(name);
++    if (!store) {
++      store = { items: {} };
++      store.file = new SavedFile(`store-${name}.json`, () => store.items);
++      this._stores.set(name, store);
++      store.loaded = readJSON(`store-${name}.json`, {}).then(items => {
++        store.items = items;
++      });
++    }
++    await store.loaded;
++    return store;
++  },
++
++  async _armAlarms() {
++    const store = await this._store("alarms");
++    for (const id of Object.keys(store.items)) {
++      this._armAlarm(store, id);
++    }
++  },
++
++  _armAlarm(store, id) {
++    lazy.clearTimeout(this._alarmTimers.get(id));
++    const alarm = store.items[id];
++    if (!alarm) {
++      this._alarmTimers.delete(id);
++      return;
++    }
++    const wait = alarm.date - Date.now();
++    this._alarmTimers.set(
++      id,
++      lazy.setTimeout(() => {
++        if (alarm.date > Date.now()) {
++          this._armAlarm(store, id); // was further away than one timeout
++          return;
++        }
++        this._alarmTimers.delete(id);
++        delete store.items[id];
++        store.file.touch();
++        const app = this._apps.get(alarm.manifestURL);
++        if (app) {
++          const { date, respectTimezone, data } = alarm;
++          this.sendSystemMessage(app, "alarm", {
++            id: Number(id),
++            date: new Date(date),
++            respectTimezone,
++            data,
++          });
++        }
++      }, Math.min(Math.max(wait, 0), MAX_TIMEOUT_MS))
++    );
++  },
++
++  // ---- Device storage --------------------------------------------------
++
++  _storageKind: {
++    pictures: /\.(jpe?g|png|gif|bmp|webp|avif)$/i,
++    videos: /\.(3gpp?|mp4|m4v|webm|ogv|mkv|mov)$/i,
++    music: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|amr)$/i,
++  },
++
++  _storageRoot() {
++    return dirPath("sdcard");
++  },
++
++  // Turns a page-supplied name into a path that cannot leave the sdcard.
++  _storagePath(name) {
++    const parts = String(name)
++      .replace(/^\/?sdcard\//, "")
++      .split("/")
++      .filter(Boolean);
++    if (!parts.length || parts.some(p => p === ".." || p.includes("\0"))) {
++      throw new Error("TypeMismatchError");
++    }
++    return PathUtils.join(this._storageRoot(), ...parts);
++  },
++
++  _storageAllowed(actor, app, kind, write) {
++    this._requirePermission(actor, app, `device-storage:${kind}`, write);
++  },
++
++  async _storageList(kind, prefix) {
++    const matcher = this._storageKind[kind];
++    const root = this._storageRoot();
++    const found = [];
++    const walk = async (dir, relative) => {
++      let children;
++      try {
++        children = await IOUtils.getChildren(dir);
++      } catch (e) {
++        return;
++      }
++      for (const path of children) {
++        const leaf = PathUtils.filename(path);
++        if (leaf.startsWith(".")) {
++          continue;
++        }
++        const name = relative ? `${relative}/${leaf}` : leaf;
++        const info = await IOUtils.stat(path);
++        if (info.type === "directory") {
++          await walk(path, name);
++        } else if (!matcher || matcher.test(leaf)) {
++          found.push({ name, path, info });
++        }
++      }
++    };
++    await walk(prefix ? this._storagePath(prefix) : root, prefix || "");
++    return found;
++  },
++
++  async _storageFile(name, path) {
++    const file = await File.createFromFileName(path);
++    return { name: `/sdcard/${name}`, file };
++  },
++
++  // ---- Operations pages can ask for ------------------------------------
++
++  _ops: {
++    hello(actor, app, { path }) {
++      actor.rheaPath = path;
++      if (this._isSystem(actor)) {
++        actor.rheaIsSystem = true;
++        for (const message of this._systemQueue.splice(0)) {
++          this._send(actor, message);
++        }
++      }
++      return { manifestURL: app.manifestURL };
++    },
++
++    "settings.get"(actor, app, { name }) {
++      this._requirePermission(actor, app, "settings");
++      const all = { ...this._defaults, ...this._settings };
++      if (name === "*") {
++        return all;
++      }
++      return Object.hasOwn(all, name) ? { [name]: all[name] } : {};
++    },
++
++    "settings.set"(actor, app, { values }) {
++      this._requirePermission(actor, app, "settings", true);
++      Object.assign(this._settings, values);
++      this._settingsFile.touch();
++      this._broadcast(
++        { type: "settings-change", values },
++        a => a.rheaIsSystem || a.rheaApp.manifest.permissions?.settings
++      );
++    },
++
++    "settings.clear"(actor, app) {
++      this._requirePermission(actor, app, "settings", true);
++      this._settings = {};
++      this._settingsFile.touch();
++    },
++
++    launch(actor, app, { manifestURL, entryPoint }) {
++      const target = this._apps.get(manifestURL);
++      if (!target) {
++        throw new Error("NO_SUCH_APP");
++      }
++      const source = entryPoint
++        ? target.manifest.entry_points?.[entryPoint] || target.manifest
++        : target.manifest;
++      this.toSystem("webapps-launch", {
++        timestamp: Date.now(),
++        url: new URL(source.launch_path || "/index.html", target.origin).href,
++        manifestURL,
++      });
++    },
++
++    "message.listen"(actor, app, { name }) {
++      (actor.rheaHandlers ||= new Set()).add(name);
++      const mine = m =>
++        m.app === app.manifestURL &&
++        m.type === name &&
++        (actor.rheaIsSystem || m.path === actor.rheaPath);
++      const due = this._pending.filter(mine);
++      if (!due.length) {
++        return;
++      }
++      this._pending = this._pending.filter(m => !mine(m));
++      this._publish();
++      for (const { message } of due) {
++        if (name === "activity") {
++          const activity = this._activities.get(message.id);
++          if (!activity) {
++            continue;
++          }
++          activity.handler = actor;
++        } else if (name === "connection") {
++          this._ports.get(message.port).actor = actor;
++          this._flushPort(message.port);
++        }
++        this._send(actor, { type: "system-message", name, message });
++      }
++    },
++
++    "activity.start"(actor, app, { name, data }) {
++      const handlers = this._activityHandlers(name, data);
++      if (!handlers.length) {
++        throw new Error("NO_PROVIDER");
++      }
++      const id = `activity-${this._nextId++}`;
++      return new Promise((resolve, reject) => {
++        this._activities.set(id, {
++          name,
++          data,
++          resolve,
++          reject,
++          handlers,
++          caller: app,
++          done: false,
++        });
++        this.toSystem("mozChromeEvent", {
++          type: "activity-choice",
++          id,
++          name,
++          activityType: data?.type,
++          choices: handlers.map(h => {
++            const icons = h.app.manifest.icons || {};
++            const size = Object.keys(icons).sort((a, b) => b - a)[0];
++            return {
++              manifest: h.app.manifestURL,
++              icon: size ? new URL(icons[size], h.app.origin).href : "",
++            };
++          }),
++        });
++      });
++    },
++
++    "activity.chosen"(actor, app, { id, value }) {
++      if (!this._isSystem(actor)) {
++        throw new Error("PERMISSION_DENIED");
++      }
++      const activity = this._activities.get(id);
++      const picked = activity?.handlers[Number(value)];
++      if (!activity) {
++        return;
++      }
++      if (!picked) {
++        this._finishActivity(id, false, "ActivityCanceled");
++        return;
++      }
++      activity.app = picked.app;
++      const { declared } = picked;
++      const url = new URL(
++        declared.href || picked.app.manifest.launch_path || "/index.html",
++        picked.app.origin
++      ).href;
++      const message = {
++        id,
++        payload: { name: activity.name, data: activity.data },
++        returnValue: !!declared.returnValue,
++      };
++      const open = {
++        url,
++        isActivity: true,
++        showApp: true,
++        target: {
++          href: declared.href,
++          disposition: declared.disposition || "window",
++          returnValue: !!declared.returnValue,
++        },
++        extra: { manifestURL: activity.caller.manifestURL },
++      };
++      // An inline activity always gets a window of its own. A page that is
++      // already open only receives "window" activities.
++      const path = new URL(url).pathname;
++      const reuse =
++        open.target.disposition !== "inline" &&
++        [...this._actors].find(
++          a =>
++            a.rheaApp === picked.app &&
++            a.rheaPath === path &&
++            a.rheaHandlers?.has("activity")
++        );
++      if (reuse) {
++        activity.handler = reuse;
++        this._send(reuse, { type: "system-message", name: "activity", message });
++      } else {
++        this._pending.push({
++          app: picked.app.manifestURL,
++          type: "activity",
++          message,
++          path,
++        });
++        this._publish();
++      }
++      this._openApp(picked.app, url, { ...open, onlyShowApp: !!reuse });
++      if (!declared.returnValue) {
++        activity.resolve(undefined);
++      }
++    },
++
++    "activity.result"(actor, app, { id, success, value }) {
++      if (this._activities.get(id)?.handler === actor) {
++        this._finishActivity(id, success, value);
++      }
++    },
++
++    // Inter-app connections: a pair of ports per accepted subscriber.
++    connect(actor, app, { keyword, to }) {
++      const ports = [];
++      for (const target of this._apps.values()) {
++        const connection = target.manifest.connections?.[keyword];
++        if (!connection || (to && target.manifestURL !== to)) {
++          continue;
++        }
++        const near = `port-${this._nextId++}`;
++        const far = `port-${this._nextId++}`;
++        this._ports.set(near, { actor, other: far, queue: [] });
++        this._ports.set(far, { actor: null, other: near, queue: [] });
++        const url = new URL(
++          connection.handler_path || target.manifest.launch_path || "/index.html",
++          target.origin
++        ).href;
++        const receiver = this.sendSystemMessage(
++          target,
++          "connection",
++          { keyword, port: far, from: app.manifestURL },
++          { url }
++        );
++        if (receiver) {
++          this._ports.get(far).actor = receiver;
++          this._flushPort(far);
++        }
++        ports.push(near);
++      }
++      if (!ports.length) {
++        throw new Error("NO_SUBSCRIBERS");
++      }
++      return ports;
++    },
++
++    "port.post"(actor, app, { port, data }) {
++      const mine = this._ports.get(port);
++      if (mine?.actor !== actor) {
++        return;
++      }
++      this._ports.get(mine.other)?.queue.push({ data });
++      this._flushPort(mine.other);
++    },
++
++    "port.close"(actor, app, { port }) {
++      const mine = this._ports.get(port);
++      if (mine?.actor === actor) {
++        this._ports.get(mine.other)?.queue.push({ close: true });
++        this._flushPort(mine.other);
++        this._ports.delete(port);
++      }
++    },
++
++    async "alarm.add"(actor, app, { date, respectTimezone, data }) {
++      this._requirePermission(actor, app, "alarms");
++      const store = await this._store("alarms");
++      // Ids are not reused within a session, even after an alarm has fired.
++      store.lastId = Math.max(
++        store.lastId || 0,
++        ...Object.keys(store.items).map(Number)
++      );
++      const id = ++store.lastId;
++      store.items[id] = {
++        manifestURL: app.manifestURL,
++        date: new Date(date).getTime(),
++        respectTimezone,
++        data,
++      };
++      store.file.touch();
++      this._armAlarm(store, String(id));
++      return id;
++    },
++
++    async "alarm.remove"(actor, app, { id }) {
++      const store = await this._store("alarms");
++      if (store.items[id]?.manifestURL === app.manifestURL) {
++        delete store.items[id];
++        store.file.touch();
++        this._armAlarm(store, String(id));
++      }
++    },
++
++    async "alarm.list"(actor, app) {
++      const store = await this._store("alarms");
++      return Object.entries(store.items)
++        .filter(([, a]) => a.manifestURL === app.manifestURL)
++        .map(([id, { date, respectTimezone, data }]) => ({
++          id: Number(id),
++          date: new Date(date),
++          respectTimezone,
++          data,
++        }));
++    },
++
++    async "contacts.list"(actor, app) {
++      this._requirePermission(actor, app, "contacts");
++      return Object.values((await this._store("contacts")).items);
++    },
++
++    async "contacts.save"(actor, app, { contact }) {
++      this._requirePermission(actor, app, "contacts", true);
++      const store = await this._store("contacts");
++      const id = contact.id || Services.uuid.generateUUID().toString().slice(1, -1);
++      const reason = store.items[id] ? "update" : "create";
++      const now = new Date().toISOString();
++      const saved = {
++        ...contact,
++        id,
++        published: store.items[id]?.published || now,
++        updated: now,
++      };
++      store.items[id] = saved;
++      store.file.touch();
++      this._broadcast(
++        { type: "contact-change", contactID: id, reason },
++        a => a.rheaIsSystem || a.rheaApp.manifest.permissions?.contacts
++      );
++      return saved;
++    },
++
++    async "contacts.remove"(actor, app, { id }) {
++      this._requirePermission(actor, app, "contacts", true);
++      const store = await this._store("contacts");
++      const ids = id ? [id] : Object.keys(store.items);
++      for (const each of ids) {
++        delete store.items[each];
++        this._broadcast(
++          { type: "contact-change", contactID: each, reason: "remove" },
++          a => a.rheaIsSystem || a.rheaApp.manifest.permissions?.contacts
++        );
++      }
++      store.file.touch();
++    },
++
++    async "storage.list"(actor, app, { kind, prefix }) {
++      this._storageAllowed(actor, app, kind, false);
++      const found = await this._storageList(kind, prefix);
++      return Promise.all(found.map(f => this._storageFile(f.name, f.path)));
++    },
++
++    async "storage.get"(actor, app, { kind, name }) {
++      this._storageAllowed(actor, app, kind, false);
++      const path = this._storagePath(name);
++      if (!(await IOUtils.exists(path))) {
++        throw new Error("NotFoundError");
++      }
++      const relative = String(name).replace(/^\/?sdcard\//, "");
++      return this._storageFile(relative, path);
++    },
++
++    async "storage.add"(actor, app, { kind, name, blob, append }) {
++      this._storageAllowed(actor, app, kind, true);
++      const path = this._storagePath(name);
++      const exists = await IOUtils.exists(path);
++      if (exists && !append) {
++        throw new Error("NoModificationAllowedError");
++      }
++      await IOUtils.makeDirectory(PathUtils.parent(path), {
++        createAncestors: true,
++        ignoreExisting: true,
++      });
++      const bytes = new Uint8Array(await blob.arrayBuffer());
++      await IOUtils.write(path, bytes, {
++        mode: append ? "appendOrCreate" : "create",
++      });
++      const full = `/sdcard/${String(name).replace(/^\/?sdcard\//, "")}`;
++      this._broadcast({
++        type: "storage-change",
++        kind,
++        path: full,
++        reason: exists ? "modified" : "created",
++      });
++      return full;
++    },
++
++    async "storage.delete"(actor, app, { kind, name }) {
++      this._storageAllowed(actor, app, kind, true);
++      await IOUtils.remove(this._storagePath(name), { ignoreAbsent: true });
++      this._broadcast({
++        type: "storage-change",
++        kind,
++        path: `/sdcard/${String(name).replace(/^\/?sdcard\//, "")}`,
++        reason: "deleted",
++      });
++    },
++
++    async "storage.space"(actor, app, { kind }) {
++      const root = this._storageRoot();
++      await IOUtils.makeDirectory(root, { ignoreExisting: true });
++      let used = 0;
++      for (const { info } of await this._storageList(kind)) {
++        used += info.size;
++      }
++      const dir = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
++      dir.initWithPath(root);
++      return { used, free: dir.diskSpaceAvailable };
++    },
++
++    quit(actor, app, { restart }) {
++      if (!this._isSystem(actor)) {
++        throw new Error("PERMISSION_DENIED");
++      }
++      const { eForceQuit, eRestart } = Ci.nsIAppStartup;
++      Services.startup.quit(eForceQuit | (restart ? eRestart : 0));
++    },
++  },
++
++  _flushPort(id) {
++    const port = this._ports.get(id);
++    if (!port?.actor) {
++      return;
++    }
++    for (const { data, close } of port.queue.splice(0)) {
++      this._send(port.actor, { type: "port", port: id, data, close });
++      if (close) {
++        this._ports.delete(id);
++      }
++    }
++  },
++};
+diff --git a/b2g/components/actors/RheaBusChild.sys.mjs b/b2g/components/actors/RheaBusChild.sys.mjs
+new file mode 100644
+index 0000000000..fb4649939e
+--- /dev/null
++++ b/b2g/components/actors/RheaBusChild.sys.mjs
+@@ -0,0 +1,52 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * Gives Rhea's pages `window.__rheaBus`, which rhea/compat uses and removes
++ * before any app script runs:
++ *   call(op, args) -> Promise   one operation in RheaBus.sys.mjs
++ *   listen(callback)            messages pushed from the parent
++ *   apps(), pending()           registry and queued messages, synchronously
++ */
++export class RheaBusChild extends JSWindowActorChild {
++  handleEvent(event) {
++    if (event.type === "DOMWindowCreated") {
++      this.expose();
++    }
++  }
++
++  get shared() {
++    return Services.cpmm.sharedData.get("rhea") || { apps: [], pending: {} };
++  }
++
++  expose() {
++    const win = this.contentWindow;
++    if (!win) {
++      return;
++    }
++    const bus = Cu.createObjectIn(win, { defineAs: "__rheaBus" });
++    const define = (name, fn) => Cu.exportFunction(fn, bus, { defineAs: name });
++
++    define("call", (op, args) => {
++      const plain = Cu.cloneInto(args, {});
++      return new win.Promise((resolve, reject) => {
++        this.sendQuery("rhea", { op: String(op), args: plain }).then(
++          value => resolve(Cu.cloneInto(value, win)),
++          error => reject(new win.Error(error.message || String(error)))
++        );
++      });
++    });
++    define("listen", callback => {
++      this.listener = callback;
++    });
++    define("apps", () => Cu.cloneInto(this.shared.apps, win));
++    define("pending", () => Cu.cloneInto(this.shared.pending, win));
++  }
++
++  receiveMessage({ name, data }) {
++    if (name === "rhea" && this.listener && this.contentWindow) {
++      this.listener(Cu.cloneInto(data, this.contentWindow));
++    }
++  }
++}
+diff --git a/b2g/components/actors/RheaBusParent.sys.mjs b/b2g/components/actors/RheaBusParent.sys.mjs
+new file mode 100644
+index 0000000000..0e541386cd
+--- /dev/null
++++ b/b2g/components/actors/RheaBusParent.sys.mjs
+@@ -0,0 +1,15 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++import { RheaBus } from "resource://gre/modules/RheaBus.sys.mjs";
++
++export class RheaBusParent extends JSWindowActorParent {
++  receiveMessage({ name, data }) {
++    return name === "rhea" ? RheaBus.handle(this, data) : undefined;
++  }
++
++  didDestroy() {
++    RheaBus.forget(this);
++  }
++}
+diff --git a/b2g/components/actors/moz.build b/b2g/components/actors/moz.build
+index d998386bdb..ef834d9a29 100644
+--- a/b2g/components/actors/moz.build
++++ b/b2g/components/actors/moz.build
+@@ -14,6 +14,8 @@ FINAL_TARGET_FILES.actors += [
+     "EncryptedMediaChild.sys.mjs",
+     "EncryptedMediaParent.sys.mjs",
+     "PromptParent.sys.mjs",
++    "RheaBusChild.sys.mjs",
++    "RheaBusParent.sys.mjs",
+     "SelectionActionChild.sys.mjs",
+     "SelectionActionParent.sys.mjs",
+     "VoiceInputStyleChild.sys.mjs",
+diff --git a/b2g/components/moz.build b/b2g/components/moz.build
+index c39205ffed..72a7e92989 100644
+--- a/b2g/components/moz.build
++++ b/b2g/components/moz.build
+@@ -49,6 +49,7 @@ EXTRA_JS_MODULES += [
+     "PersistentDataBlock.sys.mjs",
+     "ProcessGlobal.sys.mjs",
+     "RecoveryService.sys.mjs",
++    "RheaBus.sys.mjs",
+     "Screenshot.sys.mjs",
+     "ServiceWorkerAssistant.sys.mjs",
+     "SettingsPrefsSync.sys.mjs",
+diff --git a/dom/canvas/moz.build b/dom/canvas/moz.build
+index 414f925112..e281ac0f57 100644
+--- a/dom/canvas/moz.build
++++ b/dom/canvas/moz.build
+@@ -212,7 +212,7 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
+ LOCAL_INCLUDES += CONFIG["SKIA_INCLUDES"]
+ 
+ if CONFIG["CC_TYPE"] in ("clang", "clang-cl"):
+-    CXXFLAGS += ["-Werror=implicit-int-conversion"]
++    CXXFLAGS += ["-Werror=implicit-int-conversion", "-Wno-shorten-64-to-32"]
+     CXXFLAGS += ["-Werror=switch"]
+ 
+ if CONFIG["CC_TYPE"] == "gcc":
+diff --git a/dom/webgpu/moz.build b/dom/webgpu/moz.build
+index 60cce71cf3..9d7b81ba3f 100644
+--- a/dom/webgpu/moz.build
++++ b/dom/webgpu/moz.build
+@@ -80,7 +80,7 @@ if CONFIG["MOZ_ENABLE_D3D10_LAYER"]:
+     ]
+ 
+ if CONFIG["CC_TYPE"] in ("clang", "clang-cl"):
+-    CXXFLAGS += ["-Werror=implicit-int-conversion"]
++    CXXFLAGS += ["-Werror=implicit-int-conversion", "-Wno-shorten-64-to-32"]
+     CXXFLAGS += ["-Werror=switch"]
+ 
+ include("/ipc/chromium/chromium-config.mozbuild")
+diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
+index 461ecc5cb9..00c97deeaa 100644
+--- a/widget/gtk/nsWindow.cpp
++++ b/widget/gtk/nsWindow.cpp
+@@ -4448,6 +4448,36 @@ void nsWindow::EmulateResizeDrag(GdkEventMotion* aEvent) {
+   gtk_window_resize(GTK_WINDOW(mShell), newSize.width, newSize.height);
+ }
+ 
++// Anser: when b2g.mouse-as-touch.enabled is set, the primary mouse button acts
++// as a finger. Events go through the normal touch path, so APZ scrolling,
++// long-press and tap synthesis behave as they do on a phone.
++static bool MouseActsAsTouch() {
++  static const bool sEnabled =
++      Preferences::GetBool("b2g.mouse-as-touch.enabled", false);
++  return sEnabled;
++}
++
++static bool sMouseTouchDown = false;
++static int32_t sMouseTouchId = 0;
++
++static void DispatchMouseAsTouch(nsWindow* aWindow, EventMessage aMessage,
++                                 const LayoutDeviceIntPoint& aPoint,
++                                 guint aState, const WidgetEventTime& aTime) {
++  if (aMessage == eTouchStart) {
++    // Keep clear of the ids OnTouchEvent hands out to real touches.
++    sMouseTouchId = (sMouseTouchId + 1) | 0x40000000;
++    sMouseTouchDown = true;
++  } else if (aMessage != eTouchMove) {
++    sMouseTouchDown = false;
++  }
++  WidgetTouchEvent event(true, aMessage, aWindow);
++  KeymapWrapper::InitInputEvent(event, aState);
++  event.AssignEventTime(aTime);
++  event.mTouches.AppendElement(new dom::Touch(
++      sMouseTouchId, aPoint, LayoutDeviceIntPoint(1, 1), 0.0f, 1.0f));
++  aWindow->DispatchInputEvent(&event);
++}
++
+ void nsWindow::OnMotionNotifyEvent(GdkEventMotion* aEvent) {
+   if (!mGdkWindow) {
+     return;
+@@ -4519,6 +4549,14 @@ void nsWindow::OnMotionNotifyEvent(GdkEventMotion* aEvent) {
+     return;
+   }
+ 
++  if (MouseActsAsTouch()) {
++    if (sMouseTouchDown) {
++      DispatchMouseAsTouch(this, eTouchMove, refPoint, aEvent->state,
++                           GetWidgetEventTime(aEvent->time));
++    }
++    return;
++  }
++
+   WidgetMouseEvent event(true, eMouseMove, this, WidgetMouseEvent::eReal);
+ 
+   gdouble pressure = 0;
+@@ -4720,6 +4758,12 @@ void nsWindow::OnButtonPressEvent(GdkEventButton* aEvent) {
+     return;
+   }
+ 
++  if (aEvent->button == 1 && MouseActsAsTouch()) {
++    DispatchMouseAsTouch(this, eTouchStart, refPoint, aEvent->state,
++                         GetWidgetEventTime(aEvent->time));
++    return;
++  }
++
+   gdouble pressure = 0;
+   gdk_event_get_axis((GdkEvent*)aEvent, GDK_AXIS_PRESSURE, &pressure);
+   mLastMotionPressure = pressure;
+@@ -4798,6 +4842,14 @@ void nsWindow::OnButtonReleaseEvent(GdkEventButton* aEvent) {
+     mWindowShouldStartDragging = false;
+   }
+ 
++  if (aEvent->button == 1 && MouseActsAsTouch()) {
++    if (sMouseTouchDown) {
++      DispatchMouseAsTouch(this, eTouchEnd, GetRefPoint(this, aEvent),
++                           aEvent->state, GetWidgetEventTime(aEvent->time));
++    }
++    return;
++  }
++
+   uint16_t domButton;
+   switch (aEvent->button) {
+     case 1:
+-- 
+2.53.0
+

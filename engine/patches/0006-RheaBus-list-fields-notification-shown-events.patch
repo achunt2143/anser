@@ -1,0 +1,119 @@
+From b4c1ff2373dfb56701319c5389aae15c7be39a9b Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Thu, 24 Dec 2026 16:50:39 -0500
+Subject: [PATCH 6/6] RheaBus: list fields, notification shown events
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../content/embedding/web-embedder.sys.mjs    |  3 ++
+ b2g/components/AlertsHelper.sys.mjs           |  6 +++
+ b2g/components/RheaBus.sys.mjs                | 48 ++++++++++++++++++-
+ 3 files changed, 55 insertions(+), 2 deletions(-)
+
+diff --git a/b2g/chrome/content/embedding/web-embedder.sys.mjs b/b2g/chrome/content/embedding/web-embedder.sys.mjs
+index 7b47be1e71..8c20897c34 100644
+--- a/b2g/chrome/content/embedding/web-embedder.sys.mjs
++++ b/b2g/chrome/content/embedding/web-embedder.sys.mjs
+@@ -37,6 +37,9 @@ XPCOMUtils.defineLazyServiceGetter(
+     resendAll: resendCallback => {
+       lazy.ChromeNotifications.resendAllNotifications(resendCallback);
+     },
++    show: data => {
++      AlertsEventHandler.show(data);
++    },
+     click: data => {
+       AlertsEventHandler.click(data);
+     },
+diff --git a/b2g/components/AlertsHelper.sys.mjs b/b2g/components/AlertsHelper.sys.mjs
+index 6442533651..7438acf23f 100644
+--- a/b2g/components/AlertsHelper.sys.mjs
++++ b/b2g/components/AlertsHelper.sys.mjs
+@@ -390,6 +390,12 @@ var AlertsHelper = {
+ AlertsHelper.init();
+ 
+ export var AlertsEventHandler = {
++  show: data => {
++    AlertsHelper.handleEvent({
++      detail: { type: "desktop-notification-show", id: data.id },
++    });
++  },
++
+   click: data => {
+     let event = {};
+     event.detail = {
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+index f26a1b58c0..1d14cd913f 100644
+--- a/b2g/components/RheaBus.sys.mjs
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -175,6 +175,12 @@ export const RheaBus = {
+       this._byOrigin.set(app.origin, app);
+     }
+     this._grantPermissions();
++    // Lists open in the system app, not in the desktop's drop-down menu.
++    try {
++      ChromeUtils.unregisterWindowActor("Select");
++    } catch (e) {
++      log(`no Select actor to remove: ${e.message}`);
++    }
+     this._defaults = await readJSON("settings-default.json", {});
+     this._settings = await readJSON("settings.json", {});
+     this._settingsFile = new SavedFile("settings.json", () => this._settings);
+@@ -491,8 +497,22 @@ export const RheaBus = {
+       ]) {
+         context[key] = subject[key];
+       }
+-      const { choices } = subject;
+-      context.choices = choices ? JSON.parse(JSON.stringify(choices)) : null;
++      context.choices = this._choices(subject.choices);
++      // The engine passes the type attribute on. Gaia wants what the `type`
++      // property says, which is never empty.
++      switch (context.type.toLowerCase()) {
++        case "select":
++          context.inputType = context.choices?.multiple
++            ? "select-multiple"
++            : "select-one";
++          break;
++        case "textarea":
++          context.inputType = "textarea";
++          break;
++        case "input":
++          context.inputType = context.inputType.toLowerCase() || "text";
++          break;
++      }
+       this._input = subject.editableSupport;
+     }
+     this._inputContext = context;
+@@ -501,6 +521,30 @@ export const RheaBus = {
+     );
+   },
+ 
++  // The entries of a list are native objects, so each value is copied.
++  _choices(list) {
++    if (!list) {
++      return null;
++    }
++    const names = [
++      "group",
++      "inGroup",
++      "disabled",
++      "selected",
++      "defaultSelected",
++      "text",
++      "label",
++      "value",
++      "optionIndex",
++    ];
++    return {
++      multiple: list.multiple,
++      choices: list.choices.map(choice =>
++        Object.fromEntries(names.map(name => [name, choice[name]]))
++      ),
++    };
++  },
++
+   _handlesInput(actor) {
+     return actor.rheaIsSystem || actor.rheaApp.manifest.role === "input";
+   },
+-- 
+2.53.0
+

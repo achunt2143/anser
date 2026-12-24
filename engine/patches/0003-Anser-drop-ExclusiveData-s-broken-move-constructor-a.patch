@@ -1,0 +1,178 @@
+From f7cb32d10780a74b4a5721b815b55b738c1ea0a1 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Thu, 24 Dec 2026 15:47:02 -0500
+Subject: [PATCH 3/6] Anser: drop ExclusiveData's broken move constructor; add
+ data stores to RheaBus
+
+Clang 19 rejects the constructor, which named a member that does not exist.
+Later Firefox versions removed it too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/RheaBus.sys.mjs   | 119 ++++++++++++++++++++++++++++++-
+ js/src/threading/ExclusiveData.h |   5 --
+ 2 files changed, 118 insertions(+), 6 deletions(-)
+
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+index d83a9b7a4c..d6ce4279a5 100644
+--- a/b2g/components/RheaBus.sys.mjs
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -350,7 +350,7 @@ export const RheaBus = {
+   // ---- Alarms ----------------------------------------------------------
+ 
+   async _store(name) {
+-    if (!/^[a-z]+$/.test(name)) {
++    if (!/^[\w-]+$/.test(name)) {
+       throw new Error(`Bad store name ${name}`);
+     }
+     let store = this._stores.get(name);
+@@ -405,6 +405,35 @@ export const RheaBus = {
+     );
+   },
+ 
++  // ---- Data stores -----------------------------------------------------
++
++  // Checks access to a store that `owner` declares, then loads it.
++  async _dataStore(actor, app, { name, owner }, write = false) {
++    const ownerApp = this._apps.get(owner);
++    const declared = ownerApp?.manifest["datastores-owned"]?.[name];
++    if (!declared) {
++      throw new Error("NotFoundError");
++    }
++    if (!this._isSystem(actor) && ownerApp !== app) {
++      const access = app.manifest["datastores-access"]?.[name];
++      if (!access || (write && this._isReadOnly(access, declared))) {
++        throw new Error("SecurityError");
++      }
++    }
++    const store = await this._store(`data-${ownerApp.name}-${name}`);
++    store.items.records ||= {};
++    store.items.revision ||= Services.uuid.generateUUID().toString();
++    return store;
++  },
++
++  _isReadOnly(access, declared) {
++    return (
++      access.readonly === true ||
++      access.access === "readonly" ||
++      declared.access === "readonly"
++    );
++  },
++
+   // ---- Device storage --------------------------------------------------
+ 
+   _storageKind: {
+@@ -703,6 +732,94 @@ export const RheaBus = {
+       }
+     },
+ 
++    async "data.open"(actor, app, { name }) {
++      const found = [];
++      for (const owner of this._apps.values()) {
++        const declared = owner.manifest["datastores-owned"]?.[name];
++        const access = app.manifest["datastores-access"]?.[name];
++        if (!declared || !(access || owner === app || this._isSystem(actor))) {
++          continue;
++        }
++        const id = { name, owner: owner.manifestURL };
++        const store = await this._dataStore(actor, app, id);
++        const own = owner === app || !access;
++        found.push({
++          ...id,
++          readOnly: !own && this._isReadOnly(access, declared),
++          revisionId: store.items.revision,
++        });
++      }
++      return found;
++    },
++
++    // Everything in the store. Pages pick what they need from it.
++    async "data.read"(actor, app, id) {
++      const store = await this._dataStore(actor, app, id);
++      const { records, revision } = store.items;
++      return { revisionId: revision, records: Object.values(records) };
++    },
++
++    async "data.get"(actor, app, { name, owner, ids }) {
++      const store = await this._dataStore(actor, app, { name, owner });
++      return ids.map(id => store.items.records[id]?.value);
++    },
++
++    async "data.write"(actor, app, { name, owner, action, id, value, revision }) {
++      const store = await this._dataStore(actor, app, { name, owner }, true);
++      const { items } = store;
++      if (revision && revision !== items.revision) {
++        throw new Error("ConstraintError");
++      }
++      const exists = id !== undefined && Object.hasOwn(items.records, id);
++      let operation;
++      switch (action) {
++        case "add":
++          if (exists) {
++            throw new Error("ConstraintError");
++          }
++          if (id === undefined) {
++            id = items.lastId = (items.lastId || 0) + 1;
++          }
++          items.records[id] = { id, value };
++          operation = "added";
++          break;
++        case "put":
++          items.records[id] = { id, value };
++          operation = exists ? "updated" : "added";
++          break;
++        case "remove":
++          if (!exists) {
++            return { id, done: false, revisionId: items.revision };
++          }
++          delete items.records[id];
++          operation = "removed";
++          break;
++        case "clear":
++          items.records = {};
++          operation = "cleared";
++          break;
++        default:
++          throw new Error("NotSupportedError");
++      }
++      items.revision = Services.uuid.generateUUID().toString();
++      store.file.touch();
++      this._broadcast(
++        {
++          type: "data-change",
++          name,
++          owner,
++          id: id ?? null,
++          operation,
++          revisionId: items.revision,
++        },
++        a =>
++          a.rheaIsSystem ||
++          a.rheaApp.manifestURL === owner ||
++          a.rheaApp.manifest["datastores-access"]?.[name]
++      );
++      return { id, done: true, revisionId: items.revision };
++    },
++
+     async "alarm.add"(actor, app, { date, respectTimezone, data }) {
+       this._requirePermission(actor, app, "alarms");
+       const store = await this._store("alarms");
+diff --git a/js/src/threading/ExclusiveData.h b/js/src/threading/ExclusiveData.h
+index 38e89f10a1..2d8ca831bf 100644
+--- a/js/src/threading/ExclusiveData.h
++++ b/js/src/threading/ExclusiveData.h
+@@ -109,11 +109,6 @@ class ExclusiveData {
+   explicit ExclusiveData(const MutexId& id, Args&&... args)
+       : lock_(id), value_(std::forward<Args>(args)...) {}
+ 
+-  ExclusiveData(ExclusiveData&& rhs)
+-      : lock_(std::move(rhs.lock)), value_(std::move(rhs.value_)) {
+-    MOZ_ASSERT(&rhs != this, "self-move disallowed!");
+-  }
+-
+   ExclusiveData& operator=(ExclusiveData&& rhs) {
+     this->~ExclusiveData();
+     new (mozilla::KnownNotNull, this) ExclusiveData(std::move(rhs));
+-- 
+2.53.0
+

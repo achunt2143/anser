@@ -66,7 +66,7 @@ function L10nManager(gaiaDir,
         isOfficialBranding = self.official === '1';
 
         realURL = utils.joinPath(utils.dirname(resURL),
-          isOfficialBranding ? 'official' : 'unofficial',
+          isOfficialBranding ? 'official' : 'anser',
           utils.basename(resURL));
       } else {
         isOfficialBranding = false;

@@ -398,11 +398,12 @@ html.theme-media body #empty-overlay button {
 }
 
 /* ---- Fields that open a list, buttons in lists, sliders ------------------ */
+:is(html, #rh) body :is(.button, .bb-button, button).icon-dialog { position: relative; }
+
 :is(html, #rh) body select,
 :is(html, #rh) body li .button.icon-dialog,
 :is(html, #rh) body li button.icon-dialog,
 :is(html, #rh) body li .bb-button.icon-dialog {
-  position: relative;
   box-sizing: border-box;
   height: 4.8rem;
   min-height: 4.8rem;
@@ -460,7 +461,7 @@ html.theme-media body #empty-overlay button {
   opacity: 0;
 }
 
-:is(html, #rh) body #settings li button {
+:is(html, #rh) body li button[role="option"], :is(html, #rh) body .settings-list li button:not(.icon-dialog) {
   align-items: center;
   min-height: 5.2rem;
   border: 0;
@@ -471,7 +472,7 @@ html.theme-media body #empty-overlay button {
   font-weight: 500;
 }
 
-:is(html, #rh) body #settings li button[disabled] { opacity: 0.45; }
+:is(html, #rh) body li button:is([role="option"], .button-like)[disabled] { opacity: 0.45; }
 
 :is(html, #rh) body input[type="range"]::-moz-range-track {
   height: 0.6rem;
@@ -494,3 +495,19 @@ html.theme-media body #empty-overlay button {
   background: #fff;
   box-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.35);
 }
+
+:is(html, #rh) body :is(header, gaia-header) button, :is(html, #rh) body header menu button {
+  background-color: transparent;
+}
+
+/* A plain button in a list of settings. */
+:is(html, #rh) body li button.check-update-now, :is(html, #rh) body li > button:only-child:not([class*="icon"]) {
+  min-height: 4.8rem;
+  border: 0;
+  border-radius: var(--rh-radius-small);
+  background-color: var(--rh-fill);
+  color: var(--rh-text);
+  font-weight: 600;
+}
+
+:is(html, #rh) body input[type="range"] { height: 3.6rem; overflow: visible; }

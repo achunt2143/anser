@@ -69,3 +69,40 @@ html body #keypad-callbar > * > * { line-height: 5.2rem; }
 
 /* The selected tab's picture is Gaia's blue; draw it in Rhea's teal. */
 html body #views > li > .icon[aria-selected="true"] { filter: hue-rotate(-18deg) brightness(0.72); }
+
+/* ---- The contact form ---------------------------------------------------- */
+html body legend.action {
+  position: relative;
+  box-sizing: border-box;
+  height: 4rem;
+  border: 0 !important;
+  border-radius: var(--rh-radius-small);
+  background: var(--rh-fill) !important;
+  color: var(--rh-text);
+  font-style: normal;
+  font-weight: 500;
+}
+
+html body legend.action::after, html body legend.action::before {
+  content: "" !important;
+  position: absolute;
+  top: 1.3rem;
+  bottom: auto;
+  left: auto;
+  right: 1.6rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: 0;
+  border: solid #888a96 !important;
+  border-width: 0 0.2rem 0.2rem 0 !important;
+  background: none !important;
+  transform: rotate(45deg);
+}
+
+html body legend.action::before { display: none; }
+
+html body form :is(.phone-template, .email-template, .address-template, .date-template, .note-template),
+html body section[data-type="list"] .facebook {
+  border: 0;
+  border-radius: var(--rh-radius);
+}

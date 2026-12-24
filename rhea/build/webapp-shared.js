@@ -139,7 +139,7 @@ WebappShared.prototype.pushResource = function(path) {
     paths = utils.joinPath(paths, segment);
     if (utils.isSubjectToBranding(paths)) {
       paths = utils.joinPath(paths,
-        (this.config.OFFICIAL === '1' ? 'official' : 'unofficial'));
+        (this.config.OFFICIAL === '1' ? 'official' : 'anser'));
     }
     if (utils.isSubjectToDeviceType(paths)) {
       paths = utils.joinPath(paths, this.config.GAIA_DEVICE_TYPE);

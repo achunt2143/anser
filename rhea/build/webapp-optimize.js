@@ -498,7 +498,7 @@ HTMLOptimizer.prototype.getFileByRelativePath = function(relativePath) {
   var dirName = utils.getFile(file.path, '..').path;
   var fileName = file.leafName;
   if (utils.isSubjectToBranding(dirName)) {
-    var type = (this.config.OFFICIAL === '1') ? 'official' : 'unofficial';
+    var type = (this.config.OFFICIAL === '1') ? 'official' : 'anser';
     file = utils.getFile(file.path, '..', type, fileName);
   }
   if (utils.isSubjectToDeviceType(file.path)) {
