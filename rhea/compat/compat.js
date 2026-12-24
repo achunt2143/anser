@@ -31,7 +31,7 @@
   const ready = bus ?
     bus.call('hello', { path: win.location.pathname }) :
     Promise.reject(new Error('This page has no connection to the engine'));
-  ready.catch(e => console.error('Rhea: ' + e.message));
+  ready.catch(e => console.error(`Rhea: ${e.message}: ${win.location}`));
 
   const call = (op, args) => ready.then(() => bus.call(op, args || {}));
 
@@ -407,7 +407,9 @@
       const source = entryPoint ?
         (this.manifest.entry_points || {})[entryPoint] : this.manifest;
       const localized = ((source || {}).locales || {})[locale] || {};
-      return Promise.resolve(localized[property] || (source || {})[property]);
+      const value = localized[property] || (source || {})[property];
+      return value ? Promise.resolve(value) :
+        Promise.reject(new Error('Property not found'));
     }
 
     checkForUpdate() {
@@ -714,6 +716,13 @@
     define(nav, 'mozInputMethod', inputMethod);
     messageHooks.set('input-context', ({ context }) =>
       inputMethod._setContext(context));
+  }
+
+  // Pages in frames could tell their frame which size they need.
+  if (!isSystem && win.top === win) {
+    define(win, 'resizeTo', (width, height) => {
+      call('frame.resize', { width, height });
+    });
   }
 
   // ---- Messages pushed from the engine ---------------------------------
@@ -1221,7 +1230,9 @@
       charging: true, level: 1, chargingTime: 0, dischargingTime: Infinity
     });
     defineGetter(nav, 'battery', () => battery);
-    if (nav.getBattery) {
+    if (!nav.getBattery) {
+      define(nav, 'getBattery', () => Promise.resolve(battery));
+    } else {
       nav.getBattery().then(real => {
         const update = type => () => {
           battery.charging = real.charging;
@@ -1482,8 +1493,9 @@
     if (attributeChanged) {
       // Attributes present from the start were not reported in the old API.
       define(proto, 'attributeChangedCallback', function(attr, from, to) {
-        if (from === null && this.__rheaInitial &&
-            this.__rheaInitial.delete(attr)) {
+        // Nor was setting an attribute to the value it already has.
+        if (from === to || (from === null && this.__rheaInitial &&
+            this.__rheaInitial.delete(attr))) {
           return;
         }
         attributeChanged.call(this, attr, from, to);

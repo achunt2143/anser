@@ -179,6 +179,8 @@
   function createFrame(options) {
     const frame = document.createElement('web-view');
     frame.setAttribute('remote', 'true');
+    // Gaia paints what is behind its frames itself.
+    frame.setAttribute('transparent', 'true');
     if (options && options.isPrivate) {
       frame.setAttribute('privatebrowsing', 'true');
     }
@@ -264,9 +266,40 @@
 
   // ---- What the system app tells the engine --------------------------------
 
+  // Permission questions: the engine asks at the frame that needs the answer.
+  const questions = new Map(); // id -> the element that waits
+  win.addEventListener('promptpermission', e => {
+    const { requestAction, requestId, permissions, origin } = e.detail;
+    if (requestAction !== 'prompt') {
+      chromeEvent({ type: 'cancel-permission-prompt', id: requestId });
+      return;
+    }
+    questions.set(requestId, e.target);
+    const options = {};
+    for (const [name, { options: list }] of Object.entries(permissions)) {
+      options[name] = list || [];
+    }
+    chromeEvent({
+      type: 'permission-prompt', id: requestId, origin, permissions: options,
+      isApp: false
+    });
+  });
+
   win.addEventListener('mozContentEvent', e => {
     const detail = e.detail || {};
     switch (detail.type) {
+      case 'permission-allow':
+      case 'permission-deny': {
+        const waiting = questions.get(detail.id);
+        questions.delete(detail.id);
+        if (waiting) {
+          waiting.dispatchEvent(new CustomEvent(detail.id, { detail: {
+            granted: detail.type === 'permission-allow',
+            remember: !!detail.remember, choices: detail.choices || {}
+          } }));
+        }
+        break;
+      }
       case 'activity-choice':
         call('activity.chosen', { id: detail.id, value: detail.value });
         break;

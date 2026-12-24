@@ -58,17 +58,27 @@ function systemPaths(text, extension) {
 
 const COMPAT = ['compat.js'];
 const COMPAT_SYSTEM = ['compat.js', 'compat-system.js'];
+const COMPAT_CAMERA = ['compat-camera.js'];
 
-function inject(html, isSystem) {
+const usesCamera = new Map(); // app -> whether its manifest asks for it
+
+function inject(html, app) {
+  const isSystem = app === 'system';
   const base = isSystem ? `${CHROME}/rhea/` : '/rhea/';
-  let tags = (isSystem ? COMPAT_SYSTEM : COMPAT)
+  if (!usesCamera.has(app)) {
+    const file = path.join(stage, app, 'manifest.webapp');
+    usesCamera.set(app, fs.existsSync(file) && 'camera' in
+      (JSON.parse(fs.readFileSync(file, 'utf8')).permissions || {}));
+  }
+  let tags = [...(isSystem ? COMPAT_SYSTEM : COMPAT),
+    ...(usesCamera.get(app) && !isSystem ? COMPAT_CAMERA : [])]
     .map(name => `<script src="${base}${name}"></script>`).join('');
   if (isSystem) {
     tags += '<script type="module" ' +
       'src="chrome://b2g/content/embedding/web-embedder.sys.mjs"></script>';
   }
-  if (/<head[^>]*>/i.test(html)) {
-    return html.replace(/<head[^>]*>/i, head => head + tags);
+  if (/<head(?=[\s>])[^>]*>/i.test(html)) {
+    return html.replace(/<head(?=[\s>])[^>]*>/i, head => head + tags);
   }
   // Fragments that are loaded into another page already have a compat script.
   return html;
@@ -79,11 +89,12 @@ function transform(text, file, app) {
   const isSystem = app === 'system';
   text = addresses(text);
   // Gecko has its own meaning for this one in privileged pages.
-  text = text.replace(/(rel=\\?["'])localization(\\?["'])/g, '$1rhea-l10n$2');
+  text = text.replace(/(rel=\\?["'])localization(\\?["'])/g, '$1rhea-l10n$2')
+    .replace(/case 'localization':/g, "case 'rhea-l10n':");
   if (isSystem) {
     text = systemPaths(text, extension);
   }
-  return extension === '.html' ? inject(text, isSystem) : text;
+  return extension === '.html' ? inject(text, app) : text;
 }
 
 function pack(from, to, app) {

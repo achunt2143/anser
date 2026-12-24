@@ -17,6 +17,18 @@ if ! curl -s -o /dev/null -m 2 http://system.localhost:8081/manifest.webapp; the
   done
 fi
 
+# Without a camera, the engine's moving test picture stands in for one.
+USERJS="$A/run/profile/user.js"
+sed -i '/media.navigator.streams.fake/d' "$USERJS"
+ls /dev/video* > /dev/null 2>&1 || echo 'user_pref("media.navigator.streams.fake", true);' >> "$USERJS"
+
+# dev.sh sets this: act focused even while another window is in front.
+sed -i '/focusmanager.testmode\|remote.prefs.recommended/d' "$USERJS" "$A/run/profile/prefs.js" 2>/dev/null
+[ -n "$ANSER_DEV" ] && cat >> "$USERJS" <<'PREFS'
+user_pref("focusmanager.testmode", true);
+user_pref("remote.prefs.recommended", false);
+PREFS
+
 # Stale startup caches would hide changes to the system app.
 rm -rf "$A/run/profile/startupCache"
 cd "$BIN" || exit 1

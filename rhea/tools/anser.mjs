@@ -2,9 +2,10 @@
 /* Drives a running Anser through Marionette (start it with ANSER_ARGS=--marionette).
  *
  *   node tools/anser.mjs shot out.png        save what the screen shows
- *   node tools/anser.mjs tap x y             tap at a point of the screen
+ *   node tools/anser.mjs tap x y [ms]        tap, or press for longer
  *   node tools/anser.mjs swipe x1 y1 x2 y2 [ms]
  *   node tools/anser.mjs js 'return ...'     run code in the system app
+ *   node tools/anser.mjs chrome 'return ...' run code in the engine's shell window
  *   node tools/anser.mjs app settings 'return ...'   run code in an open app
  *   node tools/anser.mjs wait ms
  * Several commands can be chained with "--".
@@ -45,7 +46,7 @@ async function send(name, params = {}) {
   socket.write(`${Buffer.byteLength(text)}:${text}`);
   const [, , error, result] = await reply;
   if (error) {
-    throw new Error(`${error.error}: ${error.message}`);
+    throw new Error(`${error.error || ''} ${error.message || JSON.stringify(error)}`);
   }
   return result && 'value' in result ? result.value : result;
 }
@@ -64,11 +65,16 @@ const run = (code, args = []) => send('WebDriver:ExecuteAsyncScript', {
   return v;
 });
 
+// Native input, so that taps and scrolls are recognised as from a finger.
 const TOUCH = `
   const box = document.getElementById('systemapp').getBoundingClientRect();
   const utils = window.windowUtils;
-  const touch = (type, x, y) => utils.sendTouchEvent(type, [7],
-    [box.x + x], [box.y + y], [1], [1], [0], [1], [0], [0], [0], 0);`;
+  const ratio = window.devicePixelRatio;
+  const point = (state, x, y) => utils.sendNativeTouchPoint(7, state,
+    Math.round((window.mozInnerScreenX + box.x + x) * ratio),
+    Math.round((window.mozInnerScreenY + box.y + y) * ratio),
+    state === utils.TOUCH_REMOVE ? 0 : 1, 90, null);
+  const pause = ms => new Promise(r => setTimeout(r, ms));`;
 
 const commands = {
   async shot([file]) {
@@ -89,21 +95,25 @@ const commands = {
       return btoa(text);`, [Number(process.env.SCALE || 2)]);
     fs.writeFileSync(file, Buffer.from(data, 'base64'));
   },
-  tap: ([x, y]) => run(`${TOUCH}
-    touch('touchstart', args[0], args[1]);
-    await new Promise(r => setTimeout(r, 60));
-    touch('touchend', args[0], args[1]);`, [Number(x), Number(y)]),
+  tap: ([x, y, ms]) => run(`${TOUCH}
+    point(utils.TOUCH_CONTACT, args[0], args[1]);
+    await pause(args[2]);
+    point(utils.TOUCH_REMOVE, args[0], args[1]);`,
+    [x, y, ms || 60].map(Number)),
   swipe: ([x1, y1, x2, y2, ms]) => run(`${TOUCH}
     const [x1, y1, x2, y2, ms] = args;
-    touch('touchstart', x1, y1);
+    point(utils.TOUCH_CONTACT, x1, y1);
     const steps = Math.max(4, Math.round(ms / 16));
     for (let i = 1; i <= steps; i++) {
-      await new Promise(r => setTimeout(r, 16));
-      touch('touchmove', x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps);
+      await pause(16);
+      point(utils.TOUCH_CONTACT, x1 + (x2 - x1) * i / steps,
+        y1 + (y2 - y1) * i / steps);
     }
-    touch('touchend', x2, y2);`, [x1, y1, x2, y2, ms || 250].map(Number)),
+    point(utils.TOUCH_REMOVE, x2, y2);`,
+    [x1, y1, x2, y2, ms || 250].map(Number)),
   js: ([code]) => run(`return await sys.eval('(async () => {' + args[0] +
     '})()');`, [code]),
+  chrome: ([code]) => run(code),
   app: ([name, code]) => run(`
     const view = [...sys.document.querySelectorAll('web-view')].find(v =>
       (v.currentURI || '').includes('//' + args[0] + '.localhost'));

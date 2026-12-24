@@ -30,7 +30,12 @@
         ports.forEach(function(port) {
           self._port = port;
         });
-        self.init();
+        // The places provider's script comes after this one.
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => self.init());
+        } else {
+          self.init();
+        }
       }, function onConnectionRejected(reason) {
         console.log('Error connecting: ' + reason + '\n');
       });
