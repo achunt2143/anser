@@ -39,8 +39,9 @@ function addresses(text) {
 // The system app is not served over http, so /paths need its chrome address.
 const systemFolders = fs.readdirSync(path.join(stage, 'system'),
   { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+// (but not where the code adds them to another app's address).
 const absolute = new RegExp(
-  `(['"\`(])/((?:${systemFolders.join('|')})/|[\\w-]+\\.html\\b)`, 'g');
+  `(?<!\\+\\s*)(['"\`(])/((?:${systemFolders.join('|')})/|[\\w-]+\\.html\\b)`, 'g');
 
 function systemPaths(text, extension) {
   text = text

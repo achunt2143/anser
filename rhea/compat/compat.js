@@ -15,12 +15,17 @@
     return;
   }
 
-  const bus = win.__rheaBus;
-  delete win.__rheaBus;
-
   const doc = win.document;
   const nav = win.navigator;
   const isSystem = win.location.protocol === 'chrome:';
+
+  // Apps are given their connection. The system app, which is privileged,
+  // asks for it.
+  if (isSystem && !win.__rheaBus) {
+    win.windowGlobalChild.getActor('RheaBus').expose();
+  }
+  const bus = win.__rheaBus;
+  delete win.__rheaBus;
 
   // The first call also tells the parent which page this is.
   const ready = bus ?
@@ -577,6 +582,140 @@
     }
   };
 
+  // ---- The keyboard app's side of text input ----------------------------
+
+  const messageHooks = new Map(); // message type -> function
+
+  const KEY_NAMES = {
+    8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 37: 'ArrowLeft',
+    38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 46: 'Delete'
+  };
+
+  class InputContext extends EventTarget {
+    constructor(context) {
+      super();
+      Object.assign(this, context);
+      this.text = context.value || '';
+      this.selectionStart = context.selectionStart || 0;
+      this.selectionEnd = context.selectionEnd || 0;
+      this.lang = context.lang || '';
+    }
+
+    get textBeforeCursor() {
+      return this.text.slice(Math.max(0, this.selectionStart - 100),
+        this.selectionStart);
+    }
+
+    get textAfterCursor() {
+      return this.text.slice(this.selectionEnd, this.selectionEnd + 100);
+    }
+
+    _edit(method, ...args) {
+      return call('input.edit', { method, args }).then(async values => {
+        await this._refresh();
+        return values.length ? values[0] : true;
+      });
+    }
+
+    async _refresh() {
+      const [text] = await call('input.edit',
+        { method: 'getText', args: [0, 100000] });
+      const [start, end] = await call('input.edit',
+        { method: 'getSelectionRange', args: [] });
+      const moved = start !== this.selectionStart || end !== this.selectionEnd;
+      const changed = text !== this.text;
+      Object.assign(this, { text, selectionStart: start, selectionEnd: end });
+      const detail = {
+        ownAction: true, text, beforeString: this.textBeforeCursor,
+        afterString: this.textAfterCursor, selectionStart: start,
+        selectionEnd: end
+      };
+      if (changed) {
+        this.dispatchEvent(new CustomEvent('surroundingtextchange', { detail }));
+      }
+      if (moved) {
+        this.dispatchEvent(new CustomEvent('selectionchange', { detail }));
+      }
+    }
+
+    sendKey(keyCode, charCode) {
+      const key = typeof keyCode === 'object' ? keyCode.key :
+        charCode ? String.fromCharCode(charCode) : KEY_NAMES[keyCode];
+      return key ? this._edit('sendKey', key) :
+        Promise.reject(new Error('Unknown key'));
+    }
+
+    keydown(dict) {
+      return this._edit('keydown', dict.key);
+    }
+
+    keyup(dict) {
+      return this._edit('keyup', dict.key);
+    }
+
+    setComposition(text, cursor) {
+      return this._edit('setComposition', text, cursor || text.length, 0);
+    }
+
+    endComposition(text) {
+      return this._edit('endComposition', text || '');
+    }
+
+    replaceSurroundingText(text, offset, length) {
+      return this._edit('replaceSurroundingText', text, offset || 0,
+        length || 0);
+    }
+
+    deleteSurroundingText(offset, length) {
+      return this.replaceSurroundingText('', offset, length);
+    }
+
+    getText(offset, length) {
+      return Promise.resolve(this.text.substr(offset || 0, length));
+    }
+  }
+  handlers(InputContext.prototype, 'selectionchange', 'surroundingtextchange');
+
+  class InputMethod extends EventTarget {
+    constructor() {
+      super();
+      this.inputcontext = null;
+      const ask = name => () => { call('input.request', { name }); };
+      this.mgmt = Object.assign(new EventTarget(), {
+        next: ask('nextrequest'),
+        showAll: ask('showallrequest'),
+        hide: () => this.removeFocus(),
+        supportsSwitching: () => false,
+        setSupportsSwitchingTypes() {}
+      });
+    }
+
+    _setContext(context) {
+      this.inputcontext = context ? new InputContext(context) : null;
+      fire(this, 'inputcontextchange');
+    }
+
+    _send(method, ...args) {
+      call('input.edit', { method, args }).catch(() => {});
+    }
+
+    removeFocus() { this._send('removeFocus'); }
+    setValue(value) { this._send('setValue', String(value)); }
+    setSelectedOption(index) { this._send('setSelectedOption', index); }
+    setSelectedOptions(list) { this._send('setSelectedOptions', list); }
+    addInput() { return Promise.resolve(); }
+    removeInput() { return Promise.resolve(); }
+  }
+  handlers(InputMethod.prototype, 'inputcontextchange');
+
+  const self = allApps().find(isSelf);
+  if (isSystem || (self && self.manifest.role === 'input')) {
+    const inputMethod = new InputMethod();
+    define(nav, 'mozInputMethod', inputMethod);
+    messageHooks.set('input-context', ({ context }) =>
+      inputMethod._setContext(context));
+  }
+
   // ---- Messages pushed from the engine ---------------------------------
 
   if (bus) {
@@ -623,6 +762,9 @@
               });
             }
           }
+          break;
+        default:
+          (messageHooks.get(message.type) || (() => {}))(message);
           break;
         case 'window-event':
           win.dispatchEvent(new CustomEvent(message.name, {
@@ -1418,7 +1560,7 @@
 
   define(win, '__rheaCompat', {
     bus, call, ready, define, defineMissing, defineGetter, fire, request,
-    encode, decode, allApps, DOMRequest
+    encode, decode, allApps, DOMRequest, messageHooks
   });
   Object.defineProperty(win, '__rheaCompat', { enumerable: false });
 })(window);

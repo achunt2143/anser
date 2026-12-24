@@ -9,7 +9,8 @@
 (function(win) {
   'use strict';
 
-  const { call, ready, define, defineGetter, request } = win.__rheaCompat;
+  const { call, ready, define, defineGetter, request, messageHooks } =
+    win.__rheaCompat;
 
   const chromeEvent = detail => win.dispatchEvent(
     new CustomEvent('mozChromeEvent', { detail }));
@@ -93,6 +94,15 @@
     }
     // Names like "error" and "scroll" mean something else further up.
     e.stopPropagation();
+    // Every frame starts on about:blank. The old one did not mention it, and
+    // Gaia would take that for the app's own address.
+    if (!this._rheaLocated) {
+      if (e.type === 'locationchange' && e.detail.url !== 'about:blank') {
+        this._rheaLocated = true;
+      } else if (e.type === 'locationchange' || e.type === 'loadend') {
+        return;
+      }
+    }
     const convert = DETAILS[e.type];
     const old = sendFrameEvent(this, e.type,
       convert ? convert(e.detail) : e.detail);
@@ -179,6 +189,16 @@
     frame.openWindowInfo = (options && options.openWindowInfo) || null;
     return adoptFrame(frame);
   }
+
+  // ---- Text fields gaining and losing focus --------------------------------
+
+  const inputManagement = navigator.mozInputMethod.mgmt;
+  messageHooks.set('input-context', ({ context }) =>
+    inputManagement.dispatchEvent(new CustomEvent(
+      context ? 'inputcontextfocus' : 'inputcontextblur',
+      { detail: context || {}, cancelable: true })));
+  messageHooks.set('input-request', ({ name }) =>
+    inputManagement.dispatchEvent(new CustomEvent(name)));
 
   // ---- window.open() ----------------------------------------------------
 
