@@ -94,7 +94,7 @@ function inject(html, app) {
 // Each use becomes the accent of the app it is in, and upright.
 function recolour(css) {
   return css
-    .replace(/#(?:00aacc|00aac5|00aacb|00abcd|00caf2|01c5ed|008eab|0ac)\b/gi,
+    .replace(/#(?:00aacc|00a5c5|00abcc|00d3ff|00c3f3|00aac5|00aacb|00abcd|00caf2|01c5ed|008eab|0ac)\b/gi,
       'var(--rh-accent, #4357e8)')
     .replace(/#(?:b2f2ff|97cbd5)\b/gi, 'var(--rh-accent-soft, #dfe3fb)')
     .replace(/(font-style:\s*)italic\b/g, '$1normal');

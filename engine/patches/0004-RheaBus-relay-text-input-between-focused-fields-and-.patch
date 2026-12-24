@@ -1,7 +1,7 @@
 From 30d30f621d0f29e0cde16fa9504aba088a549abf Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Thu, 24 Dec 2026 15:59:20 -0500
-Subject: [PATCH 4/7] RheaBus: relay text input between focused fields and the
+Subject: [PATCH 4/8] RheaBus: relay text input between focused fields and the
  keyboard app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

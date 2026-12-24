@@ -73,8 +73,46 @@
   // Event details changed shape. Events not listed here kept theirs.
   const DETAILS = {
     locationchange: detail => detail.url,
-    titlechange: detail => detail.title
+    titlechange: detail => detail.title,
+    showmodalprompt: promptDetail
   };
+
+  // What a page asks through alert(), confirm(), prompt() or when it is left.
+  // Gaia puts its answer in `returnValue` and then calls unblock() without
+  // arguments; the engine wants the answer as an object, or the page hangs.
+  function promptDetail(asked) {
+    const TYPES = { alertCheck: 'alert', confirmCheck: 'confirm',
+      confirmEx: 'confirm', promptPassword: 'prompt' };
+    const kind = asked.promptType;
+    return {
+      promptType: TYPES[kind] || kind,
+      title: asked.title,
+      message: asked.text || '',
+      initialValue: asked.value || '',
+      returnValue: undefined,
+      unblock() {
+        const answer = this.returnValue;
+        const agreed = answer !== undefined && answer !== null &&
+          answer !== false;
+        asked.unblock(kind === 'confirmEx' ?
+          { buttonNumClicked: agreed ? 0 : 1, checked: false } :
+          kind === 'alert' || kind === 'alertCheck' ? { ok: true } :
+          { ok: agreed, value: agreed ? String(answer) : null,
+            pass: agreed ? String(answer) : null });
+      }
+    };
+  }
+
+  // A website that wants a name and password (HTTP sign-in).
+  function signInDetail(asked) {
+    return {
+      host: asked.authOrigin || '',
+      realm: asked.text || '',
+      isProxy: false,
+      authenticate: (user, pass) => asked.unblock({ ok: true, user, pass }),
+      cancel: () => asked.unblock({ ok: false })
+    };
+  }
   const FRAME_EVENTS = ['close', 'contextmenu', 'documentfirstpaint', 'error',
     'iconchange', 'loadend', 'loadstart', 'locationchange', 'manifestchange',
     'metachange', 'opensearch', 'resize', 'scroll', 'scrollareachanged',
@@ -100,6 +138,18 @@
       if (e.type === 'locationchange' && e.detail.url !== 'about:blank') {
         this._rheaLocated = true;
       } else if (e.type === 'locationchange' || e.type === 'loadend') {
+        return;
+      }
+    }
+    if (e.type === 'showmodalprompt') {
+      const kind = e.detail.promptType;
+      if (kind === 'promptUserAndPass') {
+        sendFrameEvent(this, 'usernameandpasswordrequired',
+          signInDetail(e.detail));
+        return;
+      }
+      if (kind === 'select') {
+        e.detail.unblock({ ok: false });
         return;
       }
     }

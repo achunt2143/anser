@@ -46,11 +46,12 @@ gaia-radio.inline,
   margin-inline-start: -1.1rem;
   width: 2.2rem;
   height: 2.2rem;
-  background: url(images/default.png) no-repeat center top / 2.2rem auto;
+  background: none;
 }
 
 #radio.checked span:after {
-  background-position: center bottom;
+  background: var(--rh-accent, #4357e8);
+  mask: url(images/tick.svg) center / contain no-repeat;
 }
 
 /* 'Dangerous' radio */

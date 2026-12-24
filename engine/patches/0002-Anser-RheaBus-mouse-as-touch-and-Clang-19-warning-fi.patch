@@ -1,7 +1,7 @@
 From e09a9de97114d8a70241a60cf4f0d862fbab3704 Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Thu, 24 Dec 2026 15:30:10 -0500
-Subject: [PATCH 2/7] Anser: RheaBus, mouse as touch, and Clang 19 warning
+Subject: [PATCH 2/8] Anser: RheaBus, mouse as touch, and Clang 19 warning
  fixes
 
 RheaBus gives Gaia's apps the shared state and messaging that the removed

@@ -1,7 +1,7 @@
 From 047b8dcdcd826ca0b10786649662e4b1d248b832 Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Thu, 24 Dec 2026 16:13:05 -0500
-Subject: [PATCH 5/7] RheaBus: app permissions, frame sizes, first pages of
+Subject: [PATCH 5/8] RheaBus: app permissions, frame sizes, first pages of
  frames
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

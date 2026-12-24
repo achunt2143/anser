@@ -1,7 +1,7 @@
 From 65dbb2c97d42e67b1dad05fb797090818071bcb6 Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Thu, 24 Dec 2026 15:23:53 -0500
-Subject: [PATCH 1/7] bindgen: use clang_getFileLocation so macro-pasted names
+Subject: [PATCH 1/8] bindgen: use clang_getFileLocation so macro-pasted names
  survive Clang 19
 
 Backport of the one-line change in bindgen 0.69.4.

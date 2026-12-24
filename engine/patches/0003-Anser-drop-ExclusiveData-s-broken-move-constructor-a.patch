@@ -1,7 +1,7 @@
 From f7cb32d10780a74b4a5721b815b55b738c1ea0a1 Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Thu, 24 Dec 2026 15:47:02 -0500
-Subject: [PATCH 3/7] Anser: drop ExclusiveData's broken move constructor; add
+Subject: [PATCH 3/8] Anser: drop ExclusiveData's broken move constructor; add
  data stores to RheaBus
 
 Clang 19 rejects the constructor, which named a member that does not exist.

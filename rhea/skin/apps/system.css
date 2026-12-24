@@ -585,3 +585,106 @@ html body .value-selector .picker-unit {
 }
 
 html body .value-selector .picker-unit.selected { font-weight: 650; opacity: 1; }
+
+/* ---- Questions from apps and websites: a sheet, not a full dark page -------- */
+html body #permission-screen { background: none; z-index: 65536; }
+
+html body #permission-dialog,
+html body .generic-dialog.visible:not(.inline),
+html body #screen .modal-dialog.visible .generic-dialog.visible {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: 0 1.2rem 1.2rem;
+  background: rgba(15, 16, 20, 0.5);
+  color: var(--rh-text);
+  white-space: normal;
+}
+
+html body .generic-dialog::before { content: none !important; }
+
+html body .generic-dialog:not(.inline) .inner {
+  display: block;
+  width: 100%;
+  max-height: 70%;
+  margin: 0;
+  padding: 2.4rem 2rem 0.8rem;
+  box-sizing: border-box;
+  border-radius: 2.4rem 2.4rem 0 0;
+  background: var(--rh-card);
+}
+
+html body #permission-dialog .inner { padding-bottom: 2rem; border-radius: 2.4rem; }
+
+html body .generic-dialog:not(.inline) :is(h1, h3), html body #permission-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--rh-text-2);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+html body #permission-message, html body .modal-dialog-message-container p {
+  margin: 0;
+  padding: 0.8rem 0 1.6rem;
+  border: 0;
+  background: none;
+  color: var(--rh-text);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+html body #permission-screen[data-type] #permission-message { padding-inline-start: 0; }
+
+html body .generic-dialog .inner a { display: inline; padding: 0; background: none; color: var(--rh-accent); font-size: 1.5rem; font-weight: 500; text-align: start; }
+html body .generic-dialog .inner a.hidden { display: none; }
+html body #permission-more-info { margin: 0; padding: 0 0 1.6rem; }
+html body #permission-more-info-box { margin: 0.8rem 0 0; color: var(--rh-text-2); font-size: 1.4rem; line-height: 1.5; }
+html body #permission-remember-section { padding: 0 0 1.2rem; border: 0; color: var(--rh-text); font-size: 1.5rem; font-weight: 500; }
+
+html body .modal-dialog-message-container input {
+  width: 100%;
+  margin: 0 0 1.2rem;
+  box-sizing: border-box;
+}
+
+html body .generic-dialog:not(.inline) menu:not([type="toolbar"]) {
+  position: static;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.8rem 2rem 2rem;
+  border-radius: 0 0 2.4rem 2.4rem;
+  background: var(--rh-card);
+}
+
+html body #permission-dialog menu:not([type="toolbar"]) { padding: 0; }
+html body .generic-dialog:not(.inline) menu:not([type="toolbar"]) button { flex: 1; width: auto; margin: 0; }
+html body #permission-screen[data-type] #permission-message { background-image: none; }
+html body .chrome .site-icon { background-image: url("../images/system/globe.svg"); border-radius: 1rem; }
+
+html body .appWindow > .modal-dialog input, html body .authentication-dialog input {
+  width: 100%;
+  height: 4.8rem;
+  margin: 0 0 1.2rem;
+  padding: 0 1.4rem;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--rh-fill);
+  color: var(--rh-text);
+  font-size: 1.7rem;
+}
+
+html body .appWindow > .modal-dialog input:focus, html body .authentication-dialog input:focus { box-shadow: inset 0 0 0 0.2rem var(--rh-accent); }
+html body .modal-dialog-message-container p > span { display: block; margin-bottom: 1.2rem; }
+html body .modal-dialog-message-container p { padding-bottom: 0.4rem; }
+
+/* Signing in to a website */
+html body .authentication-dialog { background: var(--rh-bg); }
+html body .authentication-dialog-http-authentication-message { margin: 1.2rem 2rem 2rem; color: var(--rh-text-2); line-height: 1.5; }
+html body .authentication-dialog label { margin: 0 2rem 0.4rem; color: var(--rh-text-2); font-size: 1.3rem; font-weight: 600; text-transform: none; }
