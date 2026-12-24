@@ -338,9 +338,12 @@
             return;
           }
 
-          // If the app is not a browser, retain the search value and activate.
+          // If the app is not a browser, keep the search value, selected.
           if (app && !app.isBrowser()) {
-            afterActivate = this.focus.bind(this);
+            afterActivate = () => {
+              this.focus();
+              this.selectAll();
+            };
           } else {
             this.setInput(app.config.url);
 

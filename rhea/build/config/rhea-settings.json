@@ -12,5 +12,6 @@
   "ftu.pingURL": "",
   "devtools.pseudolocalization.enabled": false,
   "latecustomization.url": "",
-  "tethering.wifi.ssid": "Anser"
+  "tethering.wifi.ssid": "Anser",
+  "search.marketplace.url": ""
 }

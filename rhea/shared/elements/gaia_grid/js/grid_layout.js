@@ -180,7 +180,9 @@
     },
 
     calculateSize: function() {
-      constraintSize = Math.min(window.screen.width, window.screen.height);
+      // On a computer the screen is the monitor; the window is what counts.
+      constraintSize = Math.min(window.screen.width, window.screen.height,
+        window.innerWidth || Infinity);
     },
 
     onReady: function() {

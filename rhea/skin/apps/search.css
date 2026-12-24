@@ -44,3 +44,79 @@ html body #history .result {
 
 html body #history .icon.empty { border: 0; border-radius: 50%; background: var(--rh-accent-soft); }
 html body #history .meta { margin-top: 0.2rem; color: var(--rh-text-2); }
+
+/* ---- Results while typing in the address bar -------------------------------- */
+html body:has(> #search-results) { color: var(--rh-text); background: var(--rh-bg); }
+html body #search-results { padding-top: 0.4rem; }
+html body #search-results a { color: var(--rh-accent); }
+html body #search-results #icons-wrapper { margin: 0 -1.2rem; }
+html body #search-results gaia-grid .icon .title, html body #search-results .icon .title { color: var(--rh-text); text-shadow: none; }
+
+html body #search-results h2:not(.hidden) { display: flex; align-items: center; margin: 1.2rem 0.8rem 0.6rem; }
+html body #search-results h2 label#suggestions-provider {
+  position: static;
+  padding: 0;
+  background: none;
+  color: var(--rh-text-2);
+  font-weight: 600;
+}
+html body #search-results #suggestions-provider-dropdown {
+  position: static;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.4rem 0 0 0.7rem;
+  border: solid var(--rh-text-2);
+  border-width: 0 0.18rem 0.18rem 0;
+  transform: rotate(45deg);
+}
+
+html body #search-results #suggestions { margin: 0; }
+html body #search-results #suggestions ul:not(:empty),
+html body #search-results .local:not(:empty) {
+  overflow: hidden;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+html body #search-results #suggestions li {
+  box-sizing: border-box;
+  height: 5.2rem;
+  padding-inline: 5rem 1.4rem;
+  overflow: hidden;
+  border-bottom: 0.1rem solid var(--rh-line);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888a96' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='8.800' cy='8.800' r='5.300'/%3E%3Cpath d='M12.900 12.900L17 17'/%3E%3C/svg%3E") left 1.5rem center / 2.2rem no-repeat;
+  color: var(--rh-text);
+  line-height: 5.2rem;
+  text-overflow: ellipsis;
+}
+html[dir="rtl"] body #search-results #suggestions li { background-position: right 1.5rem center; }
+html body #search-results #suggestions li:last-child { border-bottom: 0; }
+html body #search-results :is(#suggestions li, .local .result):active { background-color: var(--rh-fill); }
+
+html body #search-results .local .result { padding: 1.1rem 1.5rem; }
+html body #search-results .local .result::after { background: var(--rh-line); }
+html body #search-results .local .icon.empty { border: 0; border-radius: 50%; background: var(--rh-accent-soft); }
+html body #search-results .local .title { color: var(--rh-text); font-style: normal; }
+html body #search-results .local .meta { color: var(--rh-text-2); }
+
+html body #search-results #suggestions-notice-wrapper {
+  position: static;
+  margin: 0 0 0.8rem;
+  padding: 1.4rem;
+  border-radius: var(--rh-radius);
+  background: var(--rh-accent-soft);
+}
+html body #search-results #suggestions-notice-wrapper[hidden] { display: none; }
+html body #search-results #suggestions-notice-wrapper::before { display: none; }
+html body #search-results #suggestions-notice-wrapper p { padding: 0; font-size: 1.4rem; font-style: normal; line-height: 1.45; }
+html body #search-results #settings-link { color: var(--rh-accent); font-weight: 600; }
+html body #search-results #suggestions-notice-confirm {
+  width: auto;
+  height: 3.6rem;
+  margin: 1.2rem 0 0;
+  padding: 0 1.8rem;
+  border: 0;
+  border-radius: 1.8rem;
+  background: var(--rh-accent);
+  color: var(--rh-on-accent);
+  font: 600 1.4rem/3.6rem Inter, sans-serif;
+}
