@@ -22,7 +22,7 @@ body {
 a[data-number]:before {
   content: attr(data-number);
   position: absolute;
-  offset-inline-start: 9px;
+  inset-inline-start: 9px;
   top: 0;
   line-height: 60px; /* 1. */
 }

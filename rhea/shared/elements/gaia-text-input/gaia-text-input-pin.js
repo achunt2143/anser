@@ -106,7 +106,7 @@ module.exports = component.register('gaia-text-input-pin', {
 
   template: `
     <div class="inner">
-      <content select="label"></content>
+      <slot data-select="label"></slot>
       <div class="container">
         <input x-inputmode="digit"/>
         <div class="fields"></div>

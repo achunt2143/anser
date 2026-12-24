@@ -68,7 +68,7 @@ window.GaiaOverflowMenu = (function(win) {
 
   template.innerHTML =
     `<div>
-      <content select="button"></content>
+      <slot data-select="button"></slot>
     </div>`;
 
   // Register and return the constructor

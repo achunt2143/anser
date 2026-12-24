@@ -60,7 +60,7 @@ section[role="region"].new > gaia-header h1 {
 #messages-contact-pick-button .icon-user {
   position: absolute;
   top: 0.6rem;
-  offset-inline-end: 1rem;
+  inset-inline-end: 1rem;
 
   display: block;
   width: 2.8rem;

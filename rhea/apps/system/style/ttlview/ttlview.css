@@ -1,7 +1,7 @@
 #debug-ttl {
   position: absolute;
   top: 0;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   display: block;
   height: 2.2rem;
   width: 6rem;

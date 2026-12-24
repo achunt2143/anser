@@ -238,7 +238,7 @@ html[dir="rtl"] #messages-send-button {
 
 .sim-indication {
   position: absolute;
-  offset-inline-end: 1.8rem;
+  inset-inline-end: 1.8rem;
   bottom: 0.4rem;
 
   display: none;
@@ -252,7 +252,7 @@ html[dir="rtl"] #messages-send-button {
 .sim-indication:before {
   position: absolute;
   /* 2.6rem from the end; means .8rem from .sim-indication */
-  offset-inline-end: .8rem;
+  inset-inline-end: .8rem;
   bottom: -0.1rem;
 
   content: '...';

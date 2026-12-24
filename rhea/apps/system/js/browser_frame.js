@@ -32,7 +32,7 @@
   // within this function scope so we don't have to define them as a
   // property of Browser or prefix them with underscores.
   function createFrame(config, frame) {
-    var browser = frame || document.createElement('iframe');
+    var browser = frame || window.RheaFrames.create(config);
 
     // Most apps currently need to be hosted in a special 'mozbrowser' iframe.
     // They also need to be marked as 'mozapp' to be recognized as apps by the
@@ -75,7 +75,8 @@
 
     setMozAppType(browser, config);
 
-    if (config.url) {
+    // A window.open() frame already loads its page by itself.
+    if (config.url && !(frame && frame.openWindowInfo)) {
       browser.src = config.url;
       // XXX: This one is for some failing python tests using
       // iframe[data-url*=XXX] to locate. But we shall change it later.
@@ -94,13 +95,8 @@
 
   function setMozAppType(iframe, config) {
     // XXX: Those urls needs to be built dynamically.
-    if (config.url.startsWith(window.location.protocol +
-                              '//communications.gaiamobile.org' +
-                              (window.location.port ?
-                                (':' + window.location.port) : '') +
-                              '/dialer') ||
-        config.url.startsWith(window.location.protocol +
-                              '//clock.gaiamobile.org')) {
+    if (config.url.startsWith('app://communications.gaiamobile.org/dialer') ||
+        config.url.startsWith('app://clock.gaiamobile.org')) {
       iframe.setAttribute('mozapptype', 'critical');
     } else if (config.isHomescreen) {
       /* If this frame corresponds to the homescreen, set mozapptype=homescreen

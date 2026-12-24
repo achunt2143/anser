@@ -36,7 +36,7 @@ gaia-checkbox {
 #checkbox:not(.invisible) span:after {
   content: '';
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 50%;
   margin: -1.2rem 0 0;
   margin-inline-start: -1.2rem;
@@ -51,8 +51,8 @@ gaia-checkbox {
 }
 
 #checkbox.inline span:after {
-  offset-inline-start: 1.2rem;
-  offset-inline-end: unset;
+  inset-inline-start: 1.2rem;
+  inset-inline-end: unset;
   margin: -1.2rem 0 0;
   margin-inline-start: -1.2rem;
 }

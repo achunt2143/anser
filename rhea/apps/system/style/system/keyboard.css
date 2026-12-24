@@ -18,7 +18,7 @@
   width: 100%;
 }
 
-.inputWindow iframe {
+.inputWindow :is(iframe, web-view) {
   display: none;
   position: absolute;
   bottom: 0;
@@ -32,7 +32,7 @@
   transform: translateY(0);
 }
 
-.inputWindow.top-most iframe {
+.inputWindow.top-most :is(iframe, web-view) {
   display: block;
 }
 

@@ -529,7 +529,7 @@ var dirObserver;
 
 /**
  * Workaround for bug 1100912: applies a `dir` attribute to all shadowRoot
- * children so that :-moz-dir() selectors work on shadow DOM elements.
+ * children so that :dir() selectors work on shadow DOM elements.
  *
  * In order to keep decent performances, the `dir` is the component dir if
  * defined, or the document dir otherwise. This won't work if the component's
@@ -1309,9 +1309,9 @@ module.exports = component.register('gaia-header', {
 
   template: `<div class="inner">
     <button class="action-button">
-      <content select="[l10n-action]"></content>
+      <slot data-select="[l10n-action]"></slot>
     </button>
-    <content></content>
+    <slot></slot>
   </div>
 
   <style>
@@ -1418,8 +1418,8 @@ module.exports = component.register('gaia-header', {
   [action=close] .action-button:before { content: 'close' }
   [action=menu] .action-button:before { content: 'menu' }
 
-  [action=back]:-moz-dir(ltr) .action-button:before { content: 'left' }
-  [action=back]:-moz-dir(rtl) .action-button:before { content: 'right' }
+  [action=back]:dir(ltr) .action-button:before { content: 'left' }
+  [action=back]:dir(rtl) .action-button:before { content: 'right' }
 
   /** Action Button Icon
    ---------------------------------------------------------*/
@@ -1507,7 +1507,7 @@ module.exports = component.register('gaia-header', {
     direction: ltr;
   }
 
-  :host[ignore-dir]:-moz-dir(rtl) h1 {
+  :host[ignore-dir]:dir(rtl) h1 {
     direction: rtl;
   }
 

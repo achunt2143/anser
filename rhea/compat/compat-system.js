@@ -1,0 +1,342 @@
+/* Rhea compatibility layer, second part: only for the system app.
+ *
+ * The system app runs as chrome://system/content/ with full privileges. It
+ * used to draw apps in <iframe mozbrowser> and to talk to b2g's shell.js by
+ * mozChromeEvent and mozContentEvent. Current engines offer <web-view> and
+ * WebEmbedder instead. This file connects the two.
+ */
+/* global Services */
+(function(win) {
+  'use strict';
+
+  const { call, ready, define, defineGetter, request } = win.__rheaCompat;
+
+  const chromeEvent = detail => win.dispatchEvent(
+    new CustomEvent('mozChromeEvent', { detail }));
+
+  // Gaia compares window.location with other apps' addresses. The build
+  // points those places here, as this page's real address is chrome://.
+  define(win, 'systemLocation', new URL('http://system.localhost:' +
+    Services.prefs.getIntPref('rhea.port', 8081) + '/'));
+
+  // ---- Storage, which privileged pages do not have ------------------------
+
+  class MemoryStorage {
+    constructor(prefName) {
+      this._pref = prefName;
+      this._data = new Map(prefName ? Object.entries(JSON.parse(
+        Services.prefs.getStringPref(prefName, '{}'))) : []);
+    }
+
+    _save() {
+      if (this._pref) {
+        Services.prefs.setStringPref(this._pref,
+          JSON.stringify(Object.fromEntries(this._data)));
+      }
+    }
+
+    get length() {
+      return this._data.size;
+    }
+
+    key(index) {
+      return [...this._data.keys()][index] || null;
+    }
+
+    getItem(key) {
+      return this._data.has(String(key)) ? this._data.get(String(key)) : null;
+    }
+
+    setItem(key, value) {
+      this._data.set(String(key), String(value));
+      this._save();
+    }
+
+    removeItem(key) {
+      this._data.delete(String(key));
+      this._save();
+    }
+
+    clear() {
+      this._data.clear();
+      this._save();
+    }
+  }
+  define(win, 'sessionStorage', new MemoryStorage(null));
+  define(win, 'localStorage', new MemoryStorage('rhea.system.localStorage'));
+
+  ready.then(() => chromeEvent({ type: 'webapps-registry-ready' }));
+
+  // ---- <web-view> with the methods and events of <iframe mozbrowser> ------
+
+  // Event details changed shape. Events not listed here kept theirs.
+  const DETAILS = {
+    locationchange: detail => detail.url,
+    titlechange: detail => detail.title
+  };
+  const FRAME_EVENTS = ['close', 'contextmenu', 'documentfirstpaint', 'error',
+    'iconchange', 'loadend', 'loadstart', 'locationchange', 'manifestchange',
+    'metachange', 'opensearch', 'resize', 'scroll', 'scrollareachanged',
+    'securitychange', 'showmodalprompt', 'titlechange'];
+
+  function sendFrameEvent(frame, name, detail) {
+    const event = new CustomEvent('mozbrowser' + name, {
+      bubbles: true, cancelable: true, detail
+    });
+    frame.dispatchEvent(event);
+    return event;
+  }
+
+  function onFrameEvent(e) {
+    if (!(e instanceof CustomEvent) || e.target !== this) {
+      return;
+    }
+    // Names like "error" and "scroll" mean something else further up.
+    e.stopPropagation();
+    const convert = DETAILS[e.type];
+    const old = sendFrameEvent(this, e.type,
+      convert ? convert(e.detail) : e.detail);
+    if (old.defaultPrevented) {
+      e.preventDefault();
+    }
+  }
+
+  const FRAME_METHODS = {
+    setVisible(visible) {
+      if (this.active !== visible) {
+        this.active = visible;
+        this._rheaVisible = visible;
+        sendFrameEvent(this, 'visibilitychange', { visible });
+      }
+    },
+    getVisible() {
+      return request(Promise.resolve(this._rheaVisible !== false));
+    },
+    setActive(active) {
+      this.active = active;
+    },
+    getActive() {
+      return this.active;
+    },
+    // The page has painted by the second frame after a change.
+    addNextPaintListener(callback) {
+      const listeners = this._rheaPaint || (this._rheaPaint = new Map());
+      listeners.set(callback, win.requestAnimationFrame(() => {
+        listeners.set(callback, win.requestAnimationFrame(() => {
+          listeners.delete(callback);
+          callback();
+        }));
+      }));
+    },
+    removeNextPaintListener(callback) {
+      const listeners = this._rheaPaint;
+      if (listeners && listeners.has(callback)) {
+        win.cancelAnimationFrame(listeners.get(callback));
+        listeners.delete(callback);
+      }
+    },
+    getCanGoBack() {
+      return request(Promise.resolve(this.canGoBack));
+    },
+    getCanGoForward() {
+      return request(Promise.resolve(this.canGoForward));
+    },
+    purgeHistory() {
+      return request(Promise.resolve());
+    },
+    zoom(level) {
+      this.fullZoom = level;
+    },
+    setInputMethodActive() {
+      return request(Promise.resolve());
+    },
+    setNFCFocus() {},
+    sendMouseEvent() {},
+    sendTouchEvent() {}
+  };
+
+  function adoptFrame(frame) {
+    for (const name of Object.keys(FRAME_METHODS)) {
+      define(frame, name, FRAME_METHODS[name]);
+    }
+    for (const type of FRAME_EVENTS) {
+      frame.addEventListener(type, onFrameEvent);
+    }
+    return frame;
+  }
+
+  /** Makes a frame that is always in a process of its own. */
+  function createFrame(options) {
+    const frame = document.createElement('web-view');
+    frame.setAttribute('remote', 'true');
+    if (options && options.isPrivate) {
+      frame.setAttribute('privatebrowsing', 'true');
+    }
+    if (options && options.isInputMethod) {
+      frame.setAttribute('ignoreuserfocus', 'true');
+      frame.setAttribute('mozpasspointerevents', 'true');
+    }
+    frame.openWindowInfo = (options && options.openWindowInfo) || null;
+    return adoptFrame(frame);
+  }
+
+  // ---- window.open() ----------------------------------------------------
+
+  function openWindow(opener, url, name, features, openWindowInfo) {
+    const frame = createFrame({ openWindowInfo });
+    const event = sendFrameEvent(opener || document.body, 'openwindow', {
+      url: url || 'about:blank',
+      name: name || '_blank',
+      features: features || '',
+      frameElement: frame
+    });
+    // Whoever takes the window puts its frame in the page.
+    return event.defaultPrevented && frame.isConnected ? frame : null;
+  }
+
+  const viewOf = browser => browser ? browser.closest('web-view') : null;
+
+  const windowProvider = {
+    openURI(url, info) {
+      return this.createContentWindow(url, info);
+    },
+    createContentWindow(url, info) {
+      const parent = info && info.parent;
+      const opener = parent ? parent.top.embedderElement : null;
+      return openWindow(viewOf(opener), url, '', '', info);
+    },
+    openURIInFrame(url, params, where, flags, name) {
+      return this.createContentWindowInFrame(url, params, where, flags, name);
+    },
+    createContentWindowInFrame(url, params, where, flags, name) {
+      return openWindow(viewOf(params.openerBrowser), url, name,
+        params.features, params.openWindowInfo);
+    },
+    canClose: () => true
+  };
+
+  // ---- Notifications -----------------------------------------------------
+
+  const notifications = {
+    showNotification(note) {
+      chromeEvent(Object.assign({}, note, {
+        type: 'desktop-notification',
+        timestamp: note.timestamp || Date.now(),
+        mozbehavior: note.mozbehavior || {}
+      }));
+    },
+    closeNotification(id) {
+      chromeEvent({ type: 'desktop-notification-close', id });
+    }
+  };
+
+  let embedder = null;
+
+  define(navigator, 'mozChromeNotifications', {
+    mozResendAllNotifications(callback) {
+      if (embedder) {
+        embedder.systemAlerts.resendAll(callback);
+      } else {
+        callback(0);
+      }
+    }
+  });
+
+  // ---- What the system app tells the engine --------------------------------
+
+  win.addEventListener('mozContentEvent', e => {
+    const detail = e.detail || {};
+    switch (detail.type) {
+      case 'activity-choice':
+        call('activity.chosen', { id: detail.id, value: detail.value });
+        break;
+      case 'desktop-notification-show':
+      case 'desktop-notification-click':
+        if (embedder) {
+          embedder.systemAlerts.click(detail);
+        }
+        break;
+      case 'desktop-notification-close':
+        if (embedder) {
+          embedder.systemAlerts.close(detail.id);
+        }
+        break;
+      case 'take-screenshot':
+        if (embedder) {
+          embedder.takeScreenshot().then(file =>
+            chromeEvent({ type: 'take-screenshot-success', file }));
+        }
+        break;
+      case 'restart':
+        call('quit', { restart: true });
+        break;
+    }
+  });
+
+  // ---- Keys that stand in for a phone's buttons ----------------------------
+
+  const BUTTONS = {
+    Home: 'home', End: 'sleep',
+    PageUp: 'volume-up', PageDown: 'volume-down'
+  };
+
+  function onKey(e) {
+    const button = BUTTONS[e.key];
+    if (!button) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) {
+      win.dispatchEvent(new CustomEvent('softwareButtonEvent', {
+        detail: {
+          type: button + '-button-' +
+            (e.type === 'keydown' ? 'press' : 'release')
+        }
+      }));
+    }
+  }
+
+  // web-embedder.sys.mjs is a module, so it is there once parsing is done.
+  document.addEventListener('DOMContentLoaded', () => {
+    const start = () => {
+      embedder.addSystemEventListener('keydown', onKey, true);
+      embedder.addSystemEventListener('keyup', onKey, true);
+    };
+    embedder = new win.WebEmbedder({
+      windowProvider,
+      notifications,
+      processSelector: {
+        provideProcess(type, processes) {
+          return processes.findIndex(p => p.tabCount === 0); // -1: a new one
+        },
+        suggestServiceWorkerProcess: () => 0
+      }
+    });
+    define(win, 'embedder', embedder);
+    embedder.addEventListener('runtime-ready', start, { once: true });
+  }, { once: true });
+
+  // Real idle time, for the screen timeout.
+  const idle = new Map();
+  define(navigator, 'addIdleObserver', observer => {
+    const callback = topic => {
+      const fn = topic === 'idle' ? observer.onidle : observer.onactive;
+      if (fn) {
+        fn.call(observer);
+      }
+    };
+    idle.set(observer, callback);
+    if (embedder) {
+      embedder.userIdle.addObserver(callback, observer.time);
+    }
+  });
+  define(navigator, 'removeIdleObserver', observer => {
+    if (embedder && idle.has(observer)) {
+      embedder.userIdle.removeObserver(idle.get(observer), observer.time);
+    }
+    idle.delete(observer);
+  });
+
+  defineGetter(win, 'RheaFrames', () => ({ create: createFrame }));
+})(window);

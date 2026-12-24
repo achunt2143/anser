@@ -82,7 +82,7 @@ textarea,
   height: 19vw;
   margin-inline-start: -9.5vw;
   margin-top: -9.5vw;
-  offset-inline-start: 50%;
+  inset-inline-start: 50%;
   opacity: 0;
 }
 
@@ -106,7 +106,7 @@ textarea,
   position: absolute;
   border-radius: 50%;
   top: 50%;
-  offset-inline-start: 50%;
+  inset-inline-start: 50%;
   margin: auto;
   background-color: black;
   width: 12vw;
@@ -273,7 +273,7 @@ textarea,
   pointer-events: none;
 }
 
-#screen:-moz-full-screen-ancestor #dialog-overlay,
+#screen:has(:fullscreen) #dialog-overlay,
 #dialog-overlay.fullscreen {
   top: 0;
   bottom: 0;
@@ -306,7 +306,7 @@ textarea,
   visibility: hidden;
 }
 
-#screen iframe.communication-frame {
+#screen :is(iframe, web-view).communication-frame {
   visibility: hidden;
 }
 

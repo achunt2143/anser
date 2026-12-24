@@ -7,7 +7,7 @@
  * BiDi note: because this stylesheet is 'scoped', instead of:
  *     html[dir="rtl"] #volume { ... }
  * we must use:
- *     #volume:-moz-dir(rtl) { ... }
+ *     #volume:dir(rtl) { ... }
  */
 
 #lockscreen {
@@ -316,8 +316,8 @@ button::-moz-focus-inner {
   border: 0;
 }
 
-:-moz-any(.touched, #screen:not(.locked), #screen.attention, #lockscreen:not([data-panel="main"]))
-:-moz-any(#lockscreen-left-arrow, #lockscreen-right-arrow) {
+:is(.touched, #screen:not(.locked), #screen.attention, #lockscreen:not([data-panel="main"]))
+:is(#lockscreen-left-arrow, #lockscreen-right-arrow) {
   display: none;
   animation: none;
 }
@@ -359,8 +359,8 @@ button::-moz-focus-inner {
   height: 5rem;
   margin-top: 5rem;
 }
-#lockscreen-alt-camera.lockscreen-icon:-moz-dir(ltr) { float: right; }
-#lockscreen-alt-camera.lockscreen-icon:-moz-dir(rtl) { float: left; }
+#lockscreen-alt-camera.lockscreen-icon:dir(ltr) { float: right; }
+#lockscreen-alt-camera.lockscreen-icon:dir(rtl) { float: left; }
 
 #lockscreen-alt-camera-button {
   width: 100%;
@@ -438,7 +438,7 @@ button::-moz-focus-inner {
 #lockscreen-message {
   position: relative;
   top: 18rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   word-wrap: break-word;
   text-align: center;
   overflow-y: auto;

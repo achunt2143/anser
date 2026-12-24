@@ -174,7 +174,7 @@ module.exports = component.register('gaia-dialog', {
   template: `
     <div class="dialog-inner">
       <div class="background" on-click="close"></div>
-      <div class="window"><content></content></div>
+      <div class="window"><slot></slot></div>
     </div>
 
     <style>

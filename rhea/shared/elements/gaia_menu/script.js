@@ -47,9 +47,9 @@ window.GaiaMenu = (function(win) {
 
   template.innerHTML =
     `<form role="dialog" data-type="action">
-      <content select="header"></content>
+      <slot data-select="header"></slot>
       <menu>
-        <content select="button"></content>
+        <slot data-select="button"></slot>
         <span class="gaia-menu-cancel">
           <button>Cancel</button>
         </span>

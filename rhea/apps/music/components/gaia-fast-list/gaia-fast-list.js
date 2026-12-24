@@ -256,10 +256,10 @@ var GaiaFastListProto = {
   /*jshint ignore:start*/
   template: `
     <div class="inner">
-      <div class="picker"><content select="[picker-item]"></content></div>
+      <div class="picker"><slot data-select="[picker-item]"></slot></div>
       <div class="overlay"><div class="text">X</div><div class="icon">search</div></div>
       <div class="fast-list">
-        <ul><content></content></ul>
+        <ul><slot></slot></ul>
       </div>
     </div>
 
@@ -287,7 +287,7 @@ var GaiaFastListProto = {
       }
 
       [picker] .fast-list {
-        offset-inline-end: 26px; /* picker width */
+        inset-inline-end: 26px; /* picker width */
         padding-inline-end: 12px;
       }
 
@@ -347,7 +347,7 @@ var GaiaFastListProto = {
       ::content .gfl-item[unread=false]:before {
         content: '';
         position: absolute;
-        offset-inline-start: 0;
+        inset-inline-start: 0;
         top: 50%;
 
         display: block;
@@ -365,7 +365,7 @@ var GaiaFastListProto = {
       ::content .image {
         position: absolute;
         top: 8px;
-        offset-inline-end: 7px;
+        inset-inline-end: 7px;
 
         width: 44px;
         height: 44px;
@@ -380,7 +380,7 @@ var GaiaFastListProto = {
 
       ::content .gfl-item .image.round {
         top: 8.5px;
-        offset-inline-end: 0;
+        inset-inline-end: 0;
         background: var(--border-color);
       }
 
@@ -405,23 +405,23 @@ var GaiaFastListProto = {
         text-overflow: ellipsis;
       }
 
-      ::content :-moz-dir(ltr) .image ~ h3,
-      ::content :-moz-dir(ltr) .image ~ p {
+      ::content :dir(ltr) .image ~ h3,
+      ::content :dir(ltr) .image ~ p {
         padding-right: 52px;
       }
 
-      ::content :-moz-dir(rtl) .image ~ h3,
-      ::content :-moz-dir(rtl) .image ~ p {
+      ::content :dir(rtl) .image ~ h3,
+      ::content :dir(rtl) .image ~ p {
         padding-left: 52px;
       }
 
-      ::content :-moz-dir(ltr) .image.round ~ h3,
-      ::content :-moz-dir(ltr) .image.round ~ p {
+      ::content :dir(ltr) .image.round ~ h3,
+      ::content :dir(ltr) .image.round ~ p {
         padding-right: 42px;
       }
 
-      ::content :-moz-dir(rtl) .image.round ~ h3,
-      ::content :-moz-dir(rtl) .image.round ~ p {
+      ::content :dir(rtl) .image.round ~ h3,
+      ::content :dir(rtl) .image.round ~ p {
         padding-left: 42px;
       }
 

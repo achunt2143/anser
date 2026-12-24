@@ -23,7 +23,7 @@
 .media-recording-status > .title-container .timestamp {
   flex: initial;
   top: -.2rem;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
   padding: 0;
   max-width: 7.5rem;
   font-size: 1.4rem;

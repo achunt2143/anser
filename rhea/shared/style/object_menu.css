@@ -251,8 +251,8 @@ html[dir] [role="dialog"][data-type="object"] textarea[dir] { text-align: start;
   background-color: #730f0f;
 }
 
-button[disabled]::-moz-selection,
-label span::-moz-selection {
+button[disabled]::selection,
+label span::selection {
   -moz-user-select: none;
 }
 

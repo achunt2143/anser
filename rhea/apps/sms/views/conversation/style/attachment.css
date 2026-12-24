@@ -68,15 +68,15 @@
 .attachment {
   position: absolute;
   top: 0;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 
   width: 10rem;
   height: 10rem;
 }
 
 .outgoing .attachment {
-  offset-inline-start: auto;
-  offset-inline-end: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
 }
 
 .preview .attachment {
@@ -205,7 +205,7 @@ html[dir="rtl"] .vcard-placeholder { background-position: right top; }
 
   position: absolute;
   top: 0;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   height: 100%;
   width: 100%;
 

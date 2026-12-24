@@ -65,7 +65,7 @@
   position: absolute;
   top: 50%;
   margin-top: -1.5rem;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
   line-height: 3rem;
 }
 
@@ -109,7 +109,7 @@
   background-color: #730f0f;
 }
 
-.activity[aria-disabled="true"]::-moz-selection {
+.activity[aria-disabled="true"]::selection {
   -moz-user-select: none;
 }
 
@@ -155,7 +155,7 @@ li .activity.icon:before {
   height: 3rem;
   position: absolute;
   top: 50%;
-  offset-inline-end: 0.5rem;
+  inset-inline-end: 0.5rem;
   margin-top: -1.5rem;
   background: transparent no-repeat center center / 100% auto;
   pointer-events: none;
@@ -167,11 +167,11 @@ li .activity.icon-view:active {
 
 li .activity.icon-view:before {
   background-size: 3rem;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 li .activity[data-icon]:before {
-  offset-inline-end: 1rem;
+  inset-inline-end: 1rem;
 }
 
 li .activity[data-icon="expand"]:before {
@@ -197,7 +197,7 @@ li .activity.icon-dialog:before {
   width: 0;
   height: 0;
   top: auto;
-  offset-inline-end: 0.8rem;
+  inset-inline-end: 0.8rem;
   bottom: 0.5rem;
   border-top: 0.7rem solid transparent;
   border-bottom: 0.7rem solid transparent;
@@ -284,7 +284,7 @@ select:-moz-focusring {
 .activity[data-icon] select {
   position: absolute;
   top: -0.6rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   width: calc(100% + 3rem);
   height: 100%;
   margin: 0;

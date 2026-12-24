@@ -31,7 +31,7 @@ gaia-overflow-menu::before {
 gaia-overflow-menu.showing::before {
   position: absolute;
   top: 0;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   width: 100%;
   height: 100%;
   background-color: rgba(231, 231, 231, 0.6);
@@ -40,11 +40,11 @@ gaia-overflow-menu.showing::before {
   animation-name: grow;
   animation-duration: var(--transition-duration);
 }
-:-moz-dir(ltr) gaia-overflow-menu.showing::before {
+:dir(ltr) gaia-overflow-menu.showing::before {
   transform-origin: 100% 0;
   border-radius: 0 0 0 100%;
 }
-:-moz-dir(rtl) gaia-overflow-menu.showing::before {
+:dir(rtl) gaia-overflow-menu.showing::before {
   transform-origin: 0 0;
   border-radius: 0 0 100% 0;
 }
@@ -81,11 +81,11 @@ gaia-overflow-menu button {
 
   transition: opacity 0.2s;
 }
-gaia-overflow-menu:-moz-dir(ltr) button {
+gaia-overflow-menu:dir(ltr) button {
   padding-left: 6rem;
   text-align: left;
 }
-gaia-overflow-menu:-moz-dir(rtl) button {
+gaia-overflow-menu:dir(rtl) button {
   padding-right: 6rem;
   text-align: right;
 }

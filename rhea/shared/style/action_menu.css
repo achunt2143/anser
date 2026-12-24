@@ -209,7 +209,7 @@ html[dir="rtl"] [role="dialog"][data-type="action"] > header > a {
 [role="dialog"][data-type="action"] > header > a .icon:after {
   content: "";
   position: absolute;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   top: 0;
   z-index: -1;
   width: 3rem;
@@ -274,7 +274,7 @@ html[dir="rtl"] [role="dialog"][data-type="action"] > header > a {
   width: 100%;
   background-color: #4d4d4d;
   height: 7rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   bottom: 0;
 }
 
@@ -283,7 +283,7 @@ html[dir="rtl"] [role="dialog"][data-type="action"] > header > a {
   position: fixed;
   bottom: 0;
   margin: 0 1.5rem 1.5rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   color: #333;
   background: #d8d8d8;
   text-align: center;

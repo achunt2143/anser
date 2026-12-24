@@ -3,8 +3,8 @@
  * ---------------------------------- */
 
 /* default alignment follows the UI direction, not the content direction */
-:-moz-dir(ltr) [dir] { text-align: left; }
-:-moz-dir(rtl) [dir] { text-align: right; }
+:dir(ltr) [dir] { text-align: left; }
+:dir(rtl) [dir] { text-align: right; }
 
 /* Main dialog setup */
 gaia-menu {
@@ -82,8 +82,8 @@ header menu.toolbar {
   margin-inline-start: 1rem;
   padding: 0;
 }
-header:-moz-dir(ltr) menu.toolbar { float: right; }
-header:-moz-dir(rtl) menu.toolbar { float: left; }
+header:dir(ltr) menu.toolbar { float: right; }
+header:dir(rtl) menu.toolbar { float: left; }
 
 header menu.toolbar a,
 header menu.toolbar button {
@@ -101,12 +101,12 @@ header menu.toolbar button {
   text-shadow: none;
   z-index: 5;
 }
-header:-moz-dir(ltr) menu.toolbar a,
-header:-moz-dir(ltr) menu.toolbar button {
+header:dir(ltr) menu.toolbar a,
+header:dir(ltr) menu.toolbar button {
   float: left;
 }
-header:-moz-dir(rtl) menu.toolbar a,
-header:-moz-dir(rtl) menu.toolbar button {
+header:dir(rtl) menu.toolbar a,
+header:dir(rtl) menu.toolbar button {
   float: right;
 }
 
@@ -176,12 +176,12 @@ header > a {
   margin-inline-start: -3rem;
   position: relative;
 }
-header:-moz-dir(ltr) > button,
-header:-moz-dir(ltr) > a {
+header:dir(ltr) > button,
+header:dir(ltr) > a {
   float: left;
 }
-header:-moz-dir(rtl) > button,
-header:-moz-dir(rtl) > a {
+header:dir(rtl) > button,
+header:dir(rtl) > a {
   float: right;
 }
 
@@ -205,7 +205,7 @@ header > button .icon:after,
 header > a .icon:after {
   content: "";
   position: absolute;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   top: 0;
   z-index: -1;
   width: 3rem;
@@ -264,22 +264,22 @@ button {
   font-family: sans-serif;
   font-style: italic;
 }
-button:-moz-dir(ltr) { text-align: left; }
-button:-moz-dir(rtl) { text-align: right; }
+button:dir(ltr) { text-align: left; }
+button:dir(rtl) { text-align: right; }
 
 span.gaia-menu-cancel {
   position: fixed;
   width: 100%;
   background: #4d4d4d;
   height: 7rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   bottom: 0;
 }
 
 span.gaia-menu-cancel button {
   position: fixed;
   bottom: 0;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   color: #333;
   background: #d8d8d8;
   text-align: center;

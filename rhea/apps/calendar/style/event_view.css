@@ -76,7 +76,7 @@
 
 #event-view .current-calendar .icon-calendar-dot:before {
   position: absolute;
-  offset-inline-start: -2.2rem;
+  inset-inline-start: -2.2rem;
   line-height: 2.3rem;
   font-size: 5rem;
 }

@@ -82,7 +82,7 @@ module.exports = component.register('gaia-button', {
   template: `
     <div class="inner">
       <div class="background"></div>
-      <div class="content"><content></content></div>
+      <div class="content"><slot></slot></div>
     </div>
 
     <style>

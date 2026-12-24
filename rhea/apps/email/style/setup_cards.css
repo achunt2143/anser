@@ -202,7 +202,7 @@ html[dir="ltr"] .signature-button-content {
   text-align: left;
   margin-left: 1rem;
 }
-html:-moz-dir(rtl) .signature-button-content {
+html:dir(rtl) .signature-button-content {
   text-align: right;
   margin-right: 1rem;
 }
@@ -293,8 +293,8 @@ label.list-pack-checkbox, .settings-input-list .list-pack-switch {
 }
 
 .list-pack-checkbox .list-pack-checkbox-text:after {
-  offset-inline-start: auto;
-  offset-inline-end: 1.5rem;
+  inset-inline-start: auto;
+  inset-inline-end: 1.5rem;
 }
 
 li.select-item {

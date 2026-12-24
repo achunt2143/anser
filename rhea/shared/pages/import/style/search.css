@@ -160,7 +160,7 @@ mark {
   background-color: #b2f2ff;
 }
 
-#searchview-container p input::-moz-placeholder,
-#search-container p input::-moz-placeholder {
+#searchview-container p input::placeholder,
+#search-container p input::placeholder {
   background: none;
 }

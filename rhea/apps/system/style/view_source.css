@@ -8,6 +8,6 @@
   background: var(--header-background);
 }
 
-.view-source iframe {
+.view-source :is(iframe, web-view) {
   width: 100%;
 }

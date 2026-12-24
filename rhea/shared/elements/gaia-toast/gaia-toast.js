@@ -71,7 +71,7 @@ module.exports = component.register('gaia-toast', {
   template: `
     <div class="inner">
       <div class="bread">
-        <content></content>
+        <slot></slot>
       </div>
     </div>
 

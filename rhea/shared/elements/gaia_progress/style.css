@@ -7,7 +7,7 @@ gaia-progress {
   position: relative;
 }
 
-gaia-progress:-moz-dir(rtl) {
+gaia-progress:dir(rtl) {
   transform: scaleX(-1);
 }
 

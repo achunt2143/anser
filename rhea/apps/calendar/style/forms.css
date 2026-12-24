@@ -33,7 +33,7 @@ form li {
   /* pass the events from <span> to <input> */
   pointer-events: none;
   position: absolute;
-  offset-inline-start: 1.5rem;
+  inset-inline-start: 1.5rem;
   font-weight: normal;
 }
 

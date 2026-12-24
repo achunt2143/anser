@@ -44,7 +44,7 @@
 
 /* mozbrowser iframe layout */
 
-.appWindow iframe {
+.appWindow :is(iframe, web-view) {
   border: none;
 }
 
@@ -62,7 +62,7 @@
   background-color: #f2f2f2;
 }
 
-.appWindow:not(.homescreen):not(.searchWindow):not(.globalOverlayWindow).render > div.browser-container > iframe {
+.appWindow:not(.homescreen):not(.searchWindow):not(.globalOverlayWindow).render > div.browser-container > :is(iframe, web-view) {
   background-color: #fff;
 }
 
@@ -253,11 +253,11 @@ html[dir="rtl"] .appWindow.invoked {
   transition: transform 0.25s cubic-bezier(0.7, 0.0, 1.0, 1.0);
 }
 
-.appWindow iframe {
+.appWindow :is(iframe, web-view) {
   visibility: visible;
 }
 
-.appWindow[transition-state="closed"]:not(.toaster-mode) > div.browser-container > iframe {
+.appWindow[transition-state="closed"]:not(.toaster-mode) > div.browser-container > :is(iframe, web-view) {
   visibility: hidden;
 }
 
@@ -355,7 +355,7 @@ html[dir="rtl"] .appWindow.invoked {
 }
 
 /* Bug 1071235: Workaround for bug 1076783 */
-.browser-container:-moz-full-screen-ancestor > .screenshot-overlay {
+.browser-container:has(:fullscreen) > .screenshot-overlay {
   visibility: hidden;
 }
 
@@ -409,7 +409,7 @@ html[dir="rtl"] .appWindow.invoked {
 .identification-overlay > div {
   position: absolute;
   top: calc(50% - 4.65rem);
-  offset-inline-start: 1.5rem;
+  inset-inline-start: 1.5rem;
   width: calc(100% - 3rem);
   height: 9.3rem;
 }
@@ -417,7 +417,7 @@ html[dir="rtl"] .appWindow.invoked {
 .identification-overlay > div .icon {
   position: absolute;
   top: 0;
-  offset-inline-start: calc(50% - 3rem);
+  inset-inline-start: calc(50% - 3rem);
   width: 6rem;
   height: 6rem;
   background: no-repeat center / contain;
@@ -595,7 +595,7 @@ html[dir="rtl"] .appWindow.invoked {
   the transform for this case.
   See: https://bugzilla.mozilla.org/show_bug.cgi?id=1212960
 */
-#screen:-moz-full-screen-ancestor > #windows > .appWindow:not(.homescreen):not(.lockScreenWindow):not(.attentionWindow):not(.lockScreenInputWindow).active {
+#screen:has(:fullscreen) > #windows > .appWindow:not(.homescreen):not(.lockScreenWindow):not(.attentionWindow):not(.lockScreenInputWindow).active {
   transform: unset;
 }
 
@@ -651,12 +651,12 @@ html[dir="rtl"] .appWindow.invoked {
   }
 }
 
-#windows .appWindow.active iframe {
+#windows .appWindow.active :is(iframe, web-view) {
   transition-property: transform;
   transition-duration: var(--transition-duration);
 }
 
-#screen.locked #windows .appWindow.active iframe {
+#screen.locked #windows .appWindow.active :is(iframe, web-view) {
   transition-property: none;
 }
 

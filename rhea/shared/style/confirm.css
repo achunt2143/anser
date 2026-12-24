@@ -133,7 +133,7 @@ form[role="dialog"][data-type="confirm"] > menu > button[disabled].danger {
   background-color: #730f0f;
 }
 
-button[disabled]::-moz-selection {
+button[disabled]::selection {
   -moz-user-select: none;
 }
 

@@ -106,7 +106,7 @@
   color: rgba(51,51,51,0.5);
 }
 
-[role="dialog"][data-type="edit"] button[disabled]::-moz-selection {
+[role="dialog"][data-type="edit"] button[disabled]::selection {
   -moz-user-select: none;
 }
 

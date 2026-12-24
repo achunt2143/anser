@@ -199,7 +199,7 @@ section[role="region"] > gaia-header .icon.icon-edit-contact {
 
 #contact-form div.with-overflow button[type="reset"] {
   width: 5rem;     /* The affordance is increased by 1 rem */
-  offset-inline-end: calc(-0.5rem + -0.3rem);
+  inset-inline-end: calc(-0.5rem + -0.3rem);
 }
 
 #contact-form div.with-overflow input {
@@ -210,8 +210,8 @@ section[role="region"] > gaia-header .icon.icon-edit-contact {
   width: 100%;
 }
 
-#contact-form input::-moz-placeholder,
-#contact-form textarea::-moz-placeholder {
+#contact-form input::placeholder,
+#contact-form textarea::placeholder {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -488,12 +488,12 @@ html[dir="rtl"] #view-settings [data-type="list"] .fb-item { background-position
   pointer-events: none;
   position: absolute;
   top: 1rem;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 #view-settings [data-type="list"] .fb-item aside label {
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 #view-settings [data-type="list"] .fb-item[aria-disabled="true"] {
@@ -560,8 +560,8 @@ html[dir="rtl"] #view-settings [data-type="list"] .fb-item { background-position
 }
 
 #view-settings [data-type="list"] li button.icon:before {
-  offset-inline-start: 0.5rem;
-  offset-inline-end: auto;
+  inset-inline-start: 0.5rem;
+  inset-inline-end: auto;
 }
 
 #view-settings [data-type="list"] li button.icon[disabled="disabled"]:before {
@@ -574,8 +574,8 @@ html[dir="rtl"] #view-settings [data-type="list"] .fb-item { background-position
 }
 
 #import-settings [data-type="list"] li button.icon:before {
-  offset-inline-start: 0.5rem;
-  offset-inline-end: auto;
+  inset-inline-start: 0.5rem;
+  inset-inline-end: auto;
 }
 
 #import-settings [data-type="list"] li button.icon[disabled="disabled"]:before {
@@ -765,8 +765,8 @@ html[dir="rtl"] #view-settings [data-type="list"] .fb-item { background-position
   pointer-events: none;
   position: absolute;
   top: 0;
-  offset-inline-start: 1.5rem;
-  offset-inline-end: 2rem;
+  inset-inline-start: 1.5rem;
+  inset-inline-end: 2rem;
   line-height: 4rem;
   font-size: 1.6rem;
   font-weight: normal;
@@ -847,12 +847,12 @@ form[role="dialog"][data-type="edit"].contacts-select:not(.insearchmode) gaia-he
 /* BiDi note: the scrollbar is always on the right edge */
 html[dir] nav[data-type="scrollbar"] {
   direction: ltr;
-  offset-inline-end: unset;
+  inset-inline-end: unset;
   right: 0;
 }
 
 html[dir] nav[data-type="scrollbar"] p {
-  offset-inline-end: unset;
+  inset-inline-end: unset;
   right: 10rem;
 }
 
@@ -1038,7 +1038,7 @@ li button.icon-email bdi {
 
 /* Overwrite input-areas bb */
 #custom-tag-reset {
-  offset-inline-end: 1rem;
+  inset-inline-end: 1rem;
 }
 
 #multiple-select-view aside {

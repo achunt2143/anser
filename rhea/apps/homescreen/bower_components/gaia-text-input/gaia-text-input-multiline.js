@@ -58,7 +58,7 @@ module.exports = component.register('gaia-text-input-multiline', {
   },
 
   template: `<div class="inner">
-      <content select="label"></content>
+      <slot data-select="label"></slot>
       <div class="fields">
         <textarea></textarea>
         <div class="focus focus-1"></div>
@@ -172,7 +172,7 @@ module.exports = component.register('gaia-text-input-multiline', {
     /** Placeholder Text
      ---------------------------------------------------------*/
 
-    ::-moz-placeholder {
+    ::placeholder {
       font-style: italic;
 
       color:

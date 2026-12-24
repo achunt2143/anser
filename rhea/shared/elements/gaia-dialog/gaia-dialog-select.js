@@ -136,8 +136,8 @@ module.exports = component.register('gaia-dialog-select', {
 
   template: `
     <gaia-dialog>
-      <content select="h1"></content>
-      <ul><content select="li"></content></ul>
+      <slot data-select="h1"></slot>
+      <ul><slot data-select="li"></slot></ul>
       <fieldset>
         <button class="cancel">Cancel</button>
         <button class="submit primary">Select</button>

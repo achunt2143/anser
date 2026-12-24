@@ -59,11 +59,11 @@ window.GaiaConfirm = (function(win) {
   var template = document.createElement('template');
   template.innerHTML = `<form role="dialog" class="confirm">
       <section>
-        <content select="h1"></content>
-        <content select="p"></content>
+        <slot data-select="h1"></slot>
+        <slot data-select="p"></slot>
       </section>
-      <content select="gaia-buttons">
-      </content>
+      <slot data-select="gaia-buttons">
+      </slot>
     </form>`;
 
   // Register and return the constructor

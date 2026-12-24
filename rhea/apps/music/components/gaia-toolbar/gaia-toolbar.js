@@ -269,7 +269,7 @@ style {
 </style>
 
 <div class="inner">
-  <content></content>
+  <slot></slot>
   <button class="more-button"></button>
 </div>`;
 

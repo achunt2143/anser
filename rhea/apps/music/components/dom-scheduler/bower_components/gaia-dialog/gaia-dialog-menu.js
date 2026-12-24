@@ -31,7 +31,7 @@ module.exports = component.register('gaia-dialog-menu', {
 
   template: `
     <gaia-dialog>
-      <div class="items"><content select="button"></content></div>
+      <div class="items"><slot data-select="button"></slot></div>
     </gaia-dialog>
 
     <style>

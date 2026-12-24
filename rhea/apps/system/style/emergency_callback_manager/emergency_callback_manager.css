@@ -40,7 +40,7 @@ html[dir="rtl"] #emergency-callback-toaster > .icon { float: right; }
 
 #emergency-callback-toaster > .message {
   position: absolute;
-  offset-inline-start: 5rem;
+  inset-inline-start: 5rem;
   top: 1rem;
   width: calc(100% - 9.5rem);
   line-height: 2.8rem;
@@ -48,7 +48,7 @@ html[dir="rtl"] #emergency-callback-toaster > .icon { float: right; }
 
 #emergency-callback-toaster > .timer {
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 1rem;
   width: 4rem;
   line-height: 2.8rem;

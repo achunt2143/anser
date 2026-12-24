@@ -494,7 +494,7 @@ bubble above the key when you tap and hold. */
 #keyboard.full-candidate-panel .keyboard-candidate-panel {
   position: absolute;
   top: 0;
-  height: -moz-calc(100% - 0.2rem);
+  height: calc(100% - 0.2rem);
   border-bottom: none;
   z-index: 1;
 }

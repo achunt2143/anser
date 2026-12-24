@@ -56,7 +56,7 @@ html[dir="rtl"] #rocketbar-input { padding-right: 0.5rem; }
   margin-top: .7rem;
 }
 
-#rocketbar-input::-moz-placeholder {
+#rocketbar-input::placeholder {
   font-style: italic;
   font-weight: 300;
   opacity: 1;
@@ -103,7 +103,7 @@ html[dir="rtl"] #rocketbar-input { padding-right: 0.5rem; }
 #rocketbar-cancel::before {
   content: '';
   position: absolute;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   top: .5rem;
   height: 2.4rem;
   width: .1rem;
@@ -112,7 +112,7 @@ html[dir="rtl"] #rocketbar-input { padding-right: 0.5rem; }
 
 #rocketbar-results, #rocketbar-backdrop {
   position: fixed;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 }
 
 #rocketbar-results {
@@ -140,7 +140,7 @@ html[dir="rtl"] #rocketbar-input { padding-right: 0.5rem; }
   height: calc(100% - 7rem - var(--software-home-button-height));
 }
 
-#rocketbar-results.hidden, #rocketbar-results .inactive iframe,
+#rocketbar-results.hidden, #rocketbar-results .inactive :is(iframe, web-view),
 #rocketbar-backdrop.hidden {
   opacity: 0;
   pointer-events: none;

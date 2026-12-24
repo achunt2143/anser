@@ -132,7 +132,7 @@ window.GaiaCheckbox = (function(win) {
 
   template.innerHTML =
     `<span id="checkbox" role="checkbox">
-      <span role="presentation"><content select="label"></content></span>
+      <span role="presentation"><slot data-select="label"></slot></span>
     </span>`;
 
   // Register and return the constructor

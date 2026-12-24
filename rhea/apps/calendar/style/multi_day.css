@@ -39,7 +39,7 @@
   border-top: 0;
   width: 7rem;
   top: 0;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 }
 
 .md__day-name {
@@ -142,7 +142,7 @@
 .md__alldays-wrapper {
   width: calc(100% - 3rem);
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 0;
   overflow: hidden;
 }
@@ -260,7 +260,7 @@ html[dir="rtl"] .md__allday {
 .md__event .icon-calendar-alarm {
   position: absolute;
   top: 0.2rem;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   width: 3rem;
   height: 3rem;
 }
@@ -423,12 +423,12 @@ html[dir="rtl"] .md__allday {
 }
 
 .week-view .md__current-time:before {
-  offset-inline-start: 3rem;
+  inset-inline-start: 3rem;
 }
 
 .week-view .md__current-time:after {
   width: calc(100% - 3rem);
-  offset-inline-start: 3rem;
+  inset-inline-start: 3rem;
 }
 
 .day-view .md__current-time {
@@ -436,12 +436,12 @@ html[dir="rtl"] .md__allday {
 }
 
 .day-view .md__current-time:before {
-  offset-inline-start: 7rem;
+  inset-inline-start: 7rem;
 }
 
 .day-view .md__current-time:after {
   width: calc(100% - 7rem);
-  offset-inline-start: 7rem;
+  inset-inline-start: 7rem;
 }
 
 
@@ -473,7 +473,7 @@ html[dir="rtl"] .md__allday {
 .md__add-event:before {
   color: #fff;
   top: 50%;
-  offset-inline-start: 50%;
+  inset-inline-start: 50%;
   /* reset text-indent to show the "+" icon */
   text-indent: 0;
 }

@@ -12,14 +12,14 @@
   position: absolute;
   width: 3rem;
   height: 3rem;
-  offset-inline-start: 1.5rem;
+  inset-inline-start: 1.5rem;
   top: calc(50% - 1.5rem);
   box-sizing: content-box;
   padding: 0;
 }
 
 #icc-stk-list[data-custom-icon] li > span {
-  offset-inline-start: 3rem;
+  inset-inline-start: 3rem;
 }
 
 #icc-entries[data-custom-icon] li > span > canvas,

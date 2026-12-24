@@ -313,18 +313,18 @@ p {
 /**
  * Right-to-Left layout
  */
-.gaia-list:-moz-dir(rtl) label.pack-checkbox span:after {
+.gaia-list:dir(rtl) label.pack-checkbox span:after {
   left: unset;
   right: 10px;
 }
 
-.gaia-list:-moz-dir(rtl) label.pack-checkbox.reverse span:after,
-.gaia-list:-moz-dir(rtl) label.pack-switch span:after {
+.gaia-list:dir(rtl) label.pack-checkbox.reverse span:after,
+.gaia-list:dir(rtl) label.pack-switch span:after {
   left: 0;
   right: unset;
 }
 
-.gaia-list:-moz-dir(rtl) li.icon {
+.gaia-list:dir(rtl) li.icon {
   background-position: right 15px center;
 }
 

@@ -228,12 +228,12 @@ window.GaiaGrid = (function(win) {
   /**
    * We clone the scoped stylesheet and append
    * it outside the shadow-root so that we can
-   * style projected <content> without the need
+   * style projected <slot> without the need
    * of the :content selector.
    *
    * When the :content selector lands, we won't
    * need this hack anymore and can style projected
-   * <content> from stylesheets within the shadow root.
+   * <slot> from stylesheets within the shadow root.
    * (bug 992249)
    *
    * @private
@@ -247,7 +247,7 @@ window.GaiaGrid = (function(win) {
   var template = document.createElement('template');
   template.innerHTML = `<style scoped>
     @import url(${stylesheet});</style>
-    <content></content>`;
+    <slot></slot>`;
 
   // Register and return the constructor
   return document.registerElement('gaia-grid', { prototype: proto });

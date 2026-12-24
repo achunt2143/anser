@@ -71,7 +71,7 @@ button[data-icon]:before,
   position: absolute;
   top: 50%;
   margin-top: -1.5rem;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
   line-height: 3rem;
 }
 
@@ -131,9 +131,9 @@ button[disabled].danger,
   background-color: #730f0f;
 }
 
-button[disabled]::-moz-selection,
-.button[aria-disabled="true"]::-moz-selection,
-.bb-button[aria-disabled="true"]::-moz-selection {
+button[disabled]::selection,
+.button[aria-disabled="true"]::selection,
+.bb-button[aria-disabled="true"]::selection {
   -moz-user-select: none;
 }
 
@@ -198,7 +198,7 @@ li .button.icon:before {
   height: 3rem;
   position: absolute;
   top: 50%;
-  offset-inline-end: 0.5rem;
+  inset-inline-end: 0.5rem;
   margin-top: -1.5rem;
   background: transparent no-repeat center center / 100% auto;
   pointer-events: none;
@@ -207,7 +207,7 @@ li .button.icon:before {
 li button[data-icon]:before,
 li .bb-button[data-icon]:before,
 li .button[data-icon]:before {
-  offset-inline-end: 1rem;
+  inset-inline-end: 1rem;
 }
 
 li button.icon-view:active,
@@ -249,7 +249,7 @@ li .button.icon-dialog:before {
   width: 0;
   height: 0;
   top: auto;
-  offset-inline-end: 0.8rem;
+  inset-inline-end: 0.8rem;
   bottom: 0.5rem;
   border-top: 0.7rem solid transparent;
   border-bottom: 0.7rem solid transparent;
@@ -361,7 +361,7 @@ select:-moz-focusring {
 .button[data-icon] select {
   position: absolute;
   top: -0.6rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   width: calc(100% + 3rem);
   height: 100%;
   margin: 0;

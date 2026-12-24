@@ -42,7 +42,7 @@
   height: 5rem;
   width: 100%;
   top: 0;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   position: absolute;
 }
 
@@ -71,7 +71,7 @@ gaia-header h1 > bdi.entrySheet-title {
   transition: transform .6s ease;
 }
 
-.entrySheet .content > iframe {
+.entrySheet .content > :is(iframe, web-view) {
   z-index: 1;
 }
 

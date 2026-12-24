@@ -154,9 +154,9 @@ window.GaiaSwitch = (function(win) {
   var template = document.createElement('template');
   template.innerHTML = `<span id="switch">
       <input type="checkbox">
-      <span><content select="label"></content></span>
-      <div class="details"><content select="details"></content></div>
-      <content select="a"></content>
+      <span><slot data-select="label"></slot></span>
+      <div class="details"><slot data-select="details"></slot></div>
+      <slot data-select="a"></slot>
     </span>`;
 
   // Register and return the constructor

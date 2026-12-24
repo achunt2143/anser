@@ -103,20 +103,20 @@ form[role="dialog"][data-type="action"] > menu > gaia-checkbox {
     box-shadow: 0 0 1rem #222222;
     border: 0.1rem solid #282828;
     border-bottom: none;
-    offset-inline-start: calc(50% - 34rem);
+    inset-inline-start: calc(50% - 34rem);
   }
 
   form[role="dialog"][data-type="action"] > header:after,
   form[role="dialog"][data-type="object"] > header:after {
     background: #222323;
     width: 54rem;
-    offset-inline-start: 6rem;
+    inset-inline-start: 6rem;
   }
 
   form[role="dialog"][data-type="action"] > menu,
   form[role="dialog"][data-type="object"] > menu {
     top: calc(50% - 24rem + 7rem);
-    offset-inline-start: calc(50% - 34rem);
+    inset-inline-start: calc(50% - 34rem);
     width: 56rem; /* 68 - 12 */
     height: 31rem; /* 38 - 7 */
     padding: 0 6rem;
@@ -157,7 +157,7 @@ form[role="dialog"][data-type="action"] > menu > gaia-checkbox {
     background: none;
     background-color: #333333;
     width: 67.8rem;
-    offset-inline-start: calc(50% - 33.9rem);
+    inset-inline-start: calc(50% - 33.9rem);
     bottom: calc(50% - 14rem);
     z-index: -1;
   }

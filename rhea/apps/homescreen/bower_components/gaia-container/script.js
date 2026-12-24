@@ -763,7 +763,7 @@ window.GaiaContainer = (function(exports) {
 
   template.innerHTML =
     `<style>gaia-container { position: relative; display: block; }</style>` +
-    `<content select='*'></content>`;
+    `<slot data-select='*'></slot>`;
 
   function GaiaContainerChild(element) {
     this._element = element;

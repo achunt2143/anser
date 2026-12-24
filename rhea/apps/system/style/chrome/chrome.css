@@ -196,7 +196,7 @@ html[dir="rtl"] .chrome .controls .urlbar { text-align: right; }
   width: 2rem;
   height: 100%;
   top: 0;
-  offset-inline-end: 0.8rem;
+  inset-inline-end: 0.8rem;
   position: absolute;
   background-image: url('images/search.png');
   background-repeat: no-repeat;
@@ -468,7 +468,7 @@ section.pin-dialog button[data-action="pin"]::before {
   height: 1.6rem;
   position: absolute;
   top: 1.2rem;
-  offset-inline-start: 2rem;
+  inset-inline-start: 2rem;
   background-size: 1.6rem 1.6rem;
   background-image: url("images/pin.png");
 }
@@ -556,8 +556,8 @@ html[dir="rtl"] .private > .chrome-combined.maximized .chrome-has-ssl-indicator 
   padding-right: 1rem; /* give some space between the indicator and the window's edge */
 }
 
-.chrome-plain:-moz-dir(ltr) .chrome-has-ssl-indicator .chrome-ssl-indicator-ltr,
-.chrome-plain:-moz-dir(rtl) .chrome-has-ssl-indicator .chrome-ssl-indicator-rtl {
+.chrome-plain:dir(ltr) .chrome-has-ssl-indicator .chrome-ssl-indicator-ltr,
+.chrome-plain:dir(rtl) .chrome-has-ssl-indicator .chrome-ssl-indicator-rtl {
   display: unset;
 }
 
@@ -580,7 +580,7 @@ html[dir="rtl"] .private > .chrome-combined.maximized .chrome-has-ssl-indicator 
      rounded icon. Reallocating to fit with the url bar
   */
   top: -.1rem;
-  offset-inline-start: -.1rem;
+  inset-inline-start: -.1rem;
 }
 
 .light .site-icon,
@@ -636,7 +636,7 @@ html[dir="rtl"] .controls button { float: right; }
   background-repeat: no-repeat;
   position: absolute;
   bottom: 0.1rem;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   padding: 0 0.3rem;
   width: 3rem;
   height: 3rem;
@@ -646,7 +646,7 @@ html[dir="rtl"] .controls button { float: right; }
 .controls .stop-button::before {
   content: '';
   position: relative;
-  offset-inline-end: 0.2rem;
+  inset-inline-end: 0.2rem;
   display: block;
   height: 2.4rem;
   border-inline-start: .1rem solid rgba(0,0,0,0.05);
@@ -661,7 +661,7 @@ html[dir="rtl"] .controls button { float: right; }
 .controls > button.menu-button,
 .controls > button.windows-button {
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 .controls .reload-button[disabled],

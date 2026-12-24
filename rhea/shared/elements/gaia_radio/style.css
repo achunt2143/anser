@@ -40,7 +40,7 @@ gaia-radio.inline,
 #radio span:after {
   content: '';
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 50%;
   margin: -1.1rem 0 0;
   margin-inline-start: -1.1rem;
@@ -76,7 +76,7 @@ gaia-radio.inline,
   content: '';
   position: absolute;
   background-color: #E6E6E3;
-  offset-inline-end: 3.5rem;
+  inset-inline-end: 3.5rem;
   width: 0.1rem;
   height: calc(100% - 1rem);
   top: 0.5rem;

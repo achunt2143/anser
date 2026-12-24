@@ -72,8 +72,8 @@ p {
 p img {
   margin-inline-end: 2rem;
 }
-p img:-moz-dir(ltr) { float: left; }
-p img:-moz-dir(rtl) { float: right; }
+p img:dir(ltr) { float: left; }
+p img:dir(rtl) { float: right; }
 
 p strong {
   font-weight: 300;
@@ -102,8 +102,8 @@ dl > dt {
   font-weight: 500;
   text-align: start;
 }
-dl > dt:-moz-dir(ltr) { float: left; }
-dl > dt:-moz-dir(rtl) { float: right; }
+dl > dt:dir(ltr) { float: left; }
+dl > dt:dir(rtl) { float: right; }
 
 dl > dd {
   padding-inline-end: 1.5rem;

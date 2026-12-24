@@ -38,7 +38,7 @@ module.exports = component.register('gaia-dialog-confirm', {
   template: `
     <gaia-dialog>
       <section>
-        <p><content></content></p>
+        <p><slot></slot></p>
       </section>
       <fieldset>
         <button class="cancel">Cancel</button>

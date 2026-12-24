@@ -95,9 +95,9 @@
   background-color: #730f0f;
 }
 
-button[disabled]::-moz-selection,
-.button[aria-disabled="true"]::-moz-selection,
-.bb-button[aria-disabled="true"]::-moz-selection {
+button[disabled]::selection,
+.button[aria-disabled="true"]::selection,
+.bb-button[aria-disabled="true"]::selection {
   -moz-user-select: none;
 }
 

@@ -1,4 +1,4 @@
-iframe.browser {
+:is(iframe, web-view).browser {
   border: none;
 }
 

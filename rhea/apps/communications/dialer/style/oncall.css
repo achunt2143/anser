@@ -521,7 +521,7 @@
 
   #calls:not(.big-duration) > section .duration {
     position: absolute;
-    offset-inline-end: 0;
+    inset-inline-end: 0;
     top: 0;
     color: #333;
     height: 8rem;
@@ -830,7 +830,7 @@
   #group-call #group-show {
     position: absolute;
     padding: 0;
-    offset-inline-end: 0;
+    inset-inline-end: 0;
     height: 8rem;
     width: 6rem;
     background-repeat: no-repeat;
@@ -979,7 +979,7 @@
     width: 6rem;
     height: 8rem;
     top: 0;
-    offset-inline-end: 0;
+    inset-inline-end: 0;
     background: url(images/handled_call/actionicon_activecall_merge_calls.png) no-repeat center;
     background-size: 4rem;
     border: none;
@@ -1000,7 +1000,7 @@
     display: block;
     position: absolute;
     top: 18rem;
-    offset-inline-start: 0;
+    inset-inline-start: 0;
 
     font-size: 1.6rem;
     line-height: 2rem;
@@ -1012,7 +1012,7 @@
     display: inline-block;
     position: absolute;
     top: 0;
-    offset-inline-end: 0;
+    inset-inline-end: 0;
     padding-inline-end: 2.5rem;
     text-align: end;
     font-size: 1.3rem;
@@ -1039,7 +1039,7 @@
     display: inline-block;
     position: absolute;
     top: 3.1rem;
-    offset-inline-end: 4.8rem;
+    inset-inline-end: 4.8rem;
 
     text-align: end;
     font-size: 1.3rem;

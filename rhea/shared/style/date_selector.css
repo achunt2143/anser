@@ -74,7 +74,7 @@
 [role="dialog"][data-type="date-selector"] .picker-bar-background {
   position: absolute;
   top: 0;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   width: 27%;
   height: 100%;
   background: #4d4d4d;
@@ -109,46 +109,46 @@ html[dir="rtl"] [role="dialog"][data-type="date-selector"] .YMD .value-picker-ye
 /* DMY (default) */
 [role="dialog"][data-type="date-selector"] .value-picker-date-wrapper {
   width: 21%;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 }
 
 [role="dialog"][data-type="date-selector"] .value-picker-month-wrapper {
   width: 52%;
-  offset-inline-start: 21%;
+  inset-inline-start: 21%;
 }
 
 [role="dialog"][data-type="date-selector"] .value-picker-year-wrapper {
   width: 27%;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 /* YMD */
 [role="dialog"][data-type="date-selector"] .YMD .value-picker-year-wrapper {
-  offset-inline-start: 0;
-  offset-inline-end: unset;
+  inset-inline-start: 0;
+  inset-inline-end: unset;
 }
 
 [role="dialog"][data-type="date-selector"] .YMD .value-picker-month-wrapper {
-  offset-inline-start: 27%;
+  inset-inline-start: 27%;
 }
 
 [role="dialog"][data-type="date-selector"] .YMD .value-picker-date-wrapper {
-  offset-inline-start: unset;
-  offset-inline-end: 0;
+  inset-inline-start: unset;
+  inset-inline-end: 0;
 }
 
 [role="dialog"][data-type="date-selector"] .YMD .picker-bar-background {
-  offset-inline-start: 0;
-  offset-inline-end: unset;
+  inset-inline-start: 0;
+  inset-inline-end: unset;
 }
 
 /* MDY */
 [role="dialog"][data-type="date-selector"] .MDY .value-picker-month-wrapper {
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 }
 
 [role="dialog"][data-type="date-selector"] .MDY .value-picker-date-wrapper {
-  offset-inline-start: 52%;
+  inset-inline-start: 52%;
 }
 
 [role="dialog"][data-type="date-selector"] .value-picker-date,
@@ -268,7 +268,7 @@ html[dir="rtl"] [role="dialog"][data-type="date-selector"] .YMD .value-picker-ye
   background-color: #006579;
 }
 
-button[disabled]::-moz-selection {
+button[disabled]::selection {
   -moz-user-select: none;
 }
 

@@ -2,7 +2,7 @@
  * BiDi note: because this stylesheet is 'scoped', instead of:
  *     html[dir="rtl"] #volume { ... }
  * we must use:
- *     #volume:-moz-dir(rtl) { ... }
+ *     #volume:dir(rtl) { ... }
  */
 
 #volume {
@@ -27,8 +27,8 @@
   background-repeat: no-repeat, no-repeat;
   background-position: center, center;
 }
-#volume:-moz-dir(ltr) > span { float: left; }
-#volume:-moz-dir(rtl) > span { float: right; }
+#volume:dir(ltr) > span { float: left; }
+#volume:dir(rtl) > span { float: right; }
 
 #volume section {
   overflow: hidden;
@@ -45,19 +45,19 @@
   box-sizing: border-box;
   border-inline-start: solid 0.2rem #3e3e3e;
 }
-#volume:-moz-dir(ltr) section div { float: left; }
-#volume:-moz-dir(rtl) section div { float: right; }
+#volume:dir(ltr) section div { float: left; }
+#volume:dir(rtl) section div { float: right; }
 
 #volume section div:first-child {
   border: none;
   margin-inline-start: 1%;
 }
-#volume:-moz-dir(ltr) section div:first-child { border-radius: 0.6rem 0 0 0.6rem; }
-#volume:-moz-dir(rtl) section div:first-child { border-radius: 0 0.6rem 0.6rem 0; }
+#volume:dir(ltr) section div:first-child { border-radius: 0.6rem 0 0 0.6rem; }
+#volume:dir(rtl) section div:first-child { border-radius: 0 0.6rem 0.6rem 0; }
 
 /* Last visible bar */
-#volume:-moz-dir(ltr) section div:nth-last-child(2) { border-radius: 0 0.6rem 0.6rem 0; }
-#volume:-moz-dir(rtl) section div:nth-last-child(2) { border-radius: 0.6rem 0 0 0.6rem; }
+#volume:dir(ltr) section div:nth-last-child(2) { border-radius: 0 0.6rem 0.6rem 0; }
+#volume:dir(rtl) section div:nth-last-child(2) { border-radius: 0.6rem 0 0 0.6rem; }
 
 #volume section div:last-child {
   display: none;
@@ -76,8 +76,8 @@
   width: 3rem;
   margin-inline-start: 0.8rem;
 }
-#volume:-moz-dir(ltr) span { float: left; }
-#volume:-moz-dir(rtl) span { float: right; }
+#volume:dir(ltr) span { float: left; }
+#volume:dir(rtl) span { float: right; }
 
 /* Icon states */
 #volume span.channel-type {
@@ -95,8 +95,8 @@
 }
 
 /* Last visible bar */
-#volume[data-channel="telephony"]:-moz-dir(ltr) section div:nth-child(n+6) { border-radius: 0 0.6rem 0.6rem 0; }
-#volume[data-channel="telephony"]:-moz-dir(rtl) section div:nth-child(n+6) { border-radius: 0.6rem 0 0 0.6rem; }
+#volume[data-channel="telephony"]:dir(ltr) section div:nth-child(n+6) { border-radius: 0 0.6rem 0.6rem 0; }
+#volume[data-channel="telephony"]:dir(rtl) section div:nth-child(n+6) { border-radius: 0.6rem 0 0 0.6rem; }
 
 #volume[data-channel="telephony"] section div:nth-child(n+7) {
   display: none;
@@ -125,8 +125,8 @@
 #volume[data-channel="bt_sco"] section div:last-child {
   display: block;
 }
-#volume[data-channel="bt_sco"]:-moz-dir(ltr) section div:last-child { border-radius: 0 0.6rem 0.6rem 0; }
-#volume[data-channel="bt_sco"]:-moz-dir(rtl) section div:last-child { border-radius: 0.6rem 0 0 0.6rem; }
+#volume[data-channel="bt_sco"]:dir(ltr) section div:last-child { border-radius: 0 0.6rem 0.6rem 0; }
+#volume[data-channel="bt_sco"]:dir(rtl) section div:last-child { border-radius: 0.6rem 0 0 0.6rem; }
 
 #volume[data-channel="bt_sco"] span.channel-type {
   background-image: url('images/telephony_normal.png');

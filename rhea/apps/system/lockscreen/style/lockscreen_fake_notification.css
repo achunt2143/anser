@@ -2,7 +2,7 @@
  * BiDi note: because this stylesheet is 'scoped', instead of:
  *     html[dir="rtl"] #volume { ... }
  * we must use:
- *     #volume:-moz-dir(rtl) { ... }
+ *     #volume:dir(rtl) { ... }
  */
 
 #lockscreen .fake-notification {
@@ -20,8 +20,8 @@
   height: 3rem;
   margin: 1.5rem 0;
 }
-#lockscreen:-moz-dir(ltr) .fake-notification [data-icon] { float: left; }
-#lockscreen:-moz-dir(rtl) .fake-notification [data-icon] { float: right; }
+#lockscreen:dir(ltr) .fake-notification [data-icon] { float: left; }
+#lockscreen:dir(rtl) .fake-notification [data-icon] { float: right; }
 
 /* alert icon: white on red background */
 #lockscreen [data-icon].alert {

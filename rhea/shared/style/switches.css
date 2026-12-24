@@ -68,7 +68,7 @@ label.pack-checkbox.danger input ~ span:after {
 label.pack-switch input ~ span:after {
   content: '';
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 50%;
   width: 6rem;
   margin: -1.4rem 0 0;

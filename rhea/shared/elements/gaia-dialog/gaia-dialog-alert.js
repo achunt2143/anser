@@ -34,7 +34,7 @@ module.exports = component.register('gaia-dialog-alert', {
   template: `
     <gaia-dialog>
       <section>
-        <p><content></content></p>
+        <p><slot></slot></p>
       </section>
       <div>
         <button class="submit primary" on-click="close">Ok</button>

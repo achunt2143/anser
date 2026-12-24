@@ -26,10 +26,10 @@ proto.createdCallback = function() {
     width: 2.2rem;
     height: 100%;
   }
-  #container[data-value="1"] > :-moz-any([value="1"]),
-  #container[data-value="2"] > :-moz-any([value="1"],[value="2"]),
-  #container[data-value="3"] > :-moz-any([value="1"],[value="2"],[value="3"]),
-  #container[data-value="4"] > :-moz-any([value="1"],[value="2"],[value="3"],[value="4"]),
+  #container[data-value="1"] > :is([value="1"]),
+  #container[data-value="2"] > :is([value="1"],[value="2"]),
+  #container[data-value="3"] > :is([value="1"],[value="2"],[value="3"]),
+  #container[data-value="4"] > :is([value="1"],[value="2"],[value="3"],[value="4"]),
   #container[data-value="5"] > * {
     background-image: url(/img/ui/music-rating-on.png);
   }

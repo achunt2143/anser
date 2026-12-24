@@ -219,7 +219,7 @@ html[dir="rtl"] [role="dialog"][data-type="value-selector"] [role="listbox"] li[
   background-color: #006579;
 }
 
-button[disabled]::-moz-selection {
+button[disabled]::selection {
   -moz-user-select: none;
 }
 

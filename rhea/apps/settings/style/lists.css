@@ -145,7 +145,7 @@ ul li .info-item .info-item-content {
 /* backward compatible */
 ul li > a:not(.info-item) span:nth-of-type(2):not(.button) {
   position: absolute;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
   color: #505859;
   line-height: 6rem;
   height: 6rem;
@@ -305,7 +305,7 @@ ul li.pack-split:after {
   content: '';
   position: absolute;
   background-color: #E6E6E3;
-  offset-inline-end: 7.5rem;
+  inset-inline-end: 7.5rem;
   width: 0.1rem;
   height: calc(100% - 2rem);
   top: 1rem;
@@ -382,7 +382,7 @@ input[type=range]:active::-moz-range-thumb {
 ul li.sound-setting > label input[type="range"] {
   margin: 0 auto;
   width: calc(100% - 3rem);
-  offset-inline-start: 1.5rem;
+  inset-inline-start: 1.5rem;
 }
 
 ul li.brightness-manual > label input[type="range"] {

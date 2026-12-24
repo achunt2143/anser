@@ -1,0 +1,9 @@
+{
+  "ftu.manifestURL": null,
+  "lockscreen.enabled": true,
+  "screen.timeout": 0,
+  "software-button.enabled": true,
+  "homegesture.enabled": false,
+  "debugger.remote-mode": "disabled",
+  "app.update.interval": 0
+}

@@ -20,7 +20,7 @@
   }
 }
 
-#screen:-moz-full-screen-ancestor > #permission-screen {
+#screen:has(:fullscreen) > #permission-screen {
   top: 0;
   height: 100%;
 }
@@ -164,7 +164,7 @@ html[dir="rtl"] #permission-message { background-position: right center; }
 #permission-devices input[type="checkbox"] + span {
   position: absolute;
   top: 1.3rem;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
   margin: 0;
   background: url(images/alarm_off.png) no-repeat center top / 3.4rem;
   width: 3.4rem;

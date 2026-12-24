@@ -68,7 +68,7 @@ html[dir="rtl"] #group-call-details .hangup-button {
   display: block;
   position: absolute;
   top: 1rem;
-  offset-inline-end: 1.5rem;
+  inset-inline-end: 1.5rem;
 }
 
 #group-call-details section.ended > .duration > span {

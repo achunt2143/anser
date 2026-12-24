@@ -31,7 +31,7 @@ gaia-select::after {
   pointer-events: none;
 }
 
-gaia-select:-moz-dir(rtl)::after {
+gaia-select:dir(rtl)::after {
   left: 0.8rem;
   right: unset;
   transform: rotate(135deg);

@@ -24,7 +24,7 @@
   font-size: 3.7rem;
   line-height: 4.5rem;
   position: absolute;
-  offset-inline-end: 0.2rem;
+  inset-inline-end: 0.2rem;
 }
 html[dir="ltr"] .ice-contacts-bar:after { content: 'right-light'; }
 html[dir="rtl"] .ice-contacts-bar:after { content: 'left-light'; }

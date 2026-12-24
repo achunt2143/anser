@@ -18,7 +18,7 @@
   height: 3rem;
   background: url(images/bluetooth_sprite.png) no-repeat 3rem 3rem / 39rem;
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 50%;
   margin-top: -1.5rem;
 }

@@ -34,9 +34,9 @@ module.exports = component.register('gaia-dialog-action', {
   template: `
     <gaia-dialog>
       <section>
-        <content select="h1"></content>
+        <slot data-select="h1"></slot>
       </section>
-      <content select="button"></content>
+      <slot data-select="button"></slot>
       <button on-click="close" class="cancel">Cancel</button>
     </gaia-dialog>
 

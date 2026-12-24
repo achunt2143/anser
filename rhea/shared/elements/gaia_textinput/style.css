@@ -32,14 +32,14 @@ textarea:invalid {
   color: #b90000;
 }
 
-input::-moz-placeholder,
-textarea::-moz-placeholder {
+input::placeholder,
+textarea::placeholder {
   color: #858585;
   opacity: 1;
 }
 
-input:-moz-placeholder,
-textarea:-moz-placeholder {
+input::placeholder,
+textarea::placeholder {
   color: #858585;
   opacity: 1;
 }

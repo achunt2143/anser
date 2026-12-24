@@ -47,7 +47,7 @@ ol.link-list li:only-child a {
   position: absolute;
   font-size: 3rem;
   line-height: 4.2rem;
-  offset-inline-start: 50%;
+  inset-inline-start: 50%;
   transform: translateX(-52%); /* BiDi-proof */
 }
 

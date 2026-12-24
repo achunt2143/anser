@@ -21,7 +21,7 @@
   #sleep-menu-container {
     position: absolute;
     top: calc(50% - 24.5rem);
-    offset-inline-start: calc(50% - 34rem);
+    inset-inline-start: calc(50% - 34rem);
     width: 68rem;
     height: 49rem;
     padding: 0;

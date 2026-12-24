@@ -241,7 +241,7 @@ li button.activity > b em {
 }
 
 [data-type="list"].active li:after {
-  offset-inline-end: 0;
+  inset-inline-end: 0;
 }
 
 /* JS helper */
@@ -352,7 +352,7 @@ li button.icon-share:before {
 /* Extending icons */
 li button.icon-fav:before {
   background-image: url(/contacts/style/images/icon-fav-button-off.png);
-  offset-inline-end: 0.5rem;
+  inset-inline-end: 0.5rem;
 }
 
 li button.icon-fav.on:before {
@@ -365,7 +365,7 @@ li button.icon-fb-profile:before {
 
 li button.icon-add:before {
   background-image: url(/contacts/style/images/Add_button.png);
-  offset-inline-start: 0.2rem
+  inset-inline-start: 0.2rem
 }
 
 li button.icon-find-and-merge:before {
@@ -420,7 +420,7 @@ html[dir="rtl"] .fillflow-twocols button:last-child { float: left; }
 /* ROW ACTION */
 .fillflow-row-action {
   position: absolute;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   top: 0;
   width: auto;
   height: auto;
@@ -461,7 +461,7 @@ html[dir="rtl"] .fillflow-twocols button:last-child { float: left; }
   position: absolute;
   margin: 0;
   padding: 0;
-  offset-inline-start: -1.5rem;
+  inset-inline-start: -1.5rem;
   top: 2rem;
   text-align: center;
   z-index: -1;
@@ -533,7 +533,7 @@ nav[data-type="scrollbar"] ol > li > * {
 }
 
 .contact-checkbox {
-  offset-inline-start: 0 !important;
+  inset-inline-start: 0 !important;
   display: none !important;
 }
 

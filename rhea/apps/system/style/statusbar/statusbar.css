@@ -1,7 +1,7 @@
 /* In both fullscreen modes, accept pointer events to trigger the status bar
    unless the utility tray is showing. */
 #screen.fullscreen-app:not(.utility-tray) #top-panel,
-#screen:not(.utility-tray):-moz-full-screen-ancestor > #top-panel {
+#screen:not(.utility-tray):has(:fullscreen) > #top-panel {
   pointer-events: all;
 }
 
@@ -47,7 +47,7 @@ without affecting the -moz-elements pointing to it while transitioning */
   height: var(--statusbar-height);
   margin: 0;
   top: 0;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   padding: 0 0.3rem;
   overflow: hidden;
   white-space: nowrap;
@@ -86,7 +86,7 @@ to be available for moz-elements */
 /* AppChrome would normally provide the theme color for the statusbar.
    However, when in native full-screen mode, AppChrome isn't visible; just
    use black for now, as we do with #screen.attention. */
-#screen:-moz-full-screen-ancestor #statusbar {
+#screen:has(:fullscreen) #statusbar {
   background-color: black;
 }
 
@@ -174,7 +174,7 @@ html[dir="rtl"] #statusbar-mobile-connection > * { float: right; }
   top: 0.6rem;
   position: relative;
   width: 1rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
 }
 
 #statusbar-mobile-connection .statusbar-data:not(.sb-icon-data-circle) {
@@ -236,7 +236,7 @@ html[dir="rtl"] #statusbar-mobile-connection > * { float: right; }
 
 #statusbar-mobile-connection .statusbar-data.sb-icon-data-circle {
   top: -.1rem;
-  offset-inline-start: -0.1rem;
+  inset-inline-start: -0.1rem;
   width: 0.8rem;
   height: 0.8rem;
   background-size: 16.8rem 4.8rem;
@@ -531,7 +531,7 @@ html[dir="rtl"] #statusbar-call-forwardings > * { float: right; }
   position: absolute;
   color: #000;
   top: 0.4rem;
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   width: 100%;
   text-align: center;
   font-size: 1.15rem; /*5pt  was 0.8rem */

@@ -111,7 +111,7 @@ module.exports = component.register('gaia-text-input', {
 
   template: `
     <div class="inner">
-      <content select="label"></content>
+      <slot data-select="label"></slot>
       <div class="fields">
         <input type="text"/>
         <button class="clear" tabindex="-1"></button>
@@ -231,7 +231,7 @@ module.exports = component.register('gaia-text-input', {
     /** Placeholder Text
      ---------------------------------------------------------*/
 
-    ::-moz-placeholder {
+    ::placeholder {
       font-style: italic;
 
       color:

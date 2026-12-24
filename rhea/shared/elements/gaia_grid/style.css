@@ -403,7 +403,7 @@ instead of the context menu.
 }
 
 /* RTL View */
-:-moz-dir(rtl) .group .header .toggle {
+:dir(rtl) .group .header .toggle {
   left: 0;
   right: unset;
 }

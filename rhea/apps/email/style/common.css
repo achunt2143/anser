@@ -44,7 +44,7 @@ body {
 }
 
 /* Using white because of bug 1077605, but only want to do this once we have
-   content, to avoid a flash of white for showing too long on initial load. */
+   slot, to avoid a flash of white for showing too long on initial load. */
 body.content-visible {
   background-color: white;
 }
@@ -170,7 +170,7 @@ html[dir="rtl"] .card.after { transform: translateX(-100%); }
 }
 
 .header-start-btn {
-  offset-inline-start: 0;
+  inset-inline-start: 0;
   background: url("images/ui/separator-large.png") no-repeat scroll transparent;
   background-size: auto 100%;
 }
@@ -178,7 +178,7 @@ html[dir="ltr"] .header-start-btn { background-position: left 3rem center; }
 html[dir="rtl"] .header-start-btn { background-position: right 3rem center; }
 
 .header-end-btn {
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   background: url("images/ui/separator.png") no-repeat scroll transparent;
   width: 5rem;
 }

@@ -124,7 +124,7 @@ form[role="dialog"][data-type="action"] > menu > button.icon-settings {
   #failed-logo {
     position: absolute;
     top: 2rem;
-    offset-inline-start: 0;
+    inset-inline-start: 0;
     width: 5rem;
     height: 8.5rem;
   }

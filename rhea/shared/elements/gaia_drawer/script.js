@@ -130,7 +130,7 @@ window.GaiaDrawer = (function(win) {
   var template = document.createElement('template');
   template.innerHTML = `<div class="inner" id="inner">
       <div class="background" id="background"></div>
-      <div class="content" id="content"><content></content></div>
+      <div class="content" id="content"><slot></slot></div>
     </div>`;
 
   // Register and return the constructor

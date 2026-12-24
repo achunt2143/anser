@@ -40,7 +40,7 @@
   section[role="region"]#root {
     transform: none;
     transition: none;
-    offset-inline-start: 0;
+    inset-inline-start: 0;
     width: 40rem;
     visibility: visible;
   }
@@ -49,7 +49,7 @@
   section[role="region"].previous,
   section[role="region"].current {
     transition: none;
-    offset-inline-start: 40rem;
+    inset-inline-start: 40rem;
     width: calc(100% - 40rem);
   }
 
@@ -95,7 +95,7 @@
   }
 
   section[role="region"]#root .menu-item::before {
-    offset-inline-start: calc(-2.5rem / 2);
+    inset-inline-start: calc(-2.5rem / 2);
   }
 
   section[role="region"]:not([id='root']) ul li > gaia-checkbox > label {
@@ -119,11 +119,11 @@
   }
 
   section[role="region"]:not([id='root']) ul li > a span {
-    offset-inline-end: 0;
+    inset-inline-end: 0;
   }
 
   section[role="region"]:not([id='root']) ul li > small {
-    offset-inline-start: 0;
+    inset-inline-start: 0;
   }
 
   section[role="region"]:not([id='root']) ul li.hint .explanation {
@@ -136,13 +136,13 @@
   section[role="region"]:not([id='root']) ul li button,
   section[role="region"]:not([id='root']) ul li .button {
     width: 29rem;
-    offset-inline-start: calc(100% - 29rem);
+    inset-inline-start: calc(100% - 29rem);
     height: 3.5rem;
   }
 
   section[role="region"]#findmydevice ul li button {
     width: 100%;
-    offset-inline-start: 0;
+    inset-inline-start: 0;
   }
 
   section[role="region"]:not([id='root']) ul li span > select {
@@ -184,8 +184,8 @@
 
   ul li > label.range-icons.volume span {
     position: absolute;
-    offset-inline-start: unset;
-    offset-inline-end: 50%;
+    inset-inline-start: unset;
+    inset-inline-end: 50%;
     height: 100%;
     line-height: 6rem;
   }
@@ -219,7 +219,7 @@
   }
 
   section[role="region"]#mediaStorage .stackedbar-color-label {
-    offset-inline-start: 4rem;
+    inset-inline-start: 4rem;
     border-radius: 5rem;
     width: 2.5rem;
     height: 2.5rem;
@@ -261,7 +261,7 @@
   }
 
   section[role="region"]#about-yourPrivacy .privacy-menuitem:before {
-    offset-inline-start: 0;
+    inset-inline-start: 0;
   }
 
   /**
@@ -270,7 +270,7 @@
   section[role="region"] ul li.brightness-manual > label input[type="range"] {
     display: inline;
     width: calc(100% - 8rem);
-    offset-inline-start: 4rem;
+    inset-inline-start: 4rem;
   }
 
   /**
@@ -280,7 +280,7 @@
     top: 0;
     width: 49.5%;
     height: 100%;
-    offset-inline-start: 50%;
+    inset-inline-start: 50%;
     position: absolute;
   }
 
@@ -336,7 +336,7 @@
   section[role="region"].skin-organic > header:first-child menu[type="toolbar"] button:after  {
     content: "";
     position: absolute;
-    offset-inline-start: 0;
+    inset-inline-start: 0;
     top: 0;
     z-index: -1;
     height: 5rem;

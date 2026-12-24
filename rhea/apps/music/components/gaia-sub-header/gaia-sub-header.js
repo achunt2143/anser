@@ -21,7 +21,7 @@ module.exports = component.register('gaia-sub-header', {
   template: `
     <div class="inner">
       <div class="line"></div>
-      <div class="text"><content></content></div>
+      <div class="text"><slot></slot></div>
     </div>
 
     <style>

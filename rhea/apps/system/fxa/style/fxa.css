@@ -41,7 +41,7 @@ h3 {
   margin: 0 0 1rem;
   text-align: start;
 }
-h3:-moz-dir(rtl) {
+h3:dir(rtl) {
   text-align: right;
 }
 

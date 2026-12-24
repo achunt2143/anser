@@ -32,7 +32,7 @@
   text-overflow: ellipsis;
 }
 
-#search-input::-moz-placeholder {
+#search-input::placeholder {
   font-style: italic;
   font-weight: 300;
   opacity: 1;

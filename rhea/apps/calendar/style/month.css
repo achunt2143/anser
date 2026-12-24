@@ -212,7 +212,7 @@ section.month .icon-calendar-dot:before {
 #month-day-agenda .icon-calendar-alarm {
   position: absolute;
   top: 0.2rem;
-  offset-inline-end: 0;
+  inset-inline-end: 0;
   width: 3rem;
   height: 3rem;
 }
@@ -244,7 +244,7 @@ section.month .icon-calendar-dot:before {
 #month-day-agenda .icon-calendar-dot {
   position: absolute;
   height: 3rem;
-  offset-inline-start: -1.4rem;
+  inset-inline-start: -1.4rem;
   top: 50%;
   margin-top: -3rem;
 }
@@ -283,7 +283,7 @@ html[dir="rtl"] #month-day-agenda .event-time { float: right; }
   height: 6rem;
   justify-content: center;
   position: absolute;
-  offset-inline-start: 11.5rem;
+  inset-inline-start: 11.5rem;
   top: 0;
   width: 17rem;
 }
@@ -325,5 +325,5 @@ html[dir="rtl"] #month-day-agenda .event-time { float: right; }
   height: 6rem;
   line-height: 6rem;
   position: absolute;
-  offset-inline-end: 1rem;
+  inset-inline-end: 1rem;
 }

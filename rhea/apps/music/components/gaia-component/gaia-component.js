@@ -394,7 +394,7 @@ var dirObserver;
 
 /**
  * Workaround for bug 1100912: applies a `dir` attribute to all shadowRoot
- * children so that :-moz-dir() selectors work on shadow DOM elements.
+ * children so that :dir() selectors work on shadow DOM elements.
  *
  * In order to keep decent performances, the `dir` is the component dir if
  * defined, or the document dir otherwise. This won't work if the component's

@@ -153,8 +153,8 @@ button::-moz-focus-inner {
   border: 0;
 }
 
-:-moz-any(.touched, #screen:not(.locked), #screen.attention, #lockscreen:not([data-panel="main"]))
-:-moz-any(#lockscreen-left-arrow, #lockscreen-right-arrow) {
+:is(.touched, #screen:not(.locked), #screen.attention, #lockscreen:not([data-panel="main"]))
+:is(#lockscreen-left-arrow, #lockscreen-right-arrow) {
   display: none;
   animation: none;
 }

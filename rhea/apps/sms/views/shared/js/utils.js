@@ -930,7 +930,10 @@
     initializeShimHost(appInstanceId) {
       var shimHostIframe = document.querySelector('.shim-host');
 
-      var promise = shimHostIframe.contentDocument.readyState === 'complete' ?
+      // The frame starts out with a blank document that is already complete.
+      var frameDocument = shimHostIframe.contentDocument;
+      var promise = frameDocument.readyState === 'complete' &&
+                    frameDocument.URL !== 'about:blank' ?
         Promise.resolve() :
         new Promise((resolve) => {
           shimHostIframe.addEventListener('load', function onLoad() {
