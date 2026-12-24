@@ -267,8 +267,9 @@
     div.appendChild(span);
     div.setAttribute('role', 'link');
 
-    if (result.screenshot || result.tile) {
-      var img = result.screenshot || result.tile;
+    var img = [result.screenshot, result.tile].find(
+      value => typeof value === 'string' || value instanceof Blob);
+    if (img) {
       var imgUrl = (typeof img === 'string') ? img : URL.createObjectURL(img);
       div.style.backgroundImage = 'url(' + imgUrl + ')';
     }

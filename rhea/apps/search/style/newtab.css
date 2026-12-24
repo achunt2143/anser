@@ -179,7 +179,7 @@ body.private {
   right: 0;
   z-index: 2;
   padding: 15rem 2rem 0;
-  -moz-box-sizing: border-box;
+  box-sizing: border-box;
   background: var(--primary-background-color) url(images/pb_dialog.png) no-repeat center 2rem / 10.2rem 11.6rem;
 }
 

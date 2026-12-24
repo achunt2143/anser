@@ -14,3 +14,10 @@ html body button.recommend[disabled] {
 
 html body button { height: 4.8rem; border-radius: 2.4rem; font-weight: 600; }
 html body input[type] { height: 4.8rem; }
+
+/* Mail draws its own headers. */
+html body header.sup-account-header h1, html body section[role="region"] > header:first-child h1 {
+  padding: 0 2rem !important;
+  color: var(--rh-text);
+  font-style: normal;
+}

@@ -723,7 +723,7 @@ bubble above the key when you tap and hold. */
   padding: 0;
   border: 0;
   overflow: hidden;
-  -moz-box-sizing: border-box;
+  box-sizing: border-box;
   flex: 1;
 }
 

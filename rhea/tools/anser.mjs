@@ -163,7 +163,7 @@ try {
     }
   }
 } catch (e) {
-  console.error(e.message);
+  console.error(e.message.replace(/data:,\S+/g, 'test').slice(0, 600));
   process.exitCode = 1;
 }
 await send('WebDriver:DeleteSession').catch(() => {});

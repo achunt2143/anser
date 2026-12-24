@@ -1,0 +1,46 @@
+html body:not(.private) {
+  --primary-background-color: var(--rh-bg);
+  --results-header-color: var(--rh-text-2);
+  --divider-color: transparent;
+  --history-result-title-color: var(--rh-text);
+  background: var(--rh-bg);
+}
+
+html body { padding: 0.8rem 1.2rem; }
+
+html body h2, html body #history h3 {
+  margin: 1.2rem 0.8rem 0.8rem;
+  border: 0;
+  color: var(--rh-text-2);
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: start;
+  text-transform: capitalize;
+}
+
+html body h2 span, html body #history h3 span {
+  position: static;
+  padding: 0;
+  background: none;
+  font-weight: 600;
+}
+
+html body .top-site {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background-color: var(--rh-card);
+}
+
+html body .top-site span { padding: 0.6rem 1rem; font-style: normal; font-weight: 500; }
+
+html body #history .result {
+  margin-bottom: 0.6rem;
+  padding: 1.2rem 1.4rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body #history .icon.empty { border: 0; border-radius: 50%; background: var(--rh-accent-soft); }
+html body #history .meta { margin-top: 0.2rem; color: var(--rh-text-2); }

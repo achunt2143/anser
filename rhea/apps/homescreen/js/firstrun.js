@@ -82,7 +82,7 @@
                     navigator.getDataStores(VERTICALHOME_SETTINGS).then(
                       stores => {
                         stores[0].get(COLS_PREF).then(cols => {
-                          resolve({ order: order, small: cols >= 4 });
+                          resolve({ order: order, small: !cols || cols >= 4 });
 
                           // If 4-column is set, we should synchronise the
                           // homescreen settings datastore so that Settings
@@ -98,12 +98,12 @@
                               });
                           }
                         }, () => {
-                          resolve({ order: order, small: false });
+                          resolve({ order: order, small: true });
                         });
                       },
                       (e) => {
                         console.error('Error retrieving columns preference', e);
-                        resolve({ order: order, small: false });
+                        resolve({ order: order, small: true });
                       });
                     return;
 
@@ -140,14 +140,14 @@
       LazyLoader.getJSON('js/init.json').then(
         json => {
           if (!json) {
-            resolve({ order: [], small: false});
+            resolve({ order: [], small: true});
             return;
           }
 
           // Convert the initialisation JSON format to something more useful
           // for homescreen.
-          var small = !!(json.preferences && json.preferences[COLS_PREF] &&
-            (json.preferences[COLS_PREF] > 3));
+          // Four across, unless the build asks for fewer.
+          var small = !(json.preferences && json.preferences[COLS_PREF] < 4);
 
           var order = [];
           if (json.grid) {

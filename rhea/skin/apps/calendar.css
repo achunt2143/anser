@@ -96,14 +96,27 @@ html body[data-path="/day/"] #view-selector > li.day > a::after {
 
 /* The day's number sits inside the calendar drawing. */
 html body #today .icon-calendar-today {
+  position: relative;
+  display: inline-block;
+  width: 3rem;
+  height: 4.4rem;
   font-size: 1rem;
   font-weight: 700;
-  line-height: 4.8rem;
+  line-height: 4.9rem;
+  text-align: center;
 }
 
 html body #today .icon-calendar-today::before {
-  font-family: gaia-icons;
-  font-weight: 500;
+  top: 0;
+  height: 4.4rem;
+  font-weight: 400;
   font-size: 3rem;
   line-height: 4.4rem;
 }
+
+/* Week and day. */
+html body .md__sticky, html body .md__sidebar { background-color: var(--rh-bg); }
+html body .md__sticky, html body .md__all-day { border-color: var(--rh-line); }
+html body .md__day-name { font-size: 1.15rem; font-weight: 600; color: var(--rh-text-2); }
+html body .week-view .md__day-name.is-today { color: var(--rh-accent); font-weight: 700; }
+html body .md__display-hour { font-size: 1.1rem; }

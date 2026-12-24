@@ -44,7 +44,7 @@
         var syncSmallSetting = (signal) => {
           stores[0].get(COLUMNS_SETTING).then(cols => {
             var oldSmall = this.small;
-            this.small = cols === undefined || cols > 3;
+            this.small = !cols || cols > 3;
             if (this.small !== oldSmall) {
               signalChange();
             }

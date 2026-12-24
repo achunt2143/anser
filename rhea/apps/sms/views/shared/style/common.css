@@ -9,7 +9,7 @@
   width: 100%;
   /* This box-sizing is necessary to prevent vertical scrolling in views that
    * specify vertical paddings and/or borders. */
-  -moz-box-sizing: border-box;
+  box-sizing: border-box;
   will-change: scroll-position;
 }
 

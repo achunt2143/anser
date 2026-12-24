@@ -239,16 +239,24 @@
 
   // ---- Notifications -----------------------------------------------------
 
+  // These travel under a name of their own, in both directions.
+  const notificationEvent = detail => win.dispatchEvent(
+    new CustomEvent('mozChromeNotificationEvent', { detail }));
+
   const notifications = {
     showNotification(note) {
-      chromeEvent(Object.assign({}, note, {
+      const apps = (win.applications || {}).installedApps || {};
+      const manifestURL = note.origin ?
+        new URL('/manifest.webapp', note.origin).href : '';
+      notificationEvent(Object.assign({}, note, {
         type: 'desktop-notification',
+        manifestURL: manifestURL in apps ? manifestURL : '',
         timestamp: note.timestamp || Date.now(),
         mozbehavior: note.mozbehavior || {}
       }));
     },
     closeNotification(id) {
-      chromeEvent({ type: 'desktop-notification-close', id });
+      notificationEvent({ type: 'desktop-notification-close', id });
     }
   };
 
@@ -285,6 +293,24 @@
     });
   });
 
+  win.addEventListener('mozContentNotificationEvent', e => {
+    const { type, id } = e.detail || {};
+    if (!embedder || !id) {
+      return;
+    }
+    switch (type) {
+      case 'desktop-notification-show':
+        embedder.systemAlerts.show({ id });
+        break;
+      case 'desktop-notification-click':
+        embedder.systemAlerts.click({ id });
+        break;
+      case 'desktop-notification-close':
+        embedder.systemAlerts.close(id);
+        break;
+    }
+  });
+
   win.addEventListener('mozContentEvent', e => {
     const detail = e.detail || {};
     switch (detail.type) {
@@ -302,17 +328,6 @@
       }
       case 'activity-choice':
         call('activity.chosen', { id: detail.id, value: detail.value });
-        break;
-      case 'desktop-notification-show':
-      case 'desktop-notification-click':
-        if (embedder) {
-          embedder.systemAlerts.click(detail);
-        }
-        break;
-      case 'desktop-notification-close':
-        if (embedder) {
-          embedder.systemAlerts.close(detail.id);
-        }
         break;
       case 'take-screenshot':
         if (embedder) {

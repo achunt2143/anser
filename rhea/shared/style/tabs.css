@@ -26,7 +26,7 @@
 }
 
 .bb-tablist > li {
-  -moz-box-sizing: content-box;
+  box-sizing: content-box;
   margin: 0;
   padding: 0;
   height: 4.5rem;
@@ -39,7 +39,7 @@
 .bb-tablist > li > a,
 .bb-tablist > li > button {
   position: relative;
-  -moz-box-sizing: content-box;
+  box-sizing: content-box;
   display: block;
   width: 100%;
   height: 100%;

@@ -1,1 +1,63 @@
+html, html body {
+  --rh-bg: #101114;
+  --rh-card: #1d1f24;
+  --rh-text: #f3f3f6;
+  --rh-text-2: #a3a5b0;
+  --rh-fill: rgba(255, 255, 255, 0.1);
+}
+
 html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: Inter, sans-serif; }
+
+html body #container, html body #frequency-bar, html body #dialer-bar {
+  background: var(--rh-bg);
+  border: 0;
+  box-shadow: none;
+}
+
+html body #frequency-bar { height: 14rem; }
+html body #frequency { padding-top: 3rem; height: 14rem; font-size: 7.2rem; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+html body #frequency small { color: var(--rh-text-2); font-weight: 600; letter-spacing: 0; }
+
+html body #frequency-bar a {
+  width: 4.4rem;
+  height: 4.4rem;
+  margin-top: 5rem;
+  border-radius: 1.6rem;
+  background-color: var(--rh-fill);
+  box-shadow: none;
+}
+
+html body #dialer-bar {
+  top: 14rem;
+  left: 1.2rem;
+  width: calc(100% - 2.4rem);
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body #dialer-container { box-shadow: none; }
+html body #dialer-container::before, html body #dialer-container::after { content: none; }
+html body .dialer-unit-mark-mask-start, html body .dialer-unit-mark-mask-end { background-color: var(--rh-card); }
+
+html body #frequency-indicator {
+  width: 0.4rem;
+  height: 5.4rem;
+  margin: 2.4rem 0 0 -0.2rem;
+  border-radius: 0.2rem;
+  background: #ff6b57;
+}
+
+html body div#fav-list { top: 24.4rem; bottom: 11rem; }
+
+html body #action-bar { height: 11rem; border: 0; box-shadow: none; }
+
+html body #action-bar a {
+  border-radius: 2.4rem;
+  background-color: var(--rh-fill);
+  box-shadow: none;
+}
+
+html body #action-bar a#power-switch { background-color: #ff6b57; background-image: url("/style/images/play.png"); background-position: center; border-radius: 50%; }
+html body #action-bar a#power-switch[data-enabled="true"] { background-image: url("/style/images/stop.png"); }
+html body #action-bar a#frequency-op-seekdown { background-image: url("/style/images/seekdown.png"); background-position: center; }
+html body #action-bar a#frequency-op-seekup { background-image: url("/style/images/seekup.png"); background-position: center; }

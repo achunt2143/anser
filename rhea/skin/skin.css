@@ -70,6 +70,7 @@ html.theme-media, html .theme-media, html body.skin-dark {
   --rh-accent: #9dabff;
   --rh-on-accent: #101114;
   --rh-accent-soft: rgba(157, 171, 255, 0.18);
+  --background-minus: #17181c;
   --background-minus-minus: #4a4d57;
   --header-disabled-button-color: rgba(255, 255, 255, 0.3);
 }
@@ -251,8 +252,54 @@ html body [role="dialog"][data-type="action"] > menu {
   background: none;
 }
 
+/* A sheet at the bottom, instead of a page of its own. */
+html body form[role="dialog"][data-type="confirm"] > section {
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  width: auto;
+  max-height: calc(100% - 6rem);
+  padding: 2.4rem 2rem 8.8rem;
+  border-radius: 2.8rem;
+  background: var(--rh-card);
+  color: var(--rh-text);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+html body form[role="dialog"][data-type="confirm"] > section > * {
+  border: 0;
+}
+
+html body form[role="dialog"][data-type="confirm"] > section p {
+  margin: 0;
+  padding: 0.8rem 0 0;
+  color: var(--rh-text-2);
+  font-size: 1.55rem;
+  line-height: 1.5;
+}
+
+html body form[role="dialog"][data-type="confirm"] > menu {
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  gap: 0.8rem;
+  padding: 1.6rem;
+}
+
+html body form[role="dialog"][data-type="confirm"] > menu button {
+  font-style: normal;
+  flex: 1;
+  margin: 0;
+  background-color: var(--rh-fill);
+  color: var(--rh-text);
+}
+
 html body form[role="dialog"][data-type="confirm"] h1 {
-  font-size: 2.2rem;
+  padding: 0;
+  color: var(--rh-text);
+  font-size: 2rem;
   line-height: 1.3;
   font-weight: 650;
 }
@@ -292,4 +339,158 @@ html body #threads-no-messages p:first-child, html body #no-contacts p:first-chi
   color: var(--rh-text);
   font-size: 1.9rem;
   font-weight: 650;
+}
+
+/* Music, Video, Gallery: nothing to show yet, or the card is missing. */
+html body #overlay, html body #empty-overlay { background: var(--rh-bg); }
+
+html body #overlay-content, html body #empty-overlay > section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 3.6rem 7rem;
+  background: none;
+  text-align: center;
+}
+
+html body #overlay-content::before, html body #empty-overlay > section::before {
+  content: "";
+  width: 7.2rem;
+  height: 7.2rem;
+  margin-bottom: 1.6rem;
+  background: var(--rh-empty-icon, none) center / 100% no-repeat;
+}
+
+html body #overlay-title, html body #empty-overlay h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--rh-text);
+  font-size: 1.9rem;
+  font-weight: 650;
+}
+
+html body #overlay-text, html body #empty-overlay p {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--rh-text-2);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+html body [role="dialog"] menu button, html body #overlay-menu button {
+  font-style: normal !important;
+  height: 4.8rem;
+  border-radius: 2.4rem;
+  font-weight: 600;
+  line-height: 4.8rem;
+}
+
+html body .theme-media button:not([class]), html body.theme-media #overlay-menu button,
+html.theme-media body #empty-overlay button {
+  background-color: var(--rh-accent);
+  color: var(--rh-on-accent);
+}
+
+/* ---- Fields that open a list, buttons in lists, sliders ------------------ */
+:is(html, #rh) body select,
+:is(html, #rh) body li .button.icon-dialog,
+:is(html, #rh) body li button.icon-dialog,
+:is(html, #rh) body li .bb-button.icon-dialog {
+  position: relative;
+  box-sizing: border-box;
+  height: 4.8rem;
+  min-height: 4.8rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  padding-inline: 1.4rem 4rem;
+  border: 0;
+  border-radius: var(--rh-radius-small);
+  background-color: var(--rh-fill);
+  color: var(--rh-text);
+  font-size: 1.6rem;
+  font-style: normal;
+  line-height: 4.8rem;
+}
+
+:is(html, #rh) body select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888a96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8l4.500 4.500L14.500 8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.2rem center;
+  background-size: 2rem;
+  text-shadow: none;
+}
+
+/* A select inside one of those fields only adds its text. */
+:is(html, #rh) body :is(.button, .bb-button, button) select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+}
+
+:is(html, #rh) body li :is(.button, .bb-button, button).icon-dialog::before {
+  content: "";
+  position: absolute;
+  top: 1.3rem;
+  bottom: auto;
+  left: auto;
+  right: 1.6rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: 0;
+  border: solid #888a96;
+  border-width: 0 0.2rem 0.2rem 0;
+  background: none;
+  transform: rotate(45deg) translate(0.3rem, 0.3rem);
+}
+
+:is(html, #rh) body :is(.button, .bb-button, button) input:is([type="date"], [type="time"]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+:is(html, #rh) body #settings li button {
+  align-items: center;
+  min-height: 5.2rem;
+  border: 0;
+  border-radius: var(--rh-radius);
+  background-color: var(--rh-card);
+  color: var(--rh-text);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+:is(html, #rh) body #settings li button[disabled] { opacity: 0.45; }
+
+:is(html, #rh) body input[type="range"]::-moz-range-track {
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--rh-fill);
+}
+
+:is(html, #rh) body input[type="range"]::-moz-range-progress {
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--rh-accent);
+}
+
+:is(html, #rh) body input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.35);
 }

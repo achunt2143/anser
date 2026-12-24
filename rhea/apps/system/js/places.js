@@ -372,10 +372,19 @@
     },
 
     saveScreenshot: function(url, screenshot) {
-      return this.editPlace(url, function(place, cb) {
-        place.screenshot = screenshot;
+      // Kept as text: the store holds JSON, which cannot carry a blob.
+      return new Promise(resolve => {
+        if (!(screenshot instanceof Blob)) {
+          resolve(screenshot);
+          return;
+        }
+        var reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(screenshot);
+      }).then(data => this.editPlace(url, function(place, cb) {
+        place.screenshot = data;
         cb(place);
-      });
+      }));
     },
 
     /**

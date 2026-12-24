@@ -90,10 +90,23 @@ function inject(html, app) {
   return html;
 }
 
+// Gaia writes its cyan and its slanted labels out in some forty stylesheets.
+// Each use becomes the accent of the app it is in, and upright.
+function recolour(css) {
+  return css
+    .replace(/#(?:00aacc|00aac5|00aacb|00abcd|00caf2|01c5ed|008eab|0ac)\b/gi,
+      'var(--rh-accent, #4357e8)')
+    .replace(/#(?:b2f2ff|97cbd5)\b/gi, 'var(--rh-accent-soft, #dfe3fb)')
+    .replace(/(font-style:\s*)italic\b/g, '$1normal');
+}
+
 function transform(text, file, app) {
   const extension = path.extname(file);
   const isSystem = app === 'system';
   text = addresses(text);
+  if (extension === '.css') {
+    text = recolour(text);
+  }
   // Gecko has its own meaning for this one in privileged pages.
   text = text.replace(/(rel=\\?["'])localization(\\?["'])/g, '$1rhea-l10n$2')
     .replace(/case 'localization':/g, "case 'rhea-l10n':");

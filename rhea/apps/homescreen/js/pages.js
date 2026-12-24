@@ -50,6 +50,9 @@
       document.addEventListener('places-set', (e) => {
         var id = e.detail.id;
         this.pagesStore.get(id).then((page) => {
+          if (!page || !page.data) {
+            return;
+          }
           for (var child of this.pages.children) {
             if (child.dataset.id === id) {
               if (!page.data.pinned) {

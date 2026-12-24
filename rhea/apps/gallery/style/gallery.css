@@ -1,4 +1,4 @@
-* { -moz-box-sizing: border-box;
+* { box-sizing: border-box;
   /**
     By default do not allow any user text selection, only enable
     for certain parts on a per-element/region area

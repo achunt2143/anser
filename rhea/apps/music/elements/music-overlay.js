@@ -18,7 +18,7 @@ proto.createdCallback = function() {
     display: none;
   }
   #container {
-    background-color: #2d2d2d;
+    background-color: var(--rh-bg, #101114);
     display: flex;
     flex-flow: column nowrap;
     position: absolute;
@@ -34,30 +34,39 @@ proto.createdCallback = function() {
     box-sizing: border-box;
     display: flex;
     flex-flow: column nowrap;
+    align-items: center;
     justify-content: center;
     flex: 1 0 auto;
-    padding: 1rem 1.5rem;
+    padding: 1rem 3.6rem 7rem;
+    text-align: center;
     width: 100%;
     max-height: 100%;
     overflow-y: auto;
     vertical-align: middle;
     word-wrap: break-word;
   }
+  #content::before {
+    content: '';
+    width: 7.2rem;
+    height: 7.2rem;
+    margin-bottom: 1.6rem;
+    background: url('/rhea/skin/icons/music.svg') center / 100% no-repeat;
+  }
   #heading {
-    color: #fff;
-    font-size: 1.6rem;
-    line-height: 1.6rem;
+    color: var(--rh-text, #fff);
+    font-size: 1.9rem;
+    font-weight: 650;
+    line-height: 1.3;
     margin: 0;
     padding: 0;
   }
   #message {
-    border-top: 0.1rem solid #686868;
-    color: #fafafa;
-    font-size: 2.2rem;
-    font-weight: 300;
-    line-height: 3rem;
-    margin: 1rem 0 0;
-    padding: 1rem 0 0;
+    color: var(--rh-text-2, #a3a5b0);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.45;
+    margin: 0.6rem 0 0;
+    padding: 0;
   }
   #heading:empty + #message {
     border: none;
@@ -73,19 +82,19 @@ proto.createdCallback = function() {
     width: 100%;
   }
   #menu > button {
-    background: #d8d8d8;
+    background: var(--rh-fill, #333);
     border: none;
-    border-radius: 2rem;
-    color: #333;
+    border-radius: 2.4rem;
+    color: var(--rh-text, #fff);
     outline: none;
-    font-family: sans-serif;
+    font-family: inherit;
     font-size: 1.6rem;
-    font-style: italic;
-    line-height: 4rem;
+    font-weight: 600;
+    line-height: 4.8rem;
     box-sizing: border-box;
     flex: 1 1 auto;
     padding: 0 0.2rem;
-    height: 4rem;
+    height: 4.8rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -97,8 +106,8 @@ proto.createdCallback = function() {
     transition: none;
   }
   #menu > button.primary {
-    background: #00caf2;
-    color: #fff;
+    background: var(--rh-accent, #9dabff);
+    color: var(--rh-on-accent, #101114);
   }
   #menu > button.danger {
     background: #e51e1e;

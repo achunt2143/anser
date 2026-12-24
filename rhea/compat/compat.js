@@ -827,6 +827,11 @@
     return value;
   }
 
+  // Keys are numbers or text. Anything else counts as the text it makes, such
+  // as the URL objects Gaia files its icons under.
+  const storeKey = id =>
+    id === undefined || id === null || typeof id === 'number' ? id : String(id);
+
   const dataStores = [];
 
   class DataStore extends EventTarget {
@@ -847,7 +852,7 @@
 
     async _write(action, id, value, revision) {
       const result = await this._call('write', {
-        action, id, value: await pack(value), revision
+        action, id: storeKey(id), value: await pack(value), revision
       });
       this.revisionId = result.revisionId;
       return result;
@@ -855,7 +860,7 @@
 
     get(...ids) {
       const many = ids.length > 1 || Array.isArray(ids[0]);
-      return this._call('get', { ids: ids.flat() }).then(values =>
+      return this._call('get', { ids: ids.flat().map(storeKey) }).then(values =>
         many ? values.map(unpack) : unpack(values[0]));
     }
 
@@ -1251,6 +1256,32 @@
   }
 
   define(nav, 'requestWakeLock', topic => ({ topic, unlock() {} }));
+  // No Wi-Fi control yet: say so in the way Gaia understands, as switched off
+  // and with nothing in reach. A device service takes this place later.
+  if (!('mozWifiManager' in nav)) {
+    const wifi = new (class MozWifiManager extends EventTarget {
+      get enabled() { return false; }
+      get macAddress() { return ''; }
+      get connection() { return { status: 'disconnected', network: null }; }
+      get connectionInformation() { return null; }
+    })();
+    const none = () => request(Promise.resolve([]));
+    const refuse = () => request(Promise.reject(new Error('no Wi-Fi')));
+    for (const name of ['getNetworks', 'getKnownNetworks',
+                        'getImportedCerts']) {
+      define(wifi, name, none);
+    }
+    for (const name of ['associate', 'forget', 'wps', 'setPowerSavingMode',
+                        'setStaticIpMode', 'setHttpProxy', 'importCert',
+                        'deleteCert', 'setWifiEnabled']) {
+      define(wifi, name, refuse);
+    }
+    for (const name of ['enabled', 'disabled', 'statuschange',
+                        'connectioninfoupdate', 'stationinfoupdate']) {
+      wifi['on' + name] = null;
+    }
+    define(nav, 'mozWifiManager', wifi);
+  }
   defineMissing(nav, 'addIdleObserver', () => {});
   defineMissing(nav, 'removeIdleObserver', () => {});
   define(nav, 'getFeature', name =>
@@ -1312,6 +1343,18 @@
         imageSrc.set.call(this, value);
       }
     });
+  // Notification.get() is only there for pages that may use it.
+  if (win.Notification) {
+    defineMissing(win.Notification, 'get', () => Promise.resolve([]));
+  }
+
+  // Removed from the engine; Gaia sorts and compares files by it.
+  if (!('lastModifiedDate' in win.File.prototype)) {
+    defineGetter(win.File.prototype, 'lastModifiedDate', function() {
+      return new Date(this.lastModified);
+    });
+  }
+
   defineMissing(win, 'mozRequestAnimationFrame',
     win.requestAnimationFrame.bind(win));
   defineMissing(win, 'mozCancelAnimationFrame',
