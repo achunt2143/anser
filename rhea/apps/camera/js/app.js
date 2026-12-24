@@ -180,6 +180,7 @@ App.prototype.bindEvents = function() {
   debug('binding events');
 
   // App
+  this.once('storage:checked', () => { this.storageChecked = true; });
   this.once('storage:checked:healthy', this.geolocationWatch);
   this.once('viewfinder:visible', this.onCriticalPathDone);
   this.once('camera:error', this.onCriticalPathDone);
@@ -329,7 +330,12 @@ App.prototype.loadLazyModules = function() {
 
   var load = this.loadLazyControllers(this.controllers.lazy);
   var storage = new Promise(function(resolve, reject) {
-    self.once('storage:checked', resolve);
+    // The check may already be over.
+    if (self.storageChecked) {
+      resolve();
+    } else {
+      self.once('storage:checked', resolve);
+    }
   });
 
   // All done

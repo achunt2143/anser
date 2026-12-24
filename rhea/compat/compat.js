@@ -1301,6 +1301,17 @@
       function() { return this.srcObject; },
       function(stream) { this.srcObject = stream; });
   }
+  // Apps free an image with src = '', which now reports a loading error.
+  const imageSrc = Object.getOwnPropertyDescriptor(
+    win.HTMLImageElement.prototype, 'src');
+  defineGetter(win.HTMLImageElement.prototype, 'src', imageSrc.get,
+    function(value) {
+      if (value === '') {
+        this.removeAttribute('src');
+      } else {
+        imageSrc.set.call(this, value);
+      }
+    });
   defineMissing(win, 'mozRequestAnimationFrame',
     win.requestAnimationFrame.bind(win));
   defineMissing(win, 'mozCancelAnimationFrame',

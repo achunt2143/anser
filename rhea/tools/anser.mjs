@@ -118,9 +118,32 @@ const commands = {
     const view = [...sys.document.querySelectorAll('web-view')].find(v =>
       (v.currentURI || '').includes('//' + args[0] + '.localhost'));
     if (!view) { throw new Error(args[0] + ' is not open'); }
-    const { SpecialPowers } = {};
-    return await view.executeScript('(function() {' + args[1] + '})()');`,
-    [name, code]),
+    const manager = view.browser.messageManager;
+    const id = 'rhea-test-' + Math.random();
+    // A sandbox around the page's own objects: not held back by its CSP.
+    const script = async (id, code) => {
+      let reply;
+      try {
+        const box = Cu.Sandbox(content, { sandboxPrototype: content,
+          wantXrays: false, sameZoneAs: content });
+        reply = { v: await Cu.evalInSandbox('(async () => {' + code +
+          '})().then(v => JSON.stringify(v))', box) };
+      } catch (e) {
+        reply = { e: String(e) + ' ' + (e && e.stack) };
+      }
+      sendAsyncMessage(id, reply);
+    };
+    const { v, e } = await new Promise(resolve => {
+      manager.addMessageListener(id, function got({ data }) {
+        manager.removeMessageListener(id, got);
+        resolve(data);
+      });
+      manager.loadFrameScript('data:,' + encodeURIComponent('(' + script +
+        ')(' + JSON.stringify(id) + ',' + JSON.stringify(args[1]) + ')'),
+        false);
+    });
+    if (e) { throw new Error(e); }
+    return v === undefined ? null : JSON.parse(v);`, [name, code]),
   wait: ([ms]) => sleep(Number(ms))
 };
 

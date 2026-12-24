@@ -495,14 +495,7 @@
     // the moz-samplesize code in /image/decoders/nsJPEGDecoder.cpp and
     // the jpeg_core_output_dimensions() function in media/libjpeg/jdmaster.c
     //
-    var fragments = [
-      NONE,
-      // samplesize=2 reduces size by 1/2 and area by 1/4, etc.
-      MozSampleSize(2, 1 / 2),
-      MozSampleSize(3, 3 / 8),
-      MozSampleSize(4, 1 / 4),
-      MozSampleSize(8, 1 / 8)
-    ];
+    var fragments = [NONE]; // current engines have no #-moz-samplesize
 
     // Return the fragment object that has the largest scale and downsamples the
     // dimensions of an image at least as much as the specified scale.
