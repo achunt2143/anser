@@ -49,9 +49,15 @@ gaia-radio.inline,
   background: none;
 }
 
+/* The tick: two edges of a turned box, so it takes the app's accent colour. */
 #radio.checked span:after {
-  background: var(--rh-accent, #4357e8);
-  mask: url(images/tick.svg) center / contain no-repeat;
+  width: 0.7rem;
+  height: 1.4rem;
+  margin-top: -1rem;
+  margin-inline-end: 0.6rem;
+  border: solid var(--rh-accent, #4357e8);
+  border-width: 0 0.24rem 0.24rem 0;
+  transform: rotate(45deg);
 }
 
 /* 'Dangerous' radio */
@@ -64,9 +70,6 @@ gaia-radio.inline,
   background: none;
 }
 
-#radio.checkone.checked span:after {
-  background: var(--rh-accent, #4357e8);
-}
 
 #radio.checkone.checked span {
   font-weight: 500;

@@ -106,3 +106,4 @@ html body .finish-screen-base .brand { width: 11.2rem; height: 11.2rem; margin: 
 html body .finish-screen-base h1 { padding: 0; color: #f3f3f6; font-size: 3.2rem; font-weight: 700; letter-spacing: -0.03em; }
 html body .finish-screen-base p { margin: 1.2rem 0 0; color: #a5a7b2; font-size: 1.6rem; line-height: 1.5; }
 html body .finish-screen-base button[hidden] { display: none; }
+html body #activation-screen gaia-radio { display: flex; align-items: center; }
