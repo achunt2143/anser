@@ -28,5 +28,8 @@
   "network.captive-portal-service.enabled": false,
   "network.connectivity-service.enabled": false,
   "extensions.getAddons.cache.enabled": false,
-  "services.settings.server": "data:,#remote-settings-dummy/v1"
+  "services.settings.server": "data:,#remote-settings-dummy/v1",
+  "font.default.x-western": "sans-serif",
+  "font.name.sans-serif.x-western": "Inter",
+  "font.name-list.sans-serif.x-western": "Inter, sans-serif"
 }

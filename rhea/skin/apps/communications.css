@@ -1,0 +1,71 @@
+html body, html body #views .bb-tabpanel, html body #keypad-panel,
+html body #keyboard-container { background-color: var(--rh-bg); }
+
+/* Keypad: centred digits on soft round keys. */
+html body #keypad {
+  border-collapse: separate;
+  border-spacing: 1rem 0.7rem;
+}
+
+html body .keypad-key {
+  padding: 0.6rem 0 0;
+  border-radius: 2.4rem;
+  background: var(--rh-card);
+  color: var(--rh-text);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 3rem;
+  text-align: center;
+}
+
+html body .keypad-key span { width: auto; font-size: 3rem; line-height: 3rem; }
+
+html body .keypad-key em, html body .keypad-key .font-size-plus {
+  display: block;
+  width: auto;
+  height: 1.6rem;
+  color: var(--rh-text-2);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.6rem;
+  text-align: center;
+}
+
+html body .keypad-key em.voicemail {
+  margin: 0 auto;
+  width: 2rem;
+  background-size: 2rem;
+  background-position: center;
+}
+
+html body .keypad-key.active { background: var(--rh-accent-soft); color: var(--rh-accent); }
+
+html body #phone-number-view { font-weight: 500; text-align: center; }
+
+html body .keypad-callbar-button {
+  height: 5.2rem;
+  border-radius: 2.6rem;
+  background-color: var(--rh-fill);
+}
+
+html body #keypad-callbar-call-action, html body .keypad-callbar-button.call {
+  background-color: var(--rh-accent);
+}
+
+html body .keypad-key .sharp, html body .keypad-key .asterisk {
+  width: auto;
+  height: auto;
+  margin: 0;
+  font-size: 3rem;
+  line-height: 3rem;
+}
+
+html body #keypad-callbar { align-items: center; }
+
+html body #keypad-callbar > * { height: 5.2rem; border-radius: 2.6rem; }
+
+html body #keypad-callbar > * > * { line-height: 5.2rem; }
+
+/* The selected tab's picture is Gaia's blue; draw it in Rhea's teal. */
+html body #views > li > .icon[aria-selected="true"] { filter: hue-rotate(-18deg) brightness(0.72); }

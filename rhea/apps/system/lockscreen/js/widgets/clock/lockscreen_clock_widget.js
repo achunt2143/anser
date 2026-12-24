@@ -45,11 +45,12 @@
     var timeText =
       this.timeFormatter.formatToParts(now).map(({type, value}) => {
         switch (type) {
-          case 'dayperiod': return '';
+          case 'dayperiod':
+          case 'dayPeriod': return '';
           default: return value;
         }
       }
-    ).reduce((string, part) => string + part, '');
+    ).reduce((string, part) => string + part, '').trim();
     var dateText = this.dateFormatter.format(now);
 
     this.resources.elements.time.firstChild.data = timeText;

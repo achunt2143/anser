@@ -276,6 +276,18 @@
         !!(app.appChrome && app.appChrome.useLightTheming()) && !isFullScreen
       );
 
+      // The home bar continues the app's colour below it.
+      var homeBar = document.getElementById('software-buttons');
+      if (homeBar) {
+        var color = app.isHomescreen ? '' : app.themeColor || '';
+        ['communications', 'media', 'productivity', 'settings'].forEach(
+          group => homeBar.classList.toggle('theme-' + group,
+            app.element.classList.contains('theme-' + group)));
+        homeBar.style.backgroundColor = color;
+        homeBar.classList.toggle('light', color !== '' &&
+          this.element.classList.contains('light'));
+      }
+
       this.element.classList.toggle('fullscreen', isFullScreen);
 
       this.element.classList.toggle('fullscreen-layout',

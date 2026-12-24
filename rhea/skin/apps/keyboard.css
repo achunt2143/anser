@@ -1,0 +1,83 @@
+/* Light keys on a quiet tray. The key area stays full size: only the drawn key
+ * is inset, so nothing gets harder to hit. */
+#keyboard .keyboard-row,
+#keyboard .rows-5 > .keyboard-row {
+  background-color: #dfe0e6;
+}
+
+#keyboard .keyboard-row:first-child { padding-top: 0.4rem; }
+#keyboard .keyboard-row:last-child { padding-bottom: 0.4rem; }
+
+#keyboard .keyboard-key > .visual-wrapper > .key-element {
+  inset: 0 0.28rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background-color: #fff;
+  color: #17181c;
+  font-size: 2.2rem;
+  box-shadow: 0 0.1rem 0 rgba(23, 24, 28, 0.18);
+}
+
+#keyboard .keyboard-key.special-key > .visual-wrapper > .key-element {
+  background-color: #c5c7d1;
+  color: #2e303a;
+  font-size: 1.5rem;
+}
+
+#keyboard .keyboard-key.special-key.switch-key > .visual-wrapper > .key-element {
+  font-size: 1.8rem;
+}
+
+#keyboard .keyboard-key.highlighted {
+  background: none;
+}
+
+#keyboard .keyboard-key.highlighted > .visual-wrapper > .key-element,
+#keyboard .keyboard-key.special-key.highlighted > .visual-wrapper > .key-element {
+  background-color: #aeb1bf;
+  color: #17181c;
+}
+
+#keyboard .keyboard-key.kbr-key-active {
+  background: none;
+}
+
+#keyboard .keyboard-key.kbr-key-active > .visual-wrapper > .key-element,
+#keyboard .keyboard-key[data-keycode="13"] > .visual-wrapper > .key-element {
+  background-color: #4357e8;
+  color: #fff;
+}
+
+#keyboard .popup {
+  top: -6rem;
+  border-radius: 1.6rem;
+  background-color: #17181c;
+}
+
+#keyboard #keyboard-accent-char-menu {
+  border-radius: 1.6rem;
+  background-color: #17181c;
+}
+
+#keyboard #keyboard-accent-char-menu .keyboard-key > .visual-wrapper > .key-element {
+  inset: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: #fff;
+}
+
+#keyboard #keyboard-accent-char-menu .keyboard-key.highlighted > .visual-wrapper > .key-element {
+  background-color: #4357e8;
+}
+
+#keyboard .keyboard-candidate-panel {
+  border: 0;
+  background: #dfe0e6;
+}
+
+#keyboard .keyboard-candidate-panel .candidate-row span {
+  background: none;
+  color: #17181c;
+  font-size: 1.6rem;
+}

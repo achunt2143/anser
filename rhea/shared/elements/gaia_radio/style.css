@@ -105,3 +105,16 @@ gaia-radio.split label {
   font-style: normal;
   white-space: normal;
 }
+
+/* Rhea: drawn, not a picture. */
+#radio:not(.checkone) span:after {
+  box-sizing: border-box;
+  border: 0.2rem solid var(--background-minus-minus, #c9cad2);
+  border-radius: 50%;
+  background: none;
+}
+#radio.checked:not(.checkone) span:after {
+  border-color: var(--rh-accent);
+  background: radial-gradient(circle, var(--rh-accent) 0.52rem, transparent 0.58rem)
+    center / 100% no-repeat;
+}

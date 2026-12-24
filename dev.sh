@@ -10,12 +10,16 @@ if [ -n "$OLD" ] && [ "$(readlink "/proc/$OLD/exe")" = "$BIN" ]; then
   [ -d "/proc/$OLD" ] && kill -9 "$OLD" && sleep 1
 fi
 rm -f "$A/run/b2g.pid"
+if ss -ltn | grep -q 127.0.0.1:2828; then
+  echo "port 2828 is still taken by another instance:"; ss -ltnp | grep 2828; exit 1
+fi
 [ "$1" = stop ] && exit
 ANSER_DEV=1 ANSER_ARGS=--marionette setsid "$A/run.sh" > /dev/null 2>&1 < /dev/null &
 for _ in $(seq 60); do
   sleep 1
   if ss -ltn | grep -q 127.0.0.1:2828; then
-    pgrep -f "$BIN --no-remote" | head -1 > "$A/run/b2g.pid"
+    # The instance that holds the port; helpers share its command line.
+    ss -ltnp | sed -n 's/.*127.0.0.1:2828 .*pid=\([0-9]*\).*/\1/p' > "$A/run/b2g.pid"
     sleep "${WAIT:-8}"; echo "running, pid $(cat "$A/run/b2g.pid")"; exit
   fi
 done

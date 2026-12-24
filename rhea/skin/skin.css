@@ -1,0 +1,295 @@
+/* Rhea's look. build/pack.mjs adds this file at the end of every page's
+ * <head>, after the app's own styles. One app's extras are in apps/<app>.css.
+ * Styles inside components are in shared/elements/<component>. */
+
+:root {
+  --rh-bg: #f4f4f7;
+  --rh-card: #ffffff;
+  --rh-text: #17181c;
+  --rh-text-2: #62646e;
+  --rh-line: rgba(23, 24, 28, 0.09);
+  --rh-fill: rgba(23, 24, 28, 0.06);
+  --rh-accent: #4357e8;
+  --rh-on-accent: #ffffff;
+  --rh-accent-soft: rgba(67, 87, 232, 0.12);
+  --rh-danger: #d3302f;
+  --rh-radius: 1.6rem;
+  --rh-radius-small: 1.2rem;
+  --rh-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* The names Gaia's components read. */
+  --color-destructive: var(--rh-danger);
+  --color-blue: var(--rh-accent);
+}
+
+html body, html[class*="theme-"], html body [class*="theme-"] {
+  /* Gaia's theme classes set these names too, so they are set again here. */
+  --highlight-color: var(--rh-accent);
+  --link-color: var(--rh-accent);
+  --background: var(--rh-bg);
+  --background-plus: var(--rh-card);
+  --background-minus: var(--rh-text-2);
+  --background-minus-minus: #c9cad2;
+  --border-color: var(--rh-line);
+  --text-color: var(--rh-text);
+  --text-color-minus: var(--rh-text-2);
+  --label-color: var(--rh-text);
+  --title-color: var(--rh-text);
+  --header-background: var(--rh-bg);
+  --header-color: var(--rh-text);
+  --header-icon-color: var(--rh-text);
+  --header-button-color: var(--rh-accent);
+  --header-action-button-color: var(--rh-text);
+  --header-disabled-button-color: rgba(23, 24, 28, 0.3);
+  --button-background: var(--rh-fill);
+  --button-box-shadow: none;
+  --button-box-shadow-active: none;
+  --input-background: var(--rh-card);
+  --input-color: var(--rh-text);
+  font-family: Inter, sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html .theme-communications, html.theme-communications {
+  --rh-accent: #08796c;
+  --rh-accent-soft: rgba(8, 121, 108, 0.12);
+}
+
+html .theme-productivity, html.theme-productivity {
+  --rh-accent: #c2470a;
+  --rh-accent-soft: rgba(194, 71, 10, 0.12);
+}
+
+html.theme-media, html .theme-media, html body.skin-dark {
+  --rh-bg: #101114;
+  --rh-card: #1d1f24;
+  --rh-text: #f3f3f6;
+  --rh-text-2: #a3a5b0;
+  --rh-line: rgba(255, 255, 255, 0.1);
+  --rh-fill: rgba(255, 255, 255, 0.1);
+  --rh-accent: #9dabff;
+  --rh-on-accent: #101114;
+  --rh-accent-soft: rgba(157, 171, 255, 0.18);
+  --background-minus-minus: #4a4d57;
+  --header-disabled-button-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ---- Text ---------------------------------------------------------------- */
+
+html body button, html body input, html body select, html body textarea,
+html body .button, html body .bb-button {
+  font-family: inherit;
+  font-style: normal;
+}
+
+html body h1, html body h2, html body a, html body legend, html body em,
+html body p, html body ::placeholder {
+  font-style: normal;
+}
+
+/* The engine's own ring appears only when a keyboard moves the focus. */
+html body :focus:not(:focus-visible) {
+  outline: none;
+}
+
+html body :focus-visible {
+  outline: 0.2rem solid var(--rh-accent);
+  outline-offset: 0.1rem;
+}
+
+/* ---- Headers ------------------------------------------------------------- */
+
+html body gaia-header > h1,
+html body gaia-header > h1[style],
+html body section[role="region"] > header:first-child h1 {
+  margin: 0 !important;
+  padding: 0 0.4rem !important;
+  text-align: start !important;
+  font-size: 2.1rem !important;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+html body gaia-header:not([action]) > h1,
+html body gaia-header:not([action]) > h1[style] {
+  padding-inline-start: 2rem !important;
+}
+
+html body gaia-header > button, html body gaia-header > a,
+html body section[role="region"] > header:first-child button {
+  font-style: normal;
+  font-weight: 600;
+}
+
+html body section[role="region"] > header:first-child {
+  background: var(--rh-bg);
+}
+
+/* ---- Section labels ------------------------------------------------------ */
+
+html body gaia-subheader,
+html body gaia-subheader[skin],
+html body section gaia-subheader[skin],
+html body section > div > header,
+html body [data-type="list"] > header {
+  height: auto;
+  padding: 2rem 2.4rem 0.8rem;
+  border: 0;
+  background: none;
+  color: var(--rh-text-2);
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* ---- Buttons ------------------------------------------------------------- */
+
+html body button.recommend, html body .bb-button.recommend,
+html body form[role="dialog"][data-type="confirm"] menu button.recommend {
+  background-color: var(--rh-accent);
+  color: var(--rh-on-accent);
+}
+
+html body button.danger, html body .bb-button.danger,
+html body form[role="dialog"][data-type="confirm"] menu button.danger {
+  background-color: var(--rh-danger);
+  color: #fff;
+}
+
+/* ---- Text fields --------------------------------------------------------- */
+
+html body input[type="text"], html body input[type="password"],
+html body input[type="email"], html body input[type="tel"],
+html body input[type="search"], html body input[type="url"],
+html body input[type="number"], html body textarea {
+  border-radius: var(--rh-radius-small);
+  border-color: transparent;
+  background-color: var(--rh-fill);
+  color: var(--rh-text);
+}
+
+html body input:focus, html body textarea:focus {
+  outline: 0.2rem solid var(--rh-accent);
+  outline-offset: -0.2rem;
+  box-shadow: none;
+}
+
+html body ::placeholder {
+  color: var(--rh-text-2) !important;
+}
+
+/* ---- Switches, checks and radios in plain pages -------------------------- */
+
+html body label.pack-switch input ~ span:after {
+  width: 5.2rem;
+  height: 3.2rem;
+  margin-top: -1.6rem;
+  border-radius: 1.6rem;
+  background: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem)
+    left center / 3.2rem 3.2rem no-repeat var(--background-minus-minus);
+  transition: background-position 0.2s var(--rh-ease),
+              background-color 0.2s var(--rh-ease);
+}
+
+html[dir] body label.pack-switch input:checked ~ span:after {
+  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
+  background-size: 3.2rem 3.2rem;
+  background-position: right center;
+  background-color: var(--rh-accent);
+}
+
+html[dir="ltr"] body label.pack-switch input:not(:checked) ~ span:after {
+  background-position: left center;
+}
+
+/* ---- Tabs ---------------------------------------------------------------- */
+
+html body .bb-tablist:before {
+  border-color: var(--rh-line);
+}
+
+html body .bb-tablist > li {
+  background-color: var(--rh-bg);
+}
+
+html body .bb-tablist > li > a, html body .bb-tablist > li > button {
+  color: var(--rh-text-2);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+html body .bb-tablist > li > a[aria-selected="true"],
+html body .bb-tablist > li > button[aria-selected="true"] {
+  color: var(--rh-accent);
+  font-weight: 600;
+}
+
+html body .bb-tablist > li > a[aria-selected="true"]:after,
+html body .bb-tablist > li > button[aria-selected="true"]:after {
+  top: 0.5rem;
+  left: calc(50% - 4.4rem);
+  width: 8.8rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--rh-accent-soft);
+  pointer-events: none;
+}
+
+/* ---- Dialogs ------------------------------------------------------------- */
+
+html body [role="dialog"][data-type="action"],
+html body form[role="dialog"][data-type="confirm"],
+html body form[role="dialog"][data-type="value-selector"] {
+  background: rgba(16, 17, 20, 0.72);
+  backdrop-filter: blur(2.4rem) saturate(1.4);
+}
+
+html body form[role="dialog"][data-type="confirm"] menu,
+html body [role="dialog"][data-type="action"] > menu {
+  background: none;
+}
+
+html body form[role="dialog"][data-type="confirm"] h1 {
+  font-size: 2.2rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+/* ---- Empty screens ------------------------------------------------------- */
+
+html body #threads-no-messages, html body #no-contacts {
+  background: url("icons/sms.svg") center calc(50% - 8.4rem) / 7.2rem no-repeat var(--rh-bg);
+}
+
+html body #no-contacts {
+  background-image: url("icons/contacts.svg");
+}
+
+html body #no-result-message, html body #no-messages-title,
+html body #threads-no-messages > *, html body #no-contacts .info {
+  position: absolute;
+  top: calc(50% - 1.6rem);
+  left: 0;
+  right: 0;
+  width: auto;
+  margin: 0;
+  padding: 0 3rem;
+  border: 0;
+  color: var(--rh-text-2);
+  font-size: 1.5rem;
+  font-weight: 400;
+  text-align: center;
+}
+
+html body #threads-no-messages p, html body #no-contacts p {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+html body #threads-no-messages p:first-child, html body #no-contacts p:first-child {
+  color: var(--rh-text);
+  font-size: 1.9rem;
+  font-weight: 650;
+}

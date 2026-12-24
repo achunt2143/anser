@@ -1,0 +1,59 @@
+html, body { background-color: var(--rh-bg); }
+
+html body #clock-day-date {
+  position: absolute;
+  margin: 0;
+  padding: 0 2rem;
+  box-sizing: border-box;
+  top: 1.4rem;
+  color: var(--rh-text-2);
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 3rem;
+}
+
+html body #clock-day-date b { color: var(--rh-text); font-weight: 650; }
+
+html body #analog-clock-face {
+  background-image: url("/rhea/skin/images/clock/face.svg");
+}
+
+html body #analog-clock-hands { margin: 0; }
+html body #hourhand { background-image: url("/rhea/skin/images/clock/hour.svg"); }
+html body #minutehand { background-image: url("/rhea/skin/images/clock/minute.svg"); }
+html body #secondhand { background-image: url("/rhea/skin/images/clock/second.svg"); }
+
+html body #clock-time {
+  color: var(--rh-text);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+html body #alarms { padding: 0 1.2rem; box-sizing: border-box; }
+
+html body ul#alarms li.alarm-cell {
+  height: 7.2rem;
+  margin-bottom: 0.8rem;
+  border-radius: var(--rh-radius);
+  background: var(--rh-card);
+}
+
+html body ul#alarms li.alarm-cell::before { content: none; }
+
+html body .bb-tablist.skin-dark > li::before { background-color: var(--rh-bg); }
+
+/* A black clock: quiet at night. */
+:root:root, html body.theme-media { --rh-bg: #000; }
+html body #views, html body #alarm-panel, html body #timer-panel,
+html body #stopwatch-panel, html body .panel { background-color: #000; }
+
+/* The new-alarm button, in the skin's colours. */
+html body #alarm-new {
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: 0.8rem 1.2rem 0 0;
+  border-radius: 1.6rem;
+  background-color: var(--rh-fill);
+  background-size: 2.4rem;
+}

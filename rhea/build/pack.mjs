@@ -78,7 +78,13 @@ function inject(html, app) {
       'src="chrome://b2g/content/embedding/web-embedder.sys.mjs"></script>';
   }
   if (/<head(?=[\s>])[^>]*>/i.test(html)) {
-    return html.replace(/<head(?=[\s>])[^>]*>/i, head => head + tags);
+    html = html.replace(/<head(?=[\s>])[^>]*>/i, head => head + tags);
+    // The skin comes last, so that it wins over the app's own styles.
+    const styles = ['skin.css', `apps/${app}.css`]
+      .filter(name => fs.existsSync(path.join(rhea, 'skin', name)))
+      .map(name => `<link rel="stylesheet" href="${base}skin/${name}">`)
+      .join('');
+    return html.replace(/<\/head>/i, end => styles + end);
   }
   // Fragments that are loaded into another page already have a compat script.
   return html;
@@ -113,6 +119,23 @@ function pack(from, to, app) {
   }
 }
 
+// Rhea's own icons, by app or by entry point (Phone and Contacts).
+function useIcons(file, app) {
+  const manifest = json(file);
+  const drawn = name =>
+    fs.existsSync(path.join(rhea, 'skin/icons', `${name}.svg`)) &&
+    { 284: `/rhea/skin/icons/${name}.svg` };
+  if (manifest.icons) {
+    manifest.icons = drawn(app) || manifest.icons;
+  }
+  for (const [name, entry] of Object.entries(manifest.entry_points || {})) {
+    if (entry.icons) {
+      entry.icons = drawn(name) || entry.icons;
+    }
+  }
+  fs.writeFileSync(file, JSON.stringify(manifest));
+}
+
 const webapps = path.join(profile, 'webapps');
 fs.rmSync(webapps, { recursive: true, force: true });
 const registry = [];
@@ -121,7 +144,21 @@ for (const name of apps) {
   pack(path.join(stage, name), target, name);
   fs.cpSync(path.join(rhea, 'compat'), path.join(target, 'rhea'),
     { recursive: true });
+  for (const part of ['skin.css', `apps/${name}.css`, 'icons',
+    `images/${name}`]) {
+    const from = path.join(rhea, 'skin', part);
+    if (fs.existsSync(from)) {
+      const to = path.join(target, 'rhea/skin', part);
+      fs.cpSync(from, to, { recursive: true });
+      if (part.startsWith('apps/')) {
+        // Rules here win over the app's own, whatever classes those use.
+        fs.writeFileSync(to, fs.readFileSync(to, 'utf8')
+          .replace(/\bhtml(\[[^\]]*\])? body\b/g, ':is(html, #rh)$1 body'));
+      }
+    }
+  }
   const manifest = path.join(target, 'manifest.webapp');
+  useIcons(manifest, name);
   registry.push({
     name,
     origin: originOf(name),
@@ -141,6 +178,8 @@ fs.writeFileSync(path.join(data, 'registry.json'),
 const settings = JSON.parse(addresses(fs.readFileSync(
   path.join(anser, 'out/gaia-profile/settings.json'), 'utf8')));
 Object.assign(settings, json(path.join(rhea, 'build/config/rhea-settings.json')));
+settings['wallpaper.image'] = 'data:image/jpeg;base64,' +
+  fs.readFileSync(path.join(rhea, 'skin/wallpaper.jpg')).toString('base64');
 fs.writeFileSync(path.join(data, 'settings-default.json'),
   JSON.stringify(settings));
 

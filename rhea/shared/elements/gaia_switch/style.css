@@ -114,3 +114,30 @@ gaia-switch a {
   font-weight: 400;
   color: #35679a;
 }
+
+/* Rhea: drawn, not a picture. */
+#switch input ~ span:dir(ltr)::after,
+#switch input ~ span:dir(rtl)::after {
+  top: 50%;
+  width: 5.2rem;
+  height: 3.2rem;
+  margin-top: -1.6rem;
+  border-radius: 1.6rem;
+  background: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem)
+    left center / 3.2rem 3.2rem no-repeat var(--background-minus-minus, #c9cad2);
+  transition: background-position 0.2s cubic-bezier(0.2, 0, 0, 1),
+              background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+#switch input ~ span:dir(rtl)::after { background-position: right center; }
+#switch input:checked ~ span:dir(ltr)::after {
+  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
+  background-size: 3.2rem 3.2rem;
+  background-position: right center;
+  background-color: var(--rh-accent);
+}
+#switch input:checked ~ span:dir(rtl)::after {
+  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
+  background-size: 3.2rem 3.2rem;
+  background-position: left center;
+  background-color: var(--rh-accent);
+}

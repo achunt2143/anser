@@ -47,11 +47,11 @@
 
     trackNew: {
       length: {tiny: '276', large: '406'},
-      strokeColorTop: 'rgba(0, 0, 0, 0.2)',
-      strokeColorBottom: 'rgba(0, 0, 0, 0)',
-      fillColorTop: 'rgba(0, 0, 0, 0.2)',
-      fillColorBottom: 'rgba(0, 0, 0, 0)',
-      backColor: 'rgba(51, 51, 51, 0.15)',
+      strokeColorTop: 'rgba(255, 255, 255, 0.28)',
+      strokeColorBottom: 'rgba(255, 255, 255, 0.28)',
+      fillColorTop: 'rgba(255, 255, 255, 0.16)',
+      fillColorBottom: 'rgba(255, 255, 255, 0.16)',
+      backColor: 'rgba(255, 255, 255, 0.04)',
       from: 0,
       to: 0,
       radius: 0,
@@ -68,10 +68,10 @@
     iconBG: {
       radius: 20,
       left: {
-        color: 'rgba(255, 255, 255, 0.25)'
+        color: 'rgba(255, 255, 255, 0)'
       },
       right: {
-        color: 'rgba(255, 255, 255, 0.25)'
+        color: 'rgba(255, 255, 255, 0)'
       }
     },
 
