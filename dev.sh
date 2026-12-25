@@ -2,7 +2,7 @@
 # Restart Anser with remote control and wait until it answers. For development.
 A="$HOME/anser"
 # Stops only the instance that this script started.
-BIN="$A/src/gecko-b2g/obj-anser/dist/bin/b2g"
+BIN="$(readlink -f "$A/src/gecko-b2g/obj-anser/dist/bin/b2g")"
 OLD=$(cat "$A/run/b2g.pid" 2>/dev/null)
 if [ -n "$OLD" ] && [ "$(readlink "/proc/$OLD/exe")" = "$BIN" ]; then
   kill "$OLD"
