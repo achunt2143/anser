@@ -41,6 +41,7 @@ cp -r "$D/prebuilts/http_root" "$K/run/daemon/http_root"
 node "$A/rhea/build/pack.mjs" "$K/run/profile" | sed "s|$K|out/phone/anser|"
 grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
 sed -i "s|$D/prebuilts/http_root|$TO/run/daemon/http_root|" "$K/run/daemon.toml"
+cat "$HERE/phone.js" >> "$K/run/profile/user.js"
 cp "$HERE/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 ! grep -rnF "$HOME" "$K/run/daemon.toml" "$K/run/profile/user.js" || { echo "a path of this computer is left"; exit 1; }
 du -sh "$K" | cut -f1
