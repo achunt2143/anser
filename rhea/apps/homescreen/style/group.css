@@ -18,9 +18,14 @@ homescreen-group.collapsing {
   height: 100%;
   top: 0;
   left: 0;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(42, 6, 12, 0.6);
   border-radius: 50%;
-  transition: transform 0.4s;
+  transition: transform 0.4s, background-color 0.4s;
+}
+
+:host(.expanding) > #group-background,
+:host(.expanded) > #group-background {
+  background-color: rgba(42, 6, 12, 0.92);
 }
 
 #group-container {
@@ -64,16 +69,16 @@ homescreen-group.collapsing {
 #group-container.expanded > .gaia-container-child > *,
 #group-container.collapsing > .gaia-container-child > * {
   width: 32vw;
-  height: calc(32vw + 1.7rem);
+  height: calc(23.1vw + 3.4rem);
   box-sizing: border-box;
-  border: 0.8rem solid transparent;
-  border-bottom: 0.4rem solid transparent;
+  border: solid transparent;
+  border-width: 0.1rem 1.8rem 0;
 }
 
 #group-container.expanded > .gaia-container-child gaia-app-icon,
 #group-container.collapsing > .gaia-container-child gaia-app-icon {
   outline: 0;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   font-weight: 400;
   color: white;
   text-shadow: rgba(0, 0, 0, 0.5) 0 0.1rem 0.3rem;

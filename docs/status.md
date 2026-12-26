@@ -3,7 +3,9 @@
 As of 26 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
-![Rhea now](progress/2026-12-26-feathers.png)
+![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
+
+The apps: [2026-12-26-feathers.png](progress/2026-12-26-feathers.png).
 
 The first modern look, of 24 December, is in
 [2026-12-24-before-and-after.png](progress/2026-12-24-before-and-after.png).
@@ -14,11 +16,16 @@ Firefox OS at the core, drawn anew: round icons, Fira Sans with thin italic
 titles, one bold colour per family of apps with two feather blades in it, and
 strips and lists from edge to edge.
 
-- **Home:** three columns, with the groups Media and Everyday; a tap on a
-  heading folds its group.
+- **Home:** the time, the date and the next calendar event on top, then a search
+  field that stays while icons scroll. Three columns of icons, and the groups
+  Media and Everyday: folded, a group is one strip with its icons small; a tap
+  on its name opens it. Calendar's icon has today's date, Clock's the time, and
+  a badge says how much is new in an app.
 - **Titles:** a tap on an app's title starts a search in that app's colour.
-- **Tray:** the date, notifications, the song that plays, a brightness slider
-  and round switches. In a window the slider only dims the picture.
+- **Tray:** the time and the date over a blurred view of what is open;
+  notifications with a count, and with Reply and Call for messages and missed
+  calls; the song with its cover and progress; brightness as one wide bar;
+  switches that say what they do ("Off", the name of the Wi-Fi network).
 - **Dark mode:** Settings > Display. Websites that support it follow.
 
 ## Works
@@ -52,6 +59,8 @@ strips and lists from edge to edge.
 
 ## Not tried
 
+- The tray's switches with a real Wi-Fi or mobile network; Reply and Call were
+  tried with made-up messages and missed calls.
 - Setting up a real mail account, and calendar sync.
 - Importing contacts from a memory card.
 - E-Mail beyond its first page, and calls: both only by their styles.

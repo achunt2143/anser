@@ -1,58 +1,208 @@
-/* A red veil, so that white names stay readable on the feathers. */
-html body { background: rgba(90, 10, 6, 0.5); }
+/* Home. The veil is heavier at both ends, where the time and the ring sit. */
+html body {
+  background: linear-gradient(rgba(42, 6, 12, 0.45), rgba(42, 6, 12, 0.12) 30%, rgba(42, 6, 12, 0.2) 72%, rgba(42, 6, 12, 0.5));
+}
 
-#page-indicator-header, #shadow { background: none; }
-#page-indicator span { width: 0.8rem; height: 0.8rem; }
-#page-indicator span:after { border-color: transparent; background: rgba(255, 255, 255, 0.6); }
+#shadow { display: none; }
+#panels { height: 100vh; }
 
-#apps-panel > .scrollable { padding-top: 1.4rem; }
+/* Which of the two pages this is: above the Home ring. */
+#page-indicator-header {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  height: 1.2rem;
+  background: none;
+  pointer-events: none;
+}
 
-/* Three across, as Firefox OS had it. */
-#apps:not(.small) > .gaia-container-child > :is(.icon-container, .group-container) { height: calc(23.1vw + 2.9rem); }
-#apps:not(.small) :is(gaia-app-icon, homescreen-group) { display: block; border-width: 0.1rem 1.8rem 0; }
-#apps:not(.small) homescreen-group { height: calc(23.1vw + 0.1rem); }
-gaia-app-icon, homescreen-group { font-size: 1.5rem; text-shadow: none; }
-#apps > .gaia-container-child > .folded { display: none; }
+#page-indicator span { width: 0.6rem; height: 0.6rem; margin-bottom: 0; }
+#page-indicator span::after { border-color: transparent; background: rgba(255, 255, 255, 0.6); }
 
-/* Headings: a word, a line, and an arrow that folds what is below. */
-#apps > .gaia-container-child > .heading-container { width: calc(100vw - 1.2rem); height: 3.4rem; transform: none; }
+/* ---- The time, the date and what comes next ------------------------------------------ */
+/* The dots keep their own line at the foot. */
+#apps-panel > .scrollable, #pages-panel > .scrollable { height: calc(100% - 1.4rem); }
+#apps-panel > .scrollable { padding-top: 0; scrollbar-width: none; }
+#panels { scrollbar-width: none; }
 
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  width: 100%;
-  height: 100%;
-  padding: 0 1.4rem;
+#glance {
+  height: 14.2rem;
+  padding: 3.2rem 2rem 1.6rem;
+  box-sizing: border-box;
+  color: #fff;
+}
+
+#glance-clock {
+  margin-inline-start: -0.3rem;
+  font: 200 7.6rem/7rem "Fira Sans", sans-serif;
+  letter-spacing: -0.3rem;
+}
+
+#glance-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1.6rem; }
+#glance-date { flex: none; font: italic 300 2.2rem/2.4rem "Fira Sans", sans-serif; }
+
+#glance-next {
+  overflow: hidden;
+  min-width: 0;
+  margin: -1.2rem 0;
+  padding: 1.2rem 0;
   border: 0;
   background: none;
   color: #fff;
-  font: italic 300 1.7rem/3.4rem "Fira Sans", sans-serif;
+  font: 400 1.6rem/2.4rem "Fira Sans", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- The search field: it stays below the status bar while icons scroll ---------------- */
+.search-strip {
+  position: sticky;
+  z-index: 2;
+  top: 3rem;
+  display: block;
+  width: 100%;
+  height: 5.4rem;
+  margin: 0;
+  padding: 0 2rem;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font: italic 300 2.1rem/5.4rem "Fira Sans", sans-serif;
+  text-align: start;
+  transition: background-color 0.15s;
+}
+
+.search-strip::before {
+  content: "";
+  position: absolute;
+  inset: -3rem 0 100%;
+  background: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.search-strip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 1.6rem;
+  inset-inline-end: 2rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: var(--rh-lens-white) center / contain no-repeat;
+}
+
+.scrolled .search-strip, #pages-panel .search-strip { background: rgba(42, 10, 18, 0.96); }
+.scrolled .search-strip::before, #pages-panel .search-strip::before { opacity: 1; }
+.search-strip:active { background: rgba(255, 255, 255, 0.24); }
+#pages-panel .search-strip { position: absolute; }
+#pages-panel > .scrollable { box-sizing: border-box; padding-top: 8.4rem; }
+#pages-panel > #empty-pages { padding-top: 8.4rem; box-sizing: border-box; }
+
+body:not(.edit-mode):not(.expanded) .edit-underlay { pointer-events: none; }
+
+/* ---- Icons: three across, as Firefox OS had it ----------------------------------------- */
+#apps { margin-top: 2rem; }
+:is(.expanding, .expanded, .collapsing) #apps { overflow: visible; }
+:is(.expanding, .expanded, .collapsing) #apps-panel > .scrollable { height: 100%; }
+:is(.expanding, .expanded, .collapsing) #page-indicator-header { visibility: hidden; }
+#apps:not(.small) > .gaia-container-child > :is(.icon-container, .group-container) { height: calc(23.1vw + 3.4rem); }
+#apps:not(.small) :is(gaia-app-icon, homescreen-group) { display: block; border-width: 0.1rem 1.8rem 0; }
+#apps:not(.small) homescreen-group { height: calc(23.1vw + 0.1rem); }
+gaia-app-icon, homescreen-group { font-size: 1.5rem; text-shadow: 0 0.1rem 0.4rem rgba(42, 6, 12, 0.5); }
+#apps > .gaia-container-child > .folded { display: none; }
+gaia-app-icon:active { transform: scale(0.94); }
+
+/* How much is new in an app. */
+.count {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  inset-inline-end: 1.6rem;
+  box-sizing: border-box;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0 0.7rem;
+  border-radius: 1.3rem;
+  background: #00caf2;
+  color: #14232b;
+  font: 500 1.5rem/2.6rem "Fira Sans", sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---- Groups: a word and an arrow, or one strip with all icons small --------------------- */
+#apps > .gaia-container-child > .heading-container {
+  display: flex;
+  align-items: center;
+  width: 100vw;
+  height: 4.4rem;
+  margin-inline-start: -0.6rem;
+  transform: none;
+}
+
+#apps > .gaia-container-child > .heading-container.is-folded {
+  height: 6.6rem;
+  border-bottom: 0.2rem solid transparent;
+  box-sizing: border-box;
+  background: rgba(42, 6, 12, 0.42) padding-box;
+}
+
+.heading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 2rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: italic 300 2rem/4.4rem "Fira Sans", sans-serif;
   text-align: start;
 }
 
-.heading::before { content: ""; order: 1; flex: 1; height: 0.1rem; background: rgba(255, 255, 255, 0.55); }
-
 .heading::after {
   content: "";
-  order: 2;
-  width: 1.8rem;
-  height: 1.8rem;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='white' stroke-width='2.200'/%3E%3C/svg%3E") center / contain no-repeat;
   transform: rotate(180deg);
-  transition: transform 0.2s;
 }
 
-.heading[aria-expanded="false"]::after { transform: none; }
-.heading:active { background: rgba(255, 255, 255, 0.14); }
+.is-folded > .heading { justify-content: flex-start; padding-inline-end: 0; }
+.is-folded > .heading::after { width: 1.8rem; height: 1.8rem; transform: none; }
+.heading-container:not(.is-folded) > .heading:active { background: rgba(255, 255, 255, 0.14); }
+.heading-apps { display: flex; flex: none; padding-inline-end: 0.8rem; }
+.heading-container:not(.is-folded) > .heading-apps { display: none; }
+
+.heading-app, .heading-more {
+  position: relative;
+  width: 4.8rem;
+  height: 6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 400 1.7rem/6rem "Fira Sans", sans-serif;
+  text-align: center;
+}
+
+.heading-app > img { display: block; width: 4.4rem; height: 4.4rem; margin: 0 auto; }
+.heading-app:active > img { transform: scale(0.92); }
+.heading-app > .count { top: 0.4rem; inset-inline-end: 0; min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; font-size: 1.2rem; line-height: 1.8rem; }
 
 /* Four across: the smaller option. */
-#apps.small > .gaia-container-child > * { height: calc(24vw + 1.6rem); }
-#apps.small gaia-app-icon { border-width: 0.4rem 0.9rem 0; font-size: 1.4rem; text-shadow: none; }
-
-gaia-app-icon:active { transform: scale(0.94); }
+#apps.small > .gaia-container-child > :is(.icon-container, .group-container) { height: calc(24vw + 1.6rem); }
+#apps.small gaia-app-icon { border-width: 0.4rem 0.9rem 0; font-size: 1.4rem; }
+#apps.small .count { inset-inline-end: 0.8rem; }
 
 /* Changing the order: a strip along the bottom, only while it is needed. */
-#bottombar { margin: 0; border-radius: 0; background: rgba(20, 28, 34, 0.95); }
+#bottombar { z-index: 3; margin: 0; border-radius: 0; background: rgba(20, 28, 34, 0.95); }
 #done { font-size: 1.8rem; font-style: normal; font-weight: 500; }
 body:not(.edit-mode) #bottombar { transform: translateY(10rem); }

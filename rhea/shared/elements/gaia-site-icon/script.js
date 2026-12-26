@@ -242,6 +242,16 @@ window.GaiaAppIcon = (function(exports) {
     enumerable: true
   });
 
+  // Rhea: the address of the picture that shows now, for small copies of it.
+  Object.defineProperty(proto, 'pictureURL', {
+    get: function() {
+      var image = this._container.querySelector('img');
+      return image ? image.src : '';
+    },
+
+    enumerable: true
+  });
+
   Object.defineProperty(proto, 'showName', {
     get: function() {
       return this._showName;

@@ -251,15 +251,14 @@
           <div id="utility-tray-notifications" data-l10n-id="utilityTray" role="dialog" aria-label="Utility tray" data-z-index-level="utility-tray-notifications">
             <div id="statusbar-tray">
             </div>
-            <div id="notification-bar" class="fake-notification">
-              <div data-icon="notifications" aria-hidden="true"></div>
-              <div class="title-container">
-                <div id="tray-date" class="title"></div>
-                <button id="notification-clear" data-l10n-id="clear-all" disabled></button>
-              </div>
+            <div id="notification-bar">
+              <div id="tray-clock"></div>
+              <div id="tray-date"></div>
             </div>
-
-            <div id="notification-some" data-l10n-id="statusbarNotifications" data-l10n-args='{"n": "0"}'></div>
+            <div id="tray-news">
+              <div id="notification-some" data-l10n-id="statusbarNoNotifications"></div>
+              <button id="notification-clear" data-l10n-id="clear-all" disabled></button>
+            </div>
 
             <div id="notifications-nested-scroll-interceptor">
               <div id="notifications-container">
@@ -314,6 +313,7 @@
               <!-- Media playback notification -->
               <div id="media-playback-container" class="media-playback-container fake-notification" hidden>
                 <div class="media-playback-nowplaying">
+                  <div class="cover" role="presentation"></div>
                   <bdi class="track" data-l10n-id="mediaPlaybackTrack"></bdi>
                 </div>
                 <div class="media-playback-controls" role="toolbar" data-l10n-id="mediaPlaybackControls">
@@ -322,6 +322,7 @@
                   <div data-icon="play" class="play-pause" data-l10n-id="mediaPlaybackPlay"></div>
                   <div data-icon="skip-forward" class="next" data-l10n-id="mediaPlaybackNext"></div>
                 </div>
+                <div class="media-playback-progress" role="presentation"></div>
               </div>
 
               <!-- Credit module -->
@@ -336,11 +337,11 @@
               </div>
               <div id="quick-settings" role="toolbar">
                 <ul>
-                  <li><a href="#" id="quick-settings-wifi" class="icon bb-button" data-icon="wifi-4" role="button" data-l10n-id="quick-settings-wifiButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-wifi"></span></li>
-                  <li><a href="#" id="quick-settings-airplane-mode" class="icon bb-button" data-icon="airplane" role="button" data-l10n-id="quick-settings-airplaneMode-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-airplane-mode"></span></li>
-                  <li><a href="#" id="quick-settings-bluetooth" class="icon bb-button" data-icon="bluetooth" role="button" data-l10n-id="quick-settings-bluetoothButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-bluetooth"></span></li>
-                  <li><a href="#" id="quick-settings-data" class="icon bb-button" data-icon="data" role="button" data-l10n-id="quick-settings-dataButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-data"></span></li>
-                  <li><a href="#" id="quick-settings-full-app" class="icon bb-button" data-icon="settings" role="button" data-l10n-id="settingsButton"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-full-app"></span></li>
+                  <li><a href="#" id="quick-settings-wifi" class="icon bb-button" data-icon="wifi-4" role="button" data-l10n-id="quick-settings-wifiButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-wifi"></span><span class="quick-settings-state" aria-hidden="true"></span></li>
+                  <li><a href="#" id="quick-settings-data" class="icon bb-button" data-icon="data" role="button" data-l10n-id="quick-settings-dataButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-data"></span><span class="quick-settings-state" aria-hidden="true"></span></li>
+                  <li><a href="#" id="quick-settings-bluetooth" class="icon bb-button" data-icon="bluetooth" role="button" data-l10n-id="quick-settings-bluetoothButton-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-bluetooth"></span><span class="quick-settings-state" aria-hidden="true"></span></li>
+                  <li><a href="#" id="quick-settings-airplane-mode" class="icon bb-button" data-icon="airplane" role="button" data-l10n-id="quick-settings-airplaneMode-off"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-airplane-mode"></span><span class="quick-settings-state" aria-hidden="true"></span></li>
+                  <li><a href="#" id="quick-settings-full-app" class="icon bb-button" data-icon="settings" role="button" data-l10n-id="settingsButton"></a><span class="quick-settings-name" aria-hidden="true" data-l10n-id="quick-settings-name-full-app"></span><span class="quick-settings-state" aria-hidden="true"></span></li>
                 </ul>
               </div>
             </div>

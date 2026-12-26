@@ -8,6 +8,8 @@ function MediaPlaybackWidget(container, options) {
   this.controls = container.querySelector('.media-playback-controls');
 
   this.track = container.querySelector('.track');
+  this.cover = container.querySelector('.cover');
+  this.progress = container.querySelector('.media-playback-progress');
 
   this.previousButton = container.querySelector('.previous');
   this.playPauseButton = container.querySelector('.play-pause');
@@ -161,28 +163,44 @@ MediaPlaybackWidget.prototype = {
       this.track.removeAttribute('data-l10n-id');
       this.track.textContent= '';
 
-      if (title) {
-        var titleNode = document.createTextNode(title);
-        this.track.appendChild(titleNode);
-      }
-
-      if (title && artist) {
-        var emDashNode = document.createTextNode(' — '); // Using a &mdash;
-        var artistNode = document.createTextNode(artist);
-        var artistBdiNode = document.createElement('bdi');
-        this.track.appendChild(emDashNode);
-        artistBdiNode.appendChild(artistNode);
-        this.track.appendChild(artistBdiNode);
-      }
-      else if (artist) { // but no title
-        this.track.appendChild(document.createTextNode(artist));
-      }
+      // Rhea: the title and the artist have a line each.
+      [[title, 'track-title'], [artist, 'track-artist']].forEach(
+        ([text, name]) => {
+          if (text) {
+            var line = document.createElement('bdi');
+            line.className = name;
+            line.textContent = text;
+            this.track.appendChild(line);
+          }
+        });
     } else {
       this.track.setAttribute('data-l10n-id', 'UnknownTrack');
+    }
+
+    if (this.cover) {
+      this.showCover(metadata.picture);
+    }
+  },
+
+  showCover: function mpw_showCover(picture) {
+    if (this.coverURL) {
+      URL.revokeObjectURL(this.coverURL);
+      this.coverURL = null;
+    }
+    // Without a picture the skin shows a note.
+    this.cover.style.backgroundImage = '';
+    if (picture instanceof Blob) {
+      this.coverURL = URL.createObjectURL(picture);
+      this.cover.style.backgroundImage = `url("${this.coverURL}")`;
     }
   },
 
   updatePlaybackStatus: function mp_updatePlaybackStatus(status) {
+    if (this.progress && status.duration > 0) {
+      this.progress.style.transform =
+        `scaleX(${Math.min(status.position / status.duration, 1)})`;
+    }
+
     switch (status.playStatus) {
       case 'PLAYING':
         // WORKAROUND: Sometimes we can still get the playing event after music

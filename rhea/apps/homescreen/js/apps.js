@@ -1,5 +1,5 @@
 /* global MozActivity, AppsMetadata, Datastore, LazyLoader, FirstRun,
-          IconsHelper, Settings */
+          IconsHelper, LiveIcons, Settings */
 'use strict';
 
 (function(exports) {
@@ -55,6 +55,17 @@
   const HEADING_FOLDED = 'folded';
 
   /**
+   * How many small icons fit next to the name of a folded group.
+   */
+  const SMALL_ICONS = 5;
+
+  /**
+   * The groups have been folded once, for people who come from the look in
+   * which a folded group had no icons.
+   */
+  const FOLDED_ONCE = 'rhea.home.folded-once';
+
+  /**
    * App roles that will be skipped on the homescreen.
    */
   const HIDDEN_ROLES = [
@@ -98,7 +109,7 @@
           return;
         }
       }
-      this.meta.content = 'transparent';
+      this.meta.content = this.glance ? this.glance.color : 'transparent';
       document.body.classList.remove('dialog-active');
     };
     for (dialog of this.dialogs) {
@@ -156,6 +167,17 @@
     this.attachInputHandlers(this.icons);
     this.touchSelectedIcon = this.touchSelectedIcon.bind(this);
     this.icons.addEventListener('touchstart', this);
+    this.icons.addEventListener('mousedown', this);
+    // Rhea: the time and the search field are beside an open group, too.
+    this.scrollable.addEventListener('touchstart', e => {
+      if (this.openGroup && !this.icons.contains(e.target)) {
+        this.closeOpenGroup();
+      }
+    });
+    this.live = new LiveIcons(icon => this.paintSmallIcon(icon));
+    this.counts = {};
+    this.foldTimeout = null;
+    this.touchedApp = null;
     navigator.mozApps.mgmt.addEventListener('install', this);
     navigator.mozApps.mgmt.addEventListener('uninstall', this);
     window.addEventListener('localized', this);
@@ -348,6 +370,7 @@
       }
       this.startupMetadata = null;
       this.foldIcons();
+      this.foldOnce();
 
       // Update icons that we've added from the startup metadata in case their
       // icons have updated or the icon size has changed.
@@ -505,32 +528,152 @@
           'heading-' + data.id.slice(HEADING_PREFIX.length));
         button.appendChild(name);
         container.appendChild(button);
-        this.setFolded(container, data.group === HEADING_FOLDED);
+        var apps = document.createElement('div');
+        apps.className = 'heading-apps';
+        container.appendChild(apps);
+        this.setFolded(container, data.group === HEADING_FOLDED ||
+                                  !localStorage.getItem(FOLDED_ONCE));
 
         this.insertInOrder(container, data.order, this.icons);
         this.startupMetadata.splice(this.startupMetadata.indexOf(data), 1);
       }
     },
 
+    /**
+     * The first start with folded groups: keep them that way.
+     */
+    foldOnce: function() {
+      if (this.icons.children.some(this.isHeading) &&
+          !localStorage.getItem(FOLDED_ONCE)) {
+        localStorage.setItem(FOLDED_ONCE, 'true');
+        this.storeAppOrder();
+      }
+    },
+
     setFolded: function(container, folded) {
       container.folded = folded;
+      container.classList.toggle('is-folded', folded);
       container.firstElementChild.setAttribute('aria-expanded', !folded);
     },
 
     /**
-     * Hide the icons below folded headings, and show all others.
+     * Show the icons below folded headings small, next to the heading, and
+     * all others in the grid.
      */
     foldIcons: function() {
-      var folded = false;
+      var heading = null;
+      var members = [];
       for (var container of this.icons.children) {
         if (this.isHeading(container)) {
-          folded = container.folded;
+          this.fillHeading(heading, members);
+          heading = container;
+          members = [];
+          continue;
+        }
+        container.classList.toggle('folded', !!(heading && heading.folded));
+        if (container.style.display === 'none') {
+          continue;
+        }
+        if (this.isGroup(container)) {
+          // Its icons may have been added before it had a size.
+          container.firstElementChild.container.synchronise();
+          members.push(...container.firstElementChild.container.children.map(
+            child => child.firstElementChild));
         } else {
-          container.classList.toggle('folded', folded);
+          members.push(container.firstElementChild);
         }
       }
+      this.fillHeading(heading, members);
       this.icons.synchronise();
       this.refreshGridSize();
+    },
+
+    fillHeading: function(heading, icons) {
+      if (!heading) {
+        return;
+      }
+
+      var apps = heading.querySelector('.heading-apps');
+      apps.textContent = '';
+      if (!heading.folded) {
+        return;
+      }
+
+      var fits = icons.length <= SMALL_ICONS;
+      for (var icon of icons.slice(0, fits ? SMALL_ICONS : SMALL_ICONS - 1)) {
+        var button = document.createElement('button');
+        button.className = 'heading-app';
+        button.icon = icon;
+        apps.appendChild(button);
+        this.paintSmallIcon(icon, button);
+      }
+      if (!fits) {
+        // A tap on this one opens the group, as one on its name does.
+        var more = document.createElement('button');
+        more.className = 'heading-more';
+        more.textContent = '+' + (icons.length - SMALL_ICONS + 1);
+        more.setAttribute('data-l10n-id', 'heading-more');
+        apps.appendChild(more);
+      }
+    },
+
+    /**
+     * Copy the picture, name and count of an icon to its small copy.
+     */
+    paintSmallIcon: function(icon, button) {
+      button = button || [...this.icons.querySelectorAll('.heading-app')].find(
+        element => element.icon === icon);
+      if (!button) {
+        return;
+      }
+      button.setAttribute('aria-label', icon.name);
+      var source = icon.pictureURL;
+      var image = button.querySelector('img');
+      if (source && !image) {
+        image = document.createElement('img');
+        image.setAttribute('role', 'presentation');
+        button.insertBefore(image, button.firstChild);
+      }
+      if (source && image.src !== source) {
+        image.src = source;
+      }
+      this.showCount(button, this.countFor(icon));
+    },
+
+    /**
+     * How many new things there are per app, from the notification tray.
+     */
+    setCounts: function(counts) {
+      this.counts = counts || {};
+      this.iterateIcons((icon, container) => {
+        this.showCount(container, this.countFor(icon));
+        this.paintSmallIcon(icon);
+      });
+    },
+
+    countFor: function(icon) {
+      // Phone and Contacts are one app; what is new there are missed calls.
+      if (!icon.app || (icon.entryPoint && icon.entryPoint !== 'dialer')) {
+        return 0;
+      }
+      return this.counts[icon.app.manifestURL] || 0;
+    },
+
+    showCount: function(parent, count) {
+      var badge = parent.querySelector(':scope > .count');
+      if (!count) {
+        if (badge) {
+          badge.remove();
+        }
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'count';
+        parent.appendChild(badge);
+      }
+      badge.textContent = count > 99 ? '99+' : count;
+      document.l10n.setAttributes(badge, 'new-items', { n: count });
     },
 
     addGroup: function(before) {
@@ -680,11 +823,18 @@
         icon.app = appOrBookmark;
 
         // Hide/show the icon if the role changes to/from a hidden role
-        var handleRoleChange = function(app, container) {
+        var handleRoleChange = (app, container) => {
           var manifest = app.manifest || app.updateManifest;
           var hidden = (manifest && manifest.role &&
             HIDDEN_ROLES.includes(manifest.role));
           container.style.display = hidden ? 'none' : '';
+          // Rhea: it was counted as a visible one when it was added.
+          if (hidden && this.foldTimeout === null) {
+            this.foldTimeout = setTimeout(() => {
+              this.foldTimeout = null;
+              this.foldIcons();
+            });
+          }
         };
 
         icon.app.addEventListener('downloadapplied',
@@ -699,6 +849,7 @@
       // Save the new icon if it gets refreshed.
       this.iconsToRetry.push(id);
       icon.addEventListener('icon-loaded', function(icon, id) {
+        this.paintSmallIcon(icon);
         if (icon.isUserSet) {
           // If the icon was set manually, we don't cache it.
           return;
@@ -742,6 +893,9 @@
 
     refreshIcon: function(icon) {
       icon.size = this.iconSize;
+      if (this.live.paint(icon)) {
+        return;
+      }
       if (icon.bookmark) {
         IconsHelper.setElementIcon(icon, this.iconSize).then(() => {},
           e => {
@@ -847,8 +1001,9 @@
         this.pageHeight = this.scrollable.clientHeight;
       } else {
         var iconHeight = Math.round(children[firstVisibleChild].offsetHeight);
-        var scrollHeight = this.scrollable.clientHeight;
-        var rowsPerPage = Math.floor(scrollHeight / iconHeight);
+        // Rhea: the time and the search field come before the icons.
+        var scrollHeight = this.scrollable.clientHeight - this.icons.offsetTop;
+        var rowsPerPage = Math.max(1, Math.floor(scrollHeight / iconHeight));
         var pageHeight = rowsPerPage * iconHeight;
         var gridHeight;
 
@@ -899,7 +1054,7 @@
 
     snapScrollPosition: function(bias) {
       bias = bias || 0;
-      var gridHeight = this.pendingGridHeight;
+      var gridHeight = this.pendingGridHeight + this.icons.offsetTop;
       var currentScroll = this.scrollable.scrollTop;
       var scrollHeight = this.scrollable.clientHeight;
 
@@ -1122,6 +1277,11 @@
 
         e.preventDefault();
         if (this.isHeading(e.detail.target)) {
+          if (this.touchedApp) {
+            this.touchedApp.launch();
+            this.touchedApp = null;
+            break;
+          }
           this.setFolded(e.detail.target, !e.detail.target.folded);
           this.foldIcons();
           this.storeAppOrder();
@@ -1173,8 +1333,26 @@
         break;
 
       // Close open group if we touch something in a different container
+      case 'mousedown':
       case 'touchstart':
-        if (!this.openGroup || e.target === this.openGroup) {
+        // One of the small icons of a folded group?
+        var small = e.target.closest && e.target.closest('.heading-app');
+        this.touchedApp = small ? small.icon : null;
+        if (e.type === 'mousedown') {
+          break;
+        }
+
+        if (!this.openGroup) {
+          break;
+        }
+
+        // Rhea: the ground of an open group fills the screen; a touch on it is
+        // one beside the group.
+        if (e.target === this.openGroup) {
+          if (e.composedPath()[0].id === 'group-background') {
+            this.closeOpenGroup();
+            e.preventDefault();
+          }
           break;
         }
 

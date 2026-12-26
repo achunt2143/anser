@@ -16,7 +16,7 @@
     "systemXHR":{},
     "alarms":{},
     "browser": {},
-    "settings":{ "access": "readonly" },
+    "settings":{ "access": "readwrite" },
     "desktop-notification":{},
     "audio-channel-notification":{},
     "moz-extremely-unstable-and-will-change-webcomponents":{}

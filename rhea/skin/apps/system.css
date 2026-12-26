@@ -33,6 +33,8 @@ html body #notifications-lockscreen-container.collapsed { top: calc(50% - 15rem)
 
 html body #notifications-lockscreen-container .notification {
   box-sizing: border-box;
+  width: 100%;
+  padding: 0;
   height: 7.6rem;
   border: 0;
   border-bottom: 0.1rem solid rgba(255, 255, 255, 0.18);
@@ -112,37 +114,18 @@ html body #notifications-lockscreen-container .button-actionable { top: 0; heigh
 html body .appWindow .chrome .controls .urlbar,
 html body .chrome-combined .chrome-title-container { border-radius: 0; }
 
-/* Home: a full-width strip to search from. */
-html body .appWindow.homescreen:not(.browser):not(.search-app) .chrome.maximized .controls {
-  top: var(--statusbar-height);
-}
+/* Home fills the screen and has the search field in its own page. */
+html body .appWindow.homescreen > .chrome, html body .appWindow.homescreen > .titlebar { visibility: hidden; pointer-events: none; }
+html body .appWindow.homescreen > .browser-container { top: 0; height: 100%; }
+html body .appWindow.homescreen > .browser-container > :is(iframe, web-view) { top: 0; height: 100%; }
 
-html body .appWindow.homescreen:not(.browser):not(.search-app) .chrome.maximized .controls .urlbar {
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 5.6rem;
-  margin: 0;
-  background-color: rgba(20, 10, 14, 0.42);
-  line-height: 5.6rem;
-}
+/* The veil of its page goes on below the ring. */
+#screen:not(.locked):has(#windows > .homescreen.active) #software-buttons { background: rgba(42, 6, 12, 0.5) !important; }
 
-html body .appWindow.homescreen:not(.browser):not(.search-app) .chrome.maximized .controls .urlbar::after {
-  content: "";
-  position: absolute;
-  top: 1.7rem;
-  right: 2rem;
-  width: 2.2rem;
-  height: 2.2rem;
-  background: var(--rh-lens-white) center / contain no-repeat;
-}
+#screen.cards-view:not(.locked) #software-buttons { background: rgba(58, 6, 4, 0.72) !important; }
 
-html body .homescreen .chrome-combined.maximized .chrome-title-container { padding-inline-start: 2rem; }
-html body .homescreen .chrome-combined.maximized .title { font-size: 2.1rem; }
-
-.homescreen:not(.bar) > .chrome, .homescreen:not(.bar) > .chrome .scrollable {
-  background: none !important;
-}
+/* Its page shows the time in large figures until they are scrolled away. */
+#screen:not(.locked):not(.attention):not(.cards-view):not(.rocketbar-focused):has(#windows > .homescreen.active.shows-time) #statusbar-time { display: none; }
 
 .homescreen .chrome gaia-progress, .homescreen > .chrome::after { display: none; }
 
@@ -235,122 +218,296 @@ html body #rocketbar-cancel::before {
 html body #screen.rocketbar-focused:not(.locked) .statusbar { visibility: visible; opacity: 1; }
 
 /* ---- Tray ------------------------------------------------------------------------ */
-.tray-content { background-color: rgba(22, 30, 36, 0.97); }
+/* What is open lies blurred behind it, with the wallpaper that Home stands on. */
+#screen:not(.locked):is(.utility-tray, .utility-tray-in-transition) #windows {
+  background: inherit;
+  filter: blur(2.2rem);
+}
+
+.tray-content { background: linear-gradient(rgba(18, 22, 30, 0.64), rgba(18, 22, 30, 0.74) 30%, rgba(18, 22, 30, 0.7)); }
+
+/* It goes on around the Home ring. */
+#screen:not(.locked).utility-tray #software-buttons { background: rgba(18, 22, 30, 0.7) !important; }
+#screen:not(.locked).utility-tray #software-buttons #software-home-ring { border-color: #fff; }
+
+/* It has the time in large figures itself. */
+#screen:not(.locked):is(.utility-tray, .utility-tray-in-transition) #statusbar-time { display: none; }
 
 #notification-bar {
-  height: 6.8rem;
-  padding-inline-start: 2rem;
-  border: 0;
-}
-
-#notification-bar > [data-icon] { display: none !important; }
-
-#notification-bar .title-container {
-  width: 100%;
-  margin: 0;
-  font: italic 300 2.8rem/6.8rem "Fira Sans", sans-serif;
-}
-
-#notification-bar .title { margin: 0; font-style: italic; }
-
-#notification-bar button {
-  height: 6.8rem;
-  padding: 0 2rem;
-  color: #00caf2;
-  font: 400 1.7rem/6.8rem "Fira Sans", sans-serif;
-}
-
-#notification-bar button[disabled] { color: #8b9aa3; }
-
-#notification-some {
-  height: 3.4rem;
-  padding: 0 2rem;
-  background: rgba(255, 255, 255, 0.12);
-  color: #e4eaed;
-  font-size: 1.5rem;
-  line-height: 3.4rem;
-}
-
-#notifications-container { padding: 0; box-sizing: border-box; }
-
-#notifications-container .notification,
-#notifications-container .fake-notification {
-  height: auto;
-  min-height: 8.4rem;
-  margin: 0;
-  padding: 0 2rem 1.4rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   box-sizing: border-box;
+  height: 7.8rem;
+  padding: 0 2rem;
   border: 0;
-  border-bottom: 0.1rem solid rgba(255, 255, 255, 0.18);
-  border-radius: 0;
   background: none;
   color: #fff;
 }
 
-#notifications-container .notification > img { width: 5rem; height: 5rem; margin-top: 1.7rem; }
-#notifications-container .notification > div { width: auto; margin-inline-start: 6.6rem; }
-
-#notifications-container .notification > div.title-container {
-  padding-top: 1.7rem;
-  font-size: 1.9rem;
-  font-weight: 500;
+#tray-clock {
+  margin-inline-start: -0.2rem;
+  font: 200 6.4rem/7.2rem "Fira Sans", sans-serif;
+  letter-spacing: -0.25rem;
 }
 
-#notifications-container .notification > div.title-container .timestamp,
+#tray-date { font: italic 300 2.4rem/3rem "Fira Sans", sans-serif; }
+
+#tray-news { display: flex; justify-content: space-between; height: 4.4rem; padding: 0 2rem; }
+
+#notification-some {
+  flex: 1;
+  height: 4.4rem;
+  padding: 0;
+  background: none;
+  color: #d6dee2;
+  font: 400 1.6rem/4.4rem "Fira Sans", sans-serif;
+}
+
+html body #notification-clear {
+  flex: none;
+  width: auto;
+  height: 4.4rem;
+  margin: 0;
+  margin-inline-end: -2rem;
+  padding: 0 2rem;
+  border: 0;
+  background: none;
+  color: #9be9f9;
+  font: 400 1.6rem/4.4rem "Fira Sans", sans-serif;
+}
+
+html body #notification-clear[disabled] { visibility: hidden; }
+html body #notification-clear:active { background: rgba(255, 255, 255, 0.14); }
+
+#notifications-container { padding: 0; box-sizing: border-box; }
+
+/* Strips from edge to edge. */
+#notifications-container .notification,
+#notifications-container .fake-notification {
+  height: auto;
+  min-height: 7.6rem;
+  margin: 0 0 0.2rem;
+  padding: 1.4rem 2rem;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+#notifications-container .fake-notification > div { margin-inline-start: 6.4rem; }
+
+#notifications-container .notification {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 1.6rem;
+}
+
+#notifications-container .notification > img { grid-area: 1 / 1 / 3 / 2; width: 4.8rem; height: 4.8rem; margin: 0; float: none; }
+#notifications-container .notification > div { width: auto; margin: 0; padding: 0; }
+#notifications-container .notification > div.title-container { display: contents; }
+
+#notifications-container .notification > div.title-container .title {
+  grid-area: 1 / 2;
+  overflow: hidden;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  font: 500 1.9rem/2.5rem "Fira Sans", sans-serif;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#notifications-container .notification > div.title-container .timestamp {
+  grid-area: 1 / 3 / 3 / 4;
+  align-self: center;
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: #d6dee2;
+  font: 400 1.5rem/2.3rem "Fira Sans", sans-serif;
+}
+
 #notifications-container .notification > div.detail {
-  color: #d3dbdf;
-  font-style: normal;
-  font-weight: 400;
+  grid-area: 2 / 2;
+  height: auto;
+  color: #d6dee2;
+  font: 400 1.6rem/2.2rem "Fira Sans", sans-serif;
 }
 
-#notifications-container .notification > div.detail { font-size: 1.6rem; }
-#notifications-container .notification > div.title-container .timestamp { font-size: 1.5rem; }
+#notifications-container .notification > div.detail .detail-content {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+/* How many things one strip stands for. */
+.notification-count {
+  position: absolute;
+  top: 1rem;
+  inset-inline-start: 5rem;
+  box-sizing: border-box;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.6rem;
+  border-radius: 1.1rem;
+  background: #00caf2;
+  color: #14232b;
+  font: 500 1.3rem/2.2rem "Fira Sans", sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Reply and Call: on the newest one that has them. */
+#notifications-container .notification > div.actions { display: none; grid-area: 3 / 2 / 4 / 4; margin: 0 0 -1.4rem -1.2rem; pointer-events: none; }
+#notifications-container .other-notifications > :nth-child(1 of .notification:has(> .actions)) > div.actions { display: flex; gap: 0.8rem; }
+
+html body #notifications-container .actions > button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  width: auto;
+  height: 4.6rem;
+  margin: 0;
+  padding: 0 1.2rem;
+  border: 0;
+  background: none;
+  color: #9be9f9;
+  font: 400 1.7rem/4.6rem "Fira Sans", sans-serif;
+  pointer-events: auto;
+}
+
+html body #notifications-container .actions > button::before { font-size: 2.2rem; line-height: 4.6rem; }
+html body #notifications-container .actions > button:active { background: rgba(255, 255, 255, 0.14); }
 
 #utility-tray-footer { margin: 0; padding: 0; border-radius: 0; background: none; }
 
-#tray-brightness {
+/* ---- Tray: music ------------------------------------------------------------------ */
+#media-playback-container {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 1.6rem;
-  height: 5.2rem;
-  padding: 0 2rem;
-  border-top: 0.1rem solid rgba(255, 255, 255, 0.18);
+  height: 9.2rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.8rem 0.4rem 2rem;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: #c40c84 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='92' viewBox='0 0 390 92'%3E%3Cpath d='M150 92C210 50 300 18 390 0V92Z M250 92C300 64 350 41 390 28V92Z' fill='white' fill-opacity='.12' fill-rule='nonzero'/%3E%3Cpath d='M250 92C300 64 350 41 390 28V92Z' fill='white' fill-opacity='.12'/%3E%3C/svg%3E") right / auto 100% no-repeat;
   color: #fff;
-  font-size: 2.6rem;
 }
 
-html body #tray-brightness-slider {
+#media-playback-container[hidden] { display: none; }
+
+#media-playback-container .media-playback-nowplaying {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1.6rem;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+}
+
+#media-playback-container .cover {
+  flex: none;
+  width: 6.4rem;
+  height: 6.4rem;
+  background: url(../icons/music.svg) center / cover no-repeat;
+}
+
+#media-playback-container .track {
+  display: block;
   flex: 1;
   min-width: 0;
-  height: 4.8rem;
+  padding: 0;
+  font: italic 300 2.1rem/2.7rem "Fira Sans", sans-serif;
+  text-align: start;
+}
+
+#media-playback-container .track > bdi { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#media-playback-container .track-artist { font: 400 1.6rem/2.2rem "Fira Sans", sans-serif; }
+
+#media-playback-container .media-playback-controls { display: flex; flex: none; width: auto; height: 4.8rem; }
+#media-playback-container .media-playback-controls > [data-icon] { float: none; width: 4.8rem; height: 4.8rem; margin: 0; color: #fff; text-align: center; }
+#media-playback-container .media-playback-controls > .previous { width: 4rem; }
+#media-playback-container .media-playback-controls > [data-icon]::before { font-size: 2.8rem; line-height: 4.8rem; }
+#media-playback-container .media-playback-controls > div:active { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+.media-playback-progress {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 0.4rem;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+html[dir="rtl"] .media-playback-progress { transform-origin: right; }
+
+/* ---- Tray: brightness, one bar from edge to edge ----------------------------------- */
+#tray-brightness { position: relative; height: 5.4rem; color: #14232b; }
+
+#tray-brightness > [data-icon] {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 2rem;
+  font-size: 2.4rem;
+  line-height: 5.4rem;
+  pointer-events: none;
+}
+
+/* The part below the sun is always filled, so the thumb is as wide as that. */
+html body #tray-brightness #tray-brightness-slider[type="range"] {
+  display: block;
+  width: 100%;
+  height: 5.4rem;
   margin: 0;
-  background: linear-gradient(90deg, #00caf2 var(--value, 50%), #5b6b75 var(--value, 50%)) center / 100% 0.4rem no-repeat;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(90deg, #c9d7de calc(3.2rem + (100% - 6.4rem) * var(--value, 0.5)), rgba(255, 255, 255, 0.12) 0);
   -moz-appearance: none;
 }
 
-html body #tray-brightness-slider::-moz-range-track,
-html body #tray-brightness-slider::-moz-range-progress { background: none; }
+html[dir="rtl"] body #tray-brightness #tray-brightness-slider[type="range"] { background: linear-gradient(-90deg, #c9d7de calc(3.2rem + (100% - 6.4rem) * var(--value, 0.5)), rgba(255, 255, 255, 0.12) 0); }
 
-html body #tray-brightness-slider::-moz-range-thumb {
-  width: 2.6rem;
-  height: 2.6rem;
+html body #tray-brightness #tray-brightness-slider[type="range"]::-moz-range-track,
+html body #tray-brightness #tray-brightness-slider[type="range"]::-moz-range-progress { height: 5.4rem; border: 0; background: none; }
+
+html body #tray-brightness #tray-brightness-slider[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 6.4rem;
+  height: 5.4rem;
   border: 0;
-  border-radius: 50%;
-  background: #fff;
+  border-inline-end: 0.4rem solid #fff;
+  border-radius: 0;
+  box-shadow: none;
+  background: #c9d7de;
 }
 
-#quick-settings { border: 0; padding: 0.8rem 0.6rem 1rem; }
+/* ---- Tray: switches ----------------------------------------------------------------- */
+#quick-settings { border: 0; padding: 1.6rem 0.6rem 1rem; }
 #quick-settings li:has(> a[hidden]), #quick-settings li:has(> #quick-settings-data:not([data-network])) { display: none; }
 
 #quick-settings a, #quick-settings a.icon.bb-button {
   box-sizing: border-box;
-  width: 5.8rem;
-  height: 5.8rem;
+  width: 6rem;
+  height: 6rem;
   margin: 0 auto;
   padding: 0;
-  border: 0.2rem solid #c3ced4;
+  border: 0;
   border-radius: 50%;
-  background: none;
+  background: rgba(255, 255, 255, 0.16);
   color: #fff;
   opacity: 1;
 }
@@ -360,30 +517,30 @@ html body #tray-brightness-slider::-moz-range-thumb {
   position: static !important;
   display: block !important;
   width: 100% !important;
-  height: 5.4rem !important;
+  height: 6rem !important;
   margin: 0 !important;
   background: none !important;
-  line-height: 5.4rem !important;
+  line-height: 6rem !important;
   text-align: center;
   font-size: 2.8rem;
 }
 
-.quick-settings-name {
+.quick-settings-name, .quick-settings-state {
   display: block;
-  margin-top: 0.8rem;
+  overflow: hidden;
+  padding: 0 0.2rem;
   color: #fff;
-  font-size: 1.4rem;
-  line-height: 1.8rem;
+  font: 500 1.4rem/1.8rem "Fira Sans", sans-serif;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-#quick-settings a[data-enabled] { border-color: #00caf2; background: #00caf2; color: #14232b; }
-#quick-settings a:active { background: rgba(255, 255, 255, 0.24); }
+.quick-settings-name { margin-top: 0.8rem; }
+.quick-settings-state { min-height: 1.8rem; color: #d6dee2; font-weight: 400; }
 
-#media-playback-container {
-  margin: 0;
-  border-top: 0.1rem solid rgba(255, 255, 255, 0.18);
-  background: none;
-}
+#quick-settings a[data-enabled], #quick-settings a.icon.bb-button[data-enabled] { background: #00caf2; color: #14232b; }
+#quick-settings a:active { background: rgba(255, 255, 255, 0.34); }
 
 /* The usage strip only takes room once it has something in it. */
 #cost-control-widget:empty,
@@ -416,6 +573,7 @@ html body #cost-control-widget:not(:has(iframe, web-view)) { display: none; }
 #notification-toaster:not(.displayed) { transform: translateY(-8rem); }
 #notification-toaster::after, #notification-toaster.displayed::after { content: none; }
 #toaster-icon { width: 4.4rem; height: 4.4rem; }
+html[dir] #notification-container > div { right: auto; left: auto; inset-inline-start: 7.6rem; width: calc(100% - 9.6rem); }
 .toaster-title { bottom: 3.7rem; font-size: 1.8rem; font-weight: 500; }
 .toaster-detail { top: 4rem; font-size: 1.6rem; }
 
@@ -815,7 +973,6 @@ html body #sleep-menu-container li::before, html body #sleep-menu-container li::
 html body #sleep-menu-container li:active { background: rgba(255, 255, 255, 0.14); }
 
 /* ---- The song in the tray ------------------------------------------------------------- */
-html body #media-playback-container .track { font-size: 1.7rem; font-weight: 300; }
 
 /* While searching the page behind the ring is white: the ring keeps a dark ground. */
 #screen.rocketbar-focused #software-buttons { background-color: #14232b !important; }

@@ -1,4 +1,4 @@
-/* global Apps, Pages */
+/* global Apps, Glance, Pages */
 'use strict';
 
 (function(exports) {
@@ -17,6 +17,7 @@
 
     this.apps = new Apps();
     this.pages = new Pages();
+    this.glance = new Glance(this.apps);
 
     // Panel visibility state
     this.appsVisible = undefined;
@@ -78,6 +79,7 @@
       if (this.shadow.classList.contains('visible') !== scrolled) {
         this.shadow.classList.toggle('visible', scrolled);
       }
+      this.glance.updateTop(this.appsVisible);
     },
 
     handleEvent: function(e) {

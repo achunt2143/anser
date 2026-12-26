@@ -22,7 +22,8 @@
   "permissions": {
     "homescreen-webapps-manage": {},
     "moz-extremely-unstable-and-will-change-webcomponents": {},
-    "systemXHR": {}
+    "systemXHR": {},
+    "settings": { "access": "readonly" }
   },
   "default_locale": "en-US",
   "locales": {

@@ -903,6 +903,9 @@
 
     if (!this.app.isHomescreen) {
       this.scrollable.style.backgroundColor = color;
+    } else {
+      // Rhea: at the top of Home the time is written large, in the page.
+      this.app.element.classList.toggle('shows-time', color === 'transparent');
     }
 
     if (color === '') {

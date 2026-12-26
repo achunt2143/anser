@@ -1,4 +1,4 @@
-/* global LazyLoader, MediaPlaybackWidget, Service,
+/* global LazyLoader, MediaPlaybackWidget, MozActivity, Service,
           SettingsListener, SettingsURL, toneUpgrader, mozIntl */
 
 'use strict';
@@ -80,6 +80,7 @@ var NotificationScreen = {
       }, this);
 
     this.clearAllButton.addEventListener('click', this.clearAll.bind(this));
+    this.publishCounts();
 
     // will hold the count of external contributors to the notification
     // screen
@@ -477,17 +478,40 @@ var NotificationScreen = {
     message.appendChild(messageContent);
     notificationNode.appendChild(message);
 
+    if (icon) {
+      this.showDateOnIcon(icon);
+    }
+
+    var actions = this.createActions(detail);
+    if (actions) {
+      notificationNode.appendChild(actions);
+    }
+
     var notifSelector = '[data-notification-id="' + detail.id + '"]';
     var oldNotif = notificationContainer.querySelector(notifSelector);
+    this.showCount(oldNotif || notificationNode, detail, !!oldNotif);
     if (oldNotif) {
+      var oldActions = oldNotif.querySelector('.actions');
+      if (oldActions) {
+        oldActions.remove();
+      }
+      if (actions) {
+        oldNotif.appendChild(actions);
+      }
+      // Rhea: what is newest comes first, also when it adds to an older one.
+      if (this.isFromApp(detail) &&
+          oldNotif !== notificationContainer.firstElementChild) {
+        notificationContainer.insertBefore(oldNotif,
+          notificationContainer.firstElementChild);
+      }
       // The whole node cannot be replaced because CSS animations are re-started
       oldNotif.replaceChild(titleContainer,
         oldNotif.querySelector('.title-container'));
       oldNotif.replaceChild(message, oldNotif.querySelector('.detail'));
       var oldIcon = oldNotif.querySelector('img');
       if (icon) {
-        oldIcon ? oldIcon.src = icon.src : oldNotif.insertBefore(icon,
-                                                           oldNotif.firstChild);
+        oldIcon ? oldIcon.replaceWith(icon) :
+                  oldNotif.insertBefore(icon, oldNotif.firstChild);
       } else if (oldIcon) {
         oldNotif.removeChild(oldIcon);
       }
@@ -541,8 +565,10 @@ var NotificationScreen = {
     // Adding it to the lockscreen if locked and the privacy setting
     // does not prevent it.
     if (Service.query('locked') && this.lockscreenPreview) {
-      this.addLockScreenNotification(detail.id,
-        notificationNode.cloneNode(true));
+      var lockScreenNode = notificationNode.cloneNode(true);
+      [...lockScreenNode.querySelectorAll('.actions, .notification-count')].
+        forEach(element => element.remove());
+      this.addLockScreenNotification(detail.id, lockScreenNode);
     }
 
     if (notify && !this.isResending &&
@@ -588,8 +614,132 @@ var NotificationScreen = {
 
     // must be at least one notification now
     this.clearAllButton.disabled = false;
+    this.publishCounts();
 
     return notificationNode;
+  },
+
+  /**
+   * Rhea: Calendar has today's date on its icon, here as on Home.
+   */
+  showDateOnIcon: function ns_showDateOnIcon(icon) {
+    const CALENDAR = 'rhea/skin/icons/calendar.svg';
+    // The address may have more after it: Calendar names the event there.
+    if (!icon.src.split('?')[0].endsWith('/' + CALENDAR)) {
+      return;
+    }
+    fetch(CALENDAR).then(response => response.text()).then(source => {
+      var svg = new DOMParser().parseFromString(source, 'image/svg+xml');
+      svg.querySelector('[data-live="date"]').textContent =
+        new Date().getDate();
+      icon.src = 'data:image/svg+xml,' + encodeURIComponent(
+        new XMLSerializer().serializeToString(svg));
+    }).catch(e => console.error('Could not draw the date', e));
+  },
+
+  /**
+   * Rhea: whether an installed app sent this, and not a web page or the system.
+   */
+  isFromApp: function ns_isFromApp(detail) {
+    return !!detail.manifestURL &&
+      (!detail.type || detail.type === 'desktop-notification');
+  },
+
+  /**
+   * Rhea: some notifications stand for several things, such as all new
+   * messages of one person. Either the app says how many, or each update with
+   * the same tag is one more.
+   */
+  showCount: function ns_showCount(node, detail, isUpdate) {
+    if (!this.isFromApp(detail)) {
+      return;
+    }
+    var given = detail.data && Number(detail.data.count);
+    var count = given > 0 ? given :
+      isUpdate ? Number(node.dataset.count || 1) + 1 : 1;
+    node.dataset.count = count;
+
+    var badge = node.querySelector('.notification-count');
+    if (count < 2) {
+      if (badge) {
+        badge.remove();
+      }
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'notification-count';
+      node.appendChild(badge);
+    }
+    badge.textContent = count > 99 ? '99+' : count;
+  },
+
+  /**
+   * Rhea: Home shows on each app how much is new in it.
+   */
+  publishCounts: function ns_publishCounts() {
+    clearTimeout(this._countsTimeout);
+    this._countsTimeout = setTimeout(() => {
+      var counts = {};
+      for (var node of this.container.querySelectorAll(
+             '.notification[data-count]')) {
+        var url = node.dataset.manifestURL;
+        counts[url] = (counts[url] || 0) + Number(node.dataset.count);
+      }
+      var state = JSON.stringify(counts);
+      if (state !== this._counts) {
+        this._counts = state;
+        SettingsListener.getSettingsLock().set({
+          'rhea.notifications.counts': counts
+        });
+      }
+    }, 50);
+  },
+
+  /**
+   * Rhea: what can be done with a message or a missed call without opening it.
+   * Only Phone and Messages can ask for this, with a number in their data.
+   */
+  createActions: function ns_createActions(detail) {
+    var number = detail.data && detail.data.number;
+    var app = detail.manifestURL ?
+      new URL(detail.manifestURL).hostname.split('.')[0] : '';
+    if (!number || (app !== 'sms' && app !== 'communications')) {
+      return null;
+    }
+
+    var call = () => new MozActivity({ name: 'dial',
+      data: { type: 'webtelephony/number', number: number } });
+    var write = () => new MozActivity({ name: 'new',
+      data: { type: 'websms/sms', number: number } });
+    var open = node => this.tap(node);
+    // A missed call is dealt with then; a message is only when it was read.
+    var andClose = action => node => {
+      action();
+      this.closeNotification(node);
+    };
+
+    var actions = document.createElement('div');
+    actions.className = 'actions';
+    var add = (icon, l10nId, action) => {
+      var button = document.createElement('button');
+      button.dataset.icon = icon;
+      button.setAttribute('data-l10n-id', l10nId);
+      button.addEventListener('click', evt => {
+        evt.stopPropagation();
+        action(button.closest('.notification'));
+        Service.request('UtilityTray:hide');
+      });
+      actions.appendChild(button);
+    };
+    if (app === 'sms') {
+      add('compose', 'notification-reply', open);
+      add('call', 'notification-call', call);
+    } else {
+      add('call', 'notification-call-back', andClose(call));
+      add('compose', 'notification-message', andClose(write));
+    }
+    return actions;
   },
 
   /**
@@ -722,6 +872,7 @@ var NotificationScreen = {
     var notificationNode = this.container.querySelector(notifSelector);
     if (notificationNode) {
       notificationNode.remove();
+      this.publishCounts();
     }
     var event = document.createEvent('CustomEvent');
     event.initCustomEvent('mozContentNotificationEvent', true, true, {

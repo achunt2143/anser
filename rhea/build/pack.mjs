@@ -10,6 +10,7 @@
  * and, next to the profile,   daemon.toml   for the api-daemon.
  * User data in the profile (settings, contacts, sdcard) is left alone.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -237,6 +238,24 @@ settings['wallpaper.image'] = 'data:image/jpeg;base64,' +
   fs.readFileSync(path.join(rhea, 'skin/wallpaper.jpg')).toString('base64');
 fs.writeFileSync(path.join(data, 'settings-default.json'),
   JSON.stringify(settings));
+
+// The system app saves the wallpaper at the size of the screen. Where that is
+// an earlier default, the new one takes its place; a chosen picture stays.
+const EARLIER_WALLPAPERS = [
+  'f70b913d94334b2a5b928edd13ceb3d9d3dfad8c',
+  'cdd069955c89e3fcfe6fbcf7a441c6e371521cf8'
+];
+const own = path.join(data, 'settings.json');
+if (fs.existsSync(own)) {
+  const saved = json(own);
+  if (EARLIER_WALLPAPERS.includes(crypto.createHash('sha1')
+    .update(String(saved['wallpaper.image'])).digest('hex'))) {
+    delete saved['wallpaper.image'];
+    delete saved['wallpaper.image.valid'];
+    fs.writeFileSync(own + '.new', JSON.stringify(saved));
+    fs.renameSync(own + '.new', own);
+  }
+}
 
 const prefs = json(path.join(rhea, 'build/config/rhea-prefs.json'));
 prefs['rhea.port'] = Number(port);
