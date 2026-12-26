@@ -38,6 +38,8 @@ Whether the phone's start-up program follows these marks as expected is known on
     phone/image/push-image.sh      copies anser.img to the phone
     phone/image/push-image.sh try  and starts it once over USB, writing no slot
 
+`phone/image/vm/` holds the scripts of the virtual phone (used from `phone/image/work/vm`, with QEMU, an ARM kernel and a made-up driver container next to them). It found three faults before anything reached the phone: `qbootctl`, a circle in the start order that left out a different service each time, and the display starting before the phone's settings were read.
+
 ## Order of the first tries
 
 1. `push-image.sh try`: `fastboot boot` starts the image from the computer once. No slot is written; the next restart is LuneOS.

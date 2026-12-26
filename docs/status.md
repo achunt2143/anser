@@ -77,7 +77,9 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
   LuneOS.
 - LuneOS gives the window 1080x1656, not the whole screen.
 - **Its own system for the second slot** ([dual boot](dual-boot.md)): built, and
-  started on a virtual phone with the XA2's partition table. Not started on the
+  started on a virtual phone with the XA2's partition table, from slot B up to
+  Anser's window; LuneOS was the next system again, and its files untouched. The
+  virtual phone has no Android drivers, screen or touch. Not started on the
   phone, and no slot written.
 
 ## Not tried
