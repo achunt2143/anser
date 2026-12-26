@@ -45,5 +45,6 @@ grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' |
 sed -i "s|$D/prebuilts/http_root|$TO/run/daemon/http_root|" "$K/run/daemon.toml"
 cat "$HERE/phone.js" >> "$K/run/profile/user.js"
 cp "$HERE/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
+[ ! -e "$HERE/image/work/anser-slot" ] || cp "$HERE/image/work/anser-slot" "$K/anser-slot"
 ! grep -rnF "$HOME" "$K/run/daemon.toml" "$K/run/profile/user.js" || { echo "a path of this computer is left"; exit 1; }
 touch "$A/out/phone/complete"; du -sh "$K" | cut -f1

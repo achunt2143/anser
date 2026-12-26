@@ -76,6 +76,9 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
 - Anser does not start by itself after the phone restarts, and has no icon in
   LuneOS.
 - LuneOS gives the window 1080x1656, not the whole screen.
+- **Its own system for the second slot** ([dual boot](dual-boot.md)): built, and
+  started on a virtual phone with the XA2's partition table. Not started on the
+  phone, and no slot written.
 
 ## Not tried
 
@@ -85,7 +88,7 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
 - Importing contacts from a memory card.
 - E-Mail beyond its first page, and calls: both only by their styles.
 - A real mouse or touch screen in the window; tests used simulated touch.
-- Any phone.
+- Any phone other than the H3113.
 
 ## Safety
 

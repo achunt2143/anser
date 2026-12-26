@@ -1,0 +1,9 @@
+#!/bin/sh
+# /run/anser tells Anser that the phone is its own.
+R=/run/anser; ID=5599
+mkdir -p $R/power $R/screen /tmp/xdg; rm -f $R/screen/*; chown $ID $R/power $R/screen; chown root:505 /tmp/xdg; chmod 0770 /tmp/xdg
+for l in /sys/class/leds/lcd-backlight /sys/class/backlight/*; do
+  [ -e "$l/max_brightness" ] || continue
+  ln -sfn "$l" $R/backlight; chown $ID "$l/brightness"; break
+done
+exec /bin/sh /userdata/anser/anser.sh prepare

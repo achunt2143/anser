@@ -1,0 +1,8 @@
+#!/bin/sh
+# Slot A holds LuneOS. The start-up image has set it already; this is the second
+# try, and says in the log how it stands.
+n=0
+until anser-slot a; do
+  n=$((n+1)); [ $n -ge 5 ] && { echo "could not make LuneOS the next system"; exit 1; }
+  sleep 1
+done

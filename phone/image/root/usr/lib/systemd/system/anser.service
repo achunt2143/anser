@@ -1,0 +1,19 @@
+[Unit]
+Description=Anser
+Requires=anser-daemon.service
+Wants=anser-screen.service
+After=anser-daemon.service anser-screen.service
+# The window goes with the display.
+PartOf=anser-screen.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+EnvironmentFile=-/userdata/anser/system.env
+ExecStart=/bin/sh /userdata/anser/anser.sh run-engine $ANSER_DEV
+MemoryMax=1900M
+OOMScoreAdjust=-200
+TimeoutStopSec=8
+# Also when it ends by itself: Anser restarts its interface that way.
+Restart=always
+RestartSec=1

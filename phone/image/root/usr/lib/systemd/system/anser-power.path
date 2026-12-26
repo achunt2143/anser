@@ -1,0 +1,6 @@
+[Unit]
+Description=Watch for Anser's wish to restart or switch off
+After=anser-prepare.service
+
+[Path]
+DirectoryNotEmpty=/run/anser/power

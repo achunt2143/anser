@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart the phone or switch it off for Anser
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/anser-power

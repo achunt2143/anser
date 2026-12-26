@@ -1,6 +1,6 @@
 # Anser on the Xperia XA2
 
-As of 26 December 2026. Nothing has been built for the phone or put on it yet. What is said about LuneOS on this phone comes from its authors' notes; I have not run it.
+The plan from before the first build, 26 December 2026. Since then Anser runs on the phone inside LuneOS ([status](status.md)), and its own system for the second slot is built ([dual boot](dual-boot.md)).
 
 ## In short
 

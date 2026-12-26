@@ -1,0 +1,6 @@
+#!/bin/sh
+# Anser leaves "off" or "reboot" here. A restart leads to LuneOS, which was
+# made the next system when Anser started (anser-way-back).
+for w in reboot off; do [ -e /run/anser/power/$w ] && what=$w; done
+rm -f /run/anser/power/*
+case "$what" in off) exec systemctl poweroff ;; reboot) exec systemctl reboot ;; esac
