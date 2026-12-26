@@ -57,6 +57,21 @@ strips and lists from edge to edge.
   removed.
 - **Restart in the power menu:** quits Anser but does not start it again.
 
+## On the Xperia XA2 (H3113)
+
+Anser runs as an app inside LuneOS, from its own folder `/userdata/anser`;
+nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engine.sh build`,
+`phone/build-daemon.sh`, `phone/make-kit.sh`, `phone/push.sh`, then on the phone
+`sh /userdata/anser/anser.sh start` (or `stop`, `log`).
+
+- **Seen working behind LuneOS's lock screen (26 December):** first-time setup,
+  Home, tray, Phone's keypad, Music, Browser's first page; touch simulated.
+- **Memory:** about 370 MB on Home. **Processor when the display is off:** 5% of one core.
+- **Not seen yet:** the window on the unlocked screen, a real finger, and drawing
+  with the graphics chip (`gfx.webrender.software` in `phone/phone.js`). Behind the
+  lock screen LuneOS gives no buffers back, so the chip's drawing stops there.
+- LuneOS gives the window 1080x1656, not the whole screen.
+
 ## Not tried
 
 - The tray's switches with a real Wi-Fi or mobile network; Reply and Call were

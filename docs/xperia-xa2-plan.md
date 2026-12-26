@@ -36,6 +36,11 @@ Anser would use the same base: the Linux kernel, the drivers and the small Andro
 
 Still to check on the phone: that Sony's bootloader accepts switching slots by command, and that it doesn't fall back to the other slot after a few starts. It may do that if a system never reports a successful start.
 
+## Where it stands (26 December 2026)
+
+Step 1 is done. Step 2 was not needed: the phone already ran LuneOS. Step 3 has
+begun: Anser starts inside LuneOS as an ordinary window. Details: [status.md](status.md).
+
 ## Steps
 
 1. **Build the engine for the phone's processor** (64-bit ARM), on the computer. The engine's source already has settings for ARM Linux phones. Done when the engine and its background service start in an ARM emulator.

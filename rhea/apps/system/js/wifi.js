@@ -3,6 +3,9 @@
 
 'use strict';
 (function(exports) {
+  // How often to look for known networks while Wi-Fi is on but not connected.
+  var SCAN_INTERVAL_MS = 30 * 1000;
+
   var Wifi = {
     name: 'Wifi',
 
@@ -182,7 +185,7 @@
           if (wifiManager.connection.status == 'disconnected') {
             wifiManager.getNetworks();
           }
-        });
+        }, SCAN_INTERVAL_MS);
       });
     },
 
