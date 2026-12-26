@@ -38,8 +38,10 @@ Still to check on the phone: that Sony's bootloader accepts switching slots by c
 
 ## Where it stands (26 December 2026)
 
-Step 1 is done. Step 2 was not needed: the phone already ran LuneOS. Step 3 has
-begun: Anser starts inside LuneOS as an ordinary window. Details: [status.md](status.md).
+Step 1 is done. Step 2 was not needed: the phone already ran LuneOS. Step 3, the
+go/no-go point, is passed in a simpler way than planned: Anser runs inside LuneOS
+as an ordinary window, drawn by the graphics chip, and takes touch. Next is step 4
+(slot B) or step 5 (hardware). Details: [status.md](status.md).
 
 ## Steps
 

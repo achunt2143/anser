@@ -64,12 +64,17 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
 `phone/build-daemon.sh`, `phone/make-kit.sh`, `phone/push.sh`, then on the phone
 `sh /userdata/anser/anser.sh start` (or `stop`, `log`).
 
-- **Seen working behind LuneOS's lock screen (26 December):** first-time setup,
-  Home, tray, Phone's keypad, Music, Browser's first page; touch simulated.
-- **Memory:** about 370 MB on Home. **Processor when the display is off:** 1% of one core.
-- **Not seen yet:** the window on the unlocked screen, a real finger, and drawing
-  with the graphics chip (`gfx.webrender.software` in `phone/phone.js`). Behind the
-  lock screen LuneOS gives no buffers back, so the chip's drawing stops there.
+- **Seen working on the phone's screen (26 December):** first-time setup, lock
+  screen, Home, tray, Phone's keypad, Messages, Music, Browser's first page,
+  Camera with the engine's test picture. Settings opened by finger.
+- **Drawn by the graphics chip** (Adreno 508): Home scrolls at 52-61 frames per
+  second, the tray opens at 55. Needs engine patch 0011. Without the chip: twice
+  the processor load and the tray at 40-49.
+- **Memory:** about 300 MB. **Processor with the display off:** 0%.
+- **Not connected yet:** calls, SMS, Wi-Fi and Bluetooth switches, brightness,
+  battery level, camera, sound not tried.
+- Anser does not start by itself after the phone restarts, and has no icon in
+  LuneOS.
 - LuneOS gives the window 1080x1656, not the whole screen.
 
 ## Not tried

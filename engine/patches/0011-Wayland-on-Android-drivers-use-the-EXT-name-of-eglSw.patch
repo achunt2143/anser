@@ -1,0 +1,43 @@
+From b5088000a17e761a5ec0589a51691d75e70af58e Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sat, 26 Dec 2026 17:14:35 -0500
+Subject: [PATCH] Wayland on Android drivers: use the EXT name of
+ eglSwapBuffersWithDamage
+
+libhybris wraps only eglSwapBuffersWithDamageEXT. With the KHR function, which
+was loaded last and so won, no frame was ever attached to the surface and the
+window stayed empty (seen on the Xperia XA2 under LuneOS).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ gfx/gl/GLLibraryEGL.cpp | 12 ++++--------
+ 1 file changed, 4 insertions(+), 8 deletions(-)
+
+diff --git a/gfx/gl/GLLibraryEGL.cpp b/gfx/gl/GLLibraryEGL.cpp
+index d388ec040c..3cc02e2e56 100644
+--- a/gfx/gl/GLLibraryEGL.cpp
++++ b/gfx/gl/GLLibraryEGL.cpp
+@@ -723,16 +723,12 @@ bool GLLibraryEGL::Init(nsACString* const out_failureId) {
+     (void)fnLoadSymbols(symbols);
+   }
+   {
++    // The EXT name first: libhybris (Android drivers under Wayland) only wraps
++    // that one. Its KHR function goes straight to the driver, and then no frame
++    // is ever attached to the Wayland surface.
+     const SymLoadStruct symbols[] = {
+         {(PRFuncPtr*)&mSymbols.fSwapBuffersWithDamage,
+-         {{"eglSwapBuffersWithDamageEXT"}}},
+-        END_OF_SYMBOLS};
+-    (void)fnLoadSymbols(symbols);
+-  }
+-  {
+-    const SymLoadStruct symbols[] = {
+-        {(PRFuncPtr*)&mSymbols.fSwapBuffersWithDamage,
+-         {{"eglSwapBuffersWithDamageKHR"}}},
++         {{"eglSwapBuffersWithDamageEXT", "eglSwapBuffersWithDamageKHR"}}},
+         END_OF_SYMBOLS};
+     (void)fnLoadSymbols(symbols);
+   }
+-- 
+2.53.0
+
