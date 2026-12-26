@@ -1,7 +1,8 @@
 [Unit]
 Description=The display, with Anser's window on it
 Wants=android-system.service
-After=android-system.service halium-udev-rules.service anser-prepare.service
+After=android-system.service luneos-device-config.service halium-udev-rules.service anser-prepare.service
+Wants=luneos-device-config.service
 
 [Service]
 EnvironmentFile=-/userdata/anser/system.env

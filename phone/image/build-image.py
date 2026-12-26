@@ -5,7 +5,7 @@ LuneOS's base system from work/base.tar (pull-base.sh), without its interface
 and services, plus the files in root/. Needs no administrator rights: the
 files' owners go from archive to archive and from there into the image.
 """
-import io, os, re, subprocess, sys, tarfile
+import io, os, re, subprocess, sys, tarfile, tempfile
 here = os.path.dirname(os.path.realpath(__file__)); out = os.path.join(here, '../../out/phone')
 SYS = 'etc/systemd/system/'; LIB = 'usr/lib/systemd/system/'
 # LuneOS's own services that Anser's system keeps, out of those it turns on.
@@ -59,5 +59,10 @@ if os.path.exists(part): os.remove(part)
 subprocess.run(['mke2fs', '-q', '-t', 'ext4', '-m', '0', '-L', 'anser', '-O', '^metadata_csum_seed,^orphan_file',
                 '-E', 'lazy_itable_init=0', '-d', tmp, part, f'{size}M'], check=True)
 subprocess.run(['e2fsck', '-fn', part], check=True, stdout=subprocess.DEVNULL)
+# The start order must have no circles: systemd would leave out a service.
+with tempfile.TemporaryDirectory(dir=os.path.join(here, 'work')) as r:
+    subprocess.run(['tar', '-xf', tmp, '-C', r, './etc/systemd', './usr/lib/systemd', './usr/bin/true'], check=True)
+    v = subprocess.run(['systemd-analyze', 'verify', '--man=no', '--root=' + r, 'anser.target'], capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'})
+    if (bad := [l for l in v.stderr.split('\n') if 'cycle' in l]): sys.exit('\n'.join(bad))
 os.replace(part, img); os.remove(tmp)
 print(f'{count} files, {total // 1048576} MB in an image of {size} MB')

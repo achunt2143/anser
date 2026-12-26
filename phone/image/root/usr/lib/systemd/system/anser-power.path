@@ -1,4 +1,8 @@
 [Unit]
+# Its default place is before basic.target, which would close a circle.
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
 Description=Watch for Anser's wish to restart or switch off
 After=anser-prepare.service
 
