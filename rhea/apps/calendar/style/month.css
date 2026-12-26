@@ -148,7 +148,7 @@ section.month .icon-calendar-dot:before {
  * =============== */
 
 #month-day-agenda {
-  margin-bottom: 4.5rem;
+  margin-bottom: var(--rh-tabs);
   overflow-x: hidden;
   overflow-y: auto;
   position: absolute;

@@ -257,7 +257,8 @@ function setHeaderTitle(title) {
 }
 
 function setBackButtonHidden(hidden) {
-  header.els.actionButton.style.visibility = hidden ? 'hidden' : 'visible';
+  header.els.actionButton.style.display = hidden ? 'none' : '';
+  header.toggleAttribute('root', hidden);
   scanProgress.hidden = !hidden;
 }
 

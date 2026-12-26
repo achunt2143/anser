@@ -44,8 +44,15 @@
    * size.
    */
   const GRID_PADDING = 6;
-  const ICON_BORDER = 8;
+  const ICON_BORDER = 18;
   const SMALL_ICON_BORDER = 4;
+
+  /**
+   * Rhea: headings divide the grid into groups. They are stored among the
+   * icons, with these ids, and the name after the colon picks their text.
+   */
+  const HEADING_PREFIX = 'heading:';
+  const HEADING_FOLDED = 'folded';
 
   /**
    * App roles that will be skipped on the homescreen.
@@ -188,6 +195,7 @@
             return FirstRun().then((results) => {
               this.toggleSmall(results.small);
               this.startupMetadata = results.order;
+              this.addHeadings();
               this.settings.small = results.small;
               this.settings.save();
               return Promise.resolve();
@@ -208,6 +216,10 @@
 
             // Process results in batches as they come in
             var processResult = data => {
+              if (data.id.startsWith(HEADING_PREFIX)) {
+                this.addHeadings();
+                return;
+              }
               if (this.pendingIcons[data.id]) {
                 var args = this.pendingIcons[data.id];
                 delete this.pendingIcons[data.id];
@@ -220,7 +232,7 @@
               this.refreshGridSize();
             } else if ((this.metadataLoaded % this.iconsPerPage) === 0) {
               this.icons.freeze();
-              for (var entry of this.startupMetadata) {
+              for (var entry of [...this.startupMetadata]) {
                 processResult(entry);
               }
               this.refreshGridSize();
@@ -335,6 +347,7 @@
         }
       }
       this.startupMetadata = null;
+      this.foldIcons();
 
       // Update icons that we've added from the startup metadata in case their
       // icons have updated or the icon size has changed.
@@ -411,7 +424,8 @@
       this.icons.synchronise();
       for (var container of this.icons.children) {
         var child = container.firstElementChild;
-        if (child.localName === 'homescreen-group') {
+        if (!this.isHeading(container) &&
+            child.localName === 'homescreen-group') {
           child.container.synchronise();
         }
       }
@@ -448,6 +462,9 @@
      */
     iterateIcons: function(callback) {
       for (var container of this.icons.children) {
+        if (this.isHeading(container)) {
+          continue;
+        }
         var child = container.firstElementChild;
         if (child.localName === 'homescreen-group') {
           for (var subContainer of child.container.children) {
@@ -458,6 +475,62 @@
           callback(child, container, this.icons);
         }
       }
+    },
+
+    isHeading: function(container) {
+      return !!(container && container.headingId);
+    },
+
+    isShown: function(container) {
+      return container.style.display !== 'none' &&
+        !container.classList.contains('folded');
+    },
+
+    /**
+     * Take the headings out of the startup metadata and put them in the grid.
+     */
+    addHeadings: function() {
+      var isHeading = data => data.id.startsWith(HEADING_PREFIX);
+      var headings = this.startupMetadata.filter(isHeading);
+
+      for (var data of headings) {
+        var container = document.createElement('div');
+        container.classList.add('heading-container');
+        container.headingId = data.id;
+
+        var button = document.createElement('button');
+        button.className = 'heading';
+        var name = document.createElement('span');
+        name.setAttribute('data-l10n-id',
+          'heading-' + data.id.slice(HEADING_PREFIX.length));
+        button.appendChild(name);
+        container.appendChild(button);
+        this.setFolded(container, data.group === HEADING_FOLDED);
+
+        this.insertInOrder(container, data.order, this.icons);
+        this.startupMetadata.splice(this.startupMetadata.indexOf(data), 1);
+      }
+    },
+
+    setFolded: function(container, folded) {
+      container.folded = folded;
+      container.firstElementChild.setAttribute('aria-expanded', !folded);
+    },
+
+    /**
+     * Hide the icons below folded headings, and show all others.
+     */
+    foldIcons: function() {
+      var folded = false;
+      for (var container of this.icons.children) {
+        if (this.isHeading(container)) {
+          folded = container.folded;
+        } else {
+          container.classList.toggle('folded', folded);
+        }
+      }
+      this.icons.synchronise();
+      this.refreshGridSize();
     },
 
     addGroup: function(before) {
@@ -501,19 +574,8 @@
 
       // Try to insert the container in the right order
       if (entry !== -1 && this.startupMetadata[entry].order >= 0) {
-        container.order = this.startupMetadata[entry].order;
-        var children = parent.children;
-        for (var i = 0, iLen = children.length; i < iLen; i++) {
-          var child = children[i];
-          if (child.order !== -1 && child.order < container.order) {
-            continue;
-          }
-          parent.insertBefore(container, child);
-          if (this.startupMetadata === null) {
-            this.iconAdded(container);
-          }
-          break;
-        }
+        this.insertInOrder(container, this.startupMetadata[entry].order,
+                           parent);
       }
 
       if (!container.parentNode) {
@@ -524,6 +586,13 @@
       }
 
       return container;
+    },
+
+    insertInOrder: function(container, order, parent) {
+      container.order = order;
+      var next = parent.children.find(
+        child => child.order === -1 || child.order >= order);
+      parent.insertBefore(container, next || null);
     },
 
     getIconId: function(appOrBookmark, entryPoint) {
@@ -700,16 +769,31 @@
         var i = 0;
         var storedOrders = [];
         var group = '';
+        var headings = this.icons.children.filter(this.isHeading);
+        var children = this.icons.children;
+        // The headings that come before an icon are stored before it.
+        var storeHeadings = before => {
+          while (headings.length &&
+                 children.indexOf(headings[0]) < before) {
+            var heading = headings.shift();
+            storedOrders.push({ id: heading.headingId, order: i++,
+              group: heading.folded ? HEADING_FOLDED : '' });
+          }
+        };
         this.iterateIcons((icon, container, parent) => {
           var id = this.getIconId(icon.app ? icon.app : icon.bookmark,
                                   icon.entryPoint);
           if (parent === this.icons) {
             group = '';
+            storeHeadings(children.indexOf(container));
           } else if (group === '') {
             group = id;
+            storeHeadings(children.findIndex(child =>
+              child.firstElementChild.container === parent));
           }
           storedOrders.push({ id: id, order: i++, group: group });
         });
+        storeHeadings(Infinity);
 
         this.metadata.set(storedOrders).then(
           () => {},
@@ -725,7 +809,8 @@
         return;
       }
 
-      this.refreshGridSize();
+      // It may have landed under a folded heading. This sets the size too.
+      this.foldIcons();
     },
 
     refreshGridSize: function() {
@@ -734,9 +819,19 @@
 
       var visibleChildren = 0;
       var firstVisibleChild = -1;
+      var column = 0;
+      var rows = 0;
+      var headingsHeight = 0;
       for (var i = 0, iLen = children.length; i < iLen; i++) {
-        if (children[i].style.display !== 'none') {
+        if (this.isHeading(children[i])) {
+          headingsHeight += children[i].offsetHeight;
+          column = 0;
+        } else if (this.isShown(children[i])) {
           visibleChildren ++;
+          if (column === 0) {
+            rows ++;
+          }
+          column = (column + 1) % cols;
           if (firstVisibleChild === -1) {
             firstVisibleChild = i;
             this.iconsLeft = this.icons.getChildOffsetRect(children[i]).left;
@@ -758,11 +853,12 @@
         var gridHeight;
 
         if (this.settings.scrollSnapping) {
-          gridHeight = (Math.ceil((iconHeight *
-            Math.ceil(visibleChildren / cols)) / pageHeight) *
-            pageHeight) + (scrollHeight - pageHeight);
+          gridHeight = (Math.ceil((iconHeight * rows + headingsHeight) /
+            pageHeight) * pageHeight) + (scrollHeight - pageHeight);
         } else {
-          gridHeight = (Math.ceil(visibleChildren / cols) + 1) * iconHeight;
+          // Room to drag an icon to the end, once the grid fills the screen.
+          gridHeight = iconHeight * rows + headingsHeight;
+          gridHeight += gridHeight < scrollHeight ? 0 : iconHeight;
         }
 
         this.pageHeight = pageHeight;
@@ -772,7 +868,7 @@
         // When a full screen of apps is visible, we mark that as visual loading
         // being complete.
         if (!this.visualLoadComplete &&
-            Math.floor(visibleChildren / cols) * iconHeight >= scrollHeight) {
+            rows * iconHeight + headingsHeight >= scrollHeight) {
           this.onVisualLoad();
         }
       }
@@ -1025,6 +1121,12 @@
         }
 
         e.preventDefault();
+        if (this.isHeading(e.detail.target)) {
+          this.setFolded(e.detail.target, !e.detail.target.folded);
+          this.foldIcons();
+          this.storeAppOrder();
+          break;
+        }
         icon = e.detail.target.firstElementChild;
         if (icon.localName === 'homescreen-group') {
           this.openGroup = icon;
@@ -1089,6 +1191,10 @@
 
       // Disable scrolling during dragging, and display bottom-bar
       case 'drag-start':
+        if (this.isHeading(e.detail.target)) {
+          e.preventDefault();
+          break;
+        }
         console.debug('Drag-start on ' + this.elementName(e.detail.target));
         this.dragging = true;
         this.draggingGroup = this.isGroup(e.detail.target);
@@ -1204,6 +1310,7 @@
       // Save the app grid after rearrangement
       case 'drag-rearrange':
         console.debug('Drag rearrange');
+        this.foldIcons();
         this.storeAppOrder();
         break;
 
@@ -1254,7 +1361,10 @@
             }
           }
 
-          if (this.hoverIcon && !this.draggingGroup && !this.openGroup) {
+          if (this.isHeading(this.hoverIcon)) {
+            this.shouldCreateGroup = false;
+          } else if (this.hoverIcon && !this.draggingGroup &&
+                     !this.openGroup) {
             // Evaluate whether we should create a group
             var before = this.hoverIcon.classList.contains('hover-before');
             rect = this.container.getChildOffsetRect(this.hoverIcon);

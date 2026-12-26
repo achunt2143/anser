@@ -13,7 +13,7 @@ body > section {
 /* No downloads message */
 
 #no-downloads {
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   text-align: center;
   display: none;
 }
@@ -37,7 +37,7 @@ body[data-downloads="0"] #no-downloads {
 /* List of downloads */
 
 #downloads {
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   font-weight: 400;
   padding: 0;
   overflow: hidden;

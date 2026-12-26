@@ -137,7 +137,7 @@ footer {
   position: absolute;
   overflow: auto;
   width: 100%;
-  top: 5rem;
+  top: var(--rh-top);
   bottom: 4rem;
   left: 0;
   right: 0;
@@ -190,7 +190,7 @@ canvas {
   height: .6rem;
   background-color: #333;
   border-bottom: 1px solid #333;
-  margin-top: 5rem;
+  margin-top: var(--rh-top);
 }
 
 #loadingBar .progress {

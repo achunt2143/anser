@@ -78,6 +78,6 @@
 }
 
 #contacts-view .bb-tabpanel {
-  height: calc(100% - 4.5rem);
+  height: calc(100% - var(--rh-tabs));
   z-index: 1;
 }

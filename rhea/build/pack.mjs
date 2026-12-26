@@ -91,13 +91,51 @@ function inject(html, app) {
 }
 
 // Gaia writes its cyan and its slanted labels out in some forty stylesheets.
-// Each use becomes the accent of the app it is in, and upright.
+// Each use becomes the accent of the app it is in. Labels are upright: only
+// titles slant, and skin.css sets those.
 function recolour(css) {
   return css
     .replace(/#(?:00aacc|00a5c5|00abcc|00d3ff|00c3f3|00aac5|00aacb|00abcd|00caf2|01c5ed|008eab|0ac)\b/gi,
-      'var(--rh-accent, #4357e8)')
-    .replace(/#(?:b2f2ff|97cbd5)\b/gi, 'var(--rh-accent-soft, #dfe3fb)')
+      'var(--rh-accent, #006b85)')
+    .replace(/#(?:b2f2ff|97cbd5)\b/gi, 'var(--rh-accent-soft, #d4eef4)')
     .replace(/(font-style:\s*)italic\b/g, '$1normal');
+}
+
+// Apps that are dark by design, or that draw over pictures.
+const ALWAYS_DARK = new Set(['system', 'homescreen', 'camera', 'gallery',
+  'video', 'music', 'fm', 'clock', 'keyboard', 'emergency-call', 'fl']);
+
+// The other apps have light pages and, when the user asks for it, dark ones.
+// Their plain greys get the names that skin/skin.css has for both.
+const GREYS = [
+  [/^background(?:-color)?$/, [
+    [/#fff(?:fff)?\b|\bwhite\b/gi, 'var(--rh-bg, #fff)'],
+    [/#(?:f[0-9a-f]f[0-9a-f]f[0-9a-f]|e[0-9a-f]e[0-9a-f]e[0-9a-f]|eee|f4f4f4|d8d8d8)\b/gi,
+      'var(--rh-strip, #eef2f4)']
+  ]],
+  [/^color$/, [
+    [/#(?:000000|000|333333|333|222|2d2d2d|4d4d4d)\b|\bblack\b/gi,
+      'var(--rh-text, #14232b)'],
+    [/#(?:858585|5f5f5f|707070|505859|a6a6a6|6a6a6a|666|777|888|999|868686)\b/gi,
+      'var(--rh-text-2, #52626b)']
+  ]],
+  [/^border(?!.*radius)/, [
+    [/#(?:e7e7e7|c7c7c7|dfdfdf|d8d8d8|ccc|ddd|eee|cccccc|dddddd|a6a6a6)\b/gi,
+      'var(--rh-line, #d9e1e5)']
+  ]]
+];
+
+function nameGreys(css) {
+  return css.replace(
+    /(^|[;{\s])(background(?:-color)?|color|border[a-z-]*)(\s*:\s*)([^;{}]*)/g,
+    (whole, before, property, colon, value) => {
+      const rules = GREYS.find(([name]) => name.test(property));
+      if (!rules || /url\(|var\(/.test(value)) {
+        return whole;
+      }
+      return before + property + colon + rules[1].reduce(
+        (text, [grey, name]) => text.replace(grey, name), value);
+    });
 }
 
 function transform(text, file, app) {
@@ -106,6 +144,9 @@ function transform(text, file, app) {
   text = addresses(text);
   if (extension === '.css') {
     text = recolour(text);
+    if (!ALWAYS_DARK.has(app)) {
+      text = nameGreys(text);
+    }
   }
   // Gecko has its own meaning for this one in privileged pages.
   text = text.replace(/(rel=\\?["'])localization(\\?["'])/g, '$1rhea-l10n$2')
@@ -166,7 +207,8 @@ for (const name of apps) {
       if (part.startsWith('apps/')) {
         // Rules here win over the app's own, whatever classes those use.
         fs.writeFileSync(to, fs.readFileSync(to, 'utf8')
-          .replace(/\bhtml(\[[^\]]*\])? body\b/g, ':is(html, #rh)$1 body'));
+          .replace(/\bhtml((?:\[[^\]]*\]|\.[\w-]+)*) body\b/g,
+            ':is(html, #rh)$1 body'));
       }
     }
   }

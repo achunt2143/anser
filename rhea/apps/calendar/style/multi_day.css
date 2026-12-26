@@ -85,7 +85,7 @@
 }
 
 .day-view .md__main {
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
 }
 
 .md__main-content {

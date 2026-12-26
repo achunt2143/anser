@@ -30,7 +30,7 @@ user_pref("remote.prefs.recommended", false);
 PREFS
 
 # The engine offers the fonts in this folder to every page.
-install -Dm644 "$A/rhea/skin/fonts/Inter.ttf" "$BIN/fonts/Inter.ttf"
+install -Dm644 -t "$BIN/fonts" "$A"/rhea/skin/fonts/*.ttf
 
 # Stale startup caches would hide changes to the system app.
 rm -rf "$A/run/profile/startupCache"

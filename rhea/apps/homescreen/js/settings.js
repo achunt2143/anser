@@ -25,7 +25,7 @@
 
   function Settings() {
     // Initialise default settings
-    this.small = true;
+    this.small = false;
     this.scrollSnapping = false;
     this.firstRun = false;
 
@@ -44,7 +44,7 @@
         var syncSmallSetting = (signal) => {
           stores[0].get(COLUMNS_SETTING).then(cols => {
             var oldSmall = this.small;
-            this.small = !cols || cols > 3;
+            this.small = cols > 3;
             if (this.small !== oldSmall) {
               signalChange();
             }
@@ -93,7 +93,7 @@
       return;
     }
 
-    this.small = settings.small !== false;
+    this.small = settings.small === true;
     this.scrollSnapping = settings.scrollSnapping || false;
 
     // Monitor global homescreen settings

@@ -218,6 +218,12 @@ var InboxView = {
       } else {
         picture.firstElementChild.style.backgroundImage = null;
       }
+
+      // Rhea: without a photo, the first letter of the name on a colour.
+      var initial = isContact && !contact.photoURL && contact.title ?
+        [...contact.title][0].toUpperCase() : '';
+      picture.firstElementChild.dataset.initial = initial;
+      picture.firstElementChild.dataset.tone = initial.charCodeAt(0) % 4;
     }
 
     function* updateGroupThreadNode(numbers, titleMaxLength) {

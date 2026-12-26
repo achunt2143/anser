@@ -1,5 +1,5 @@
 #service-workers-empty-section {
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   text-align: center;
 }
 

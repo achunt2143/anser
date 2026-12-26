@@ -1,3 +1,5 @@
-html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: Inter, sans-serif; }
+html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: "Fira Sans", sans-serif; }
+html body { --rh-empty-icon: url("/rhea/skin/icons/music.svg"); }
 
-html body { --rh-empty-icon: url("../icons/music.svg"); }
+/* The first page has no way back, so its title starts where others do. */
+html body gaia-header[root] > h1 { padding-inline-start: 2rem !important; }

@@ -35,7 +35,7 @@ const KNOWN_ACTIONS = {
  *
  * @type {String}
  */
-const TITLE_FONT = 'italic 300 24px FiraSans';
+const TITLE_FONT = 'italic 300 34px "Fira Sans", sans-serif';
 
 /**
  * The padding (start/end) used if
@@ -56,13 +56,13 @@ const MINIMUM_FONT_SIZE_CENTERED = 20;
  * This is the minimum font size that we can take
  * when the header title is not centered in the window.
  */
-const MINIMUM_FONT_SIZE_UNCENTERED = 16;
+const MINIMUM_FONT_SIZE_UNCENTERED = 22;
 
 /**
  * This is the maximum font-size
  * for the header title.
  */
-const MAXIMUM_FONT_SIZE = 23;
+const MAXIMUM_FONT_SIZE = 34;
 
 /**
  * Register the element.
@@ -227,33 +227,17 @@ module.exports = component.register('gaia-header', {
     // changed, there's no reason to continue.
     if (getStyleId(el) === styleId) { return debug('exit: no change'); }
 
-    var marginStart = this.getTitleMarginStart();
-    var textSpace = space.value - Math.abs(marginStart);
-    var fontFitResult = this.fontFit(text, textSpace, {
-      min: MINIMUM_FONT_SIZE_CENTERED
-    });
-
-    var overflowing = fontFitResult.overflowing;
-    var padding = { start: 0, end: 0 };
-
-    // If the text is overflowing in the
-    // centered title, we remove centering
-    // to free up space, rerun fontFit to
-    // get a fontSize which fits this space.
-    if (overflowing) {
-      debug('title overflowing');
-      padding.start = !space.start ? TITLE_PADDING : 0;
-      padding.end = !space.end ? TITLE_PADDING : 0;
-      textSpace = space.value - padding.start - padding.end;
-      fontFitResult = this.fontFit(text, textSpace);
-      marginStart = 0;
-    }
+    // Rhea: titles start at the edge, or beside the back button, and are as
+    // large as fits. The search sign after the title needs 30px.
+    var padding = { start: space.start ? 4 : 20, end: 8 };
+    var textSpace = space.value - padding.start - padding.end - 30;
+    var fontFitResult = this.fontFit(text, textSpace);
 
     return {
       id: styleId,
       fontSize: fontFitResult.fontSize,
-      marginStart: marginStart,
-      overflowing: overflowing,
+      marginStart: 0,
+      overflowing: fontFitResult.overflowing,
       padding: padding
     };
   },
@@ -708,7 +692,7 @@ module.exports = component.register('gaia-header', {
 
   .inner {
     display: flex;
-    min-height: 50px;
+    min-height: var(--rh-top, 50px);
     -moz-user-select: none;
 
     background:
@@ -839,11 +823,11 @@ module.exports = component.register('gaia-header', {
 
     white-space: nowrap;
     text-overflow: ellipsis;
-    text-align: center;
-    line-height: 50px; /* 1 */
+    text-align: start;
+    line-height: var(--rh-top, 50px); /* 1 */
     font-weight: 300;
     font-style: italic;
-    font-size: 24px;
+    font-size: 34px;
 
     color:
       var(--header-title-color,

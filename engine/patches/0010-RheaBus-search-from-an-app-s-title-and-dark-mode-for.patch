@@ -1,0 +1,68 @@
+From 3334c9e7254b4e8e22f8a64eb2702aae626897ef Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sat, 26 Dec 2026 14:04:32 -0500
+Subject: [PATCH] RheaBus: search from an app's title, and dark mode for every
+ page
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/RheaBus.sys.mjs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/b2g/components/RheaBus.sys.mjs b/b2g/components/RheaBus.sys.mjs
+index 0b27323969..8911eafe54 100644
+--- a/b2g/components/RheaBus.sys.mjs
++++ b/b2g/components/RheaBus.sys.mjs
+@@ -184,6 +184,7 @@ export const RheaBus = {
+     this._defaults = await readJSON("settings-default.json", {});
+     this._settings = await readJSON("settings.json", {});
+     this._settingsFile = new SavedFile("settings.json", () => this._settings);
++    this._followDarkSetting();
+     this._publish();
+     Services.obs.addObserver(
+       (subject, topic, data) => this._onInputContext(subject, data),
+@@ -199,6 +200,16 @@ export const RheaBus = {
+     log(`ready with ${this._apps.size} apps`);
+   },
+ 
++  // Pages, the bundled apps among them, learn which colours the user likes from
++  // prefers-color-scheme.
++  _followDarkSetting() {
++    const all = { ...this._defaults, ...this._settings };
++    Services.prefs.setIntPref(
++      "layout.css.prefers-color-scheme.content-override",
++      all["rhea.dark"] ? 0 : 1
++    );
++  },
++
+   // The apps in the registry come with the system. What their manifests ask
+   // for is granted until the next start, when it is granted again.
+   _grantPermissions() {
+@@ -709,6 +720,9 @@ export const RheaBus = {
+       this._requirePermission(actor, app, "settings", true);
+       Object.assign(this._settings, values);
+       this._settingsFile.touch();
++      if (Object.hasOwn(values, "rhea.dark")) {
++        this._followDarkSetting();
++      }
+       this._broadcast(
+         { type: "settings-change", values },
+         a => a.rheaIsSystem || a.rheaApp.manifest.permissions?.settings
+@@ -719,6 +733,14 @@ export const RheaBus = {
+       this._requirePermission(actor, app, "settings", true);
+       this._settings = {};
+       this._settingsFile.touch();
++      this._followDarkSetting();
++    },
++
++    // Someone tapped the title of an app: search from there.
++    "search.open"(actor, app) {
++      if (!this._isSystem(actor)) {
++        this.toSystem("rhea-title-tapped", { manifestURL: app.manifestURL });
++      }
+     },
+ 
+     launch(actor, app, { manifestURL, entryPoint }) {
+-- 
+2.53.0
+

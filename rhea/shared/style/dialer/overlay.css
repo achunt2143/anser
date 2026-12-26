@@ -22,7 +22,7 @@ form.overlay.display {
 form.overlay menu ul {
   height: calc(100% - 13rem);
   overflow: auto;
-  margin-top: 5rem;
+  margin-top: var(--rh-top);
   padding: 0;
   line-height: 2.4rem;
   list-style: none outside none;
@@ -30,7 +30,7 @@ form.overlay menu ul {
 
 form.overlay menu ul > li,
 form.overlay menu ul > section {
-  height: 4.5rem;
+  height: var(--rh-tabs);
   padding: 1rem 2rem;
   font-size: 1.7rem;
   position: relative;

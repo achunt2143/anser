@@ -406,6 +406,9 @@ function switchLayout(mode) {
   }
   currentLayoutMode = mode;
   document.body.classList.add(currentLayoutMode);
+  // Rhea: the bars around a film are as dark as its background.
+  document.querySelector('meta[name="theme-color"]').content =
+    mode === LAYOUT_MODE.fullscreenPlayer ? '#000000' : '#c40c84';
 
   // Update title text when leaving fullscreen mode with pending task.
   if (oldMode === LAYOUT_MODE.fullscreenPlayer && pendingUpdateTitleText) {

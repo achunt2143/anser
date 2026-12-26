@@ -80,9 +80,9 @@
 }
 
 @keyframes openAppFromNewCard {
-  0% { transform: scale(0.5) translateY(200%); }
-  20% { transform: scale(0.5) translateY(200%); }
-  65% { transform: scale(0.5) translateY(0); }
+  0% { transform: scale(0.6) translateY(200%); }
+  20% { transform: scale(0.6) translateY(200%); }
+  65% { transform: scale(0.6) translateY(0); }
   100% { transform: scale(1) translateY(0); }
 }
 
@@ -108,8 +108,8 @@
 }
 
 @keyframes openAppFromCardView {
-  0%   { transform: scale(0.5); }
-  100% { transform: scale(1.0); }
+  0%   { transform: translateY(-5vh) scale(0.6); }
+  100% { transform: none; }
 }
 
 /* Invoking app moves out */
@@ -221,8 +221,8 @@ html[dir="rtl"] .appWindow.invoked {
 }
 
 @keyframes closeAppTowardsCardView {
-  0%   { transform: scale(1.0); }
-  100% { transform: scale(0.5); }
+  0%   { transform: none; }
+  100% { transform: translateY(-5vh) scale(0.6); }
 }
 
 .appWindow.home-from-cardview {

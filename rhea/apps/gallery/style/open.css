@@ -35,7 +35,7 @@ body {
 /* like .frame in gallery.css */
 #frame {
   position: absolute;
-  top: 5rem;
+  top: var(--rh-top);
   left: 0;
   width: 100%;
   bottom: 0;

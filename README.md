@@ -20,7 +20,7 @@ the engine. All data is kept in `run/profile`.
 | --- | --- | --- |
 | `rhea/` | The interface: Gaia 2.6 with a compatibility layer and a new look | Apache-2.0 |
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
-| `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, the Inter font | Apache-2.0, font OFL-1.1 |
+| `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
 | `src/gecko-b2g/` | The engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
 | `src/api-daemon/` | Device services and app server, in Rust (not in this repository) | see there |

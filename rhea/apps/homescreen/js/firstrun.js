@@ -82,7 +82,7 @@
                     navigator.getDataStores(VERTICALHOME_SETTINGS).then(
                       stores => {
                         stores[0].get(COLS_PREF).then(cols => {
-                          resolve({ order: order, small: !cols || cols >= 4 });
+                          resolve({ order: order, small: cols >= 4 });
 
                           // If 4-column is set, we should synchronise the
                           // homescreen settings datastore so that Settings
@@ -98,12 +98,12 @@
                               });
                           }
                         }, () => {
-                          resolve({ order: order, small: true });
+                          resolve({ order: order, small: false });
                         });
                       },
                       (e) => {
                         console.error('Error retrieving columns preference', e);
-                        resolve({ order: order, small: true });
+                        resolve({ order: order, small: false });
                       });
                     return;
 
@@ -140,19 +140,25 @@
       LazyLoader.getJSON('js/init.json').then(
         json => {
           if (!json) {
-            resolve({ order: [], small: true});
+            resolve({ order: [], small: false});
             return;
           }
 
           // Convert the initialisation JSON format to something more useful
           // for homescreen.
           // Four across, unless the build asks for fewer.
-          var small = !(json.preferences && json.preferences[COLS_PREF] < 4);
+          // Rhea: three columns unless the settings ask for four.
+          var small = !!(json.preferences && json.preferences[COLS_PREF] > 3);
 
           var order = [];
           if (json.grid) {
             var index = 0;
             json.grid.forEach((section) => {
+              if (section.heading) {
+                order.push({ id: 'heading:' + section.heading, order: index });
+                index ++;
+                return;
+              }
               section.forEach((entry) => {
                 if (!entry || !entry.manifestURL) {
                   return;

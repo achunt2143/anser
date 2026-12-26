@@ -100,6 +100,7 @@
         }
 
         this.active = true;
+        this.matchColours();
         this.rocketbar.classList.add('active');
         this.form.classList.remove('hidden');
         this.screen.classList.add('rocketbar-focused');
@@ -146,6 +147,20 @@
       }
 
       return this._activateCall;
+    },
+
+    /**
+     * Rhea: search opens in the colour of the title that was tapped.
+     */
+    matchColours: function() {
+      var app = Service.query('AppWindowManager.getActiveWindow');
+      var ground = '';
+      if (app && !app.isHomescreen && app.themeColor && app.appChrome) {
+        ground = window.getComputedStyle(app.appChrome.element).backgroundColor;
+      }
+      this.rocketbar.classList.toggle('light',
+        !!ground && app.element.classList.contains('light'));
+      this.rocketbar.style.backgroundColor = ground;
     },
 
     /**
@@ -201,6 +216,7 @@
       window.addEventListener('searchterminated', this);
       window.addEventListener('permissiondialoghide', this);
       window.addEventListener('global-search-request', this);
+      window.addEventListener('rhea-title-tapped', this);
       window.addEventListener('attentionopening', this);
       window.addEventListener('attentionopened', this);
       window.addEventListener('activityrequesting', this);
@@ -328,6 +344,13 @@
         case 'permissiondialoghide':
           if (this.active) {
             this.focus();
+          }
+          break;
+        case 'rhea-title-tapped':
+          var tapped = Service.query('AppWindowManager.getActiveWindow');
+          if (tapped && tapped.manifestURL === e.detail.manifestURL &&
+              !Service.query('locked') && !this.active) {
+            window.dispatchEvent(new CustomEvent('global-search-request'));
           }
           break;
         case 'global-search-request':

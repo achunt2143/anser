@@ -1,41 +1,23 @@
-html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: Inter, sans-serif; }
+html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: "Fira Sans", sans-serif; }
+html body { --rh-empty-icon: url("/rhea/skin/icons/gallery.svg"); }
 
-html body { --rh-empty-icon: url("../icons/gallery.svg"); }
-
-/* ---- Pictures by month ------------------------------------------------------ */
-html body #thumbnails { box-sizing: border-box; padding: 0 0.8rem; background: var(--rh-bg); }
+/* ---- Pictures by month: edge to edge, thin gaps ------------------------------------------ */
+html body #thumbnails { box-sizing: border-box; padding: 0; background: var(--rh-bg); }
 
 html body .thumbnail-group-header {
-  height: auto;
-  padding: 2rem 0.8rem 1rem;
+  height: 3.6rem;
+  padding: 0 2rem;
   border: 0;
+  background: var(--rh-strip);
   color: var(--rh-text);
-  font-size: 2rem;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 3.6rem;
 }
 
-html body .thumbnail { overflow: hidden; width: calc((100% - 1.2rem) / 3); margin: 0 0.6rem 0.6rem 0; border: 0; border-radius: 1.2rem; }
-html body .thumbnail:nth-child(3n) { width: calc((100% - 1.2rem) / 3); margin-right: 0; }
+html body footer:is(.thumbnails-list, .thumbnails-select) { background: var(--rh-strip); }
 
-@media (orientation: landscape) {
-  html body .thumbnail, html body .thumbnail:nth-child(3n) { width: calc((100% - 1.8rem) / 4); margin-right: 0.6rem; }
-  html body .thumbnail:nth-child(4n) { margin-right: 0; }
-}
-
-/* ---- The two buttons float over the list ----------------------------------- */
-html body #thumbnail-views footer.thumbnails-list, html body footer#thumbnails-bottom {
-  right: auto;
-  bottom: 1.6rem;
-  left: 50%;
-  width: 16rem;
-  height: 5.2rem;
-  transform: translateX(-50%);
-  border: 0;
-  border-radius: 2.6rem;
-  background: rgba(46, 48, 58, 0.94);
-  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
-}
-
-html body footer.thumbnails-list a.button, html body footer#thumbnails-bottom a.button { border: 0; background-color: transparent; line-height: 5.2rem; }
-html body footer.thumbnails-list a.button::before, html body footer#thumbnails-bottom a.button::before { line-height: 5.2rem; }
+/* The app's name on its colour, as everywhere. */
+html body.thumbnailListView #thumbnails-list-top { display: block !important; }
+html body.thumbnailListView #thumbnails { top: var(--rh-top); }
+html body #fullscreen-view { background: #000; }

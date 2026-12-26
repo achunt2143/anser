@@ -113,7 +113,7 @@ body[data-path="/day/"] #view-selector > .day > a:active {
 #time-views > section {
   display: none;
   position: relative;
-  height: calc(100% - 9.5rem);
+  height: calc(100% - var(--rh-top) - var(--rh-tabs));
   background: #fff;
 }
 
@@ -183,7 +183,7 @@ html[dir="rtl"] #throbber { background-position: right bottom; }
 }
 
 #advanced-settings-view section.content {
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   overflow-y: scroll;
 }
 
@@ -279,7 +279,7 @@ html[dir="rtl"] #advanced-settings-view .account-list .error a {
 #view-selector {
   position: absolute;
   bottom: 0;
-  height: 4.5rem;
+  height: var(--rh-tabs);
 }
 
 #view-selector > li > a {

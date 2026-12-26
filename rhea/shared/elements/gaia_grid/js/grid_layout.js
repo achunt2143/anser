@@ -131,6 +131,12 @@
      * characteristics.
      */
     get gridIconSize() {
+      // Rhea: a grid can ask for one size, whatever its columns.
+      var fixed = parseInt(this.gridView.element.getAttribute('icon-size'), 10);
+      if (fixed) {
+        return fixed;
+      }
+
       var numCols = this._cols;
 
       var size = this.constraintSize / numCols;

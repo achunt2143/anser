@@ -173,6 +173,15 @@ var Remote = (function() {
     client.on('interruptEnd', Remote.updatePlaybackStatus);
 
     Remote.enabled = true;
+
+    // Rhea: these files may load after the first song has started, and its
+    // "songChange" is over by then.
+    client.method('getPlaybackStatus').then((status) => {
+      if (status && status.filePath) {
+        Remote.updateMetadata();
+        Remote.updatePlaybackStatus();
+      }
+    });
   });
 
   return Remote;

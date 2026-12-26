@@ -6,7 +6,7 @@ html {
   background: var(--background);
   color: #fff;
   font-size: 10px;
-  font-family: 'FiraSans';
+  font-family: 'Fira Sans', sans-serif;
 }
 
 body {
@@ -36,8 +36,8 @@ music-scan-progress {
 
 #view-stack {
   position: absolute;
-  top: 5rem;
-  bottom: 4.6rem;
+  top: var(--rh-top);
+  bottom: var(--rh-tabs);
   left: 0;
   width: 100%;
   height: auto;
@@ -62,7 +62,7 @@ body[data-search="true"] #view-stack {
 }
 
 body[data-active-view-url="/views/player/index.html"] #tab-bar {
-  transform: translate(0, 4.6rem);
+  transform: translate(0, var(--rh-tabs));
   visibility: hidden;
   transition-delay: 0s, 0.2s;
 }

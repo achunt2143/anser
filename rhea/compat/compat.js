@@ -1633,6 +1633,34 @@
     return el;
   };
 
+  // ---- Dark pages -----------------------------------------------------------
+
+  // The engine tells every page, websites too, which colours the user likes.
+  // The system app is no such page: its js/rhea_dark.js reads the setting.
+  if (!isSystem) {
+    const dark = win.matchMedia('(prefers-color-scheme: dark)');
+    const follow = () =>
+      doc.documentElement.classList.toggle('rh-dark', dark.matches);
+    follow();
+    dark.addEventListener('change', follow);
+  }
+
+  // ---- Titles start a search ----------------------------------------------
+
+  // The first page of every app. Pages below it have a way back instead, and
+  // first-time setup has nothing to search yet.
+  if (bus && !isSystem && !/^(?:ftu|keyboard)\./.test(win.location.hostname)) {
+    doc.documentElement.classList.add('rh-titles');
+    const TITLE = 'gaia-header:is(:not([action]), [action="menu"], [root])' +
+      ':not([no-search]) > h1';
+    win.addEventListener('click', event => {
+      if (!event.defaultPrevented && event.target.closest &&
+          event.target.closest(TITLE)) {
+        call('search.open');
+      }
+    });
+  }
+
   // ---- For compat-system.js -----------------------------------------------
 
   define(win, '__rheaCompat', {

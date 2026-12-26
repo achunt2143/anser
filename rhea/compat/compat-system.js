@@ -20,6 +20,43 @@
   define(win, 'systemLocation', new URL('http://system.localhost:' +
     Services.prefs.getIntPref('rhea.port', 8081) + '/'));
 
+  // ---- Brightness ----------------------------------------------------------
+
+  // A window cannot dim the computer's screen, so a veil stands in for it.
+  // When the screen is off the veil is black, and a tap or a key wakes it.
+  let brightness = 1;
+  let screenOn = true;
+  const veil = win.document.createElement('div');
+  veil.id = 'rhea-dimmer';
+  veil.style.cssText = 'position: fixed; inset: 0; z-index: 2147483647;' +
+    'background: #000; opacity: 0; pointer-events: none;';
+  const drawVeil = () => {
+    if (!veil.parentNode && win.document.body) {
+      win.document.body.appendChild(veil);
+    }
+    veil.style.opacity = screenOn ? (1 - brightness) * 0.7 : 1;
+    veil.style.pointerEvents = screenOn ? 'none' : 'auto';
+  };
+  defineGetter(win.navigator.mozPower, 'screenBrightness', () => brightness,
+    value => {
+      brightness = Math.min(Math.max(Number(value) || 0, 0), 1);
+      drawVeil();
+    });
+  defineGetter(win.navigator.mozPower, 'screenEnabled', () => screenOn,
+    value => {
+      screenOn = !!value;
+      drawVeil();
+    });
+  for (const type of ['touchstart', 'mousedown', 'keydown']) {
+    win.addEventListener(type, event => {
+      if (!screenOn) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        win.Service.request('turnScreenOn');
+      }
+    }, { capture: true, passive: false });
+  }
+
   // ---- Storage, which privileged pages do not have ------------------------
 
   class MemoryStorage {

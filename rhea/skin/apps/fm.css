@@ -1,73 +1,49 @@
+/* A radio: a dark case, a scale of thin lines, and the needle from its icon. */
 html, html body {
-  --rh-bg: #101114;
-  --rh-card: #1d1f24;
-  --rh-text: #f3f3f6;
-  --rh-text-2: #a3a5b0;
-  --rh-fill: rgba(255, 255, 255, 0.1);
-}
-
-html, html body { background: var(--rh-bg); color: var(--rh-text); font-family: Inter, sans-serif; }
-
-html body #container, html body #frequency-bar, html body #dialer-bar {
+  --rh-bg: #2c3236;
+  --rh-strip: #20262a;
+  --rh-text: #f3f6f7;
+  --rh-text-2: #b4c0c7;
+  --rh-fill: rgba(255, 255, 255, 0.12);
   background: var(--rh-bg);
-  border: 0;
-  box-shadow: none;
+  color: var(--rh-text);
+  font-family: "Fira Sans", sans-serif;
 }
 
-html body #frequency-bar { height: 14rem; }
-html body #frequency { padding-top: 3rem; height: 14rem; font-size: 7.2rem; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-html body #frequency small { color: var(--rh-text-2); font-weight: 600; letter-spacing: 0; }
+html body #container, html body #frequency-bar { background: var(--rh-bg); border: 0; box-shadow: none; }
+html body #frequency-bar { height: 16rem; }
+html body #frequency { height: 16rem; padding-top: 3.4rem; font-size: 10rem; font-weight: 200; letter-spacing: -0.04em; }
+html body #frequency small { color: var(--rh-text-2); font-weight: 300; letter-spacing: 0; }
+html body #frequency-bar a { width: 4.8rem; height: 4.8rem; margin-top: 5.4rem; border-radius: 50%; background-color: var(--rh-fill); box-shadow: none; }
 
-html body #frequency-bar a {
-  width: 4.4rem;
-  height: 4.4rem;
-  margin-top: 5rem;
-  border-radius: 1.6rem;
-  background-color: var(--rh-fill);
-  box-shadow: none;
-}
-
-html body #dialer-bar {
-  top: 14rem;
-  left: 1.2rem;
-  width: calc(100% - 2.4rem);
-  border-radius: var(--rh-radius);
-  background: var(--rh-card);
-}
-
+html body #dialer-bar { top: 16rem; left: 0; width: 100%; border: 0; border-radius: 0; background: var(--rh-strip); box-shadow: none; }
 html body #dialer-container { box-shadow: none; }
 html body #dialer-container::before, html body #dialer-container::after { content: none; }
-html body .dialer-unit-mark-mask-start, html body .dialer-unit-mark-mask-end { background-color: var(--rh-card); }
+html body .dialer-unit-mark-mask-start, html body .dialer-unit-mark-mask-end { background-color: var(--rh-strip); }
 
 html body #frequency-indicator {
-  width: 0.4rem;
-  height: 5.4rem;
-  margin: 2.4rem 0 0 -0.2rem;
-  border-radius: 0.2rem;
-  background: #ff6b57;
+  width: 0.5rem;
+  height: 100%;
+  margin: 0 0 0 -0.25rem;
+  border-radius: 0;
+  background: #f56fc0;
+  clip-path: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%);
 }
 
-html body div#fav-list { top: 24.4rem; bottom: 11rem; }
-
-html body #action-bar { height: 11rem; border: 0; box-shadow: none; }
-
-html body #action-bar a {
-  border-radius: 2.4rem;
-  background-color: var(--rh-fill);
-  box-shadow: none;
-}
-
-html body #action-bar a#power-switch { background-color: #ff6b57; background-image: url("/style/images/play.png"); background-position: center; border-radius: 50%; }
-html body #action-bar a#power-switch[data-enabled="true"] { background-image: url("/style/images/stop.png"); }
+html body div#fav-list { top: 26.4rem; bottom: 11rem; }
+html body #action-bar { height: 11rem; border: 0; box-shadow: none; background: var(--rh-strip); }
+html body #action-bar a { border-radius: 50%; background-color: var(--rh-fill); box-shadow: none; }
+html body #action-bar a#power-switch { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5l11 7-11 7z' fill='%2320262a'/%3E%3C/svg%3E"); background-position: center; background-size: 3.4rem; }
+html body #action-bar a#power-switch[data-enabled="true"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h12v12H6z' fill='%2320262a'/%3E%3C/svg%3E"); }
 html body #action-bar a#frequency-op-seekdown { background-image: url("/style/images/seekdown.png"); background-position: center; }
 html body #action-bar a#frequency-op-seekup { background-image: url("/style/images/seekup.png"); background-position: center; }
 
 /* No tuner, no headset, airplane mode */
-html body .warning { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3.2rem; background: var(--rh-bg); text-align: center; }
+html body .warning { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 3.2rem; background: var(--rh-bg); text-align: center; }
 html body .warning[hidden] { display: none; }
-html body .warning-header { color: var(--rh-text); font-size: 1.9rem; font-weight: 650; }
-html body .warning-body { margin-top: 0.6rem; color: var(--rh-text-2); font-size: 1.5rem; line-height: 1.5; }
+html body .warning::before { content: ""; width: 9.6rem; height: 9.6rem; margin-bottom: 2.4rem; background: url("/rhea/skin/icons/fm.svg") center / 100% no-repeat; }
+html body .warning-header { color: var(--rh-text); font-size: 2.6rem; font-style: italic; font-weight: 300; }
+html body .warning-body { margin-top: 0.8rem; color: var(--rh-text-2); font-size: 1.7rem; line-height: 1.5; }
 html body #antenna-warning > div:first-child { display: none; }
 html body #antenna-warning .warning-header { margin: 0; padding: 0; }
 html body .warning .warning-body { padding: 0; border: 0; }
-html body .warning { box-sizing: border-box; }

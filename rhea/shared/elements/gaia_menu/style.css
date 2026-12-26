@@ -312,3 +312,33 @@ button[disabled]:last-child {
   color: #a6a6a6;
   opacity: 1;
 }
+
+/* Rhea: a dark page with a slanted title and one strip per choice. */
+gaia-menu { padding-bottom: 6.4rem; background-color: rgba(20, 28, 34, 0.95); }
+header, header h1 { height: auto; padding: 0 1.2rem; border: 0; font-size: 2.6rem; font-style: italic; font-weight: 300; line-height: 6rem; }
+header h1 { padding: 0; }
+menu { bottom: 6.4rem; max-height: calc(100% - 13rem); padding: 0; }
+button, button:nth-last-child(2) {
+  width: 100%;
+  height: 6rem;
+  margin: 0;
+  padding: 0 2.4rem;
+  border-top: 0.1rem solid rgba(255, 255, 255, 0.18);
+  background: none;
+  font-family: inherit;
+  font-size: 1.9rem;
+  font-style: normal;
+  line-height: 6rem;
+}
+button:active { background: rgba(255, 255, 255, 0.14); }
+span.gaia-menu-cancel { height: 6.4rem; background: none; }
+span.gaia-menu-cancel button {
+  height: 6.4rem;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #33414b;
+  color: #fff;
+  font-weight: 500;
+  line-height: 6.4rem;
+}

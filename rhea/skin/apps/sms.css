@@ -1,25 +1,85 @@
-/* ---- A conversation -------------------------------------------------------- */
-html body .composer-container, html body #messages-container, html body .panel { background: var(--rh-bg); }
+/* ---- The list -------------------------------------------------------------------- */
+html body .panel, html body #threads-container, html body #threads-container > div,
+html body #threads-container[data-type="list"] ul { background-color: var(--rh-bg); }
 
-html body .message .bubble { border-radius: 2rem; box-shadow: none; }
-html body .message.incoming .bubble { background: var(--rh-card); color: var(--rh-text); border-bottom-left-radius: 0.6rem; }
-html body .message.outgoing .bubble { background: var(--rh-accent); color: var(--rh-on-accent); border-bottom-right-radius: 0.6rem; }
-html body .message.outgoing .bubble::after, html body .message.incoming .bubble::after { content: none; }
+html body #threads-container[data-type="list"] ul { padding: 0; }
+html body #threads-container[data-type="list"] header { background: var(--rh-strip); }
+html body #sticky { width: 100%; height: 3.6rem; margin: 0; background-color: var(--rh-strip); }
 
-html body #messages-compose-form { background: var(--rh-bg); }
+html body #threads-container[data-type="list"] li { height: 8.4rem; }
+html body #threads-container[data-type="list"] li > a { height: 8.4rem; padding: 0 2rem; }
+html body .threadlist-item .threadlist-item-title { font-size: 2rem; }
+html body .threadlist-item.unread .threadlist-item-title { font-weight: 500; }
+html body .threadlist-item :is(.summary, .body-text, time) { font-size: 1.6rem; color: var(--rh-text-2); }
+html body .threadlist-item.unread :is(.summary, .body-text) { color: var(--rh-text); }
+html body [data-type="list"] .unread aside.icon-unread { background: radial-gradient(circle, var(--rh-accent) 0.6rem, transparent 0.65rem) center / 1.4rem no-repeat; }
+
+html body #threads-container[data-type="list"] header { padding: 0 2rem; }
+html body #threads-container[data-type="list"] header, html body #messages-container .messages-date-group-header { color: var(--rh-text-2); font-size: 1.5rem; font-weight: 400; text-transform: none; }
+
+/* The dot for unread messages has the margin for itself. */
+html body #threads-container[data-type="list"] li > a { position: relative; padding-inline: 3rem 2rem; }
+
+html body #threads-container[data-type="list"] li > a > aside.icon-unread {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0.8rem;
+  width: 1.4rem;
+  height: 100%;
+  margin: 0;
+}
+
+/* Faces, or the first letter of a name. The tones are those of Contacts. */
+html body .threadlist-item .threadlist-item-picture { width: 5.4rem; height: 5.4rem; margin: 1.5rem 0; }
+
+html body .threadlist-item .threadlist-item-picture > span[data-type="img"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.4rem;
+  height: 5.4rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 2.6rem;
+  font-style: italic;
+  font-weight: 300;
+}
+
+html body .threadlist-item .threadlist-item-picture:is(.default-picture, .group-picture) > span[data-type="img"] { background: #c2410c; }
+html body .threadlist-item .threadlist-item-picture > span[data-tone="2"] { background: #1f5fa8 !important; }
+html body .threadlist-item .threadlist-item-picture > span[data-tone="3"] { background: #7a1b8b !important; }
+html body .threadlist-item .threadlist-item-picture > span[data-tone="0"] { background: #0a6f6c !important; }
+html body .threadlist-item .threadlist-item-picture > span[data-initial]::before { content: attr(data-initial); }
+
+/* ---- A conversation ---------------------------------------------------------------- */
+html body .composer-container, html body #messages-container { background: var(--rh-bg); }
+html body .message .bubble { border-radius: 0; box-shadow: none; }
+html body .message.incoming .bubble { background: var(--rh-strip); color: var(--rh-text); }
+html body .message .bubble :is(p, a, a:active) { color: var(--rh-text); }
+html body .message .bubble .message-details { color: var(--rh-text-2); }
+html body .message .bubble .message-content-body { font-size: 1.8rem; line-height: 1.35; }
+
+/* Whose number this is, and the days: strips from edge to edge. */
+html body .carrier-wrapper { height: 3.6rem; padding: 0 2rem; box-sizing: border-box; background: var(--rh-bg); color: var(--rh-text-2); font-size: 1.5rem; line-height: 3.6rem; }
+html body #messages-container .messages-date-group-header { box-sizing: border-box; height: 3.6rem; padding: 0 2rem; border: 0; background: var(--rh-strip); line-height: 3.6rem; }
+html body #messages-container .messages-date-group-header > * { color: inherit; font-size: inherit; line-height: inherit; }
+html body .message.outgoing .bubble { background: color-mix(in srgb, var(--rh-tint) 34%, var(--rh-bg)); color: var(--rh-text); }
+html body #messages-compose-form { border-top: 0.1rem solid var(--rh-line); background: var(--rh-bg); }
 
 html body #messages-compose-form .composer-message-input-container {
-  margin: 0.2rem 0 0.4rem;
-  border-radius: 2rem;
-  background: var(--rh-card);
+  margin: 0;
+  border-radius: 0;
+  background: var(--rh-strip);
 }
 
 html body #messages-compose-form .composer-button-container::before { content: none; }
 html body #messages-to-field, html body .messages-to-field { background: var(--rh-bg); }
-
-html body #messages-compose-form #messages-input { padding-inline: 1.4rem 0.8rem; }
-html body #messages-compose-form .composer-button-container { background: none; }
+html body #messages-compose-form #messages-input { padding-inline: 1.4rem 0.8rem; font-size: 1.8rem; }
+html body #messages-compose-form .composer-button-container { width: 5.6rem; background: none; }
 html body #messages-send-button { background-color: transparent; border: 0; }
-html body #messages-compose-form .composer-button-container { width: 5.2rem; }
 html body #messages-compose-form .composer-message-input-container :is(#messages-input, .content-composer, .composer-placeholder, [contenteditable]) { margin-inline-start: 0.4rem; }
 html body .composer-message-input-container .message-composer-placeholder, html body .composer-message-input-container::before { inset-inline-start: 1.6rem; }
+html body .has-carrier #messages-container .messages-date-group-header { top: 3.6rem; }
+html body .has-carrier #messages-container > .messages-date-group:first-child > .messages-date-group-header { margin-top: 3.6rem; }
+html body #threads-container[data-type="list"] li > a > .threadlist-item-title { padding-top: 0.8rem; }
+html body #messages-container .messages-date-group-header + ul { padding-top: 1rem; }

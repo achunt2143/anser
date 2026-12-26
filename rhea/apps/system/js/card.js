@@ -113,7 +113,7 @@ Card.prototype = {
   },
 
   loadIcon() {
-    const ICON_SIZE = 40;
+    const ICON_SIZE = 88;
     TaskManagerUtils.loadAppIcon(
       this.app, this.element.querySelector('.appIcon'), ICON_SIZE);
   },

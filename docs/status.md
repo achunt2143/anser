@@ -1,9 +1,25 @@
 # Status
 
-As of 24 December 2026. Everything under "Works" was tried on the running
+As of 26 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
-![Before and after](progress/2026-12-24-before-and-after.png)
+![Rhea now](progress/2026-12-26-feathers.png)
+
+The first modern look, of 24 December, is in
+[2026-12-24-before-and-after.png](progress/2026-12-24-before-and-after.png).
+
+## The look
+
+Firefox OS at the core, drawn anew: round icons, Fira Sans with thin italic
+titles, one bold colour per family of apps with two feather blades in it, and
+strips and lists from edge to edge.
+
+- **Home:** three columns, with the groups Media and Everyday; a tap on a
+  heading folds its group.
+- **Titles:** a tap on an app's title starts a search in that app's colour.
+- **Tray:** the date, notifications, the song that plays, a brightness slider
+  and round switches. In a window the slider only dims the picture.
+- **Dark mode:** Settings > Display. Websites that support it follow.
 
 ## Works
 
@@ -30,10 +46,15 @@ build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 - **Camera picture:** without a webcam it is the engine's moving test picture.
 - **Languages:** English (US) only.
 
+- **Groups on Home:** the headings can be folded, but not renamed, added or
+  removed.
+- **Restart in the power menu:** quits Anser but does not start it again.
+
 ## Not tried
 
 - Setting up a real mail account, and calendar sync.
 - Importing contacts from a memory card.
+- E-Mail beyond its first page, and calls: both only by their styles.
 - A real mouse or touch screen in the window; tests used simulated touch.
 - Any phone.
 
@@ -62,6 +83,8 @@ build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
 ## Known rough edges
 
+- A profile from before 26 December keeps its old order on Home, without the
+  groups.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
   "Failed to retrieve icon". No visible effect has been found.
 - The engine's user agent still says `Firefox/123.0 B2GOS/4.0`.

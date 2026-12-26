@@ -22,40 +22,36 @@ proto.createdCallback = function() {
     -webkit-font-smoothing: antialiased;
   }
   #container {
-    background-color: #000;
-    border-top: 0.1rem solid rgba(255, 255, 255, 0.1);
     direction: ltr;
     display: flex;
     flex-flow: row nowrap;
-    position: relative;
+    align-items: center;
+    justify-content: center;
+    gap: 4rem;
     width: 100%;
-    height: 4.8rem;
+    height: 10.4rem;
     -moz-user-select: none;
   }
   #container > button {
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    color: #fff;
-    flex: 1 0 auto;
-    position: relative;
+    flex: none;
+    width: 6.4rem;
+    height: 6.4rem;
     padding: 0;
-    height: 100%;
-    transition: background 0.2s ease;
-  }
-  #container > button:hover {
+    border: 0;
+    border-radius: 50%;
     background: transparent;
+    color: #fff;
   }
-  #container > button:active {
-    background: #00caf2;
-    transition-duration: 0s;
+  #container > button:active { background: rgba(255, 255, 255, 0.18); }
+  #container > button:disabled { opacity: 0.4; }
+  #container > #toggle {
+    width: 8.8rem;
+    height: 8.8rem;
+    background: #fff;
+    color: #1a2126;
   }
-  #container > button:disabled {
-    opacity: 0.3;
-  }
-  #container > button:disabled:active {
-    background: transparent;
-  }
+  #container > #toggle:active { background: #ffd3ec; }
+  #container > #toggle:before { font-size: 44px; line-height: 8.8rem; }
 </style>
 <div id="container">
   <button type="button" id="previous"

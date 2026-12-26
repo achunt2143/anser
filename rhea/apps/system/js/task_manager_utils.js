@@ -43,7 +43,12 @@ exports.TaskManagerUtils = {
       if (iconObject && iconObject.originalUrl) {
         var icon = new Icon(element, iconObject.originalUrl);
         return new Promise(resolve => {
-          icon.renderBlob(iconObject.blob, { size: size, onLoad: resolve });
+          // Rhea: only a website's small picture needs a plate behind it.
+          icon.renderBlob(iconObject.blob, {
+            size: size,
+            type: app.isBrowser() ? 'favicon' : 'standard',
+            onLoad: resolve
+          });
         });
       }
     }, (err) => {

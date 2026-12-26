@@ -31,8 +31,8 @@
   "geo.provider.network.url": "data:application/json,{}",
   "services.settings.server": "data:,#remote-settings-dummy/v1",
   "font.default.x-western": "sans-serif",
-  "font.name.sans-serif.x-western": "Inter",
-  "font.name-list.sans-serif.x-western": "Inter, sans-serif",
+  "font.name.sans-serif.x-western": "Fira Sans",
+  "font.name-list.sans-serif.x-western": "Fira Sans, sans-serif",
   "toolkit.telemetry.unified": false,
   "toolkit.telemetry.server": ""
 }

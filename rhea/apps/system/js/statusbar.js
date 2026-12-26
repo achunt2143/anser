@@ -127,6 +127,7 @@
       window.addEventListener('utility-tray-overlayclosed', this);
       window.addEventListener('utility-tray-abortopen', this);
       window.addEventListener('utility-tray-abortclose', this);
+      window.addEventListener('cardviewbeforeshow', this);
       window.addEventListener('cardviewshown', this);
       window.addEventListener('cardviewclosed', this);
 
@@ -191,6 +192,11 @@
           this.element.classList.remove('light');
           break;
 
+        case 'cardviewbeforeshow':
+          this._cardsShown = true;
+          this.setAppearance();
+          break;
+
         case 'sheets-gesture-begin':
         case 'appwillopen':
         case 'appwillclose':
@@ -201,6 +207,10 @@
         case 'sheets-gesture-end':
         case 'stackchanged':
         case 'cardviewclosed':
+          if (evt.type === 'cardviewclosed') {
+            this._cardsShown = false;
+            this.setAppearance();
+          }
           this.element.classList.remove('hidden');
           break;
 
@@ -281,10 +291,15 @@
       if (homeBar) {
         // Pages that name no colour get white, as their address bar does.
         var color = app.isHomescreen ? '' : app.themeColor ||
-          (app.isBrowser && app.isBrowser() ? '#ffffff' : '');
+          (app.isBrowser && app.isBrowser() ?
+            (document.documentElement.classList.contains('rh-dark') ?
+              '#1a2126' : '#ffffff') : '');
         ['communications', 'media', 'productivity', 'settings'].forEach(
           group => homeBar.classList.toggle('theme-' + group,
             app.element.classList.contains('theme-' + group)));
+        if (this._cardsShown) {
+          color = '';
+        }
         homeBar.style.backgroundColor = color;
         homeBar.classList.toggle('light', color !== '' &&
           this.element.classList.contains('light'));
