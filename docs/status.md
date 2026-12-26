@@ -102,4 +102,5 @@ strips and lists from edge to edge.
 
 1. Move to a supported engine: Firefox ESR 153, with Anser's changes as patches.
 2. Turn the sandbox back on.
-3. First phone: Pixel 6a through Halium. See [plan.md](plan.md).
+3. First phone: Sony Xperia XA2, next to LuneOS. See
+   [xperia-xa2-plan.md](xperia-xa2-plan.md). The Pixel 6a can follow.
