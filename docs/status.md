@@ -66,7 +66,7 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
 
 - **Seen working behind LuneOS's lock screen (26 December):** first-time setup,
   Home, tray, Phone's keypad, Music, Browser's first page; touch simulated.
-- **Memory:** about 370 MB on Home. **Processor when the display is off:** 5% of one core.
+- **Memory:** about 370 MB on Home. **Processor when the display is off:** 1% of one core.
 - **Not seen yet:** the window on the unlocked screen, a real finger, and drawing
   with the graphics chip (`gfx.webrender.software` in `phone/phone.js`). Behind the
   lock screen LuneOS gives no buffers back, so the chip's drawing stops there.
