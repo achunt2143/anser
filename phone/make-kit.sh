@@ -1,0 +1,46 @@
+#!/bin/bash
+# Put Anser together for a phone that runs LuneOS: out/phone/anser, to be
+# copied to /userdata/anser. Needs build-engine.sh and build-daemon.sh first.
+set -e
+A="$(readlink -f "$HOME/anser")"; HERE="$A/phone"; TO=/userdata/anser
+S="$HOME/.mozbuild/sysroot-trixie-aarch64/usr"; L="$HOME/.mozbuild/clang/bin"
+E="$A/src/gecko-b2g/obj-anser-arm64/dist/bin"; D="$A/src/api-daemon"
+K="$A/out/phone/anser"; rm -rf "$A/out/phone/anser"; mkdir -p "$K"/{engine,lib,run/daemon,share}
+
+# The engine, without what only the build and its tests need.
+rsync -aL --exclude='/gtest*' --exclude='/_tests' --exclude='*.a' --exclude='/js' --exclude='/xpcshell' \
+  --exclude='/geckodriver' --exclude='/nsinstall*' --exclude='/webapps' "$E/" "$K/engine/"
+find "$K/engine" -type f | while read -r f; do head -c4 "$f" | grep -q ELF && "$L/llvm-strip" "$f"; done
+install -Dm644 -t "$K/engine/fonts" "$A"/rhea/skin/fonts/*.ttf
+
+# Libraries that LuneOS does not have (phone-libs.txt: what it has).
+python3 - "$S/lib/aarch64-linux-gnu" "$K" "$HERE/luneos-libs.txt" "$L/llvm-readelf" <<'P'
+import os, re, shutil, subprocess, sys
+libs, kit, have, readelf = sys.argv[1:]
+have = set(open(have).read().split()) | set(os.listdir(kit + '/engine'))
+need = lambda f: re.findall(r'NEEDED.*\[(.*)\]', subprocess.run([readelf, '-d', f], capture_output=True, text=True).stdout)
+todo = [n for f in os.listdir(kit + '/engine') if f.endswith('.so') or f == 'b2g' for n in need(kit + '/engine/' + f)]
+seen = set()
+while todo:
+    n = todo.pop()
+    if n in seen or n in have: continue
+    seen.add(n); src = libs + '/' + n
+    if not os.path.exists(src): sys.exit('no ' + n)
+    shutil.copy(os.path.realpath(src), kit + '/lib/' + n); todo += need(src)
+print(len(seen), 'libraries added')
+P
+mkdir -p "$K/share/glib-2.0/schemas"; cp "$S"/share/glib-2.0/schemas/org.gtk.Settings.*.xml "$K/share/glib-2.0/schemas/"
+glib-compile-schemas "$K/share/glib-2.0/schemas"
+
+# The background service.
+"$L/llvm-strip" -o "$K/run/daemon/api-daemon" "$D/target/aarch64-unknown-linux-gnu/release/api-daemon"
+(cd "$D/services" && find . -path '*/client/dist/*' -type f | grep -v '\.map$' | cpio -pdm --quiet "$K/run/services" 2>/dev/null) || true
+cp -r "$D/prebuilts/http_root" "$K/run/daemon/http_root"
+
+# Rhea, with the phone's paths.
+node "$A/rhea/build/pack.mjs" "$K/run/profile" | sed "s|$K|out/phone/anser|"
+grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
+sed -i "s|$D/prebuilts/http_root|$TO/run/daemon/http_root|" "$K/run/daemon.toml"
+cp "$HERE/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
+! grep -rnF "$HOME" "$K/run/daemon.toml" "$K/run/profile/user.js" || { echo "a path of this computer is left"; exit 1; }
+du -sh "$K" | cut -f1

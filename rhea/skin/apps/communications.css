@@ -62,6 +62,14 @@ html body .keypad-key .font-size-plus { font-size: 2rem; }
 html body .keypad-key em.voicemail { width: 3rem; height: 2.4rem; background: var(--rh-pic-voicemail) center / 2.6rem no-repeat; opacity: 0.8; }
 html body .keypad-key .sharp, html body .keypad-key .asterisk { width: auto; margin: 0; font-size: 5rem; line-height: 5rem; }
 html body .keypad-key .asterisk { line-height: 7rem; height: 5rem; }
+/* Narrow phones: the letters stay beside the digit, or the rows grow too tall
+   and push the call button off the screen. */
+@media (max-width: 380px) {
+  html body .keypad-key { padding-inline-start: 2rem; font-size: 4.4rem; line-height: 4.4rem; white-space: nowrap; }
+  html body .keypad-key span { width: 3rem; }
+  html body .keypad-key .sharp, html body .keypad-key .asterisk { font-size: 4.4rem; line-height: 4.4rem; }
+  html body .keypad-key .asterisk { line-height: 6.2rem; height: 4.4rem; }
+}
 html body .keypad-key.active { background: var(--rh-accent-soft); color: var(--rh-text); }
 
 html body #keypad-callbar { align-items: stretch; height: 6.4rem; }

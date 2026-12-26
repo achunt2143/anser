@@ -197,6 +197,14 @@ gaia-app-icon:active { transform: scale(0.94); }
 .heading-app:active > img { transform: scale(0.92); }
 .heading-app > .count { top: 0.4rem; inset-inline-end: 0; min-width: 1.8rem; height: 1.8rem; padding: 0 0.4rem; font-size: 1.2rem; line-height: 1.8rem; }
 
+/* Narrow phones: room for the longest group name beside five icons. */
+@media (max-width: 380px) {
+  .heading-apps { padding-inline-end: 0.6rem; }
+  .heading-app, .heading-more { width: 4.2rem; }
+  .heading-app > img { width: 3.8rem; height: 3.8rem; }
+  .is-folded > .heading { padding-inline-start: 1.6rem; gap: 0.4rem; }
+}
+
 /* Four across: the smaller option. */
 #apps.small > .gaia-container-child > :is(.icon-container, .group-container) { height: calc(24vw + 1.6rem); }
 #apps.small gaia-app-icon { border-width: 0.4rem 0.9rem 0; font-size: 1.4rem; }
