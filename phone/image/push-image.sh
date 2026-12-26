@@ -3,6 +3,8 @@
 # Writes no slot. "try" then starts it once from the computer's copy of the
 # start-up image, also without writing a slot; the next restart is LuneOS.
 set -e; cd "$(dirname "$(readlink -f "$0")")/../../out/phone"
+[ "$(adb shell '. /run/luneos-device/device.env; echo $LUNEOS_DEVICE_CODENAME' | tr -d '\r')" = pioneer ] || { echo "no Xperia XA2 with LuneOS on USB"; exit 1; }
+adb shell '[ -x /userdata/anser/engine/b2g ]' || { echo "run phone/push.sh first"; exit 1; }
 S=$(sha256sum < anser.img | cut -c1-64)
 if [ "$(adb shell 'sha256sum < /userdata/anser.img 2>/dev/null' | cut -c1-64)" != "$S" ]; then
   [ "$(adb shell 'df -m /userdata | tail -n 1' | awk '{print $4}')" -gt 2500 ] || { echo "too little room on the phone"; exit 1; }
@@ -11,8 +13,12 @@ if [ "$(adb shell 'sha256sum < /userdata/anser.img 2>/dev/null' | cut -c1-64)" !
   [ "$(adb shell 'sha256sum < /userdata/anser.img.new' | cut -c1-64)" = "$S" ] || { echo "the copy is damaged"; exit 1; }
   adb shell 'mv /userdata/anser.img.new /userdata/anser.img && sync'
 fi
+for f in ../../phone/anser.sh ../../phone/image/work/anser-slot anser-boot.img; do adb push "$f" /userdata/anser/ > /dev/null; done
+adb shell 'chmod 755 /userdata/anser/anser.sh /userdata/anser/anser-slot; sync'
 echo "anser.img is on the phone, checked"
 [ "$1" = try ] || exit 0
 adb shell 'systemctl reboot --reboot-argument=bootloader' || true
 for i in $(seq 60); do fastboot devices | grep -q fastboot && break; sleep 1; done
+fastboot devices | grep -q fastboot || { echo "the phone did not reach fastboot; hold the power button to start LuneOS"; exit 1; }
 fastboot boot anser-boot.img
+echo "started; with USB debugging: adb shell journalctl -b"
