@@ -685,8 +685,16 @@ contacts.List = (function() {
   }
 
   var CHUNK_SIZE = 20;
+  // The search field and the letters stay unseen until it is known that there is
+  // something to search.
+  function showList() {
+    fastScroll.classList.remove('waiting');
+    scrollable.classList.remove('waiting');
+  }
+
   function loadChunk(chunk) {
     var nodes = [];
+    showList();
     for (var i = 0, n = chunk.length; i < n; ++i) {
 
       var newNodes = appendToLists(chunk[i]);
@@ -1268,6 +1276,7 @@ contacts.List = (function() {
   };
 
   var toggleNoContactsScreen = function cl_toggleNoContacs(show) {
+    showList();
     if (show) {
       if (!ActivityHandler.currentlyHandling) {
         noContacts.classList.remove('hide');
@@ -1320,6 +1329,7 @@ contacts.List = (function() {
 
   var getAllContacts = function cl_getAllContacts(errorCb, successCb) {
     if (Cache.active) {
+      showList();
       headers = Cache.headers;
       iceGroup = document.getElementById('section-group-ice');
       iceGroup.addEventListener('click', onICEGroupClicked);

@@ -59,6 +59,7 @@ with tarfile.open(os.path.join(here, 'work/base.tar')) as src, \
         else: add(n, 0o755 if os.access(p, os.X_OK) else 0o644, open(p, 'rb').read())
     add('usr/bin/anser-slot', 0o755, open(os.path.join(here, 'work/anser-slot'), 'rb').read())
     add('usr/libexec/anser-sensors', 0o755, open(os.path.join(here, 'work/anser-sensors'), 'rb').read())
+    add('usr/libexec/anser-memory', 0o755, open(os.path.join(here, 'work/anser-memory'), 'rb').read())
     for n, l in LINKS.items(): add(n, 0o777, link=l)
     for n, s in FILES.items(): add(n, 0o644, s.encode())
 size = int(total / 1048576 * 1.06 + count * 0.0045 + 90)

@@ -7,6 +7,6 @@ After=anser-prepare.service
 ExecStart=/bin/sh /userdata/anser/anser.sh run-daemon
 ExecStartPost=/bin/sh /userdata/anser/anser.sh wait-daemon
 MemoryMax=400M
-OOMScoreAdjust=100
+OOMScoreAdjust=-200
 Restart=on-failure
 RestartSec=2

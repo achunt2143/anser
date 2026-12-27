@@ -449,6 +449,11 @@
     this.launchTime = Date.now();
     this.suspended = false;
     this.element.classList.remove('suspended');
+    // It starts from the beginning, so its start picture is due again.
+    this.splashed = false;
+    this.element.classList.remove('render');
+    this.browserContainer.classList.remove('render');
+    this.setFrameBackground();
     // Launch as background by default.
     this.browser.element.classList.add('hidden');
     this._setVisible(false);

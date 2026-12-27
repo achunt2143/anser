@@ -29,7 +29,7 @@ if [ -s "$T/changed" ]; then
   adb shell "cd $TO && tar xzf a.tgz && rm a.tgz && rm -rf run/profile/startupCache"
 fi
 # The system's part: an overlay in memory over the read-only image.
-cp -r "$A/phone/image/root" "$T/root"; cp "$A/phone/image/work/anser-sensors" "$T/root/usr/libexec/"
+cp -r "$A/phone/image/root" "$T/root"; cp "$A"/phone/image/work/anser-{sensors,memory} "$T/root/usr/libexec/"
 tar -C "$T/root" --owner=0 --group=0 -czf "$T/r.tgz" .; adb push "$T/r.tgz" /run/r.tgz > /dev/null
 adb shell 'mkdir -p /run/dev/new; rm -rf /run/dev/new/*; tar xzf /run/r.tgz -C /run/dev/new
 mount | grep -q " on /etc type overlay" && umount -l /etc

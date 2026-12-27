@@ -1,0 +1,9 @@
+[Unit]
+Description=Closes apps before Anser's phone runs out of memory
+Before=anser.service
+
+[Service]
+ExecStart=/usr/libexec/anser-memory
+Restart=always
+RestartSec=2
+OOMScoreAdjust=-1000

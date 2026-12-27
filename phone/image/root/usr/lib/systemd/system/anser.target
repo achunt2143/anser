@@ -6,5 +6,5 @@ After=basic.target
 Wants=dbus.service systemd-logind.service halium-udev-rules.service cpuidle-deep.service pstore-save.service
 Wants=anser-prepare.service anser-screen.service anser-daemon.service anser.service anser-power.path
 Wants=anser-devices.service wlan-dynamic-start.service wpa-supplicant.service connman.service pulseaudio.service
-Wants=ofono.service anser-camera.socket anser-cameras.service
+Wants=ofono.service anser-camera.socket anser-cameras.service anser-memory.service
 AllowIsolate=yes

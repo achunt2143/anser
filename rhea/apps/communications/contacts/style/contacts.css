@@ -742,6 +742,10 @@ html[dir="rtl"] #view-settings [data-type="list"] .fb-item { background-position
   height: auto;
 }
 
+.waiting {
+  visibility: hidden;
+}
+
 #groups-container-box {
   width: 100%;
   overflow: hidden;

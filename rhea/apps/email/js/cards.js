@@ -354,8 +354,12 @@ var cards = {
         color = getComputedStyle(statusElement).backgroundColor;
       }
     } else {
-      // Just use the background color of the original element.
-      color = getComputedStyle(element).backgroundColor;
+      // The status bar continues the header below it. Only a card without a
+      // header has it in the colour of the page.
+      var header = element.querySelector('gaia-header');
+      color = header && getComputedStyle(header)
+        .getPropertyValue('--rh-tint').trim() ||
+        getComputedStyle(element).backgroundColor;
     }
 
     // Only use specific color values, not values like 'transparent'.

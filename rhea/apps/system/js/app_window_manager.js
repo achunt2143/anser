@@ -27,7 +27,8 @@
     'slowTransition',
     'getActiveApp',
     'getActiveWindow',
-    'isBusyLoading'
+    'isBusyLoading',
+    'suspendingAppWindow'
   ];
   AppWindowManager.EVENTS = [
     'launchapp',
@@ -1117,6 +1118,14 @@
         return;
       }
       this.continuousTransition = !!value;
+    },
+
+    /**
+     * Whether an app that was closed in the background, for lack of memory,
+     * stays among the open ones and starts again when it is wanted.
+     */
+    suspendingAppWindow: function() {
+      return !!this._settings['app-suspending.enabled'];
     },
 
     '_observe_app-suspending.enabled': function(value) {
