@@ -93,17 +93,13 @@ define(function(require) {
           callItem.setAttribute('href', '#call-iccs');
         }
 
-        var idleObserver = {
-          time: 3,
-          onidle: function() {
-            navigator.removeIdleObserver(idleObserver);
-            lowPriorityRoots = queryRootForLowPriorityItems(panel);
-            initLowPriorityItems(lowPriorityRoots).then(function(items) {
-              Object.keys(items).forEach((key) => items[key].enabled = true);
-            });
-          }
-        };
-        navigator.addIdleObserver(idleObserver);
+        // Once the list is on the screen: today's phones need no longer pause.
+        requestIdleCallback(function() {
+          lowPriorityRoots = queryRootForLowPriorityItems(panel);
+          initLowPriorityItems(lowPriorityRoots).then(function(items) {
+            Object.keys(items).forEach((key) => items[key].enabled = true);
+          });
+        }, { timeout: 1000 });
       },
       onShow: function rp_onShow(panel) {
         airplaneModeItem.enabled = true;

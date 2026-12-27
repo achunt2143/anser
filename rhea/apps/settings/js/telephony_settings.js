@@ -23,42 +23,37 @@ window.TelephonySettingHelper = (function() {
         return resolve();
       }
 
-      var idleObserver = {
-        time: 3,
-        onidle: function() {
-          navigator.removeIdleObserver(idleObserver);
+      // Rhea: at once, not after a pause; the entries are grey until then.
+      requestIdleCallback(function() {
+        DsdsSettings.init();
 
-          DsdsSettings.init();
+        TelephonyItemsHandler.init();
+        TelephonyItemsHandler.handleItems();
 
-          TelephonyItemsHandler.init();
-          TelephonyItemsHandler.handleItems();
+        AirplaneModeHelper.addEventListener('statechange',
+          TelephonyItemsHandler.handleItems);
 
-          AirplaneModeHelper.addEventListener('statechange',
-            TelephonyItemsHandler.handleItems);
+        tsh_addListeners();
 
-          tsh_addListeners();
+        _iccManager.addEventListener('iccdetected',
+          function iccDetectedHandler(evt) {
+            if (_mobileConnections[0].iccId &&
+              (_mobileConnections[0].iccId === evt.iccId)) {
+              TelephonyItemsHandler.handleItems();
+              tsh_addListeners();
+            }
+          });
 
-          _iccManager.addEventListener('iccdetected',
-            function iccDetectedHandler(evt) {
-              if (_mobileConnections[0].iccId &&
-                (_mobileConnections[0].iccId === evt.iccId)) {
-                TelephonyItemsHandler.handleItems();
-                tsh_addListeners();
-              }
-            });
+        _iccManager.addEventListener('iccundetected',
+          function iccUndetectedHandler(evt) {
+            if (_iccId === evt.iccId) {
+              _mobileConnections[0].removeEventListener('datachange',
+                TelephonyItemsHandler.handleItems);
+            }
+          });
 
-          _iccManager.addEventListener('iccundetected',
-            function iccUndetectedHandler(evt) {
-              if (_iccId === evt.iccId) {
-                _mobileConnections[0].removeEventListener('datachange',
-                  TelephonyItemsHandler.handleItems);
-              }
-            });
-
-          resolve();
-        }
-      };
-      navigator.addIdleObserver(idleObserver);
+        resolve();
+      }, { timeout: 1000 });
     });
   }
 
