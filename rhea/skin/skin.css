@@ -745,6 +745,10 @@ html body .bb-tablist > li > :is(a, button):active {
 
 html body .bb-tablist > li > :is(a, button)[aria-selected="true"]:active { background-color: transparent; }
 
+/* Choosing entries of a list: Gaia's header for it was pale grey. */
+html body [role="dialog"][data-type="edit"] [role="region"] > gaia-header { background-color: transparent; }
+html body [role="dialog"][data-type="edit"] [role="region"] > gaia-header :is(h1, button) { color: var(--rh-on-tint); }
+
 /* The explanation in a switch or a choice. Gaia used <details> for it, which
    today folds its content away. */
 gaia-details { display: block; }

@@ -121,12 +121,13 @@
   transition: none;
 }
 
+/* The circles behind them keep their distance from the edges. */
 .lockscreen-icon-right {
-  right: calc(50% - 14rem);
+  right: 2.4rem;
 }
 
 .lockscreen-icon-left {
-  left: calc(50% - 14rem);
+  left: 2.4rem;
 }
 
 @media (min-width:768px) {

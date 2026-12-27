@@ -1,0 +1,25 @@
+From d3d9e75b5ba27653a89f950d45d603c994ac2013 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 03:27:15 -0500
+Subject: [PATCH 22/24] RheaDevices: NFC
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ b2g/components/RheaDevices.sys.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/b2g/components/RheaDevices.sys.mjs b/b2g/components/RheaDevices.sys.mjs
+index 72a7271656..0783c072e6 100644
+--- a/b2g/components/RheaDevices.sys.mjs
++++ b/b2g/components/RheaDevices.sys.mjs
+@@ -40,6 +40,7 @@ export const PARTS = {
+   fm: ["fmradio"],
+   speaker: ["speaker-control"],
+   finger: ["fingerprint"],
++  nfc: ["nfc"],
+ };
+ 
+ export function mayUse(part, permissions) {
+-- 
+2.53.0
+

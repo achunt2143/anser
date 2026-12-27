@@ -370,6 +370,8 @@ class Devices:
                 self.shown = None
             self.pactl('set-source-mute', SOURCE, '1' if muted else '0')
         except subprocess.TimeoutExpired: log('the call mode does not switch')
+        # The other mode has other outputs. They are new after a call, and the wrong one would be chosen.
+        if ends: self.sound_goes_to(self.away)
         self.sound(); self.told_sound()
 
     muted = False

@@ -1870,6 +1870,16 @@
     dark.addEventListener('change', follow);
   }
 
+  // ---- Forms ---------------------------------------------------------------
+
+  // Gaia puts its dialogs and lists into forms, and a button there sends the
+  // form. Without an address that only loads the app's page again.
+  win.addEventListener('submit', event => {
+    if (!event.target.hasAttribute('action')) {
+      event.preventDefault();
+    }
+  }, true);
+
   // ---- Titles start a search ----------------------------------------------
 
   // The first page of every app. Pages below it have a way back instead,

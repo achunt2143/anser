@@ -24,5 +24,12 @@ for number, side, *_ in cameras:
         while time.time() - t < 4 and (n := c.recv_into(room)): have += n; first = first or (time.time() - t if have >= size else 0)
     except TimeoutError: pass
     c.close(); say(side + ' camera', have > 5 * size, f'first picture after {first:.1f} s, {have // size} in 4 s'); time.sleep(1.5)
+m = state.get('modem') or {}; say('modem', bool(m), 'no SIM card' if 'absent' in json.dumps(m) or not m.get('sim') else 'with SIM card')
+say('Bluetooth', 'bluetooth' in state, state.get('bluetooth', {}).get('state', ''))
+say('sensors', bool(state.get('sensors')), ', '.join(state.get('sensors') or []))
+g = ask('gps.about').get('value'); say('GPS', state.get('gps') and g is not None, f"looking since {g['seconds']} s, {g['seen']} satellites" if g and g['on'] else 'resting')
+say('radio', 'fm' in state); say('fingerprint reader', 'finger' in state, f"{len((state.get('finger') or {}).get('fingers', []))} fingers")
+say('NFC', 'nfc' in state, 'on' if state.get('nfc', {}).get('on') else 'off'); say('hotspot', 'hotspot' in state, 'on' if state.get('hotspot', {}).get('on') else 'off')
+z = ask('sleep.about').get('value') or {}; say('sleep', bool(state.get('sleep')), f"{z.get('times')} times, {z.get('seconds')} s; now: {z.get('busy') or ('may' if z.get('allowed') else 'screen is on')}")
 gone = subprocess.run(['systemctl', '--failed', '--no-legend', '--plain'], capture_output=True, text=True).stdout.split('\n'); say('services', not gone[0], gone[0])
 print('all good' if not bad else f'{len(bad)} BAD'); raise SystemExit(bool(bad))
