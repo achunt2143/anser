@@ -1,0 +1,46 @@
+From bc534825593663ab0d58ac8867a935d3cfdfa380 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:37:12 -0500
+Subject: [PATCH 2/7] Build: bundled fonts and settings dumps for an
+ application named anser
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ services/settings/dumps/gen_last_modified.py | 3 ++-
+ toolkit/moz.configure                        | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/services/settings/dumps/gen_last_modified.py b/services/settings/dumps/gen_last_modified.py
+index d16eaa0..883f945 100644
+--- a/services/settings/dumps/gen_last_modified.py
++++ b/services/settings/dumps/gen_last_modified.py
+@@ -50,6 +50,7 @@ def main(output):
+     # Thunderbird           https://searchfox.org/comm-central/rev/89f957706bbda77e5f34e64e117e7ce121bb5d83/mail/installer/package-manifest.in#280-285              # NOQA: E501
+     # SeaMonkey             https://searchfox.org/comm-central/rev/89f957706bbda77e5f34e64e117e7ce121bb5d83/suite/installer/package-manifest.in#307-309             # NOQA: E501
+     assert buildconfig.substs["MOZ_BUILD_APP"] in (
++        "anser",
+         "browser",
+         "mobile/android",
+         "mobile/ios",
+@@ -61,7 +62,7 @@ def main(output):
+     )
+ 
+     dumps_locations = []
+-    if buildconfig.substs["MOZ_BUILD_APP"] == "browser":
++    if buildconfig.substs["MOZ_BUILD_APP"] in ("anser", "browser"):
+         dumps_locations += ["services/settings/dumps/"]
+     elif buildconfig.substs["MOZ_BUILD_APP"] == "mobile/android":
+         dumps_locations += ["services/settings/dumps/"]
+diff --git a/toolkit/moz.configure b/toolkit/moz.configure
+index 593f8b9..a9d2fad 100644
+--- a/toolkit/moz.configure
++++ b/toolkit/moz.configure
+@@ -2197,7 +2197,7 @@ def bundled_fonts_default(target):
+ 
+ @depends(build_project)
+ def allow_bundled_fonts(project):
+-    return project == "browser" or project == "comm/mail"
++    return project in ("anser", "browser", "comm/mail")
+ 
+ 
+ option(

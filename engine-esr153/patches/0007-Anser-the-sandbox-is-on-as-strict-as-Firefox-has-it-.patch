@@ -1,0 +1,29 @@
+From 53efb4dd2376111a47f753d00ec97d4460e2e93e Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:40:15 -0500
+Subject: [PATCH 7/7] Anser: the sandbox is on, as strict as Firefox has it on
+ Linux
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/app/anser.js | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/anser/app/anser.js b/anser/app/anser.js
+index e32a59c..4234919 100644
+--- a/anser/app/anser.js
++++ b/anser/app/anser.js
+@@ -39,6 +39,13 @@ pref("dom.ipc.keepProcessesAlive.web", 0);
+ pref("dom.ipc.processPriorityManager.enabled", true);
+ pref("dom.min_background_timeout_value", 100);
+ 
++// ---- The sandbox, as strict as Firefox has it on Linux ----
++pref("security.sandbox.content.level", 6);
++pref("security.sandbox.content.write_path_whitelist", "");
++pref("security.sandbox.content.read_path_whitelist", "");
++pref("security.sandbox.content.syscall_whitelist", "");
++pref("security.sandbox.socket.process.level", 2);
++
+ // ---- Sound and video ----
+ pref("media.autoplay.default", 0);
+ pref("media.videocontrols.picture-in-picture.enabled", false);

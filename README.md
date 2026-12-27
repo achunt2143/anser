@@ -24,8 +24,11 @@ expect to fit `mozconfig-anser` to yours. It wants about 20 GB for the engine.
     ./run.sh            # 390x844 window
     ./run.sh 412x915    # another size
 
+    ANSER_ENGINE=esr153 ./run.sh    # on the new engine, Firefox ESR 153
+
 `run.sh` starts the app server (`run-daemon.sh`) if it is not running yet, then
-the engine. All data is kept in `run/profile`.
+the engine. All data is kept in `run/profile`, for the new engine in
+`run/profile-esr153`.
 
 ## Parts
 
@@ -35,6 +38,7 @@ the engine. All data is kept in `run/profile`.
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
+| `engine-esr153/patches/` | The new engine: a small application of Anser's own on Firefox 153.8.0esr | MPL-2.0 |
 | `service/patches/` | Anser's changes to the background service, on top of `258e11daf` | Apache-2.0 |
 | `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
 | `src/gecko-b2g/` | The engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
@@ -44,6 +48,7 @@ the engine. All data is kept in `run/profile`.
 
     (cd src/api-daemon && cargo build --release)   # app server
     ./build-engine.sh        # the engine; log in logs/build.log
+    ./get-sources.sh engine-esr153 && ./build-esr153.sh   # the new engine
     rhea/build.sh            # every app into run/profile
     rhea/build.sh clock      # one app
     node rhea/build/pack.mjs # enough after a change to rhea/compat or rhea/skin
@@ -57,6 +62,9 @@ shows the log without the usual noise.
 
 The engine needs what `mozconfig-anser` names: Mozilla's clang 19 and system roots in
 `~/.mozbuild`, Rust 1.75, cbindgen 0.26 in `tools/bin`, and Python 3.11.
+
+The new engine is built with `mozconfig-esr153`: a current Rust and Mozilla's own
+tools. Its script waits until there is enough memory, since the last step takes much.
 
 What works and what does not is in [docs/status.md](docs/status.md), the longer
 road in [docs/plan.md](docs/plan.md).

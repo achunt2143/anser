@@ -1,0 +1,71 @@
+From d4beac8a6a9997b05cd01fb1ec0ab3d504647e29 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:37:21 -0500
+Subject: [PATCH 4/7] HTML written by the system app keeps its buttons and
+ elements
+
+Pages with full rights get theirs cleaned; Rhea's system app builds its
+windows and dialogs that way. Only for chrome://system/.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ dom/base/nsContentUtils.cpp | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/dom/base/nsContentUtils.cpp b/dom/base/nsContentUtils.cpp
+index 0d7dece..be4a529 100644
+--- a/dom/base/nsContentUtils.cpp
++++ b/dom/base/nsContentUtils.cpp
+@@ -6587,12 +6587,23 @@ void nsContentUtils::SetHTMLUnsafe(
+   aTarget->ReplaceChildren(fragment, IgnoreErrors());
+ }
+ 
++// The interface of a phone is one page that builds itself from script: buttons,
++// text fields, elements of its own. Scripts in such HTML still do not run, see
++// security.chrome_baseline_csp.enabled.
++static bool IsAnserSystemApp(const Document* aDocument) {
++  nsIURI* uri = aDocument->GetDocumentURI();
++  nsAutoCString host;
++  return uri && uri->SchemeIs("chrome") && NS_SUCCEEDED(uri->GetHost(host)) &&
++         host.EqualsLiteral("system");
++}
++
+ // We sanitize if the fragment occurs in a system privileged
+ // context, an about: page, or if there are explicit sanitization flags.
+ // Please note that about:blank and about:srcdoc inherit the security
+ // context from the embedding context and hence are not loaded using
+ // an about: scheme principal.
+-bool ShouldSanitize(nsIPrincipal* aPrincipal, int32_t aFlags) {
++bool ShouldSanitize(nsIPrincipal* aPrincipal, const Document* aDocument,
++                    int32_t aFlags) {
+   // We don't need to sanitize for setHTML(), which uses
+   // kParseFragmentNoSanitization.
+   if (aFlags == nsContentUtils::kParseFragmentNoSanitization) {
+@@ -6605,7 +6616,8 @@ bool ShouldSanitize(nsIPrincipal* aPrincipal, int32_t aFlags) {
+ 
+   MOZ_ASSERT(aFlags ==
+              nsContentUtils::kParseFragmentPrivilegedDefaultSanitization);
+-  return aPrincipal->IsSystemPrincipal() || aPrincipal->SchemeIs("about");
++  return (aPrincipal->IsSystemPrincipal() && !IsAnserSystemApp(aDocument)) ||
++         aPrincipal->SchemeIs("about");
+ }
+ 
+ // Helper function to compuate Sanitization Flags for ParseFramentHTML/XML
+@@ -6682,7 +6694,7 @@ nsresult nsContentUtils::ParseFragmentHTML(
+   RefPtr<Document> doc = aTargetNode->OwnerDoc();
+   RefPtr<DocumentFragment> fragment;
+ 
+-  if (ShouldSanitize(nodePrincipal, aFlags)) {
++  if (ShouldSanitize(nodePrincipal, doc, aFlags)) {
+     if (!doc->IsLoadedAsData()) {
+       doc = nsContentUtils::CreateInertHTMLDocument(doc);
+       if (!doc) {
+@@ -6774,7 +6786,7 @@ nsresult nsContentUtils::ParseFragmentXML(const nsAString& aSourceBuffer,
+   }
+ #endif
+ 
+-  bool shouldSanitize = ShouldSanitize(nodePrincipal, aFlags);
++  bool shouldSanitize = ShouldSanitize(nodePrincipal, aDocument, aFlags);
+   if (shouldSanitize && !aDocument->IsLoadedAsData()) {
+     doc = nsContentUtils::CreateInertXMLDocument(aDocument);
+   } else {

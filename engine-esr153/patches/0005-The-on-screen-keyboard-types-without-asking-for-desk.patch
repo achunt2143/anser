@@ -1,0 +1,35 @@
+From 29451035e7a6b1fd9d4a10328c2b8f5b7f522c9e Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:37:24 -0500
+Subject: [PATCH 5/7] The on-screen keyboard types without asking for desktop
+ shortcuts
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ dom/base/TextInputProcessor.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/dom/base/TextInputProcessor.cpp b/dom/base/TextInputProcessor.cpp
+index 2ff7343..9b42c98 100644
+--- a/dom/base/TextInputProcessor.cpp
++++ b/dom/base/TextInputProcessor.cpp
+@@ -19,6 +19,7 @@
+ #include "nsIWidget.h"
+ #include "nsPIDOMWindow.h"
+ #include "nsPresContext.h"
++#include "xpcpublic.h"
+ 
+ using mozilla::dom::Event;
+ using mozilla::dom::KeyboardEvent;
+@@ -1030,7 +1031,10 @@ nsresult TextInputProcessor::InitEditCommands(
+ 
+   // Note that retrieving edit commands via PuppetWidget is expensive.
+   // Let's skip it when the keyboard event is inputting text.
+-  if (aKeyboardEvent.IsInputtingText()) {
++  // Anser: outside of tests the main process refuses to look them up.  The keys
++  // come from the on-screen keyboard there, which has no such shortcuts; the
++  // editor handles Backspace, Enter and so on by itself.
++  if (aKeyboardEvent.IsInputtingText() || !xpc::IsInAutomation()) {
+     aKeyboardEvent.PreventNativeKeyBindings();
+     return NS_OK;
+   }

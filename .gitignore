@@ -11,3 +11,5 @@ node_modules/
 /phone/backup/
 /phone/image/work/
 __pycache__/
+/.mozbuild-state-esr153/
+/.sccache/

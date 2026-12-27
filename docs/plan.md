@@ -14,8 +14,8 @@ experiment, but one that should last. Written 24 December 2026, brought up to da
 | Layer | Used | Instead of |
 | --- | --- | --- |
 | Interface | Gaia 2.6 (July 2016) | 2.5; or the last `master`, which had lost most of the apps |
-| Engine, now | gecko-b2g 123 | Gecko 48 of 2016, which belonged to Gaia 2.6 |
-| Engine, next | Firefox ESR 153, with what Anser needs on top | staying on 123 |
+| Engine on the phone | gecko-b2g 123 | Gecko 48 of 2016, which belonged to Gaia 2.6 |
+| Engine, new | Firefox ESR 153, with what Anser needs on top | staying on 123 |
 | Service | `api-daemon`, for apps and settings | the device interfaces that Gecko dropped |
 | Phone | the drivers and base system of LuneOS (Halium) | building Android with Gonk |
 
@@ -53,42 +53,40 @@ So one compatibility script, loaded before each app, can cover most of this with
 ## The way to a modern engine
 
 Anser's engine work moves to **Firefox ESR 153**, the base that
-[Pyxis](https://github.com/achunt2143/pyxis) already uses for its engine, Vela. Both
-will share one repository: the exact version of Firefox, the way to build it, and three
-sets of patches, one for both and one for each. A security update is then done once.
+[Pyxis](https://github.com/achunt2143/pyxis) already uses for its engine, Vela. Anser
+stays a system of its own and shares that base. Later, both can share one repository:
+the exact version of Firefox, the way to build it, and three sets of patches, one for
+both and one for each. A security update is then done once.
 
-gecko-b2g is **not** rebased from 123 to 153. The start is a clean ESR 153, and only
-what Rhea uses is carried over:
+gecko-b2g is **not** rebased from 123 to 153. Its front end was not carried over either:
+what Rhea needs of it fits into an application of its own, `anser/`, of about 4,600
+lines, next to `browser/` in a clean ESR 153. Seven patches make the difference, in
+`engine-esr153/patches`; outside `anser/` they change ten files.
 
-1. **It starts.** The `b2g/` front end (about 107,000 lines, a good part of it
-   settings pages and scripts) builds on 153 and shows Rhea's system app.
-2. **Apps open.** `<web-view>`, app processes, and Anser's own link between pages and
-   system (`RheaBus`, `RheaDevices`).
-3. **What Rhea needs of `dom/b2g`** (290,000 lines, most of it not used here, since
-   calls, Wi-Fi and the other parts come from Anser's own services).
-4. **Anser's 22 changed files** in Gecko's core: cameras, touch, graphics on Android's
-   drivers. Some may no longer be needed.
-5. **The phone**, measured against `docs/status.md`: as fast as now, and `phone/tests`
-   pass.
-6. **The sandbox** is turned on, and gecko-b2g 123 goes.
+1. **It starts.** Done on 27 December 2026.
+2. **Apps open,** each in a process of its own. Done.
+3. **What Rhea needs of the engine:** keyboard, lists and pickers, questions,
+   notifications, files, downloads, fullscreen, the picture for the task view. Done, and
+   tried on a computer.
+4. **The sandbox is on.** Done, as strict as Firefox has it on Linux.
+5. **The phone.** Not begun. It needs a build for 64-bit ARM and the last of the old
+   changes: the keyboard under LuneOS's display server, the camera, touch. The measure is
+   `docs/status.md`: as fast as now, and `phone/tests` pass.
+6. **gecko-b2g 123 goes.**
 
-Left out: `dom/system/gonk`, `widget/gonk` and `hal/gonk`, about 190,000 lines for
-Android.
-
-Until then, 123 gets repairs only. A copy of it as it was when Anser began is at
-[achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g); nothing is developed
-there.
+Until then, the phone stays on 123, which gets repairs only. A copy of it as it was when
+Anser began is at [achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g);
+nothing is developed there.
 
 ## How changes to other projects are kept
 
-As patches in this repository (`engine/patches`, `service/patches`) on one exact
+As patches in this repository (`engine/patches`, `engine-esr153/patches`, `service/patches`) on one exact
 version. `get-sources.sh` puts the two together.
 
 ## Risks
 
-- **Security:** Gecko 123 is from early 2024 and runs without its sandbox. It is for
-  development, not for everyday accounts.
-- **Size of the move:** the system-app side of Gecko was not kept up by Mozilla after
-  2016, and 30 versions lie between 123 and 153.
+- **Security:** Gecko 123, still on the phone, is from early 2024 and runs without its
+  sandbox. It is for development, not for everyday accounts.
+- **The phone's drivers:** the new engine has not run on them yet.
 - **Calls and texts** have only been tried against a stand-in.
 - **Names:** trademarks and domains for Anser and Rhea have not been checked.

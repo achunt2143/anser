@@ -10,6 +10,27 @@ The apps: [2026-12-26-feathers.png](progress/2026-12-26-feathers.png).
 The first modern look, of 24 December, is in
 [2026-12-24-before-and-after.png](progress/2026-12-24-before-and-after.png).
 
+## The new engine
+
+Rhea runs on **Firefox ESR 153** since 27 December, on a computer:
+`ANSER_ENGINE=esr153 ./run.sh`. The phone still has Gecko 123.
+
+![Home, Phone, a website, the open apps and Messages](progress/2026-12-27-firefox-esr-153.png)
+
+Tried there, by simulated touch: first-time setup, lock screen, Home (also moving an
+icon), tray, task view, every app; typing with corrections, lists, dates, `confirm`,
+permission questions, notifications; choosing a picture from the Gallery for a website;
+downloads with their notification and the list in Settings; saving a link; new windows,
+fullscreen and back by the Home button; video and music, with the player in the tray;
+apps and Home coming back after a crash. All pages run in the sandbox.
+
+Not tried there: a camera, a microphone, a real position, the phone.
+
+New with it, on both engines: the keyboard takes touches only where its keys are, by
+Rhea's own means; the Home button can be seen in fullscreen; a history suggestion no
+longer covers its text with the site's picture. Only on the new one: Rhea hears of
+downloads, and a long press on a link can save it.
+
 ## The look
 
 Firefox OS at the core, drawn anew: round icons, Fira Sans with thin italic
@@ -155,9 +176,9 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 
 **Do not use this for everyday browsing or for real accounts.**
 
-- The engine is Gecko 123, from early 2024, without the security fixes made
-  since.
-- It is built with `--disable-sandbox`, so a hostile page has less in its way.
+- On the phone the engine is Gecko 123, from early 2024, without the security fixes made
+  since, and built with `--disable-sandbox`, so a hostile page has less in its way. The
+  new engine has both, the fixes and the sandbox.
 - Mozilla's remote settings updates are off (`services.settings.server` is a
   dummy), so block lists do not refresh.
 - Bundled apps get the permissions in their manifests without asking, and may
@@ -183,12 +204,14 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 - When Home starts anew, the calendar and the clock come a moment after the others.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
   "Failed to retrieve icon". No visible effect has been found.
-- The engine's user agent still says `Firefox/123.0 B2GOS/4.0`.
+- The old engine's user agent still says `Firefox/123.0 B2GOS/4.0`. The new one says
+  `Mobile`, so websites send their phone pages.
+- On the old engine, a page in fullscreen sits a little too low.
 
 ## Next
 
-1. Move to a supported engine: Firefox ESR 153, with Anser's changes as patches.
-2. Turn the sandbox back on.
+1. The new engine on the phone: build it for 64-bit ARM and carry over the rest.
+2. Try on a computer how Rhea and the parts of Pyxis work together.
 3. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
    picture messages. The Pixel 6a can follow.
 4. Android apps: [android-apps-plan.md](android-apps-plan.md).

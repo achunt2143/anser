@@ -1,0 +1,164 @@
+From f9be3e7372e67c24db39cc2532dbbacb02b95c1a Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:37:18 -0500
+Subject: [PATCH 3/7] Graphics and camera: the fixes Anser needs, from its
+ Gecko 123
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../webrtc/MediaEngineRemoteVideoSource.cpp   |  2 +-
+ gfx/gl/GLLibraryEGL.cpp                       | 12 ++---
+ toolkit/xre/glxtest/glxtest.cpp               |  9 ++--
+ widget/gtk/nsWindow.cpp                       | 52 +++++++++++++++++++
+ 4 files changed, 63 insertions(+), 12 deletions(-)
+
+diff --git a/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp b/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
+index bc8a631..c842188 100644
+--- a/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
++++ b/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
+@@ -52,7 +52,7 @@ camera::CaptureEngine MediaEngineRemoteVideoSource::CaptureEngine(
+ 
+ static Maybe<VideoFacingModeEnum> GetFacingMode(const nsString& aDeviceName) {
+   // Set facing mode based on device name.
+-#if defined(ANDROID)
++#if defined(ANDROID) || defined(XP_LINUX)  // a phone with Anser names them so
+   // Names are generated. Example: "Camera 0, Facing back, Orientation 90"
+   //
+   // See media/webrtc/trunk/webrtc/modules/video_capture/android/java/src/org/
+diff --git a/gfx/gl/GLLibraryEGL.cpp b/gfx/gl/GLLibraryEGL.cpp
+index df6440a..42605cc 100644
+--- a/gfx/gl/GLLibraryEGL.cpp
++++ b/gfx/gl/GLLibraryEGL.cpp
+@@ -746,16 +746,12 @@ bool GLLibraryEGL::Init(nsACString* const out_failureId) {
+     (void)fnLoadSymbols(symbols);
+   }
+   {
++    // The EXT name first: libhybris (Android drivers under Wayland) only wraps
++    // that one. Its KHR function goes straight to the driver, and then no frame
++    // is ever attached to the Wayland surface.
+     const SymLoadStruct symbols[] = {
+         {(PRFuncPtr*)&mSymbols.fSwapBuffersWithDamage,
+-         {{"eglSwapBuffersWithDamageEXT"}}},
+-        END_OF_SYMBOLS};
+-    (void)fnLoadSymbols(symbols);
+-  }
+-  {
+-    const SymLoadStruct symbols[] = {
+-        {(PRFuncPtr*)&mSymbols.fSwapBuffersWithDamage,
+-         {{"eglSwapBuffersWithDamageKHR"}}},
++         {{"eglSwapBuffersWithDamageEXT", "eglSwapBuffersWithDamageKHR"}}},
+         END_OF_SYMBOLS};
+     (void)fnLoadSymbols(symbols);
+   }
+diff --git a/toolkit/xre/glxtest/glxtest.cpp b/toolkit/xre/glxtest/glxtest.cpp
+index e19f5d7..353cf37 100644
+--- a/toolkit/xre/glxtest/glxtest.cpp
++++ b/toolkit/xre/glxtest/glxtest.cpp
+@@ -516,7 +516,7 @@ static bool get_egl_gl_status(EGLDisplay dpy,
+   log("GLX_TEST: get_egl_gl_status start\n");
+ 
+   if (!eglChooseConfig || !eglCreateContext || !eglDestroyContext ||
+-      !eglMakeCurrent || !eglQueryDeviceStringEXT) {
++      !eglMakeCurrent) {
+     record_warning("libEGL missing methods for GL test");
+     return false;
+   }
+@@ -615,9 +615,12 @@ static bool get_egl_gl_status(EGLDisplay dpy,
+     return false;
+   }
+ 
++  // Android's drivers (through libhybris) know no EGL devices. Nothing but the
++  // DRM device's name depends on them.
+   EGLDeviceEXT device;
+-  if (eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
+-      EGL_TRUE) {
++  if (eglQueryDeviceStringEXT && eglQueryDisplayAttribEXT &&
++      eglQueryDisplayAttribEXT(dpy, EGL_DEVICE_EXT, (EGLAttrib*)&device) ==
++          EGL_TRUE) {
+     const char* deviceExtensions =
+         eglQueryDeviceStringEXT(device, EGL_EXTENSIONS);
+     if (deviceExtensions &&
+diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
+index 63a0309..0f8ed78 100644
+--- a/widget/gtk/nsWindow.cpp
++++ b/widget/gtk/nsWindow.cpp
+@@ -2667,6 +2667,36 @@ void nsWindow::EmulateResizeDrag(GdkEventMotion* aEvent) {
+   gtk_window_resize(GTK_WINDOW(mShell), size.width, size.height);
+ }
+ 
++// Anser: when b2g.mouse-as-touch.enabled is set, the primary mouse button acts
++// as a finger. Events go through the normal touch path, so APZ scrolling,
++// long-press and tap synthesis behave as they do on a phone.
++static bool MouseActsAsTouch() {
++  static const bool sEnabled =
++      Preferences::GetBool("b2g.mouse-as-touch.enabled", false);
++  return sEnabled;
++}
++
++static bool sMouseTouchDown = false;
++static int32_t sMouseTouchId = 0;
++
++static void DispatchMouseAsTouch(nsWindow* aWindow, EventMessage aMessage,
++                                 const LayoutDeviceIntPoint& aPoint,
++                                 guint aState, const WidgetEventTime& aTime) {
++  if (aMessage == eTouchStart) {
++    // Keep clear of the ids OnTouchEvent hands out to real touches.
++    sMouseTouchId = (sMouseTouchId + 1) | 0x40000000;
++    sMouseTouchDown = true;
++  } else if (aMessage != eTouchMove) {
++    sMouseTouchDown = false;
++  }
++  WidgetTouchEvent event(true, aMessage, aWindow);
++  KeymapWrapper::InitInputEvent(event, aState);
++  event.AssignEventTime(aTime);
++  event.mTouches.AppendElement(new dom::Touch(
++      sMouseTouchId, aPoint, LayoutDeviceIntPoint(1, 1), 0.0f, 1.0f));
++  aWindow->DispatchInputEvent(&event);
++}
++
+ void nsWindow::OnMotionNotifyEvent(GdkEventMotion* aEvent) {
+   mLastMouseCoordinates.Set(aEvent);
+ 
+@@ -2750,6 +2780,14 @@ void nsWindow::OnMotionNotifyEvent(GdkEventMotion* aEvent) {
+     return;
+   }
+ 
++  if (MouseActsAsTouch()) {
++    if (sMouseTouchDown) {
++      DispatchMouseAsTouch(this, eTouchMove, refPoint, aEvent->state,
++                           GetWidgetEventTime(aEvent->time));
++    }
++    return;
++  }
++
+   WidgetMouseEvent event(true, eMouseMove, this, WidgetMouseEvent::eReal);
+ 
+   gdouble pressure = 0;
+@@ -3020,6 +3058,12 @@ void nsWindow::OnButtonPressEvent(GdkEventButton* aEvent) {
+     return;
+   }
+ 
++  if (aEvent->button == 1 && MouseActsAsTouch()) {
++    DispatchMouseAsTouch(this, eTouchStart, refPoint, aEvent->state,
++                         GetWidgetEventTime(aEvent->time));
++    return;
++  }
++
+   gdouble pressure = 0;
+   gdk_event_get_axis((GdkEvent*)aEvent, GDK_AXIS_PRESSURE, &pressure);
+   mLastMotionPressure = pressure;
+@@ -3115,6 +3159,14 @@ void nsWindow::OnButtonReleaseEvent(GdkEventButton* aEvent) {
+   bool isEraser;
+   bool isPenEvent = IsPenEvent((GdkEvent*)aEvent, &isEraser);
+ 
++  if (aEvent->button == 1 && MouseActsAsTouch()) {
++    if (sMouseTouchDown) {
++      DispatchMouseAsTouch(this, eTouchEnd, GetRefPoint(this, aEvent),
++                           aEvent->state, GetWidgetEventTime(aEvent->time));
++    }
++    return;
++  }
++
+   uint16_t domButton;
+   switch (aEvent->button) {
+     case 1:

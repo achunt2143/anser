@@ -1,0 +1,39 @@
+# Anser engine: Firefox ESR 153 for Linux on a computer. The tools are the ones
+# that Vela, the engine of Pyxis, is built with.
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-anser
+mk_add_options MOZ_MAKE_FLAGS="-j8 -k"
+mk_add_options AUTOCLOBBER=1
+
+ac_add_options --enable-application=anser
+ac_add_options --with-app-name=anser
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland
+ac_add_options --enable-optimize
+# A release optimises all Rust code in one piece, which takes 18 GB of memory.
+# Only for a finished version: ANSER_RELEASE=1 ./build-esr153.sh
+if [ -n "$ANSER_RELEASE" ]; then
+  ac_add_options --enable-release
+else
+  ac_add_options --disable-release
+fi
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+ac_add_options --disable-updater
+ac_add_options --disable-crashreporter
+ac_add_options --disable-bootstrap
+ac_add_options --disable-elf-hack
+ac_add_options --enable-linker=lld
+ac_add_options --enable-forkserver
+
+M=$HOME/.mozbuild
+export CC=$M/clang/bin/clang
+export CXX=$M/clang/bin/clang++
+ac_add_options --with-clang-path=$M/clang/bin/clang
+ac_add_options --with-libclang-path=$M/clang/lib
+ac_add_options --with-wasi-sysroot=$M/sysroot-wasm32-wasi
+ac_add_options --with-sysroot=$M/sysroot-trixie-x86_64
+export CBINDGEN=$M/cbindgen-esr153/bin/cbindgen
+export NASM=$M/nasm/nasm
+export NODEJS=/usr/bin/node
+export RUSTC=$(rustup which --toolchain stable rustc)
+export CARGO=$(rustup which --toolchain stable cargo)
+ac_add_options --with-ccache=$M/sccache/sccache

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Fetches the two projects that Anser changes, each at one exact version, and puts
+# Fetches the projects that Anser changes, each at one exact version, and puts
 # Anser's patches on top. What is in src/ already is left as it is.
-#   ./get-sources.sh [engine] [service]      both without a name
+#   ./get-sources.sh                 the engine and the service
+#   ./get-sources.sh engine-esr153   the new engine, on Firefox ESR 153 (in the making)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 get() { # name, folder, version, address ...
@@ -18,9 +19,32 @@ get() { # name, folder, version, address ...
   git -C "$part" cat-file -e "$commit^{commit}" 2>/dev/null || { echo "$name: could not be fetched"; return 1; }
   git -C "$part" am --abort 2>/dev/null
   git -C "$part" checkout -q -f -B anser "$commit" || return 1
+  finish "$name" "$dir" "$part"
+}
+
+finish() { # name, folder, unfinished folder
+  local name=$1 dir=$2 part=$3
   git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
     am -q --whitespace=nowarn "$PWD/$name/patches/"*.patch || { echo "$name: a patch does not fit"; return 1; }
   mv "$part" "$dir" && echo "$name: ready in $dir"
+}
+
+firefox() { # version, checksum
+  local name=engine-esr153 dir=src/gecko-esr153 part=src/gecko-esr153.part
+  local file=firefox-$1.source.tar.xz
+  if [ -e "$dir" ]; then echo "$name: $dir is there already, left as it is"; return; fi
+  mkdir -p "$part" || return 1
+  if ! git -C "$part" rev-parse -q --verify base-esr153 >/dev/null 2>&1; then
+    curl -fL -C - -o "src/$file" "https://archive.mozilla.org/pub/firefox/releases/$1/source/$file"
+    echo "$2  src/$file" | sha256sum -c - || return 1
+    tar -xf "src/$file" -C "$part" --strip-components=1 && git -C "$part" init -q || return 1
+    git -C "$part" add -A -f . && git -C "$part" -c user.name=Anser -c user.email=anser@localhost \
+      -c commit.gpgsign=false commit -q -m "Firefox $1, as released" || return 1
+    git -C "$part" tag base-esr153
+  fi
+  git -C "$part" am --abort 2>/dev/null
+  git -C "$part" checkout -q -f -B anser base-esr153 || return 1
+  finish "$name" "$dir" "$part"
 }
 
 [ $# -gt 0 ] || set -- engine service
@@ -30,6 +54,8 @@ for what; do
       https://github.com/capyloon/gecko-b2g https://github.com/achunt2143/gecko-b2g;;
     service) get service api-daemon 258e11dafa1020acd5a92d3ae3563e566b685ef1 \
       https://github.com/capyloon/api-daemon;;
+    engine-esr153) firefox 153.8.0esr \
+      824d5e0bbcae30825ee4ec3267d21018b01d33ac2fda50065de8c41153d4ec85;;
     *) echo "unknown: $what"; false;;
   esac || exit 1
 done

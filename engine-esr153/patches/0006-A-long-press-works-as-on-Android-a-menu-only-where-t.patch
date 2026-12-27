@@ -1,0 +1,39 @@
+From 127e35e424fe84c3aa6921a5cb23544f1f23f89e Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:37:26 -0500
+Subject: [PATCH 6/7] A long press works as on Android: a menu only where there
+ is one
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ gfx/layers/apz/util/APZEventState.cpp | 3 ++-
+ gfx/layers/moz.build                  | 2 ++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/gfx/layers/apz/util/APZEventState.cpp b/gfx/layers/apz/util/APZEventState.cpp
+index e9b3bff..42a0eef 100644
+--- a/gfx/layers/apz/util/APZEventState.cpp
++++ b/gfx/layers/apz/util/APZEventState.cpp
+@@ -185,7 +185,8 @@ void APZEventState::ProcessLongTap(PresShell* aPresShell,
+       // On Windows context menu will never be opened by long tap events, the
+       // menu will open after the user lifts their finger.
+       false;
+-#elif defined(MOZ_WIDGET_ANDROID)
++#elif defined(MOZ_WIDGET_ANDROID) || defined(MOZ_ANSER)
++      // Anser does the same as Android, in AnserPageChild.sys.mjs.
+       // On Android, GeckoView calls preventDefault() in a JSActor
+       // (ContentDelegateChild.sys.mjs) when opening context menu so that we can
+       // tell whether contextmenu opens in response to the contextmenu event by
+diff --git a/gfx/layers/moz.build b/gfx/layers/moz.build
+index dcee9ad..b9ec09f 100644
+--- a/gfx/layers/moz.build
++++ b/gfx/layers/moz.build
+@@ -469,6 +469,8 @@ SOURCES += [
+ DEFINES["GOOGLE_PROTOBUF_NO_RTTI"] = True
+ DEFINES["GOOGLE_PROTOBUF_NO_STATIC_INITIALIZER"] = True
+ DEFINES["MOZ_APP_VERSION"] = CONFIG["MOZ_APP_VERSION"]
++if CONFIG["MOZ_BUILD_APP"] == "anser":
++    DEFINES["MOZ_ANSER"] = True
+ 
+ if CONFIG["MOZ_WIDGET_TOOLKIT"] in ("cocoa", "uikit"):
+     SOURCES += [
