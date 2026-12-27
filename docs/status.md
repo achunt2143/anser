@@ -105,6 +105,14 @@ everything on the screen; the processor slowed down between touches. What is
 left: closing the tray with the round button pauses for about 0.1 s, and each app
 start spends about 0.3 s in the compatibility layer and in measuring titles.
 
+**Old pictures on the screen** (the lock screen's clock over Home, dark squares):
+the display driver's bridge, libhybris, always says that a buffer is two frames
+old (`nativewindowbase.cpp`, "sure :)"), but the phone rotates three. The engine
+repaints only what changed since then, so every third small change landed on a
+stale picture. Now each frame is drawn in full (`phone/phone.js`); scrolling stays
+at 60 pictures per second, with 22 ms as the longest pause. Screenshots by remote
+control cannot show this kind of fault, `phone/tests/frames.sh` can.
+
 **Memory:** about 1.0 of 2.7 GB in use with the whole system. **At rest:** 99% idle.
 
 ## Not tried

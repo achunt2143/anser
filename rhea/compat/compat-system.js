@@ -617,6 +617,10 @@
     PageUp: 'volume-up', PageDown: 'volume-down'
   };
 
+  // Buttons that are down. The phone's screen program repeats a held key as new
+  // presses (without `repeat`), and a second press cancels every long press.
+  const held = new Set();
+
   function onKey(e) {
     const button = BUTTONS[e.key];
     if (!button) {
@@ -624,11 +628,14 @@
     }
     e.preventDefault();
     e.stopPropagation();
-    if (!e.repeat) {
+    const press = e.type === 'keydown';
+    const again = press && held.has(button);
+    held[press ? 'add' : 'delete'](button);
+    if (!again) {
       win.dispatchEvent(new CustomEvent('softwareButtonEvent', {
         detail: {
           type: button + '-button-' +
-            (e.type === 'keydown' ? 'press' : 'release')
+            (press ? 'press' : 'release')
         }
       }));
     }
