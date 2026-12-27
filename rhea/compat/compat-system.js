@@ -350,14 +350,16 @@
     }
     // Names like "error" and "scroll" mean something else further up.
     e.stopPropagation();
-    // Every frame starts on about:blank. The old one did not mention it, and
-    // Gaia would take that for the app's own address.
-    if (!this._rheaLocated) {
-      if (e.type === 'locationchange' && e.detail.url !== 'about:blank') {
-        this._rheaLocated = true;
-      } else if (e.type === 'locationchange' || e.type === 'loadend') {
+    // Every frame starts on about:blank, and ends there when its process dies.
+    // The old one did not mention it, and Gaia would take that for the app's own
+    // address: Home came back empty after it had been closed for its memory.
+    if (e.type === 'locationchange') {
+      if (e.detail.url === 'about:blank') {
         return;
       }
+      this._rheaLocated = true;
+    } else if (e.type === 'loadend' && !this._rheaLocated) {
+      return;
     }
     if (e.type === 'showmodalprompt') {
       const kind = e.detail.promptType;

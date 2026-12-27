@@ -612,6 +612,7 @@
         this.element.parentNode.removeChild(this.element);
       }
       this.element = null;
+      this._goneFrame = this.iframe;
     }
 
     /**
@@ -658,6 +659,11 @@
     var range = document.createRange();
     var fragment = range.createContextualFragment(this.view());
 
+    // A frame that was taken out does not come back to life: it no longer says
+    // when its page ends. Home and others are rendered again after a crash.
+    if (this.iframe && this.iframe === this._goneFrame) {
+      this.iframe = null;
+    }
     // window.open would offer the iframe so we don't need to generate.
     if (this.iframe) {
       this.browser = {
