@@ -5,7 +5,7 @@
  * mozChromeEvent and mozContentEvent. Current engines offer <web-view> and
  * WebEmbedder instead. This file connects the two.
  */
-/* global Services */
+/* global Cc, ChromeUtils, Ci, Services */
 (function(win) {
   'use strict';
 
@@ -166,7 +166,50 @@
         switchPanel();
         turnPicture();
       }
+      allowSleep();
     });
+
+  // Pages ask for "screen", "cpu" or "wifi" to stay awake. The engine asks for
+  // more by itself, while a video or a sound is playing.
+  const locks = Cc['@mozilla.org/power/powermanagerservice;1']
+    .getService(Ci.nsIPowerManagerService);
+  const lockListeners = new Set();
+  const lockState = topic => {
+    const states = (topic === 'screen' ? ['screen', 'video-playing'] : [topic])
+      .map(name => locks.getWakeLockState(name));
+    return ['locked-foreground', 'locked-background']
+      .find(state => states.includes(state)) || 'unlocked';
+  };
+  // With the screen off and none of them held, the phone may sleep.
+  let maySleep = false;
+  const allowSleep = () => {
+    const may = !screenOn && ['cpu', 'audio-playing'].every(topic =>
+      lockState(topic) === 'unlocked');
+    if (device('sleep') && may !== maySleep) {
+      maySleep = may;
+      call('phone', { op: 'sleep.allow', args: { on: may } })
+        .catch(e => console.warn('sleep: ' + e.message));
+    }
+  };
+  deviceHooks.set('sleep', () => {
+    maySleep = false; // a new service, which does not know anything yet
+    allowSleep();
+  });
+  Object.assign(win.navigator.mozPower, {
+    addWakeLockListener: listener => lockListeners.add(listener),
+    removeWakeLockListener: listener => lockListeners.delete(listener),
+    getWakeLockState: lockState
+  });
+  locks.addWakeLockListener({
+    QueryInterface: ChromeUtils.generateQI(['nsIDOMMozWakeLockListener']),
+    callback(topic) {
+      const name = topic === 'video-playing' ? 'screen' : topic;
+      lockListeners.forEach(listener =>
+        (listener.callback || listener).call(listener, name, lockState(name)));
+      allowSleep();
+    }
+  });
+
   for (const type of ['touchstart', 'mousedown', 'keydown']) {
     win.addEventListener(type, event => {
       // A phone's glass sleeps, and its buttons decide by themselves.

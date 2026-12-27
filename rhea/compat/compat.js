@@ -1334,7 +1334,14 @@
     define(nav, 'getBattery', () => Promise.resolve(battery));
   }
 
-  define(nav, 'requestWakeLock', topic => ({ topic, unlock() {} }));
+  // The engine lets go of them by itself when the page ends.
+  define(nav, 'requestWakeLock', topic => {
+    try {
+      return nav.b2g.requestWakeLock(topic);
+    } catch (e) {
+      return { topic, unlock() {} };
+    }
+  });
   // No modem yet: a phone without SIM cards, rather than one that lacks the
   // interface. The telephony service takes these places later.
   if (!('mozIccManager' in nav)) {

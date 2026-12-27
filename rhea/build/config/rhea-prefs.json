@@ -36,6 +36,7 @@
   "font.default.x-western": "sans-serif",
   "font.name.sans-serif.x-western": "Fira Sans",
   "font.name-list.sans-serif.x-western": "Fira Sans, sans-serif",
+  "dom.screenwakelock.enabled": true,
   "toolkit.telemetry.unified": false,
   "toolkit.telemetry.server": ""
 }
