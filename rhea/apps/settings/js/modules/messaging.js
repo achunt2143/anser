@@ -171,6 +171,14 @@ define(function(require) {
       this._cbsInput.addEventListener('change', this._boundCBSInputChanged);
       this._cmasInput.addEventListener('change', this._boundCMASInputChanged);
       SettingsListener.observe(CBS_KEY, [false, false], this._boundCBSChanged);
+      // The answer to this one comes after the first of the observer, so the
+      // switches are right before the panel shows.
+      return new Promise(function(resolve) {
+        settings.createLock().get(CBS_KEY).onsuccess = function() {
+          resolve();
+        };
+        setTimeout(resolve, 300);
+      });
     },
     disableItems: function m_disableItems(panel) {
       var self = this;

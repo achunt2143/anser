@@ -117,20 +117,27 @@ define(function(require) {
       onBeforeShow: function() {
         this._wifiSectionVisible = true;
         this._updateVisibilityStatus();
-      },
-      onShow: function() {
-        if (!this._initialized) {
-          this._initialized = true;
-          SettingsListener.observe('wifi.enabled', true, function(enabled) {
-            this._setMozSettingsEnabled(enabled);
-            if (enabled) {
-              this._updateNetworkState();
-              this._networkList().then((networkList) => {
-                networkList.scan();
-              });
-            }
-          }.bind(this));
+        if (this._initialized) {
+          return;
         }
+        // The panel slides in once it shows what is true: first of all whether
+        // Wi-Fi is on, and with some luck also the networks.
+        this._initialized = true;
+        elements.wifiCheckbox.checked = !!wifiManager && wifiManager.enabled;
+        return Promise.race([
+          new Promise((resolve) => {
+            SettingsListener.observe('wifi.enabled', true, (enabled) => {
+              this._setMozSettingsEnabled(enabled).then(resolve);
+              if (enabled) {
+                this._updateNetworkState();
+                this._networkList().then((networkList) => {
+                  networkList.scan();
+                });
+              }
+            });
+          }),
+          new Promise((resolve) => setTimeout(resolve, 300))
+        ]);
       },
       onBeforeHide: function() {
         this._wifiSectionVisible = false;
@@ -206,7 +213,7 @@ define(function(require) {
         });
       },
       _setMozSettingsEnabled: function(enabled) {
-        this._networkList().then((networkList) => {
+        return this._networkList().then((networkList) => {
           elements.wifiCheckbox.checked = enabled;
           if (enabled) {
             /**

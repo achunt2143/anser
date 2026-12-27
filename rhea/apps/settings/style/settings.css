@@ -71,6 +71,14 @@ section[role="region"].current {
   visibility: visible;
 }
 
+/* About to slide in: drawn already, beside the screen, and kept until it has
+   arrived. The engine draws nothing that is all outside, so one line of pixels
+   is inside. */
+section[role="region"][data-coming] {
+  visibility: visible;
+  will-change: transform;
+}
+
 html[dir="ltr"] section[role="region"] { transform: translateX(+100%); }
 html[dir="rtl"] section[role="region"] { transform: translateX(-100%); }
 
@@ -79,6 +87,16 @@ html[dir="rtl"] section[role="region"].previous { transform: translateX(+100%); 
 
 html[dir="ltr"] section[role="region"].current { transform: translateX(0); }
 html[dir="rtl"] section[role="region"].current { transform: translateX(0); }
+
+html[dir="ltr"] section[role="region"][data-coming="drawn"],
+html[dir="rtl"] section[role="region"].previous[data-coming="drawn"] {
+  transform: translateX(calc(100% - 0.33px));
+}
+
+html[dir="rtl"] section[role="region"][data-coming="drawn"],
+html[dir="ltr"] section[role="region"].previous[data-coming="drawn"] {
+  transform: translateX(calc(-100% + 0.33px));
+}
 
 /**
  * We have to make icon-back as a `x` icon
@@ -102,6 +120,10 @@ body[data-ready="true"] section[role="region"] {
 
 body[data-ready="true"] section[role="region"].current {
   transition: transform .4s ease;
+}
+
+body[data-ready="true"] section[role="region"][data-coming="drawn"] {
+  transition: none;
 }
 
 /**
