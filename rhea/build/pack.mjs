@@ -57,23 +57,27 @@ function systemPaths(text, extension) {
   return text;
 }
 
-const COMPAT = ['compat.js'];
-const COMPAT_SYSTEM = ['compat.js', 'compat-system.js'];
-const COMPAT_CAMERA = ['compat-camera.js'];
-
-const usesCamera = new Map(); // app -> whether its manifest asks for it
+// The parts of the compatibility layer that only some apps need, by what their
+// manifests ask for. The system app uses everything but the camera.
+const COMPAT = [
+  ['compat.js', () => true],
+  ['compat-bluetooth.js', (asks, app) => asks.bluetooth],
+  ['compat-camera.js', (asks, app) => asks.camera && app !== 'system'],
+  ['compat-system.js', (asks, app) => app === 'system']
+];
+const compatOf = new Map(); // app -> its files
 
 function inject(html, app) {
   const isSystem = app === 'system';
   const base = isSystem ? `${CHROME}/rhea/` : '/rhea/';
-  if (!usesCamera.has(app)) {
+  if (!compatOf.has(app)) {
     const file = path.join(stage, app, 'manifest.webapp');
-    usesCamera.set(app, fs.existsSync(file) && 'camera' in
-      (JSON.parse(fs.readFileSync(file, 'utf8')).permissions || {}));
+    const asks = fs.existsSync(file) &&
+      JSON.parse(fs.readFileSync(file, 'utf8')).permissions || {};
+    compatOf.set(app, COMPAT.filter(([, needs]) => needs(asks, app)));
   }
-  let tags = [...(isSystem ? COMPAT_SYSTEM : COMPAT),
-    ...(usesCamera.get(app) && !isSystem ? COMPAT_CAMERA : [])]
-    .map(name => `<script src="${base}${name}"></script>`).join('');
+  let tags = compatOf.get(app)
+    .map(([name]) => `<script src="${base}${name}"></script>`).join('');
   if (isSystem) {
     tags += '<script type="module" ' +
       'src="chrome://b2g/content/embedding/web-embedder.sys.mjs"></script>';

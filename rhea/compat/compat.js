@@ -1222,6 +1222,11 @@
   const deviceHooks = new Map(); // part -> function
   messageHooks.set('device', ({ part, value }) =>
     (deviceHooks.get(part) || (() => {}))(value));
+  // What happens there, by the part's name.
+  const eventHooks = new Map();
+  messageHooks.set('device-event', event =>
+    (eventHooks.get(event.event) || (() => {}))(event));
+  const phone = (op, args) => call('phone', { op, args: args || {} });
 
   class AudioChannelManager extends EventTarget {}
   handlers(AudioChannelManager.prototype, 'headphoneschange');
@@ -1378,12 +1383,8 @@
           Object.assign({ network: network() }, now.info));
       }
     });
-    messageHooks.set('device-event', message => {
-      if (message.event === 'wifi') {
-        fire(wifi, 'statuschange', { status: message.status,
-          network: new MozWifiNetwork(message.network) });
-      }
-    });
+    eventHooks.set('wifi', message => fire(wifi, 'statuschange', {
+      status: message.status, network: new MozWifiNetwork(message.network) }));
     const act = (action, network) => {
       const plainOne = network && Object.assign({}, network);
       for (const secret of ['password', 'psk', 'wep']) {
@@ -1393,13 +1394,14 @@
       }
       return call('wifi.do', { action, network: plainOne });
     };
-    const list = action => () => request(act(action).then(
+    const list = action => soon => request(act(action, soon && { soon }).then(
       networks => networks.map(n => new MozWifiNetwork(n))));
     define(wifi, 'getNetworks', list('networks'));
     define(wifi, 'getKnownNetworks', list('known'));
     define(wifi, 'associate', n => request(act('connect', n)));
     define(wifi, 'forget', n => request(act('forget', n)));
-    define(wifi, 'getImportedCerts', () => request(Promise.resolve([])));
+    define(wifi, 'getImportedCerts', () =>
+      request(Promise.resolve({ ServerCert: [], UserCert: [] })));
     for (const name of ['wps', 'setPowerSavingMode', 'setStaticIpMode',
                         'setHttpProxy', 'importCert', 'deleteCert']) {
       define(wifi, name, () =>
@@ -1781,11 +1783,12 @@
     });
   }
 
-  // ---- For compat-system.js -----------------------------------------------
+  // ---- For the other files in this folder ---------------------------------
 
   define(win, '__rheaCompat', {
-    bus, call, ready, define, defineMissing, defineGetter, fire, request,
-    encode, decode, allApps, DOMRequest, messageHooks
+    bus, call, ready, define, defineMissing, defineGetter, handlers, fire,
+    request, refuse, encode, decode, allApps, DOMRequest, DOMCursor,
+    messageHooks, phone, device, deviceHooks, eventHooks
   });
   Object.defineProperty(win, '__rheaCompat', { enumerable: false });
 })(window);

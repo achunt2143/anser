@@ -17,11 +17,13 @@ define(function(require) {
       _autoscan: false,
       _index: {}, // index of all scanned networks
       _networks: {},
+      _missed: {}, // how often in a row a network was not found
       _list: elements.wifiAvailableNetworks,
       clear: function(addScanningItem) {
         // clear the network list
         this._index = {};
         this._networks = {};
+        this._missed = {};
 
         // remove all items except the text expl.
         // and the "search again" button
@@ -32,6 +34,84 @@ define(function(require) {
         }
 
         list.dataset.state = addScanningItem ? 'on' : 'off';
+      },
+      // Brings the list up to date without emptying it: rows keep their place
+      // while someone is reading or about to tap one.
+      _merge: function(found) {
+        var self = this;
+        var rows = this._rows();
+
+        // A network may be missing from one search and back in the next.
+        Object.keys(this._index).forEach(function(key) {
+          if (found[key]) {
+            self._missed[key] = 0;
+          } else if (WifiHelper.isConnected(self._networks[key]) ||
+                     (self._missed[key] || 0) < 1) {
+            self._missed[key] = (self._missed[key] || 0) + 1;
+          } else {
+            self._index[key].remove();
+            delete self._index[key];
+            delete self._networks[key];
+            delete self._missed[key];
+          }
+        });
+
+        var isFirst = !Object.keys(this._index).length;
+        var keys = Object.keys(found).sort(function(a, b) {
+          var barDelta = WifiHelper.getSignalLevel(found[b]) -
+                         WifiHelper.getSignalLevel(found[a]);
+          // If two networks have the same signal strength,
+          // then sort by name.
+          return barDelta || a.localeCompare(b);
+        });
+
+        keys.forEach(function(key) {
+          var network = found[key];
+          var look = [network.known, network.connected,
+            WifiHelper.getSignalLevel(network),
+            WifiHelper.getNetworkStatus(network)].join();
+          var old = self._index[key];
+          self._networks[key] = network;
+          if (old && old.dataset.look === look) {
+            return;
+          }
+          var row = WifiUtils.newListItem({
+            network: network,
+            // the newest one: it knows whether there is a password
+            onClick: function() { self._toggleNetwork(self._networks[key]); },
+            showNotInRange: true
+          });
+          row.dataset.look = look;
+          self._index[key] = row;
+          if (old) {
+            old.replaceWith(row);
+          } else {
+            list.insertBefore(row, elements.scanItem);
+          }
+          // put connected network on top of list
+          if (WifiHelper.isConnected(network) &&
+              row !== elements.infoItem.nextElementSibling) {
+            list.insertBefore(row, elements.infoItem.nextElementSibling);
+          }
+        });
+
+        // display a "no networks found" message if necessary
+        rows.forEach(function(row) {
+          if (row.classList.contains('explanation') &&
+              (isFirst || keys.length)) {
+            row.remove();
+          }
+        });
+        if (!Object.keys(this._index).length) {
+          list.insertBefore(WifiUtils.newExplanationItem('noNetworksFound'),
+            elements.scanItem);
+        }
+      },
+      _rows: function() {
+        return Array.from(list.querySelectorAll('li:not([data-state])'));
+      },
+      get isEmpty() {
+        return !Object.keys(this._index).length;
       },
       scan: function() {
         window.performance.measure('settingsPanelWifiVisible', 'wifiListStart');
@@ -49,66 +129,21 @@ define(function(require) {
         }
 
         this._scanning = true;
-        var req = WifiHelper.getAvailableAndKnownNetworks();
+        var isFirst = this.isEmpty;
+        var req = WifiHelper.getAvailableAndKnownNetworks(isFirst);
 
         req.onsuccess = function onScanSuccess() {
-          self.clear(false);
-          var allNetworks = req.result;
-          var network;
-
-          for (var i = 0; i < allNetworks.length; ++i) {
-            network = allNetworks[i];
+          var found = {};
+          req.result.forEach(function(network) {
             var key = WifiUtils.getNetworkKey(network);
+            var other = found[key];
             // keep connected network first, or select the highest strength
-            if (!self._networks[key] || network.connected) {
-              self._networks[key] = network;
-            } else {
-              if (!self._networks[key].connected &&
-                network.relSignalStrength >
-                  self._networks[key].relSignalStrength) {
-                    self._networks[key] = network;
-              }
+            if (!other || network.connected || (!other.connected &&
+                network.relSignalStrength > other.relSignalStrength)) {
+              found[key] = network;
             }
-          }
-
-          var networkKeys = Object.getOwnPropertyNames(self._networks);
-
-          // display network list
-          if (networkKeys.length) {
-            // sort networks by name and signal strength
-            networkKeys.sort(function(a, b) {
-              let barDelta =
-                WifiHelper.getSignalLevel(self._networks[b]) -
-                WifiHelper.getSignalLevel(self._networks[a]);
-              // If two networks have the same signal strength,
-              // then sort by name.
-              return (barDelta ? barDelta : a.localeCompare(b));
-            });
-
-            // add detected networks
-            for (var j = 0; j < networkKeys.length; j++) {
-              network = self._networks[networkKeys[j]];
-              var listItem = WifiUtils.newListItem({
-                network: network,
-                onClick: self._toggleNetwork.bind(self),
-                showNotInRange: true
-              });
-              // put connected network on top of list
-              if (WifiHelper.isConnected(network)) {
-                list.insertBefore(listItem,
-                  elements.infoItem.nextSibling);
-              } else {
-                list.insertBefore(listItem, elements.scanItem);
-              }
-              // add composited key to index
-              self._index[networkKeys[j]] = listItem;
-            }
-          } else {
-            // display a "no networks found" message if necessary
-            list.insertBefore(
-              WifiUtils.newExplanationItem('noNetworksFound'),
-                elements.scanItem);
-          }
+          });
+          self._merge(found);
 
           // display the "Search Again" button
           list.dataset.state = 'ready';
@@ -116,7 +151,9 @@ define(function(require) {
           window.performance.measure('settingsPanelWifiReady', 'wifiListStart');
 
           // auto-rescan if requested
-          if (self._autoscan) {
+          if (isFirst) {
+            window.setTimeout(self.scan.bind(self), 1000);
+          } else if (self._autoscan) {
             window.setTimeout(self.scan.bind(self), self._scanRate);
           }
 
@@ -220,6 +257,15 @@ define(function(require) {
 
     // networkStatus has one of the following values:
     // connecting, associated, connected, connectingfailed, disconnected.
+    // What an event writes into a row holds until the next search.
+    var refreshLater = function() {
+      wifiNetworkList._rows().forEach(function(row) {
+        if (row.classList.contains('active')) {
+          delete row.dataset.look;
+        }
+      });
+    };
+
     WifiContext.addEventListener('wifiEnabled', function(event) {
       WifiUtils.updateListItemStatus({
         listItems: wifiNetworkList._index,
@@ -230,12 +276,14 @@ define(function(require) {
     });
 
     WifiContext.addEventListener('wifiStatusChange', function(event) {
+      refreshLater();
       WifiUtils.updateListItemStatus({
         listItems: wifiNetworkList._index,
         activeItemDOM: list.querySelector('.active'),
         network: event.network,
         networkStatus: event.status
       });
+      refreshLater();
     });
 
     WifiContext.addEventListener('wifiConnectionInfoUpdate', function(event) {

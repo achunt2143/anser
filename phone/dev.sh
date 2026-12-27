@@ -1,0 +1,41 @@
+#!/bin/bash
+# Put changes on a phone that runs Anser's own system, and start Anser again
+# with remote control (phone port 2828, here 2829):
+#   phone/dev.sh [app ...]     builds these apps first; "engine" sends libxul.so
+export LC_ALL=C
+# The system's part (phone/image/root) lasts until the next restart; it gets
+# into the image with build-image.py. DEV= starts without remote control.
+set -e; shopt -s nullglob
+A="$(readlink -f "$HOME/anser")"; K="$A/out/phone/anser"; TO=/userdata/anser; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+B="$A/src/gecko-b2g/obj-anser-arm64/dist/bin"; G="$A/src/gecko-b2g/b2g/components"
+for a in "$@"; do [ "$a" = engine ] && { ENGINE=1; continue; }
+  (cd "$A/rhea" && node build/rhea.js "$a") > "$A/logs/rhea-build.log" 2>&1 || { tail -20 "$A/logs/rhea-build.log"; exit 1; }; done
+node "$A/rhea/build/pack.mjs" "$K/run/profile" > /dev/null
+grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
+cat "$A/phone/phone.js" >> "$K/run/profile/user.js"; cp "$A/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
+for f in "$G"/Rhea*.sys.mjs; do cp "$f" "$K/engine/modules/"; done; for f in "$G"/actors/RheaBus*.sys.mjs; do cp "$f" "$K/engine/actors/"; done
+cp "$A/src/gecko-b2g/b2g/chrome/content/shell.js" "$K/engine/chrome/chrome/content/"
+[ -z "$ENGINE" ] || "$HOME/.mozbuild/clang/bin/llvm-strip" -o "$K/engine/libxul.so" "$B/libxul.so"
+WHAT="run/profile/webapps run/profile/user.js run/profile/rhea/registry.json run/profile/rhea/settings-default.json anser.sh engine/modules engine/actors engine/chrome/chrome/content/shell.js ${ENGINE:+engine/libxul.so}"
+(cd "$K"; find $WHAT -type f ! -name '.*' -print0 | xargs -0 sha256sum | sort -k2) > "$T/here"
+adb shell "cd $TO; find $WHAT -type f -print0 | xargs -0 sha256sum" | tr -d '\r' | sort -k2 > "$T/there"
+comm -23 <(sort "$T/here") <(sort "$T/there") | cut -c67- > "$T/changed"
+echo "$(wc -l < "$T/changed") files for Anser: $(head -5 "$T/changed" | tr '\n' ' ')"
+adb shell 'systemctl stop anser'
+if [ -s "$T/changed" ]; then
+  tar -C "$K" --owner=0 --group=0 -czf "$T/a.tgz" -T "$T/changed"; adb push "$T/a.tgz" $TO/a.tgz > /dev/null
+  adb shell "cd $TO && tar xzf a.tgz && rm a.tgz && rm -rf run/profile/startupCache"
+fi
+# The system's part: an overlay in memory over the read-only image.
+tar -C "$A/phone/image/root" --owner=0 --group=0 -czf "$T/r.tgz" .; adb push "$T/r.tgz" /run/r.tgz > /dev/null
+adb shell 'mkdir -p /run/dev/new; rm -rf /run/dev/new/*; tar xzf /run/r.tgz -C /run/dev/new
+mount | grep -q " on /etc type overlay" && umount -l /etc
+# Not /etc itself: some of its files are mounts of their own.
+cd /run/dev/new; for d in usr/libexec usr/share/anser etc/*; do [ -d /run/dev/new/$d ] || continue
+  mount | grep -q " on /$d type overlay" || { mkdir -p /run/dev/up/$d /run/dev/work/$d; mount -t overlay overlay -o lowerdir=/$d,upperdir=/run/dev/up/$d,workdir=/run/dev/work/$d /$d; }
+  cd /run/dev/new/$d; find . -type f | while read -r f; do cmp -s "$f" "/$d/$f" || { mkdir -p "/$d/${f%/*}"; cp "$f" "/$d/$f"; echo "/$d/$f"; }; done; cd /run/dev/new; done
+cd /run/dev/new/usr/lib/systemd/system; find . -type f | while read -r f; do cmp -s "$f" "/run/systemd/system/$f" || cmp -s "$f" "/usr/lib/systemd/system/$f" || { mkdir -p "/run/systemd/system/${f%/*}"; cp "$f" "/run/systemd/system/$f"; echo "$f"; }; done
+systemctl daemon-reload; systemctl restart anser-devices'
+[ -z "${DEV-1}" ] || adb shell "mkdir -p /run/systemd/system/anser.service.d; printf '[Service]\nEnvironment=ANSER_DEV=dev\n' > /run/systemd/system/anser.service.d/dev.conf; systemctl daemon-reload"
+adb forward tcp:2829 tcp:2828 > /dev/null
+adb shell 'systemctl start anser; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do sleep 1; grep -qi ":0B0C " /proc/net/tcp && break; done; sleep 7; systemctl is-active anser anser-devices' | tr '\n' ' '; echo

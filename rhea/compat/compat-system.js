@@ -9,8 +9,9 @@
 (function(win) {
   'use strict';
 
-  const { call, ready, define, defineGetter, request, messageHooks } =
+  const { call, ready, define, defineGetter, request, messageHooks, device } =
     win.__rheaCompat;
+  const doc = win.document;
 
   const chromeEvent = detail => win.dispatchEvent(
     new CustomEvent('mozChromeEvent', { detail }));
@@ -155,7 +156,21 @@
   define(win, 'sessionStorage', new MemoryStorage(null));
   define(win, 'localStorage', new MemoryStorage('rhea.system.localStorage'));
 
-  ready.then(() => chromeEvent({ type: 'webapps-registry-ready' }));
+  // The app list is there before this page opens (see shell.js), so nobody has
+  // to wait for the message that says so, and could miss.
+  win.sessionStorage.setItem('webapps-registry-ready', 'yes');
+
+  // Once everything runs: what was true already when it started.
+  win.addEventListener('DOMContentLoaded', () => {
+    const started = new MutationObserver(() => {
+      if (doc.body.getAttribute('ready-state') === 'fullyLoaded') {
+        started.disconnect();
+        chromeEvent({ type: 'headphones-status-changed',
+          state: device('headphones') ? 'headphone' : 'off' });
+      }
+    });
+    started.observe(doc.body, { attributes: true });
+  });
 
   // ---- <web-view> with the methods and events of <iframe mozbrowser> ------
 
@@ -385,7 +400,8 @@
   const notifications = {
     showNotification(note) {
       const apps = (win.applications || {}).installedApps || {};
-      const manifestURL = note.origin ?
+      // The system app's own have no address.
+      const manifestURL = /^https?:/.test(note.origin) ?
         new URL('/manifest.webapp', note.origin).href : '';
       notificationEvent(Object.assign({}, note, {
         type: 'desktop-notification',

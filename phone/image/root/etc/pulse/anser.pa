@@ -7,5 +7,9 @@ set-default-sink sink.primary_output
 set-default-source source.primary_input
 load-module module-droid-hidl
 load-module module-always-sink
+# Headsets and loudspeakers by Bluetooth. Other phones and computers may not
+# play here by themselves.
+load-module module-bluetooth-policy a2dp_source=false ag=false
+load-module module-bluetooth-discover headset=ofono
 .fail
 load-module module-suspend-on-idle timeout=3

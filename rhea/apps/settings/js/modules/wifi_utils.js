@@ -278,6 +278,9 @@ define(function(require) {
      */
     updateNetworkSignal: function(network, networkSignal) {
       var li = document.querySelector('li[data-ssid="' + network.ssid + '"]');
+      if (!li) {
+        return;
+      }
       var icon = li.querySelector('aside');
       // Clean previous state
       icon.className = icon.className.replace(/level-\w*/, '');

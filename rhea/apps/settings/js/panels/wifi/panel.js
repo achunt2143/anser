@@ -214,7 +214,9 @@ define(function(require) {
              * To be responsive, show 'initializing' status and 'search...'
              * first. A 'scan' would be called when wifiManager is enabled.
              */
-            networkList.clear(true);
+            if (networkList.isEmpty) {
+              networkList.clear(true);
+            }
             elements.wpsColumn.hidden = false;
           } else {
             if (this._wps.inProgress) {

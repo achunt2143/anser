@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The phone's parts, for Anser: battery, Wi-Fi, sound, vibration, clock.
+"""The phone's parts, for Anser: battery, Wi-Fi, sound, vibration, clock, and
+those in the folder anser.d next to this file (Bluetooth, modem, sensors…).
 
 Anser has no rights over the system. It connects to /run/anser/devices.sock,
 which only its user may open, and sends lines of JSON:
@@ -7,9 +8,10 @@ which only its user may open, and sends lines of JSON:
 which are answered with {"id": 1, "value": ...} or {"id": 1, "error": "..."}.
 In between come {"state": {"battery": {...}}} and the like, whenever a part
 changes and all of them right after connecting; and {"event": "wifi", ...}.
-Every op is a function of Devices below; nothing else can be asked for.
+Every op is a function "op_…" of Devices below or of a part in anser.d; nothing
+else can be asked for.
 """
-import json, os, re, shutil, socket, struct, subprocess, sys, time
+import importlib.util, json, os, re, shutil, socket, struct, subprocess, sys, time, traceback
 import dbus, dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
@@ -103,7 +105,31 @@ class Devices:
         self.volumes, self.channel, self.shown = {}, 'content', None
         self.jack = {}
         self.battery(); GLib.timeout_add_seconds(30, self.battery)
-        self.clock_start(); self.wifi_start(); self.jack_start(); self.uevents(); self.listen()
+        self.clock_start(); self.wifi_start(); self.jack_start(); self.uevents()
+        self.parts = []; self.more_parts(); self.listen()
+
+    def more_parts(self):
+        """Each file has start(devices). One that fails leaves the others alone."""
+        folder = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'anser.d')
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if not name.endswith('.py'): continue
+            try:
+                spec = importlib.util.spec_from_file_location('anser_' + name[:-3], os.path.join(folder, name))
+                m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); self.parts.append(m.start(self))
+            except Exception: log(f'{name} is missing:'); traceback.print_exc()
+
+    # What the parts use.
+    log, plain, read, write = staticmethod(log), staticmethod(plain), staticmethod(read), staticmethod(write)
+
+    def setting(self, name, other=None):
+        """Something this service has to remember by itself."""
+        try: return json.loads(read(DATA + '/devices.json', '{}')).get(name, other)
+        except ValueError: return other
+
+    def keep(self, name, value):
+        try: all = json.loads(read(DATA + '/devices.json', '{}'))
+        except ValueError: all = {}
+        write(DATA + '/devices.json.new', json.dumps({**all, name: value})); os.replace(DATA + '/devices.json.new', DATA + '/devices.json')
 
     # ---- Anser's side --------------------------------------------------------
 
@@ -145,7 +171,9 @@ class Devices:
         number = None
         try:
             m = json.loads(line); number = m.get('id')
-            do = getattr(self, 'op_' + str(m['op']).replace('.', '_'))
+            name = 'op_' + str(m['op']).replace('.', '_')
+            do = next((getattr(o, name) for o in (self, *self.parts) if hasattr(o, name)), None)
+            if not do: raise LookupError('NotSupportedError: ' + name)
             done = lambda value=None: self.send(s, {'id': number, 'value': value})
             failed = lambda why: self.send(s, {'id': number, 'error': str(why)})
             do(m.get('args') or {}, done, failed)
@@ -255,6 +283,7 @@ class Devices:
         if not self.tech or not self.powered: return failed('Wi-Fi is off')
         def answer(*_):
             done([network_of(p, s) for p, s in self.services.items() if s.get('Type') == 'wifi' and s.get('Name')])
+        if (a.get('network') or {}).get('soon') and any(s.get('Name') for s in self.services.values()): answer(); answer = lambda *_: None
         # A scan can be refused while another runs; the list is good all the same.
         self.of(self.tech, 'Technology').Scan(reply_handler=answer, error_handler=answer, timeout=12)
 
@@ -300,10 +329,10 @@ class Devices:
         playing decides how loud the phone is."""
         level = self.volumes.get(self.channel, 8) / (5 if self.channel == 'telephony' else 15)
         port = 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
-        want = (min(max(round(level * 100), 0), 100), port)
+        want = (min(max(round(level * 100), 0), 100), port, self.away)
         if want == self.shown: return False
         try:
-            ok = self.pactl('set-sink-volume', SINK, f'{want[0]}%').returncode == 0
+            ok = self.pactl('set-sink-volume', self.away or SINK, f'{want[0]}%').returncode == 0
             if ok and (not self.shown or self.shown[1] != port):
                 self.pactl('set-sink-port', SINK, port)
                 self.pactl('set-source-port', SOURCE, 'input-wired_headset' if self.jack.get(4) else 'input-builtin_mic')
@@ -311,6 +340,17 @@ class Devices:
         if ok: self.shown = want
         elif again: GLib.timeout_add_seconds(2, lambda: self.sound(again - 1) and False)
         return False
+
+    away = None  # the headset that has the sound, instead of the phone itself
+
+    def sound_goes_to(self, sink):
+        """The sound moves there with everything that plays now. None: back."""
+        self.away = sink
+        try:
+            self.pactl('set-default-sink', sink or SINK)
+            for line in self.pactl('list', 'short', 'sink-inputs').stdout.splitlines(): self.pactl('move-sink-input', line.split('\t')[0], sink or SINK)
+        except subprocess.TimeoutExpired: log('the sound does not move')
+        self.sound()
 
     def op_sound_volumes(self, a, done, failed):
         self.volumes.update({str(k): int(v) for k, v in a['volumes'].items()}); self.sound(); done()

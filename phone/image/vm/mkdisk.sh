@@ -1,6 +1,6 @@
 #!/bin/bash
 # The phone's storage for the virtual phone: its partition table, little in it.
-set -e; cd "$(dirname "$0")"; O=~/anser-work/out/phone; D=disk.img; rm -f disk.img disk-a.img; truncate -s 32G $D
+set -e; cd "$(dirname "$0")"; O=~/anser/out/phone; D=disk.img; rm -f disk.img disk-a.img; truncate -s 32G $D
 dd if=gpt-head.bin of=$D conv=notrunc status=none; dd if=gpt-tail.bin of=$D bs=512 seek=$((61071360-40)) conv=notrunc status=none
 ext() { mke2fs -q -F -t ext4 -O ^metadata_csum_seed,^orphan_file -E offset=$(($1*512)),lazy_itable_init=1,lazy_journal_init=1 ${4:+-d $4} -L "$3" $D $2; }
 fakeroot mke2fs -q -F -t ext4 -d droid android-rootfs.img 32M

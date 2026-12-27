@@ -1,0 +1,13 @@
+[Unit]
+Description=Files over Bluetooth, for Anser
+Requires=bluetooth.service
+After=bluetooth.service
+
+[Service]
+Type=dbus
+BusName=org.bluez.obex
+ExecStartPre=/bin/mkdir -p /userdata/anser/inbox
+ExecStart=/usr/libexec/bluetooth/obexd -n -s -r /userdata/anser/inbox
+ProtectSystem=strict
+ReadWritePaths=/userdata/anser
+NoNewPrivileges=yes

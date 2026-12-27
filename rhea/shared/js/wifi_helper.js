@@ -215,7 +215,8 @@ var WifiHelper = {
     reqProxy.onsuccess();
   },
 
-  getAvailableAndKnownNetworks: function() {
+  // `soon`: with what is known by now, while a new search goes on.
+  getAvailableAndKnownNetworks: function(soon) {
     var self = this;
     var reqProxy = {
       onsuccess: function() {},
@@ -224,7 +225,7 @@ var WifiHelper = {
     var knownNetworks = {};
     var availableNetworks = {};
     var knownNetworksReq = null;
-    var availableNetworksReq = this.getWifiManager().getNetworks();
+    var availableNetworksReq = this.getWifiManager().getNetworks(soon);
 
     // request available networks first then known networks,
     // since it is acceptible that error on requesting known networks
