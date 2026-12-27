@@ -1438,12 +1438,77 @@
     }, () => {}); // apps without the settings permission use the default
   }
 
+  // ---- How the phone is held, and what is around it ------------------------
+
+  // compat-system.js has its own of these: it decides.
+  const turns = !!device('sensors');
+  const lock = orientation => {
+    if (turns && !isSystem) {
+      call('screen.lock', { orientation }).catch(() => {});
+    }
+    return true;
+  };
   const screenProto = Object.getPrototypeOf(win.screen);
-  define(screenProto, 'mozLockOrientation', () => true);
-  define(screenProto, 'mozUnlockOrientation', () => true);
-  defineGetter(screenProto, 'mozOrientation', () =>
-    win.innerWidth > win.innerHeight ? 'landscape-primary' :
-      'portrait-primary');
+  define(screenProto, 'mozLockOrientation', lock);
+  define(screenProto, 'mozUnlockOrientation', () => lock(null));
+  const orientationNow = () => win.innerWidth > win.innerHeight ?
+    'landscape-primary' : 'portrait-primary';
+  defineGetter(screenProto, 'mozOrientation', orientationNow);
+  let lastOrientation = orientationNow();
+  win.addEventListener('resize', () => {
+    if (lastOrientation !== win.screen.mozOrientation) {
+      lastOrientation = win.screen.mozOrientation;
+      win.screen.dispatchEvent(new Event('mozorientationchange'));
+    }
+  });
+
+  // The sensors' events, which the engine sends on no computer. A sensor is on
+  // while a page that shows listens to it.
+  if (turns) {
+    const SENSORS = { devicemotion: 'motion', devicelight: 'light',
+      userproximity: 'near' };
+    const listeners = {}; // type -> what listens
+    const use = kind => call('sensor.use', { kind, on: !doc.hidden &&
+      listeners[Object.keys(SENSORS).find(t => SENSORS[t] === kind)].size > 0
+    }).catch(() => {});
+    const { addEventListener, removeEventListener } = win;
+    define(win, 'addEventListener', function(type, listener, ...rest) {
+      addEventListener.call(this || win, type, listener, ...rest);
+      if (Object.hasOwn(SENSORS, type) && listener) {
+        (listeners[type] = listeners[type] || new Set()).add(listener);
+        use(SENSORS[type]);
+      }
+    });
+    define(win, 'removeEventListener', function(type, listener, ...rest) {
+      removeEventListener.call(this || win, type, listener, ...rest);
+      if (Object.hasOwn(SENSORS, type) && listeners[type] &&
+          listeners[type].delete(listener)) {
+        use(SENSORS[type]);
+      }
+    });
+    doc.addEventListener('visibilitychange', () =>
+      Object.keys(listeners).forEach(type => use(SENSORS[type])));
+    // This sensor speaks up when something changes. The original repeated
+    // itself, and screen_auto_brightness.js counts on that.
+    let lightTimer = 0;
+    deviceHooks.set('light', value => {
+      win.clearInterval(lightTimer);
+      if (typeof value === 'number') {
+        fire(win, 'devicelight', { value });
+        lightTimer = win.setInterval(() =>
+          fire(win, 'devicelight', { value }), 1000);
+      }
+    });
+    deviceHooks.set('near', near => {
+      if (near !== null) {
+        fire(win, 'userproximity', { near });
+      }
+    });
+    eventHooks.set('motion', ({ x, y, z }) => fire(win, 'devicemotion', {
+      accelerationIncludingGravity: { x, y, z }, acceleration: null,
+      rotationRate: null, interval: 100
+    }));
+  }
 
   // ---- Names that lost their prefix or were removed ---------------------
 

@@ -13,5 +13,6 @@ MemoryMax=80M
 NoNewPrivileges=yes
 ProtectHome=yes
 PrivateTmp=yes
-RestrictAddressFamilies=AF_UNIX AF_NETLINK
+# AF_QIPCRTR: the sensors sit behind the phone's second processor.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_QIPCRTR
 CapabilityBoundingSet=CAP_SYS_TIME CAP_CHOWN CAP_FOWNER CAP_DAC_OVERRIDE CAP_NET_ADMIN CAP_SETUID CAP_SETGID

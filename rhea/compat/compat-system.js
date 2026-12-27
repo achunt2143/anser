@@ -9,7 +9,8 @@
 (function(win) {
   'use strict';
 
-  const { call, ready, define, defineGetter, request, messageHooks, device } =
+  const { call, ready, define, defineGetter, request, messageHooks, device,
+    deviceHooks } =
     win.__rheaCompat;
   const doc = win.document;
 
@@ -59,6 +60,74 @@
     }
   };
 
+  // ---- Turning the picture with the phone ------------------------------------
+
+  // What stands up while the phone is turned clockwise by 0, 90, 180 and 270
+  // degrees. The display program turns the picture the other way, as a file in
+  // /run/anser/screen tells it.
+  const TURNS = ['portrait-primary', 'landscape-secondary',
+    'portrait-secondary', 'landscape-primary'];
+  const NAMES = {
+    default: [TURNS[0]], portrait: [TURNS[0], TURNS[2]],
+    landscape: [TURNS[3], TURNS[1]], natural: [TURNS[0]], any: TURNS
+  };
+  // Upside down is only for those who ask for it.
+  const FREE = [TURNS[0], TURNS[3], TURNS[1]];
+  let allowed = NAMES.default;
+  let shown = 0;
+  let sensing = false;
+  let turnFiles = Promise.resolve();
+  const turnPicture = () => {
+    const sense = allowed.length > 1 && screenOn;
+    if (sense !== sensing) {
+      sensing = sense;
+      call('sensor.use', { kind: 'turn', on: sense }).catch(() => {});
+    }
+    const held = device('turn');
+    const next = typeof held === 'number' && allowed.includes(
+      TURNS[held / 90]) ? held / 90 : allowed.includes(TURNS[shown]) ? shown :
+      TURNS.indexOf(allowed[0]);
+    if (next === shown || next < 0) {
+      return;
+    }
+    const file = turn => `${RUN}/screen/rotate-${(4 - turn) % 4 * 90}`;
+    const before = shown;
+    shown = next;
+    turnFiles = turnFiles.then(async () => {
+      if (await ownSystem) {
+        if (next) {
+          await IOUtils.writeUTF8(file(next), '');
+        }
+        if (before) {
+          await IOUtils.remove(file(before));
+        }
+      }
+    }).catch(e => console.error('turning: ' + e));
+  };
+  const allow = orientation => {
+    const list = [].concat(orientation || []).flatMap(name =>
+      NAMES[name] || (TURNS.includes(name) ? [name] : []));
+    allowed = orientation ? list.length ? list : NAMES.default : FREE;
+    turnPicture();
+    return true;
+  };
+  if (device('sensors')) {
+    const screenProto = Object.getPrototypeOf(win.screen);
+    define(screenProto, 'mozLockOrientation', allow);
+    define(screenProto, 'mozUnlockOrientation', () => allow(null));
+    defineGetter(screenProto, 'mozOrientation', () => TURNS[shown]);
+    deviceHooks.set('turn', turnPicture);
+    win.addEventListener('rhea-lock-orientation', ({ detail }) => {
+      const front = win.Service && win.Service.query('getTopMostWindow');
+      if (front && front.manifestURL === detail.manifestURL) {
+        allow(detail.orientation);
+      }
+    });
+    for (const degrees of [90, 180, 270]) { // left by an Anser that crashed
+      IOUtils.remove(`${RUN}/screen/rotate-${degrees}`);
+    }
+  }
+
   const askPhone = what => ownSystem.then(own => own ?
     IOUtils.writeUTF8(RUN + '/power/' + what, '') :
     call('quit', { restart: what === 'reboot' }));
@@ -95,6 +164,7 @@
       drawVeil();
       if (light && changed) {
         switchPanel();
+        turnPicture();
       }
     });
   for (const type of ['touchstart', 'mousedown', 'keydown']) {

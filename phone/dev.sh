@@ -21,13 +21,14 @@ WHAT="run/profile/webapps run/profile/user.js run/profile/rhea/registry.json run
 adb shell "cd $TO; find $WHAT -type f -print0 | xargs -0 sha256sum" | tr -d '\r' | sort -k2 > "$T/there"
 comm -23 <(sort "$T/here") <(sort "$T/there") | cut -c67- > "$T/changed"
 echo "$(wc -l < "$T/changed") files for Anser: $(head -5 "$T/changed" | tr '\n' ' ')"
-adb shell 'systemctl stop anser'
+adb shell 'systemctl stop anser-screen'  # takes Anser along
 if [ -s "$T/changed" ]; then
   tar -C "$K" --owner=0 --group=0 -czf "$T/a.tgz" -T "$T/changed"; adb push "$T/a.tgz" $TO/a.tgz > /dev/null
   adb shell "cd $TO && tar xzf a.tgz && rm a.tgz && rm -rf run/profile/startupCache"
 fi
 # The system's part: an overlay in memory over the read-only image.
-tar -C "$A/phone/image/root" --owner=0 --group=0 -czf "$T/r.tgz" .; adb push "$T/r.tgz" /run/r.tgz > /dev/null
+cp -r "$A/phone/image/root" "$T/root"; cp "$A/phone/image/work/anser-sensors" "$T/root/usr/libexec/"
+tar -C "$T/root" --owner=0 --group=0 -czf "$T/r.tgz" .; adb push "$T/r.tgz" /run/r.tgz > /dev/null
 adb shell 'mkdir -p /run/dev/new; rm -rf /run/dev/new/*; tar xzf /run/r.tgz -C /run/dev/new
 mount | grep -q " on /etc type overlay" && umount -l /etc
 # Not /etc itself: some of its files are mounts of their own.
@@ -35,7 +36,7 @@ cd /run/dev/new; for d in usr/libexec usr/share/anser etc/*; do [ -d /run/dev/ne
   mount | grep -q " on /$d type overlay" || { mkdir -p /run/dev/up/$d /run/dev/work/$d; mount -t overlay overlay -o lowerdir=/$d,upperdir=/run/dev/up/$d,workdir=/run/dev/work/$d /$d; }
   cd /run/dev/new/$d; find . -type f | while read -r f; do cmp -s "$f" "/$d/$f" || { mkdir -p "/$d/${f%/*}"; cp "$f" "/$d/$f"; echo "/$d/$f"; }; done; cd /run/dev/new; done
 cd /run/dev/new/usr/lib/systemd/system; find . -type f | while read -r f; do cmp -s "$f" "/run/systemd/system/$f" || cmp -s "$f" "/usr/lib/systemd/system/$f" || { mkdir -p "/run/systemd/system/${f%/*}"; cp "$f" "/run/systemd/system/$f"; echo "$f"; }; done
-systemctl daemon-reload; systemctl restart anser-devices'
+systemctl daemon-reload; systemctl restart anser-devices; sleep 1; systemctl start anser-screen'
 [ -z "${DEV-1}" ] || adb shell "mkdir -p /run/systemd/system/anser.service.d; printf '[Service]\nEnvironment=ANSER_DEV=dev\n' > /run/systemd/system/anser.service.d/dev.conf; systemctl daemon-reload"
 adb forward tcp:2829 tcp:2828 > /dev/null
-adb shell 'systemctl start anser; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do sleep 1; grep -qi ":0B0C " /proc/net/tcp && break; done; sleep 7; systemctl is-active anser anser-devices' | tr '\n' ' '; echo
+adb shell 'systemctl start anser-screen anser; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do sleep 1; grep -qi ":0B0C " /proc/net/tcp && break; done; sleep 7; systemctl is-active anser anser-devices' | tr '\n' ' '; echo

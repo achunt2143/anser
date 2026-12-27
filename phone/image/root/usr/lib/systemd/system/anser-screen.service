@@ -3,9 +3,13 @@ Description=The display, with Anser's window on it
 Wants=android-system.service
 After=android-system.service luneos-device-config.service halium-udev-rules.service anser-prepare.service
 Wants=luneos-device-config.service
+# After a crash of either one, both come back.
+Upholds=anser.service
 
 [Service]
 EnvironmentFile=-/userdata/anser/system.env
+# The line after the start waits for a new one.
+ExecStartPre=-/bin/rm -f /tmp/xdg/wayland-0 /tmp/xdg/wayland-0.lock
 ExecStart=/usr/libexec/anser-screen
 ExecStartPost=/bin/sh -c 'n=0; until [ -S /tmp/xdg/wayland-0 ]; do n=$$((n+1)); [ $$n -gt 100 ] && exit 1; sleep 0.1; done; chown root:505 /tmp/xdg/wayland-0; chmod 660 /tmp/xdg/wayland-0'
 OOMScoreAdjust=-1000

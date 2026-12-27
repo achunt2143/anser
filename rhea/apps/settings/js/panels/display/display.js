@@ -53,7 +53,10 @@ define(function(require) {
       var brightnessManual = this.elements.brightnessManual;
       var brightnessManualInput = this.elements.brightnessManualInput;
 
-      if (data.ambientLight) {
+      // Rhea learns from the phone itself what it has.
+      var sensors = window.__rheaCompat &&
+        window.__rheaCompat.device('sensors') || [];
+      if (data.ambientLight || sensors.indexOf('light') !== -1) {
         brightnessAuto.hidden = false;
         // Observe auto brightness setting
         SettingsListener.observe(AUTO_BRIGHTNESS_SETTING, false,

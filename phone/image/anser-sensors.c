@@ -35,9 +35,13 @@ static struct poll_device *dev;
 static const struct sensor *sensors[COUNT];
 static volatile int on[COUNT];
 
+/* Whoever switches one on wants to hear how things are, changed or not. */
+static volatile int fresh[COUNT];
+
 static void set(int k, int want) {
   int before = 0, after = 0;
   for (int i = 0; i < COUNT; i++) if (sensors[i] == sensors[k]) before |= on[i];
+  if (want && !on[k]) fresh[k] = 1;
   on[k] = want;
   for (int i = 0; i < COUNT; i++) if (sensors[i] == sensors[k]) after |= on[i];
   if (!sensors[k] || before == after) return;
@@ -50,6 +54,7 @@ static void set(int k, int want) {
  * well past the diagonal. Lying flat it stays what it was. */
 static void turned(const float *a) {
   static int now = -1, next = -1, times;
+  if (fresh[TURN]) { fresh[TURN] = 0; now = next = -1; times = 0; }
   float x = a[0], y = a[1], side = sqrtf(x * x + y * y);
   if (side < 5 || fabsf(a[2]) > 8.5f) { times = 0; return; }
   float angle = atan2f(x, y) * 57.29578f; /* 0 upright, 90 its left side down... */
@@ -92,9 +97,11 @@ int main(void) {
         if (on[TURN]) turned(e[i].data);
         if (on[MOTION]) printf("motion %.2f %.2f %.2f\n", e[i].data[0], e[i].data[1], e[i].data[2]);
       } else if (e[i].type == LIGHT && on[LIGHTS]) {
+        if (fresh[LIGHTS]) { fresh[LIGHTS] = 0; lux = -1; }
         if (lux < 0 || fabsf(e[i].data[0] - lux) > lux * 0.1f + 1) printf("light %.0f\n", lux = e[i].data[0]);
       } else if (e[i].type == PROXIMITY && on[NEAR]) {
         int is = e[i].data[0] < 5 && e[i].data[0] < sensors[NEAR]->range;
+        if (fresh[NEAR]) { fresh[NEAR] = 0; near = -1; }
         if (is != near) printf("near %d\n", near = is);
       }
     }
