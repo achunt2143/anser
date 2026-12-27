@@ -72,3 +72,7 @@ body[data-active-view-url="/views/player/index.html"] #view-stack {
   bottom: 0;
   transition-delay: 0s;
 }
+
+body.waiting > * {
+  visibility: hidden;
+}

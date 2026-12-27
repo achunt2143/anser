@@ -14,5 +14,5 @@ adb shell "rm -rf $D; mkdir $D; chmod 777 $D"
 STOP="const f = [...await window.windowUtils.stopCompositionRecording(false).then(r => r.frames || r)]; let n = 0;
 for (const x of f) { await IOUtils.write('$D/' + String(n++).padStart(4, '0') + '_' + Math.round(x.timeOffset) + '.png', Uint8Array.from(atob(x.dataUri.split(',')[1]), c => c.charCodeAt(0))); }
 return n + ' frames';"
-node "$(dirname "$(readlink -f "$0")")/../../rhea/tools/anser.mjs" chrome 'await window.windowUtils.stopCompositionRecording(false).catch(() => {}); await window.windowUtils.startCompositionRecording(); window.setTimeout(() => window.windowUtils.stopCompositionRecording(false).catch(() => {}), 15000)' -- "$@" -- chrome "$STOP"
+node "$(dirname "$(readlink -f "$0")")/../../rhea/tools/anser.mjs" chrome 'await window.windowUtils.stopCompositionRecording(false).catch(() => {}); await window.windowUtils.startCompositionRecording(); window.clearTimeout(window.anserFrames); window.anserFrames = window.setTimeout(() => window.windowUtils.stopCompositionRecording(false).catch(() => {}), 15000)' -- "$@" -- chrome "$STOP"
 adb pull $D "$TO" > /dev/null; adb shell "rm -rf $D"

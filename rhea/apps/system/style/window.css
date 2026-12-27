@@ -292,7 +292,9 @@ html[dir="rtl"] .appWindow.invoked {
   visibility: visible;
 }
 
-.appWindow[transition-state="closed"]:not(.toaster-mode) > div.browser-container > :is(iframe, web-view) {
+/* A page that is hidden loses its picture. Those that shall keep it are only
+   outside of the screen, or below the app in front (compat-system.js). */
+.appWindow[transition-state="closed"]:not(.toaster-mode) > div.browser-container > :is(iframe, web-view):not([keeps-picture]) {
   visibility: hidden;
 }
 

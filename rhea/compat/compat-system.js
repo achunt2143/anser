@@ -380,30 +380,47 @@
   }
 
   // An app that is left behind is made inactive when its way out begins, and
-  // the engine would drop its picture at once: it went black or white in full
-  // view. It keeps the picture until it has gone from the screen.
-  const KEEP_PICTURE = 1200;
+  // the engine would drop its picture at once: it went blank in full view, and
+  // when it came back it was a white window until it had drawn itself anew. Home
+  // and the apps used last keep their picture. It costs no work while they are in
+  // the background; an app that is closed for lack of memory takes it along.
+  const KEEP_PICTURES = 4;
+  const pictures = [];  // frames in the background, the last one first
+
+  function forget(frame) {
+    const at = pictures.indexOf(frame);
+    if (at >= 0) {
+      pictures.splice(at, 1);
+    }
+  }
 
   function activate(frame, active) {
     const browser = frame.browser;
-    clearTimeout(frame._rheaKeep);
     if (!browser || !browser.preserveLayers) {
       frame.active = active;
       return;
     }
     if (active) {
+      forget(frame);
       browser.preserveLayers(false);
       frame.active = true;
       browser.renderLayers = true;
     } else if (frame.active) {
       browser.preserveLayers(true);
+      // Hidden by a style, it would lose its picture too (window.css).
+      frame.setAttribute('keeps-picture', '');
       frame.active = false;
-      frame._rheaKeep = setTimeout(() => {
-        browser.preserveLayers(false);
-        if (!frame.active) {
-          browser.renderLayers = false; // now its memory is free
+      if (frame.getAttribute('mozapptype') === 'homescreen') {
+        return;
+      }
+      pictures.unshift(frame);
+      for (const old of pictures.splice(KEEP_PICTURES)) {
+        old.removeAttribute('keeps-picture');
+        if (old.browser && old.isConnected) {
+          old.browser.preserveLayers(false);
+          old.browser.renderLayers = false;
         }
-      }, KEEP_PICTURE);
+      }
     }
   }
 

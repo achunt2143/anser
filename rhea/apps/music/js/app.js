@@ -296,9 +296,14 @@ function navigateToURL(url, replaceRoot) {
 function updateOverlays() {
 
   if (emptyOverlay) {
+    // The page is seen once it is known whether there is any music: its header
+    // would only flash up before "Add songs".
     client.method('getSongCount').then((count) => {
       emptyOverlay.hidden = count > 0;
-    });
+    }).catch(console.error).then(() =>
+      document.body.classList.remove('waiting'));
+  } else {
+    document.body.classList.remove('waiting');
   }
 
   client.method('getDatabaseStatus').then((status) => {
