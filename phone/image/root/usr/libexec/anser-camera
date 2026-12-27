@@ -1,10 +1,242 @@
-#!/bin/sh
-# One connection to /run/anser/camera.sock, which is this program's input and
-# output. It takes "camera width height pictures-per-second" and sends NV21
-# pictures until the other side hangs up.
-read -r c w h f || exit 0
-case "$c$w$h$f" in ""|*[!0-9]*) echo "not a wish for a camera" >&2; exit 1 ;; esac
-exec 3>&1 1>&2
-exec gst-launch-1.0 -q droidcamsrc camera-device="$c" name=s s.vfsrc ! \
-  "video/x-raw,format=NV21,width=$w,height=$h,framerate=$f/1" ! \
-  queue leaky=downstream max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! fdsink fd=3 sync=false
+#!/usr/bin/env python3
+"""One connection to /run/anser/camera.sock, which is this program's input and
+output. It takes "camera width height pictures-per-second" and sends NV21
+pictures until the other side hangs up. Meanwhile it takes wishes as lines of
+JSON at /run/anser/camera-<number>.ctl: about, set, focus, photo."""
+import ctypes, json, os, re, socket, sys
+
+line = b''
+while not line.endswith(b'\n') and len(line) < 64:
+    c = os.read(0, 1)
+    if not c: sys.exit(0)
+    line += c
+wish = re.fullmatch(rb'(\d+) (\d+) (\d+) (\d+)\n', line)
+if not wish: sys.exit('not a wish for a camera')
+camera, width, height, rate = map(int, wish.groups())
+pictures = os.dup(1); os.dup2(2, 1)  # libraries may talk on the usual output
+
+import gi
+gi.require_version('Gst', '1.0')
+from gi.repository import GLib, Gst
+
+FLASH = {'auto': 0, 'off': 1, 'on': 2, 'red-eye': 4}
+FOCUS = {'auto': 0, 'macro': 1, 'infinity': 3, 'continuous-picture': 6, 'continuous-video': 7}
+SCENE = {'auto': 0, 'portrait': 2, 'landscape': 3, 'sports': 4, 'night': 5, 'action': 7, 'night-portrait': 8, 'theatre': 9, 'beach': 10,
+         'snow': 11, 'sunset': 12, 'steadyphoto': 13, 'fireworks': 14, 'party': 15, 'candlelight': 16, 'hdr': 21}
+WHITE = {'auto': 0, 'daylight': 1, 'cloudy-daylight': 2, 'twilight': 3, 'incandescent': 4, 'fluorescent': 5, 'warm-fluorescent': 7, 'shade': 8}
+MODES = {'flash': ('flash-mode', FLASH, 'supported-flash-modes'), 'focus': ('focus-mode', FOCUS, 'supported-focus-modes'),
+         'scene': ('scene-mode', SCENE, 'supported-scene-modes'), 'white': ('white-balance-mode', WHITE, 'supported-wb-modes')}
+CONTROL = f'/run/anser/camera-{camera}.ctl'
+
+Gst.init(None)
+pipe = Gst.parse_launch(
+    f'droidcamsrc camera-device={camera} mode=1 name=s flash-mode=off s.vfsrc ! '
+    f'video/x-raw,format=NV21,width={width},height={height},framerate={rate}/1 ! '
+    'queue leaky=downstream max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! '
+    f'fdsink fd={pictures} sync=false async=false  '
+    's.imgsrc ! capsfilter name=size caps=image/jpeg ! queue ! appsink name=photo sync=false async=false emit-signals=true  '
+    # nobody wants this one, but the camera only changes its mode with all outputs connected
+    's.vidsrc ! queue ! fakesink sync=false async=false')
+source, size, photo = (pipe.get_by_name(n) for n in ('s', 'size', 'photo'))
+loop = GLib.MainLoop()
+waiting = {}  # 'photo' and 'focus': who waits for it
+
+
+def log(*what): print(*what, file=sys.stderr, flush=True)
+
+
+def finish(what, **answer):
+    if what in waiting:
+        asker, details, timer = waiting.pop(what)
+        GLib.source_remove(timer); asker(answer, details)
+
+
+def wait(what, asker, details, seconds, **otherwise):
+    finish(what, error='InterruptedError')
+    def late():
+        waiting.pop(what); asker(otherwise, details); return False
+    waiting[what] = asker, details, GLib.timeout_add(int(seconds * 1000), late)
+
+
+glib = ctypes.CDLL('libglib-2.0.so.0')
+glib.g_hash_table_lookup.restype = ctypes.c_void_p; glib.g_hash_table_lookup.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+
+
+def setting(name):
+    """One of Android's own settings of this camera, as text."""
+    table = source.get_property('device-parameters')
+    value = glib.g_hash_table_lookup(hash(table), name.encode()) if table else None
+    return ctypes.string_at(value).decode() if value else ''
+
+
+def zooms():
+    """The factors it can zoom by. The camera counts them, from 1."""
+    return [int(z) / 100 for z in setting('zoom-ratios').split(',') if z.isdigit()] or [1.0]
+
+
+def sizes():
+    """What the camera can take photos of, the largest first."""
+    found, caps = set(), source.get_property('image-capture-supported-caps')
+    for i in range(caps.get_size() if caps else 0):
+        s = caps.get_structure(i).to_string()
+        w, h = ([int(n) for n in re.findall(r'\d+', re.search(name + r'=\(int\)(\d+|{[^}]*})', s)[1])] for name in ('width', 'height'))
+        found |= {(x, y) for x in w for y in h if y >= 480}
+    return sorted(found, key=lambda s: -s[0] * s[1])
+
+
+def able(name):
+    prop, names, supported = MODES[name]
+    known = source.get_property(supported)
+    known = set(known.unpack()) if known is not None else set()
+    return [n for n, v in names.items() if v in known]
+
+
+def about():
+    return {'sizes': sizes(), 'zooms': zooms(), 'areas': int(setting('max-num-focus-areas') or 0), 'modes': {n: able(n) for n in MODES},
+            'exposure': [source.get_property('min-ev-compensation'), source.get_property('max-ev-compensation')]}
+
+
+def change(wishes):
+    for name, value in sorted(wishes.items(), key=lambda m: m[0] == 'torch'):  # a change of the flash puts the light out
+        if name in MODES:
+            prop, names, _ = MODES[name]; source.set_property(prop, names[value])
+        elif name == 'torch':
+            # The light stays on only in the mode for videos.
+            source.set_property('video-torch', False); source.set_property('mode', 2 if value else 1); source.set_property('video-torch', bool(value))
+        elif name == 'zoom':
+            known = zooms(); source.set_property('zoom', 1.0 + min(range(len(known)), key=lambda i: abs(known[i] - float(value))))
+        elif name == 'exposure': source.set_property('ev-compensation', float(value))
+
+
+def focus(asker, areas):
+    """Areas are [left, top, right, bottom] of the sensor's picture, 0 to 1000."""
+    regions = ', '.join(
+        f'[region{i}, region-x=(uint){round(l * width / 1000)}, region-y=(uint){round(t * height / 1000)}, region-w=(uint){max(1, round((r - l) * width / 1000))},'
+        f' region-h=(uint){max(1, round((b - t) * height / 1000))}, region-priority=(uint)1, region-id=(uint){i + 1}]' for i, (l, t, r, b) in enumerate(areas))
+    s = Gst.Structure.new_from_string(f'regions-of-interest, frame-width=(uint){width}, frame-height=(uint){height}' + (f', regions=(structure){{ {regions} }}' if regions else '') + ';')
+    if isinstance(s, tuple): s = s[0]
+    if s: source.send_event(Gst.Event.new_custom(Gst.EventType.CUSTOM_UPSTREAM, s))
+    log('focus on', setting('focus-areas'))
+    if source.get_property('focus-mode').value_nick != 'auto': source.set_property('focus-mode', FOCUS['auto'])
+    wait('focus', asker, None, 4, done=True, sharp=False)
+    ctypes.CDLL('libgstphotography-1.0.so.0').gst_photography_set_autofocus(ctypes.c_void_p(hash(source)), 1)
+
+
+def shoot(asker, wish):
+    if 'photo' in waiting: return asker({'error': 'InvalidStateError'}, None)
+    if not source.get_property('ready-for-capture'): return asker({'error': 'NotReadyError'}, None)
+    want = (int(wish.get('width') or 0), int(wish.get('height') or 0))
+    if want in sizes(): size.set_property('caps', Gst.Caps.from_string('image/jpeg,width=%d,height=%d' % want))
+    wait('photo', asker, wish, 20, error='TimeoutError')
+    source.emit('start-capture')
+
+
+def turned(jpeg, turn):
+    """Notes in the photo how it has to be turned to stand upright. The camera
+    has written the place for it (Exif's Orientation) already."""
+    value = {0: 1, 90: 6, 180: 3, 270: 8}[turn % 360]
+    at = 2
+    while at + 4 < len(jpeg) and jpeg[at] == 0xFF and jpeg[at + 1] != 0xDA:
+        length = int.from_bytes(jpeg[at + 2:at + 4], 'big')
+        if jpeg[at + 1] == 0xE1 and jpeg[at + 4:at + 10] == b'Exif\0\0':
+            tiff = at + 10; order = 'little' if jpeg[tiff:tiff + 2] == b'II' else 'big'
+            number = lambda p, n: int.from_bytes(jpeg[p:p + n], order)
+            first = tiff + number(tiff + 4, 4)
+            for i in range(number(first, 2)):
+                entry = first + 2 + 12 * i
+                if number(entry, 2) == 0x112:
+                    jpeg[entry + 8:entry + 10] = value.to_bytes(2, order); return jpeg
+            break
+        at += 2 + length
+    # No such place: an Exif part with nothing but the turn.
+    tiff = b'MM\0*\0\0\0\x08' + b'\0\x01' + b'\x01\x12\0\x03\0\0\0\x01' + value.to_bytes(2, 'big') + b'\0\0' + b'\0\0\0\0'
+    return jpeg[:2] + b'\xff\xe1' + (len(tiff) + 8).to_bytes(2, 'big') + b'Exif\0\0' + tiff + jpeg[2:]
+
+
+def taken(sink):
+    sample = sink.emit('pull-sample'); buffer = sample.get_buffer(); s = sample.get_caps().get_structure(0)
+    data = bytearray(buffer.extract_dup(0, buffer.get_size())); shape = [s.get_int('width')[1], s.get_int('height')[1]]
+    def save():
+        if 'photo' not in waiting: return False
+        wish = waiting['photo'][1]
+        try:
+            with open(wish['file'], 'wb') as f: f.write(turned(data, int(wish.get('turn') or 0)))
+            finish('photo', file=wish['file'], size=shape)
+        except (OSError, KeyError) as e: finish('photo', error=str(e))
+        return False
+    GLib.idle_add(save); return Gst.FlowReturn.OK
+
+
+photo.connect('new-sample', taken)
+
+
+def told(bus, message):
+    s = message.get_structure(); name = s.get_name() if s else ''
+    if message.type == Gst.MessageType.ERROR:
+        error, detail = message.parse_error()
+        if message.src.get_factory().get_name() != 'fdsink': log(error.message, detail)  # else: they hung up
+        loop.quit()
+    elif name == 'autofocus-done':
+        good, status = s.get_int('status') if s.get_field_type('status').name == 'gint' else (True, 3)
+        finish('focus', done=True, sharp=not good or status != 2)
+    elif name == 'photo-capture-start':
+        for other in list(clients): send(other, {'event': 'shutter'})
+
+
+bus = pipe.get_bus(); bus.add_signal_watch(); bus.connect('message', told)
+
+# ---- Wishes ----------------------------------------------------------------------
+
+clients = {}  # connection -> what of a line has arrived
+
+
+def send(client, answer):
+    try: client.sendall(json.dumps(answer).encode() + b'\n')
+    except OSError: pass
+
+
+def wished(client, w):
+    number, asker = w.get('id'), lambda answer, _=None: send(client, {'id': w.get('id'), **answer})
+    try:
+        if w['do'] == 'about': asker(about())
+        elif w['do'] == 'set': change(w['modes']); asker({'done': True})
+        elif w['do'] == 'focus': focus(asker, w.get('areas') or [])
+        elif w['do'] == 'photo': shoot(asker, w)
+        else: asker({'error': 'NotSupportedError'})
+    except Exception as e: log(type(e).__name__, e); asker({'error': f'{type(e).__name__}: {e}'})
+
+
+def heard(fd, condition, client):
+    try: data = client.recv(65536)
+    except BlockingIOError: return True
+    except OSError: data = b''
+    if not data: clients.pop(client, None); client.close(); return False
+    *lines, clients[client] = (clients[client] + data).split(b'\n')
+    for l in lines: wished(client, json.loads(l))
+    return True
+
+
+def came(fd, condition):
+    client, _ = control.accept(); clients[client] = b''; client.settimeout(2)
+    GLib.io_add_watch(client.fileno(), GLib.IO_IN | GLib.IO_HUP, heard, client); return True
+
+
+control = socket.socket(socket.AF_UNIX)
+try: os.unlink(CONTROL)
+except FileNotFoundError: pass
+control.bind(CONTROL); os.chmod(CONTROL, 0o600); control.listen(2)
+mine = os.stat(CONTROL).st_ino
+GLib.io_add_watch(control.fileno(), GLib.IO_IN, came)
+
+# The other side only reads. When it is gone, writing a picture fails; between
+# two pictures this notices as well.
+GLib.io_add_watch(0, GLib.IO_HUP | GLib.IO_ERR, lambda *_: loop.quit())
+
+pipe.set_state(Gst.State.PLAYING)
+try: loop.run()
+finally:
+    source.set_property('video-torch', False)
+    pipe.set_state(Gst.State.NULL)
+    try:
+        if os.stat(CONTROL).st_ino == mine: os.unlink(CONTROL)
+    except FileNotFoundError: pass

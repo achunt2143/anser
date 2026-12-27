@@ -335,7 +335,7 @@ class Devices:
         playing decides how loud the phone is."""
         channel = 'telephony' if self.call else self.channel
         level = self.volumes.get(channel, 5 if channel == 'telephony' else 8) / (5 if channel == 'telephony' else 15)
-        port = 'output-speaker' if self.call == 'speaker' else 'output-earpiece' if self.call and not self.jack.get(2) else 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
+        port = 'output-speaker' if self.call == 'speaker' or self.forced and not self.call else 'output-earpiece' if self.call and not self.jack.get(2) else 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
         want = (min(max(round(level * 100), 0), 100), port, self.away)
         if want == self.shown: return False
         try:
@@ -347,6 +347,13 @@ class Devices:
         if ok: self.shown = want
         elif again: GLib.timeout_add_seconds(2, lambda: self.sound(again - 1) and False)
         return False
+
+    forced = False  # the loudspeaker, whatever is plugged in
+    kind = 'none'  # of sound that plays now, the most urgent one
+
+    def told_sound(self):
+        for part in self.parts:
+            if hasattr(part, 'sounds'): part.sounds()
 
     call = None  # during a call: 'ear' or 'speaker'
 
@@ -363,7 +370,7 @@ class Devices:
                 self.shown = None
             self.pactl('set-source-mute', SOURCE, '1' if muted else '0')
         except subprocess.TimeoutExpired: log('the call mode does not switch')
-        self.sound()
+        self.sound(); self.told_sound()
 
     muted = False
     away = None  # the headset that has the sound, instead of the phone itself
@@ -380,7 +387,8 @@ class Devices:
     def op_sound_volumes(self, a, done, failed):
         self.volumes.update({str(k): int(v) for k, v in a['volumes'].items()}); self.sound(); done()
 
-    def op_sound_channel(self, a, done, failed): self.channel = str(a['channel']); self.sound(); done()
+    def op_sound_channel(self, a, done, failed):
+        self.channel, self.kind = str(a['channel']), str(a.get('kind', 'none')); self.sound(); self.told_sound(); done()
 
     def jack_start(self):
         """The headset jack: switches 2 (headphones) and 4 (microphone)."""

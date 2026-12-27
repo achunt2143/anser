@@ -352,6 +352,8 @@ html body label.pack-checkbox input ~ span:after {
   background: none;
 }
 
+html body label.pack-checkbox.danger input:not(:checked) ~ span:after { background-image: none; }
+
 html body label.pack-checkbox input:checked ~ span:after {
   border-color: var(--rh-on);
   background: var(--rh-tick) center / 2rem no-repeat var(--rh-on);

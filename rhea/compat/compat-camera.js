@@ -12,6 +12,17 @@
   const VIDEO_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2',
     'video/webm;codecs=vp8,opus'];
 
+  // On a phone with Anser the camera can do more than send pictures: "camera"
+  // takes wishes for it. How far its picture has to turn to stand upright is
+  // the angle; the pictures of getUserMedia are turned already.
+  const { call, device, eventHooks } = win.__rheaCompat || {};
+  const wishes = !!(device && device('camera'));
+  const camera = (what, args) =>
+    call('phone', { op: `camera.${what}`, args });
+  const NUMBERS = { back: { camera: 0, angle: 90 },
+    front: { camera: 1, angle: 270 } };
+  const opened = new Map(); // number -> CameraControl
+
   const size = (width, height) => ({ width, height });
   const failure = name => Object.assign(new Error(name), { name });
 
@@ -20,8 +31,10 @@
     target.dispatchEvent(Object.assign(new Event(type), properties));
   }
 
-  function capabilitiesOf(track, sizes) {
+  function capabilitiesOf(track, sizes, about) {
     const able = track.getCapabilities ? track.getCapabilities() : {};
+    const { flash = [], focus = [], scene = [] } = about ? about.modes : {};
+    const touch = about ? about.areas : 0;
     const profiles = {};
     for (const { width, height } of sizes.filter(s => s.height <= 1080)) {
       profiles[`${height}p`] = {
@@ -36,18 +49,20 @@
     }
     return {
       previewSizes: sizes,
-      pictureSizes: sizes,
+      pictureSizes: about && about.sizes.length ?
+        about.sizes.map(([w, h]) => size(w, h)) : sizes,
       thumbnailSizes: [size(320, 240)],
       videoSizes: sizes,
       fileFormats: ['jpeg'],
       whiteBalanceModes: ['auto'],
-      sceneModes: ['auto'],
+      sceneModes: scene.length ? scene : ['auto'],
       effects: ['none'],
-      flashModes: able.torch ? ['off', 'on', 'torch'] : ['off'],
-      focusModes: ['fixed'],
-      zoomRatios: [1],
-      maxFocusAreas: 0,
-      maxMeteringAreas: 0,
+      flashModes: flash.includes('on') ? [...flash, 'torch'] :
+        able.torch ? ['off', 'on', 'torch'] : ['off'],
+      focusModes: touch ? focus : ['fixed'],
+      zoomRatios: about ? about.zooms : [1],
+      maxFocusAreas: touch,
+      maxMeteringAreas: touch,
       maxDetectedFaces: 0,
       minExposureCompensation: 0,
       maxExposureCompensation: 0,
@@ -59,7 +74,7 @@
   }
 
   class CameraControl extends EventTarget {
-    constructor(stream, name) {
+    constructor(stream, name, about) {
       super();
       this.stream = stream;
       this.camera = name;
@@ -70,19 +85,57 @@
       const sizes = HEIGHTS.filter(h => h < height).map(h =>
         size(Math.round(width / height * h / 2) * 2, h));
       this.capabilities = capabilitiesOf(this._track,
-        [size(width, height), ...sizes]);
+        [size(width, height), ...sizes], about);
+      this._phone = about ? NUMBERS[name] : null;
+      if (about) {
+        opened.set(this._phone.camera, this);
+      }
       // A phone's sensor lies on its side; what getUserMedia gives is upright.
       this.sensorAngle = 0;
-      this.flashMode = 'off';
-      this.focusMode = 'fixed';
+      this._modes = { flashMode: 'off', sceneMode: 'auto', zoom: 1,
+        focusMode: this.capabilities.focusModes[0] };
+      this._areas = [];
       this.isoMode = 'auto';
       this.whiteBalanceMode = 'auto';
-      this.sceneMode = 'auto';
-      this.zoom = 1;
-      this._pictureSize = sizes[0] || size(width, height);
+      this._pictureSize = this.capabilities.pictureSizes[0];
       this._track.addEventListener('ended', () =>
         fire(this, 'close', { reason: 'HardwareReleased' }));
     }
+
+    /** Changes of the camera go out one after the other, the last one wins. */
+    _set(name, value, modes) {
+      if (this._modes[name] === value) {
+        return;
+      }
+      this._modes[name] = value;
+      if (!this._phone) {
+        return;
+      }
+      Object.assign(this._changes = this._changes || {}, modes);
+      if (!this._changing) {
+        this._changing = (async () => {
+          while (this._changes) {
+            const next = this._changes;
+            this._changes = null;
+            await camera('set', { camera: this._phone.camera, modes: next })
+              .catch(e => console.warn('camera: ' + e.message));
+          }
+          this._changing = null;
+        })();
+      }
+    }
+
+    get flashMode() { return this._modes.flashMode; }
+    set flashMode(mode) {
+      const torch = mode === 'torch';
+      this._set('flashMode', mode, { torch, flash: torch ? 'off' : mode });
+    }
+    get focusMode() { return this._modes.focusMode; }
+    set focusMode(mode) { this._set('focusMode', mode, { focus: mode }); }
+    get sceneMode() { return this._modes.sceneMode; }
+    set sceneMode(mode) { this._set('sceneMode', mode, { scene: mode }); }
+    get zoom() { return this._modes.zoom; }
+    set zoom(zoom) { this._set('zoom', zoom, { zoom }); }
 
     _configuration(options) {
       const { mode = 'picture', pictureSize, recorderProfile } = options || {};
@@ -112,10 +165,31 @@
     setPictureSize(value) { this._pictureSize = value; }
     getThumbnailSize() { return this.capabilities.thumbnailSizes[0]; }
     setThumbnailSize() {}
-    setFocusAreas() {}
+    /** Areas go from -1000 to 1000, in the upright picture. */
+    setFocusAreas(areas) {
+      this._areas = (areas || []).map(({ left, top, right, bottom }) => {
+        const [l, t, r, b] = [left, top, right, bottom].map(n =>
+          Math.round((n + 1000) / 2));
+        return this._phone && this._phone.angle === 270 ?
+          [1000 - b, l, 1000 - t, r] : [t, 1000 - r, b, 1000 - l];
+      });
+    }
     setMeteringAreas() {}
-    autoFocus() { return Promise.resolve(true); }
-    resumeContinuousFocus() {}
+    async autoFocus() {
+      if (!this._phone || !this.capabilities.maxFocusAreas) {
+        return true;
+      }
+      const { sharp } = await camera('focus',
+        { camera: this._phone.camera, areas: this._areas });
+      this._modes.focusMode = 'auto';
+      return sharp;
+    }
+    resumeContinuousFocus() {
+      if (this._phone && this.capabilities.maxFocusAreas) {
+        this._modes.focusMode = 'auto';
+        this.focusMode = 'continuous-picture';
+      }
+    }
     startFaceDetection() {}
     stopFaceDetection() {}
 
@@ -142,6 +216,14 @@
 
     async takePicture(options) {
       const { pictureSize, rotation } = options || {};
+      if (this._phone) {
+        await this._changing;
+        const { width, height } = pictureSize || this._pictureSize;
+        const { data } = await camera('photo', { camera: this._phone.camera,
+          width, height,
+          turn: (this._phone.angle + (rotation || 0) + 360) % 360 });
+        return new Blob([data], { type: 'image/jpeg' });
+      }
       const blob = await this._capture(pictureSize || this._pictureSize,
         rotation, 'image/jpeg');
       fire(this, 'shutter');
@@ -219,9 +301,20 @@
 
     release() {
       this.stopRecording();
+      if (this._phone && opened.get(this._phone.camera) === this) {
+        opened.delete(this._phone.camera);
+      }
       this.stream.getTracks().forEach(track => track.stop());
       return Promise.resolve();
     }
+  }
+
+  if (wishes) {
+    eventHooks.set('camera', ({ what, camera: number }) => {
+      if (what === 'shutter' && opened.has(number)) {
+        fire(opened.get(number), 'shutter');
+      }
+    });
   }
 
   navigator.mozCameras = {
@@ -234,8 +327,14 @@
           width: { ideal: 1920 }, height: { ideal: 1080 }
         }
       });
-      const camera = new CameraControl(stream, name);
-      return { camera, configuration: camera._configuration(options) };
+      const about = wishes && await camera('about', NUMBERS[name]).catch(e => {
+        console.warn('camera: ' + e.message);
+      });
+      const control = new CameraControl(stream, name, about);
+      if (control.capabilities.maxFocusAreas) {
+        control.focusMode = 'continuous-picture';
+      }
+      return { camera: control, configuration: control._configuration(options) };
     }
   };
 

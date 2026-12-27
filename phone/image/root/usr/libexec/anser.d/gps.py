@@ -76,7 +76,8 @@ class Gps:
                 self.at(data) if code == AT else self.sky(data)
             elif code == WANTS_TIME: self.time()
         except Exception as e: self.d.log('gps:', repr(e))
-        return self.me.new_reply().append_int32(0), 0
+        reply = self.me.new_reply(); reply.append_int32(0)
+        return reply, 0
 
     def sky(self, data):
         n, = struct.unpack_from('<I', data); size = (len(data) - 4) // 64

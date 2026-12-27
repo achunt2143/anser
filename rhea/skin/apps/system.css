@@ -124,6 +124,9 @@ html body .appWindow.homescreen > .browser-container > :is(iframe, web-view) { t
 
 #screen.cards-view:not(.locked) #software-buttons { background: rgba(58, 6, 4, 0.72) !important; }
 
+/* A sign from the icon font; the others are white pictures. */
+#statusbar-icons .sb-icon-debugging { color: #fff; }
+
 /* Its page shows the time in large figures until they are scrolled away. */
 #screen:not(.locked):not(.attention):not(.cards-view):not(.rocketbar-focused):has(#windows > .homescreen.active.shows-time) #statusbar-time { display: none; }
 
