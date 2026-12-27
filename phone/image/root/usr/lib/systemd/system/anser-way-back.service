@@ -1,0 +1,16 @@
+# LuneOS is the system again from the next start on, whatever happens now.
+[Unit]
+Description=Make LuneOS the next system to start
+DefaultDependencies=no
+ConditionKernelCommandLine=androidboot.slot_suffix=_b
+After=systemd-remount-fs.service
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=20
+ExecStart=/usr/libexec/anser-way-back
+
+[Install]
+WantedBy=sysinit.target

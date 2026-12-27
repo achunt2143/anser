@@ -1,0 +1,12 @@
+[Unit]
+Description=Find the cameras
+Wants=gst-droid-gate.service
+After=gst-droid-gate.service anser-prepare.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Nice=10
+Environment=XDG_RUNTIME_DIR=/tmp/xdg
+ExecStart=/usr/bin/gst-droid-env /usr/libexec/anser-cameras
+TimeoutStartSec=90

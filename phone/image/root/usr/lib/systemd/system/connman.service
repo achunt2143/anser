@@ -1,0 +1,9 @@
+[Unit]
+Description=Network connections
+Wants=wpa-supplicant.service
+After=dbus.service wpa-supplicant.service wlan-dynamic-start.service
+
+[Service]
+OOMScoreAdjust=-500
+ExecStart=/usr/sbin/connmand -n --nobacktrace
+Restart=on-failure

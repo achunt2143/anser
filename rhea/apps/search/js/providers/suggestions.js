@@ -12,7 +12,7 @@
   function providerUpdated() {
 
     navigator.mozL10n.setAttributes(suggestionsProvider, 'search-header', {
-      provider: SearchProvider('title').toUpperCase()
+      provider: SearchProvider('title')
     });
 
     var providers = SearchProvider.providers();

@@ -1,178 +1,123 @@
-html body, html body #views .bb-tabpanel, html body #keypad-panel,
-html body #keyboard-container { background-color: var(--rh-bg); }
+html body, html body #views .bb-tabpanel, html body #keyboard-container { background-color: var(--rh-bg); }
 
-/* Keypad: centred digits on soft round keys. */
-html body #keypad {
-  border-collapse: separate;
-  border-spacing: 1rem 0.7rem;
-}
-
-html body .keypad-key {
-  padding: 0.6rem 0 0;
-  border-radius: 2.4rem;
-  background: var(--rh-card);
-  color: var(--rh-text);
-  font-size: 3rem;
-  font-weight: 500;
-  line-height: 3rem;
-  text-align: center;
-}
-
-html body .keypad-key span { width: auto; font-size: 3rem; line-height: 3rem; }
-
-html body .keypad-key em, html body .keypad-key .font-size-plus {
-  display: block;
-  width: auto;
-  height: 1.6rem;
-  color: var(--rh-text-2);
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.6rem;
-  text-align: center;
-}
-
-html body .keypad-key em.voicemail {
-  margin: 0 auto;
-  width: 2rem;
-  background-size: 2rem;
-  background-position: center;
-}
-
-html body .keypad-key.active { background: var(--rh-accent-soft); color: var(--rh-accent); }
-
-html body #phone-number-view { font-weight: 500; text-align: center; }
-
-html body .keypad-callbar-button {
-  height: 5.2rem;
-  border-radius: 2.6rem;
-  background-color: var(--rh-fill);
-}
-
-html body #keypad-callbar-call-action, html body .keypad-callbar-button.call {
-  background-color: var(--rh-accent);
-}
-
-html body .keypad-key .sharp, html body .keypad-key .asterisk {
-  width: auto;
-  height: auto;
-  margin: 0;
-  font-size: 3rem;
-  line-height: 3rem;
-}
-
-html body #keypad-callbar { align-items: center; }
-
-html body #keypad-callbar > * { height: 5.2rem; border-radius: 2.6rem; }
-
-html body #keypad-callbar > * > * { line-height: 5.2rem; }
-
-/* The selected tab's picture is Gaia's blue; draw it in Rhea's teal. */
-html body #views > li > .icon[aria-selected="true"] { filter: hue-rotate(-18deg) brightness(0.72); }
-
-/* ---- The contact form ---------------------------------------------------- */
-html body legend.action {
+/* ---- Phone: the number on the family's colour, big thin digits below --------- */
+html body #phone-number-view-container {
   position: relative;
   box-sizing: border-box;
-  height: 4rem;
-  border: 0 !important;
-  border-radius: var(--rh-radius-small);
-  background: var(--rh-fill) !important;
-  color: var(--rh-text);
-  font-style: normal;
-  font-weight: 500;
+  height: 21%;
+  padding-top: 0;
+  background: var(--rh-tint);
 }
 
-html body legend.action::after, html body legend.action::before {
-  content: "" !important;
+html body #phone-number-view-container::before,
+html body #phone-number-view-container::after {
+  content: "";
   position: absolute;
-  top: 1.3rem;
-  bottom: auto;
-  left: auto;
-  right: 1.6rem;
-  width: 0.8rem;
-  height: 0.8rem;
-  margin: 0;
-  border: solid #888a96 !important;
-  border-width: 0 0.2rem 0.2rem 0 !important;
-  background: none !important;
-  transform: rotate(45deg);
+  inset: 0 0 0 auto;
+  width: 24rem;
+  background: var(--rh-blade);
+  clip-path: polygon(0 100%, 25% 62%, 60% 28%, 100% 0, 100% 100%);
+  pointer-events: none;
 }
 
-html body legend.action::before { display: none; }
+html body #phone-number-view-container::after { width: 14rem; clip-path: polygon(0 100%, 40% 68%, 100% 34%, 100% 100%); }
+html body #phone-number-view-container > * { position: relative; z-index: 1; }
 
-html body form :is(.phone-template, .email-template, .address-template, .date-template, .note-template),
-html body section[data-type="list"] .facebook {
+html body #phone-number-view-container .phone-number-view-wrapper-input,
+html body #keypad-delete { margin-bottom: 0; }
+
+html body #phone-number-view {
   border: 0;
-  border-radius: var(--rh-radius);
+  background: transparent;
+  color: var(--rh-on-tint);
+  font-size: 4.4rem;
+  font-weight: 300;
+  text-align: left;
 }
 
-/* ---- The contact list ----------------------------------------------------- */
-html body #groups-container-background, html body #groups-container, html body #groups-list-container { background: var(--rh-bg); }
+html body #keypad-delete::before { height: 3rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Cpath d='M8 5h13v14H8l-6-7zM12 9l5 6M17 9l-5 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+html body #keyboard-container { height: 79%; padding: 0; }
+html body #keypad { height: calc(100% - 6.4rem); }
 
-html body #groups-list header, html body #groups-container section > header {
-  height: 3.2rem;
-  padding: 0 2rem;
-  border: 0;
-  background: none;
-  color: var(--rh-text-2);
-  font-size: 1.3rem;
-  font-weight: 600;
-  line-height: 3.2rem;
-}
-
-html body #groups-container header abbr { border: 0; text-decoration: none; color: inherit; }
-
-html body #groups-container .contact-item {
-  width: auto;
-  margin: 0 1.6rem 0.6rem -0.3rem;
-  padding: 0 1.2rem;
-  border: 0;
-  border-radius: var(--rh-radius);
-  background: var(--rh-card);
-}
-
-html body #groups-container .contact-item::after { content: none; }
-html body #groups-container .contact-item p { border: 0; font-weight: 500; }
-
-html body aside span[data-type="img"][data-group] {
-  background: linear-gradient(#12a795, #08796c) !important;
-  border-radius: 50%;
-  color: #fff;
-  font-weight: 600;
-}
-
-html body #search-start { display: block; margin: 0; padding: 0; }
-html body #search-start input { text-indent: 1.4rem; }
-
-/* ---- One contact ---------------------------------------------------------- */
-html body #contact-detail-wrapper, html body #contact-detail-wrapper .view-body-inner { background: var(--rh-bg); }
-
-html body #contact-detail li > h2 {
-  margin: 1.6rem 0.8rem 0.6rem;
-  color: var(--rh-text-2);
-  font-size: 1.3rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-transform: none;
-}
-
-html body #contact-detail li :is(button, .button, a.action) {
-  display: flex;
-  align-items: center;
-  min-height: 5.6rem;
-  margin: 0 0 0.6rem;
-  border: 0;
-  border-radius: var(--rh-radius);
-  background-color: var(--rh-card);
+html body .keypad-key {
+  height: 25%;
+  padding: 0 0 0 2.8rem;
+  border-bottom: 0.1rem solid var(--rh-line);
   color: var(--rh-text);
-  font-size: 1.65rem;
+  font-size: 5rem;
+  font-weight: 300;
+  line-height: 5rem;
+}
+
+html body .keypad-key span { width: 3.4rem; }
+
+html body .keypad-key em, html body .keypad-key .font-size-plus {
+  width: 5rem;
+  color: var(--rh-accent);
+  font-size: 1.5rem;
   font-weight: 500;
 }
 
-html body #contact-detail li button[disabled] { opacity: 0.45; }
+html body .keypad-key .font-size-plus { font-size: 2rem; }
+html body .keypad-key em.voicemail { width: 3rem; height: 2.4rem; background: var(--rh-pic-voicemail) center / 2.6rem no-repeat; opacity: 0.8; }
+html body .keypad-key .sharp, html body .keypad-key .asterisk { width: auto; margin: 0; font-size: 5rem; line-height: 5rem; }
+html body .keypad-key .asterisk { line-height: 7rem; height: 5rem; }
+/* Narrow phones: the letters stay beside the digit, or the rows grow too tall
+   and push the call button off the screen. */
+@media (max-width: 380px) {
+  html body .keypad-key { padding-inline-start: 2rem; font-size: 4.4rem; line-height: 4.4rem; white-space: nowrap; }
+  html body .keypad-key span { width: 3rem; }
+  html body .keypad-key .sharp, html body .keypad-key .asterisk { font-size: 4.4rem; line-height: 4.4rem; }
+  html body .keypad-key .asterisk { line-height: 6.2rem; height: 4.4rem; }
+}
+html body .keypad-key.active { background: var(--rh-accent-soft); color: var(--rh-text); }
 
-/* ---- No calls yet --------------------------------------------------------- */
+html body #keypad-callbar { align-items: stretch; height: 6.4rem; }
+html body #keypad-callbar > * { height: 6.4rem; margin: 0; border-radius: 0; }
+html body .keypad-callbar-button { flex: 0 0 9.6rem; width: 9.6rem; background-color: var(--rh-strip); }
+html body .icon-add-contact::before { background: var(--rh-pic-add) center / 3rem no-repeat; }
+html body .icon-add-contact:not(:disabled):active::before { background-position: center; }
+
+html body #keypad-callbar-call-action, html body .keypad-callbar-button.call {
+  background-color: #1cc47e;
+  background-blend-mode: normal;
+}
+
+html body #keypad-callbar-call-action { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4c-3 3-2 7 2 11s9 6 12 3l-4-5-3 1-4-4 1-3z' fill='%2314232b'/%3E%3C/svg%3E"); background-size: 3.4rem; }
+
+/* The pictures, drawn in ink. */
+html body {
+  --rh-pic-recents: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Cpath d='M4 7h12M12 3l4 4-4 4M20 17H8M12 13l-4 4 4 4'/%3E%3C/svg%3E");
+  --rh-pic-contacts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Ccircle cx='12' cy='8' r='4.500'/%3E%3Cpath d='M3 21c0-5 4-7 9-7s9 2 9 7'/%3E%3C/svg%3E");
+  --rh-pic-keypad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2314232b'%3E%3Ccircle cx='5' cy='5' r='1.900'/%3E%3Ccircle cx='12' cy='5' r='1.900'/%3E%3Ccircle cx='19' cy='5' r='1.900'/%3E%3Ccircle cx='5' cy='12' r='1.900'/%3E%3Ccircle cx='12' cy='12' r='1.900'/%3E%3Ccircle cx='19' cy='12' r='1.900'/%3E%3Ccircle cx='5' cy='19' r='1.900'/%3E%3Ccircle cx='12' cy='19' r='1.900'/%3E%3Ccircle cx='19' cy='19' r='1.900'/%3E%3C/svg%3E");
+  --rh-pic-delete: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Cpath d='M8 5h13v14H8l-6-7zM12 9l5 6M17 9l-5 6'/%3E%3C/svg%3E");
+  --rh-pic-add: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Ccircle cx='9.500' cy='8' r='4'/%3E%3Cpath d='M2 20c0-4.500 3-6.500 7.500-6.500S17 15.500 17 20M19 5v7M15.500 8.500h7'/%3E%3C/svg%3E");
+  --rh-pic-voicemail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314232b' stroke-width='1.900'%3E%3Ccircle cx='6' cy='12' r='4'/%3E%3Ccircle cx='18' cy='12' r='4'/%3E%3Cpath d='M6 16h12'/%3E%3C/svg%3E");
+}
+
+html.rh-dark body {
+  --rh-pic-recents: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3f5' stroke-width='1.900'%3E%3Cpath d='M4 7h12M12 3l4 4-4 4M20 17H8M12 13l-4 4 4 4'/%3E%3C/svg%3E");
+  --rh-pic-contacts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3f5' stroke-width='1.900'%3E%3Ccircle cx='12' cy='8' r='4.500'/%3E%3Cpath d='M3 21c0-5 4-7 9-7s9 2 9 7'/%3E%3C/svg%3E");
+  --rh-pic-keypad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eef3f5'%3E%3Ccircle cx='5' cy='5' r='1.900'/%3E%3Ccircle cx='12' cy='5' r='1.900'/%3E%3Ccircle cx='19' cy='5' r='1.900'/%3E%3Ccircle cx='5' cy='12' r='1.900'/%3E%3Ccircle cx='12' cy='12' r='1.900'/%3E%3Ccircle cx='19' cy='12' r='1.900'/%3E%3Ccircle cx='5' cy='19' r='1.900'/%3E%3Ccircle cx='12' cy='19' r='1.900'/%3E%3Ccircle cx='19' cy='19' r='1.900'/%3E%3C/svg%3E");
+  --rh-pic-delete: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3f5' stroke-width='1.900'%3E%3Cpath d='M8 5h13v14H8l-6-7zM12 9l5 6M17 9l-5 6'/%3E%3C/svg%3E");
+  --rh-pic-add: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3f5' stroke-width='1.900'%3E%3Ccircle cx='9.500' cy='8' r='4'/%3E%3Cpath d='M2 20c0-4.500 3-6.500 7.500-6.500S17 15.500 17 20M19 5v7M15.500 8.500h7'/%3E%3C/svg%3E");
+  --rh-pic-voicemail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3f5' stroke-width='1.900'%3E%3Ccircle cx='6' cy='12' r='4'/%3E%3Ccircle cx='18' cy='12' r='4'/%3E%3Cpath d='M6 16h12'/%3E%3C/svg%3E");
+}
+
+html body #views > li > .icon {
+  background-position: center;
+  background-size: 2.6rem;
+  opacity: 0.66;
+}
+
+html body #views > li > .icon[aria-selected="true"] { background-position: center; opacity: 1; }
+html body #views > li > .icon-recents { background-image: var(--rh-pic-recents); }
+html body #views > li > .icon-contacts { background-image: var(--rh-pic-contacts); }
+html body #views > li > .icon-keypad { background-image: var(--rh-pic-keypad); }
+
+/* ---- Calls ------------------------------------------------------------------------ */
+html body #call-log-view .bb-tablist, html body #call-log-filter { background: var(--rh-bg); border: 0; }
+
 html body #no-result-container {
   display: flex;
   flex-direction: column;
@@ -186,13 +131,118 @@ html body #no-result-container[hidden] { display: none; }
 
 html body #no-result-container::before {
   content: "";
-  width: 7.2rem;
-  height: 7.2rem;
-  margin-bottom: 1.6rem;
+  width: 9.6rem;
+  height: 9.6rem;
+  margin-bottom: 2.4rem;
   background: url("/rhea/skin/icons/dialer.svg") center / 100% no-repeat;
 }
 
-html body #no-result-message { position: static; width: auto; margin: 0; padding: 0; text-align: center; }
-html body #no-result-message > p { margin: 0; color: var(--rh-text-2); font-size: 1.5rem; font-weight: 400; line-height: 1.5; }
-html body #no-result-message > p:first-child { color: var(--rh-text); font-size: 1.9rem; font-weight: 650; }
-html body #call-log-view .bb-tablist, html body #call-log-filter { background: var(--rh-bg); border: 0; }
+html body #no-result-message { position: static; width: auto; margin: 0; padding: 0 3rem; text-align: center; }
+html body #no-result-message > p { margin: 0; color: var(--rh-text-2); font-size: 1.7rem; font-weight: 400; line-height: 1.5; }
+html body #no-result-message > p:first-child { margin-bottom: 0.6rem; color: var(--rh-text); font-size: 2.6rem; font-style: italic; font-weight: 300; line-height: 1.25; }
+
+/* ---- The contact list --------------------------------------------------------------- */
+html body #groups-container-background, html body #groups-container, html body #groups-list-container { background: var(--rh-bg); }
+
+html body #groups-list header, html body #groups-container section > header {
+  height: 3.6rem;
+  padding: 0 2rem;
+  border: 0;
+  background: var(--rh-strip);
+  color: var(--rh-text-2);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 3.6rem;
+}
+
+html body #groups-container header abbr { border: 0; text-decoration: none; color: inherit; }
+html body #groups-container .contact-item { border-bottom: 0.1rem solid var(--rh-line); }
+html body #groups-container .contact-item::after { content: none; }
+html body #groups-container .contact-item p { border: 0; font-size: 2rem; }
+
+html body aside span[data-type="img"][data-group] {
+  background: #c2410c !important;
+  border-radius: 50%;
+  color: #fff;
+  font-style: italic;
+  font-weight: 300;
+}
+
+html body aside span[data-type="img"]:is([data-group="B"], [data-group="F"], [data-group="J"], [data-group="N"], [data-group="R"], [data-group="V"], [data-group="Z"]) { background: #1f5fa8 !important; }
+html body aside span[data-type="img"]:is([data-group="C"], [data-group="G"], [data-group="K"], [data-group="O"], [data-group="S"], [data-group="W"]) { background: #7a1b8b !important; }
+html body aside span[data-type="img"]:is([data-group="D"], [data-group="H"], [data-group="L"], [data-group="P"], [data-group="T"], [data-group="X"]) { background: #0a6f6c !important; }
+
+/* Lines and strips run from edge to edge; the letters to jump to lie on top. */
+html body #view-contacts-list [data-type="list"] { padding: 4.4rem 0 0; }
+html body .view-contacts-list .block-list { padding: 0; }
+html body #groups-container .contact-item { padding-inline: 2rem 3.6rem; }
+html body #groups-container .contact-item > p { margin-inline-start: 0; }
+
+html body #search-start { display: block; margin: 0; padding: 0; }
+html body #search-start input { text-indent: 1.4rem; }
+
+/* ---- One contact ----------------------------------------------------------------------- */
+html body #contact-detail-wrapper, html body #contact-detail-wrapper .view-body-inner { background: var(--rh-bg); }
+
+html body .view-contact-profile .view-body-inner { padding-inline: 0; }
+html body #contact-detail-inner { padding: 0 0 1rem; }
+html body #contact-detail li :is(button, .button, a.action) { padding-inline: 2rem; }
+
+html body #contact-detail li > h2 {
+  box-sizing: border-box;
+  height: 3.6rem;
+  margin: 0;
+  padding: 0 2rem;
+  border: 0;
+  background: var(--rh-strip);
+  color: var(--rh-text-2);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 3.6rem;
+  text-transform: none;
+}
+
+html body #contact-detail li :is(button, .button, a.action) {
+  display: flex;
+  align-items: center;
+  min-height: 6.4rem;
+  margin: 0;
+  border: 0;
+  border-bottom: 0.1rem solid var(--rh-line);
+  border-radius: 0;
+  background-color: var(--rh-bg);
+  color: var(--rh-text);
+  font-size: 1.9rem;
+}
+
+html body #contact-detail li button[disabled] { opacity: 0.45; }
+
+/* ---- The contact form ---------------------------------------------------------------------- */
+html body legend.action {
+  position: relative;
+  box-sizing: border-box;
+  height: 4rem;
+  border: 0 !important;
+  background: none !important;
+  color: var(--rh-accent);
+  font-style: normal;
+}
+
+html body legend.action::after, html body legend.action::before {
+  content: "" !important;
+  position: absolute;
+  top: 1.1rem;
+  bottom: auto;
+  left: auto;
+  right: 1.2rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin: 0;
+  border: 0 !important;
+  background: var(--rh-down) center / contain no-repeat !important;
+}
+
+html body legend.action::before { display: none; }
+
+html body form :is(.phone-template, .email-template, .address-template, .date-template, .note-template),
+html body section[data-type="list"] .facebook { border: 0; border-radius: 0; }

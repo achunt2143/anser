@@ -371,6 +371,10 @@ function setView(view) {
   // define each view's layout based on data-view of body
   document.body.classList.remove(currentView);
   document.body.classList.add(view);
+  // Rhea: the bars around a picture are as dark as its background.
+  document.querySelector('meta[name="theme-color"]').content =
+    [LAYOUT_MODE.list, LAYOUT_MODE.select, LAYOUT_MODE.pick].includes(view) ?
+      '#c40c84' : '#000000';
   // Do any necessary cleanup of the view we're exiting
   switch (currentView) {
     case LAYOUT_MODE.select:

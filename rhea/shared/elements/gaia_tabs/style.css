@@ -46,11 +46,11 @@ gaia-tabs > * {
   position: relative;
   margin: 0;
   padding: 0;
-  height: 4.5rem;
+  height: var(--rh-tabs);
   border: 0;
   flex: 1 1 0;
   font-size: 1.6rem;
-  line-height: 4.5rem;
+  line-height: var(--rh-tabs);
   text-align: center;
   font-family: sans-serif;
   text-decoration: none;

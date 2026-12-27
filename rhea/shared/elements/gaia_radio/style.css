@@ -55,7 +55,7 @@ gaia-radio.inline,
   height: 1.4rem;
   margin-top: -1rem;
   margin-inline-end: 0.6rem;
-  border: solid var(--rh-accent, #4357e8);
+  border: solid var(--rh-accent, #006b85);
   border-width: 0 0.24rem 0.24rem 0;
   transform: rotate(45deg);
 }
@@ -110,15 +110,5 @@ gaia-radio.split label {
   white-space: normal;
 }
 
-/* Rhea: drawn, not a picture. */
-#radio:not(.checkone) span:after {
-  box-sizing: border-box;
-  border: 0.2rem solid var(--background-minus-minus, #c9cad2);
-  border-radius: 50%;
-  background: none;
-}
-#radio.checked:not(.checkone) span:after {
-  border-color: var(--rh-accent);
-  background: radial-gradient(circle, var(--rh-accent) 0.52rem, transparent 0.58rem)
-    center / 100% no-repeat;
-}
+/* Rhea: the chosen one has a tick, the others nothing. */
+#radio:not(.checkone) span:after { background: none; }

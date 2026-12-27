@@ -104,7 +104,7 @@ gaia-header [data-icon]:before {
 }
 
 .view.standalone {
-  top: 5rem;
+  top: var(--rh-top);
 }
 
 .view-scroll {

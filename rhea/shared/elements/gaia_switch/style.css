@@ -115,29 +115,19 @@ gaia-switch a {
   color: #35679a;
 }
 
-/* Rhea: drawn, not a picture. */
+/* Rhea: drawn, not a picture. On shows a tick, as Gaia's did. */
 #switch input ~ span:dir(ltr)::after,
 #switch input ~ span:dir(rtl)::after {
   top: 50%;
-  width: 5.2rem;
+  width: 5.8rem;
   height: 3.2rem;
   margin-top: -1.6rem;
   border-radius: 1.6rem;
-  background: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem)
-    left center / 3.2rem 3.2rem no-repeat var(--background-minus-minus, #c9cad2);
-  transition: background-position 0.2s cubic-bezier(0.2, 0, 0, 1),
-              background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+  background: var(--rh-knob) 0.3rem center / 2.6rem no-repeat var(--rh-off, #8b9aa3);
+  transition: background-color 0.2s var(--rh-ease);
 }
-#switch input ~ span:dir(rtl)::after { background-position: right center; }
-#switch input:checked ~ span:dir(ltr)::after {
-  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
-  background-size: 3.2rem 3.2rem;
-  background-position: right center;
-  background-color: var(--rh-accent);
-}
+#switch input:checked ~ span:dir(ltr)::after,
 #switch input:checked ~ span:dir(rtl)::after {
-  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
-  background-size: 3.2rem 3.2rem;
-  background-position: left center;
-  background-color: var(--rh-accent);
+  background: var(--rh-tick) 0.7rem center / 1.9rem no-repeat,
+    var(--rh-knob) 2.9rem center / 2.6rem no-repeat var(--rh-on, #00caf2);
 }

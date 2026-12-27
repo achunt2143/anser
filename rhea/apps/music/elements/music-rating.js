@@ -17,7 +17,7 @@ proto.createdCallback = function() {
   }
   #container > button {
     background-color: transparent;
-    background-image: url(/img/ui/music-rating-off.png);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.700 6 6.500.600-4.900 4.300 1.500 6.400L12 16.900l-5.800 3.400 1.500-6.400L2.800 9.600 9.300 9z' fill='none' stroke='%238b9aa3' stroke-width='1.600'/%3E%3C/svg%3E");
     background-position: center center;
     background-repeat: no-repeat;
     background-size: 2.2rem auto;
@@ -31,7 +31,7 @@ proto.createdCallback = function() {
   #container[data-value="3"] > :is([value="1"],[value="2"],[value="3"]),
   #container[data-value="4"] > :is([value="1"],[value="2"],[value="3"],[value="4"]),
   #container[data-value="5"] > * {
-    background-image: url(/img/ui/music-rating-on.png);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.700 6 6.500.600-4.900 4.300 1.500 6.400L12 16.900l-5.800 3.400 1.500-6.400L2.800 9.600 9.300 9z' fill='%23ff62be'/%3E%3C/svg%3E");
   }
 </style>
 <div id="container">

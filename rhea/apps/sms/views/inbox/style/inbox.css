@@ -2,7 +2,7 @@
   position: absolute;
 
   /* The sticky element is positioned at the beginning of the list. */
-  top: 5rem;
+  top: var(--rh-top);
 
   /* The width is not 100% so the scrollbar is visible. */
   width: calc(100% - 2rem);
@@ -152,7 +152,7 @@
   background-size: 20rem;
   overflow-y: auto;
   overflow-x: hidden;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   width: 100%;
 }
 

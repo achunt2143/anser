@@ -18,7 +18,7 @@ html, body {
 /* for the pick activity */
 #wallpapers {
   overflow: auto;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
 }
 
 .wallpaper {

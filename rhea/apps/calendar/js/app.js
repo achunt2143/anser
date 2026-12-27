@@ -14,6 +14,7 @@ var co = require('ext/co');
 var core = require('core');
 var dateL10n = require('date_l10n');
 var dayObserver = require('day_observer');
+var upcoming = require('upcoming');
 var debug = require('common/debug')('app');
 var intl = require('./intl');
 var messageHandler = require('message_handler');
@@ -186,6 +187,7 @@ function startDayObserver() {
     var calendars = storeFactory.get('Calendar');
     yield calendars.all();
     dayObserver.init();
+    upcoming.init();
   });
 }
 

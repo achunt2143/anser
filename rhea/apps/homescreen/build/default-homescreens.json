@@ -5,14 +5,14 @@
       ["apps", "sms"],
       ["apps", "communications", "contacts"],
       ["apps", "email"],
-      ["apps", "search"]
-    ], [
-      ["apps", "camera"],
+      ["apps", "search"],
+      ["apps", "camera"]
+    ], { "heading": "media" }, [
       ["apps", "gallery"],
       ["apps", "music"],
       ["apps", "video"],
       ["apps", "marketplace.firefox.com"]
-    ], [
+    ], { "heading": "everyday" }, [
       ["apps", "calendar"],
       ["apps", "clock"],
       ["apps", "settings"],
@@ -28,6 +28,6 @@
     ]
   ],
   "preferences": {
-    "grid.cols": 4
+    "grid.cols": 3
   }
 }

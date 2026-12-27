@@ -232,7 +232,12 @@
           icon: icon,
           bodyL10n: bodyL10n,
           tag: 'threadId:' + message.threadId,
-          data: { id: message.id, threadId: message.threadId },
+          // Rhea: with a number, the notification offers to call back.
+          data: {
+            id: message.id,
+            threadId: message.threadId,
+            number: message.sender
+          },
           closeOnClick: false
         });
       }).then((notification) => {

@@ -1,0 +1,12 @@
+[Unit]
+Description=Anser's background service
+Requires=anser-prepare.service
+After=anser-prepare.service
+
+[Service]
+ExecStart=/bin/sh /userdata/anser/anser.sh run-daemon
+ExecStartPost=/bin/sh /userdata/anser/anser.sh wait-daemon
+MemoryMax=400M
+OOMScoreAdjust=100
+Restart=on-failure
+RestartSec=2

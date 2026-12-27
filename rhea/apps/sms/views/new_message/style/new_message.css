@@ -38,7 +38,7 @@ section[role="region"].new > gaia-header h1 {
 .multiline-recipients-mode.new .flex-composer {
   top: 5.5rem;
 
-  height: calc(100% - 5.5rem);
+  height: calc(100% - var(--rh-top) - 0.5rem);
 }
 
 .new #messages-container {
@@ -126,7 +126,7 @@ section[role="region"].new .subheader {
 .multiline-recipients-mode #messages-recipient-suggestions {
   top: 10.5rem;
 
-  max-height: calc(100% - 10.5rem);
+  max-height: calc(100% - var(--rh-top) - 5.5rem);
 }
 
 #messages-recipient-suggestions li {

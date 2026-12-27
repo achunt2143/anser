@@ -85,6 +85,10 @@ function customizeHomescreen(config, homescreen) {
   var content = {
     grid: homescreen.homescreens.map(
       function mapHomescreens(applist) {
+        // Rhea: a heading for the apps that follow, such as "media".
+        if (applist.heading) {
+          return applist;
+        }
         var output = [];
         for (var i = 0; i < applist.length; i++) {
           if (applist[i] !== null) {

@@ -895,10 +895,17 @@
     }
 
     this.app.themeColor = color;
+    if (color === '' &&
+        document.documentElement.classList.contains('rh-dark')) {
+      color = '#1a2126';
+    }
     this.element.style.backgroundColor = color;
 
     if (!this.app.isHomescreen) {
       this.scrollable.style.backgroundColor = color;
+    } else {
+      // Rhea: at the top of Home the time is written large, in the page.
+      this.app.element.classList.toggle('shows-time', color === 'transparent');
     }
 
     if (color === '') {
@@ -944,7 +951,8 @@
         Math.sqrt((r*r) * 0.241 + (g*g) * 0.691 + (b*b) * 0.068);
 
       var wasLight = self.app.element.classList.contains('light');
-      var isLight = brightness > 200;
+      // Rhea: dark text from here on reads better than white (Gaia had 200).
+      var isLight = brightness > 140;
       if (wasLight != isLight) {
         self.app.element.classList.toggle('light', isLight);
         self.app.publish('titlestatechanged');

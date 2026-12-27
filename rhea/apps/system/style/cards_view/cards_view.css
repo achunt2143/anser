@@ -20,7 +20,7 @@
   /* NOTE: We can't use scroll-snap-destination, even though it's what we want,
      because it thinks every element is positioned at 0px since everything
      is positioned using CSS transforms. */
-  scroll-snap-points-x: repeat(calc(50% + 25px));
+  scroll-snap-points-x: repeat(calc(60% + 25px));
   /* Requires that scrolling always end at a snap point
      when the operation completes (hard snap). */
   scroll-snap-type: mandatory;
@@ -99,8 +99,8 @@ html[dir="rtl"] #cards-view .no-recent-apps { right: 3rem; }
   display: block;
   position: absolute;
   top: 0;
-  width: 50vw;
-  height: 50%;
+  width: 60vw;
+  height: 60vh;
   transform: translateY(0);
   /* Defines the left of each card (column) as the
      coordinate that should be used for snapping */

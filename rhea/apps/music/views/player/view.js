@@ -31,6 +31,13 @@ var PlayerView = View.extend(function PlayerView() {
   });
   this.controls.addEventListener('stopseek', () => this.stopFastSeek());
 
+  this.artwork.addEventListener('ringmove', (evt) => {
+    this.seekBar.elapsedTime = evt.detail.progress * this.seekBar.duration;
+  });
+  this.artwork.addEventListener('ringseek', (evt) => {
+    this.seek(evt.detail.progress * this.seekBar.duration);
+  });
+
   this.seekBar.addEventListener('seek', (evt) => {
     this.seek(evt.detail.elapsedTime);
   });
@@ -42,7 +49,11 @@ var PlayerView = View.extend(function PlayerView() {
     this.seekBar.duration = duration;
   });
   this.client.on('elapsedTimeChange', (elapsedTime) => {
+    if (this.artwork._seeking) {
+      return;
+    }
     this.seekBar.elapsedTime = elapsedTime;
+    this.showProgress();
   });
 
   this.update();
@@ -56,9 +67,10 @@ PlayerView.prototype.update = function() {
       }
 
       document.l10n.formatValues(
-        'unknownTitle', 'unknownArtist', 'unknownAlbum'
-      ).then(([unknownTitle, unknownArtist, unknownAlbum]) => {
-        this.title          = song.metadata.title  || unknownTitle;
+        'unknownTitle', 'unknownArtist', 'unknownAlbum', 'now-playing'
+      ).then(([unknownTitle, unknownArtist, unknownAlbum, nowPlaying]) => {
+        this.title          = nowPlaying;
+        this.artwork.song   = song.metadata.title  || unknownTitle;
         this.artwork.artist = song.metadata.artist || unknownArtist;
         this.artwork.album  = song.metadata.album  || unknownAlbum;
       });
@@ -74,6 +86,7 @@ PlayerView.prototype.update = function() {
     this.controls.paused     = status.paused;
     this.seekBar.duration    = status.duration;
     this.seekBar.elapsedTime = status.elapsedTime;
+    this.showProgress();
     this.render();
   });
 };
@@ -82,6 +95,11 @@ PlayerView.prototype.destroy = function() {
   this.client.destroy();
 
   View.prototype.destroy.call(this); // super(); // Always call *last*
+};
+
+PlayerView.prototype.showProgress = function() {
+  this.artwork.progress = this.seekBar.duration ?
+    this.seekBar.elapsedTime / this.seekBar.duration : 0;
 };
 
 PlayerView.prototype.render = function() {

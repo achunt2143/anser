@@ -42,12 +42,12 @@ section[role="region"] > header {
 
 section[role="region"] > div {
   position: absolute;
-  top: 5rem;
+  top: var(--rh-top);
   right: 0;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   overflow-y: scroll;
   will-change: scroll-position;
 }

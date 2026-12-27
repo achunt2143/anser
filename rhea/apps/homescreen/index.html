@@ -55,6 +55,8 @@
     <script defer src="js/pagesstore.js"></script>
     <script defer src="js/pages.js"></script>
     <script defer src="js/homescreen-group.js"></script>
+    <script defer src="js/live_icons.js"></script>
+    <script defer src="js/glance.js"></script>
     <script defer src="js/apps.js"></script>
     <script defer src="js/window.js"></script>
     <script defer src="js/bootstrap.js"></script>
@@ -71,6 +73,15 @@
     --><div id="apps-panel" aria-labelledby="page-indicator-header">
         <div class="scrollable">
           <div class="edit-underlay"></div>
+          <!-- Rhea: the time and what comes next, above the search field -->
+          <div id="glance">
+            <div id="glance-clock"></div>
+            <div id="glance-line">
+              <span id="glance-date"></span>
+              <button id="glance-next" hidden></button>
+            </div>
+          </div>
+          <button class="search-strip" data-l10n-id="search-or-enter-address"></button>
           <gaia-container id="apps" drag-and-drop></gaia-container>
         </div>
         <gaia-dialog id="cancel-download" class="dialog-action">
@@ -89,6 +100,7 @@
         </gaia-dialog>
       </div><!--
    --><div id="pages-panel" aria-labelledby="page-indicator-header">
+        <button class="search-strip" data-l10n-id="search-or-enter-address"></button>
         <div id="empty-pages">
           <h1 data-l10n-id="no-pinned-pages-header"></h1>
           <p data-l10n-id="no-pinned-pages-body"></p>

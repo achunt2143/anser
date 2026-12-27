@@ -431,18 +431,16 @@ window.GaiaContainer = (function(exports) {
   };
 
   proto.getChildFromPoint = function(x, y) {
-    var children = this._children;
-    for (var parent = this.parentNode; parent;
-         parent = parent.parentNode || parent.host) {
-      x += (parent.scrollLeft || 0) - (parent.offsetLeft || 0);
-      y += (parent.scrollTop || 0) - (parent.offsetTop || 0);
-    }
-    for (var i = 0, iLen = children.length; i < iLen; i++) {
-      var child = children[i];
-      if (x >= child._lastMasterLeft &&
-          y >= child._lastMasterTop &&
-          x < child._lastMasterLeft + child._lastElementWidth &&
-          y < child._lastMasterTop + child._lastElementHeight) {
+    // Rhea: ask where each place is now. Adding up the offsets of all parents
+    // is off by whatever comes before the container on the page.
+    for (var child of this._children) {
+      if (!child._lastElementWidth || !child.master) {
+        continue;
+      }
+      var { left, top } = child.master.getBoundingClientRect();
+      if (x >= left && y >= top &&
+          x < left + child._lastElementWidth &&
+          y < top + child._lastElementHeight) {
         return child.element;
       }
     }

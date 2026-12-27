@@ -201,7 +201,7 @@ body.thumbnailListView #thumbnails {
 
 body.thumbnailSelectView #thumbnails,
 body.pickView #thumbnails {
-  top: 5rem;
+  top: var(--rh-top);
 }
 
 /*
@@ -210,7 +210,7 @@ body.pickView #thumbnails {
  */
 body.thumbnailSelectView #thumbnails > li:last-child .thumbnail:last-child,
 body.thumbnailListView #thumbnails > li:last-child .thumbnail:last-child {
-  margin-bottom: 4.5rem;
+  margin-bottom: var(--rh-tabs);
 }
 
 .thumbnail-group-header {
@@ -434,7 +434,7 @@ a.button {
   /* for buttons that display text */
   font-size: 1.4rem;
   text-align: center;
-  line-height: 4.5rem;
+  line-height: var(--rh-tabs);
 }
 
 a.button:active, a.button:focus {
@@ -452,7 +452,7 @@ a.button.disabled {
 
 footer {
   background: rgba(0, 0, 0, 0.75);
-  height: 4.5rem;
+  height: var(--rh-tabs);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -496,7 +496,7 @@ footer {
 }
 
 #fullscreen-toolbar {
-  height: 4.5rem;
+  height: var(--rh-tabs);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -555,7 +555,7 @@ footer {
 /* like .frame */
 #crop-frame {
   position: absolute;
-  top: 5rem;
+  top: var(--rh-top);
   bottom: 0;
   left: 0;
   width: 100%;
@@ -581,8 +581,8 @@ footer {
   position: absolute;
   left: 0;
   right: 0;
-  top: 5rem;
-  bottom: 4.5rem; /* 4.5rem for edit-toolbar */
+  top: var(--rh-top);
+  bottom: var(--rh-tabs); /* 4.5rem for edit-toolbar */
 }
 
 #edit-preview-canvas {
@@ -747,7 +747,7 @@ a.filter-faded {
 }
 
 #edit-toolbar {
-  height: 4.5rem;
+  height: var(--rh-tabs);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -793,7 +793,7 @@ a.filter-faded {
 #edit-copy-save-banner.banner, #edit-enhance-banner.banner {
   position: absolute;
   left: 0;
-  bottom: 4.5rem;
+  bottom: var(--rh-tabs);
   background-color: #0E1214;
 }
 

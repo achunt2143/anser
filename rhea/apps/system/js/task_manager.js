@@ -177,8 +177,9 @@ TaskManager.prototype = {
    * Called in response to window resize and stack changes.
    */
   updateLayout(initial) {
-    this.cardWidth = window.innerWidth / 2;
-    this.cardHeight = window.innerHeight / 2;
+    // Rhea: cards_view.css and window.css have the same scale.
+    this.cardWidth = window.innerWidth * 0.6;
+    this.cardHeight = window.innerHeight * 0.6;
 
     var count = this.stack.length;
     var margins = window.innerWidth - this.cardWidth;

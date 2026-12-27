@@ -160,7 +160,9 @@ var CallHandler = (function callHandler() {
 
           NotificationHelper.send(title, {
             bodyL10n: body,
-            icon: iconURL
+            icon: iconURL,
+            // Rhea: with a number, the notification offers to call back.
+            data: { number: number || '' }
           }).then(function(notification) {
             notification.addEventListener('click', clickCB);
           });

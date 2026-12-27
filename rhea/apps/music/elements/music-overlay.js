@@ -18,7 +18,7 @@ proto.createdCallback = function() {
     display: none;
   }
   #container {
-    background-color: var(--rh-bg, #101114);
+    background-color: var(--rh-bg, #1a2126);
     display: flex;
     flex-flow: column nowrap;
     position: absolute;
@@ -47,22 +47,23 @@ proto.createdCallback = function() {
   }
   #content::before {
     content: '';
-    width: 7.2rem;
-    height: 7.2rem;
-    margin-bottom: 1.6rem;
+    width: 9.6rem;
+    height: 9.6rem;
+    margin-bottom: 2.4rem;
     background: url('/rhea/skin/icons/music.svg') center / 100% no-repeat;
   }
   #heading {
     color: var(--rh-text, #fff);
-    font-size: 1.9rem;
-    font-weight: 650;
-    line-height: 1.3;
+    font-size: 2.6rem;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.25;
     margin: 0;
     padding: 0;
   }
   #message {
-    color: var(--rh-text-2, #a3a5b0);
-    font-size: 1.5rem;
+    color: var(--rh-text-2, #b4c0c7);
+    font-size: 1.7rem;
     font-weight: 400;
     line-height: 1.45;
     margin: 0.6rem 0 0;
@@ -78,23 +79,23 @@ proto.createdCallback = function() {
     flex-flow: row nowrap;
     flex: 0 0 auto;
     margin: 0;
-    padding: 1.5rem;
+    padding: 0;
     width: 100%;
   }
   #menu > button {
     background: var(--rh-fill, #333);
     border: none;
-    border-radius: 2.4rem;
+    border-radius: 0;
     color: var(--rh-text, #fff);
     outline: none;
     font-family: inherit;
-    font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 4.8rem;
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 6.4rem;
     box-sizing: border-box;
     flex: 1 1 auto;
     padding: 0 0.2rem;
-    height: 4.8rem;
+    height: 6.4rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -106,8 +107,8 @@ proto.createdCallback = function() {
     transition: none;
   }
   #menu > button.primary {
-    background: var(--rh-accent, #9dabff);
-    color: var(--rh-on-accent, #101114);
+    background: var(--rh-primary, #c40c84);
+    color: var(--rh-on-primary, #fff);
   }
   #menu > button.danger {
     background: #e51e1e;
@@ -131,9 +132,6 @@ proto.createdCallback = function() {
   }
   #menu > button.danger[disabled] {
     background: #730f0f;
-  }
-  #menu > button + button {
-    margin-left: 1rem;
   }
 </style>
 <form id="container" role="dialog">

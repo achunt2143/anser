@@ -124,7 +124,7 @@ span.line-break {
 /* thumbnails in thumbnail select view where there is a top bar */
 #thumbnails.select,
 #thumbnails.pick {
-  top: 5rem;
+  top: var(--rh-top);
   bottom: 0;
 }
 
@@ -229,7 +229,7 @@ span.line-break {
  */
 .video-controls > #in-use-overlay,
 body.pick-activity > #in-use-overlay {
-  top: 5rem;
+  top: var(--rh-top);
 }
 
 
@@ -508,7 +508,7 @@ header .icon:after {
 }
 
 #videoControlBar {
-  height: 4.5rem;
+  height: var(--rh-tabs);
 }
 
 #videoToolBar {

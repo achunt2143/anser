@@ -1,21 +1,44 @@
 /* Rhea's look. build/pack.mjs adds this file at the end of every page's
  * <head>, after the app's own styles. One app's extras are in apps/<app>.css.
- * Styles inside components are in shared/elements/<component>. */
+ * Styles inside components are in shared/elements/<component>.
+ *
+ * The rules, in short: circles for things you touch, straight full-width
+ * strips for everything else, one bold colour per family of apps. */
 
 :root {
-  --rh-bg: #f4f4f7;
-  --rh-card: #ffffff;
-  --rh-text: #17181c;
-  --rh-text-2: #62646e;
-  --rh-line: rgba(23, 24, 28, 0.09);
-  --rh-fill: rgba(23, 24, 28, 0.06);
-  --rh-accent: #4357e8;
-  --rh-on-accent: #ffffff;
-  --rh-accent-soft: rgba(67, 87, 232, 0.12);
-  --rh-danger: #d3302f;
-  --rh-radius: 1.6rem;
-  --rh-radius-small: 1.2rem;
+  /* Heights that Gaia's layouts share: a header and a row of tabs. */
+  --rh-top: 6.8rem;
+  --rh-tabs: 5.6rem;
+
+  --rh-bg: #ffffff;
+  --rh-strip: #eef2f4;
+  --rh-fill: #e3eaee;
+  --rh-text: #14232b;
+  --rh-text-2: #52626b;
+  --rh-line: #d9e1e5;
+
+  /* The family's colour, and what is written on it. */
+  --rh-tint: #c9d7de;
+  --rh-on-tint: #14232b;
+  --rh-blade: rgba(255, 255, 255, 0.35);
+  /* The same colour, dark enough for text on the page. */
+  --rh-accent: #006b85;
+  --rh-primary: #00caf2;
+  --rh-on-primary: #14232b;
+
+  --rh-on: #00caf2;
+  --rh-off: #8b9aa3;
+  --rh-danger: #c42b1c;
+  --rh-dark: #1a2126;
   --rh-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --rh-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%2314232b' stroke-width='2.6'/%3E%3C/svg%3E");
+  --rh-knob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3C/svg%3E");
+  --rh-lens-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%2314232b' stroke-width='2.400'%3E%3Ccircle cx='10.500' cy='10.500' r='6.500'/%3E%3Cpath d='M15.500 15.500L21 21'/%3E%3C/g%3E%3C/svg%3E");
+  --rh-lens-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='white' stroke-width='2.400'%3E%3Ccircle cx='10.500' cy='10.500' r='6.500'/%3E%3Cpath d='M15.500 15.500L21 21'/%3E%3C/g%3E%3C/svg%3E");
+  --rh-lens: var(--rh-lens-ink);
+  --rh-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2352626b' stroke-width='2.2'/%3E%3C/svg%3E");
+  --rh-down-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23b4c0c7' stroke-width='2.2'/%3E%3C/svg%3E");
 
   /* Every slide and fade in Gaia is timed by this; not every app set it. */
   --transition-duration: 0.25s;
@@ -25,57 +48,109 @@
   --color-blue: var(--rh-accent);
 }
 
+html .theme-communications, html.theme-communications {
+  --rh-tint: #27c8c2;
+  --rh-blade: rgba(255, 255, 255, 0.2);
+  --rh-accent: #0a6f6c;
+  --rh-primary: #27c8c2;
+}
+
+html .theme-productivity, html.theme-productivity {
+  --rh-tint: #ff9500;
+  --rh-blade: rgba(255, 255, 255, 0.24);
+  --rh-accent: #9a4b00;
+  --rh-primary: #ff9500;
+}
+
+html.theme-media, html .theme-media, html body.skin-dark {
+  --rh-bg: #1a2126;
+  --rh-strip: #26313a;
+  --rh-fill: #33414b;
+  --rh-text: #f3f6f7;
+  --rh-text-2: #b4c0c7;
+  --rh-line: #3a4750;
+  --rh-tint: #c40c84;
+  --rh-on-tint: #ffffff;
+  --rh-lens: var(--rh-lens-white);
+  --rh-down: var(--rh-down-white);
+  --rh-blade: rgba(255, 255, 255, 0.12);
+  --rh-accent: #ff62be;
+  --rh-primary: #c40c84;
+  --rh-on-primary: #ffffff;
+  --rh-off: #6c7d88;
+}
+
+/* Dark, when the user asks for it: the same bands of colour over dark pages.
+ * compat/compat.js sets the class; the setting is in Settings > Display. */
+html.rh-dark, html.rh-dark [class*="theme-"] {
+  color-scheme: dark;
+  --rh-bg: #1a2126;
+  --rh-strip: #26313a;
+  --rh-fill: #33414b;
+  --rh-text: #f3f6f7;
+  --rh-text-2: #b4c0c7;
+  --rh-line: #3a4750;
+  --rh-tint: #34454f;
+  --rh-on-tint: #ffffff;
+  --rh-lens: var(--rh-lens-white);
+  --rh-down: var(--rh-down-white);
+  --rh-blade: rgba(255, 255, 255, 0.08);
+  --rh-accent: #5addf7;
+  --rh-off: #6c7d88;
+  --rh-danger: #ff8a78;
+}
+
+html.rh-dark.theme-communications, html.rh-dark .theme-communications {
+  --rh-tint: #27c8c2;
+  --rh-on-tint: #14232b;
+  --rh-lens: var(--rh-lens-ink);
+  --rh-blade: rgba(255, 255, 255, 0.2);
+  --rh-accent: #4fdad4;
+}
+
+html.rh-dark.theme-productivity, html.rh-dark .theme-productivity {
+  --rh-tint: #ff9500;
+  --rh-on-tint: #14232b;
+  --rh-lens: var(--rh-lens-ink);
+  --rh-blade: rgba(255, 255, 255, 0.24);
+  --rh-accent: #ffb04a;
+}
+
+html.rh-dark.theme-media, html.rh-dark .theme-media {
+  --rh-tint: #c40c84;
+  --rh-blade: rgba(255, 255, 255, 0.12);
+  --rh-accent: #ff62be;
+}
+
 html body, html[class*="theme-"], html body [class*="theme-"] {
   /* Gaia's theme classes set these names too, so they are set again here. */
+  --rh-accent-soft: color-mix(in srgb, var(--rh-tint) 30%, var(--rh-bg));
   --highlight-color: var(--rh-accent);
   --link-color: var(--rh-accent);
   --background: var(--rh-bg);
-  --background-plus: var(--rh-card);
+  --background-plus: var(--rh-bg);
   --background-minus: var(--rh-text-2);
-  --background-minus-minus: #c9cad2;
+  --background-minus-minus: var(--rh-off);
   --border-color: var(--rh-line);
   --text-color: var(--rh-text);
   --text-color-minus: var(--rh-text-2);
   --label-color: var(--rh-text);
   --title-color: var(--rh-text);
-  --header-background: var(--rh-bg);
-  --header-color: var(--rh-text);
-  --header-icon-color: var(--rh-text);
-  --header-button-color: var(--rh-accent);
-  --header-action-button-color: var(--rh-text);
-  --header-disabled-button-color: rgba(23, 24, 28, 0.3);
+  --header-background: var(--rh-tint);
+  --header-color: var(--rh-on-tint);
+  --header-title-color: var(--rh-on-tint);
+  --header-icon-color: var(--rh-on-tint);
+  --header-button-color: var(--rh-on-tint);
+  --header-action-button-color: var(--rh-on-tint);
+  --header-disabled-button-color: color-mix(in srgb, var(--rh-on-tint) 45%, transparent);
   --button-background: var(--rh-fill);
   --button-box-shadow: none;
   --button-box-shadow-active: none;
-  --input-background: var(--rh-card);
+  --input-background: var(--rh-strip);
   --input-color: var(--rh-text);
-  font-family: Inter, sans-serif;
+  color: var(--rh-text);
+  font-family: "Fira Sans", sans-serif;
   -moz-osx-font-smoothing: grayscale;
-}
-
-html .theme-communications, html.theme-communications {
-  --rh-accent: #08796c;
-  --rh-accent-soft: rgba(8, 121, 108, 0.12);
-}
-
-html .theme-productivity, html.theme-productivity {
-  --rh-accent: #c2470a;
-  --rh-accent-soft: rgba(194, 71, 10, 0.12);
-}
-
-html.theme-media, html .theme-media, html body.skin-dark {
-  --rh-bg: #101114;
-  --rh-card: #1d1f24;
-  --rh-text: #f3f3f6;
-  --rh-text-2: #a3a5b0;
-  --rh-line: rgba(255, 255, 255, 0.1);
-  --rh-fill: rgba(255, 255, 255, 0.1);
-  --rh-accent: #9dabff;
-  --rh-on-accent: #101114;
-  --rh-accent-soft: rgba(157, 171, 255, 0.18);
-  --background-minus: #17181c;
-  --background-minus-minus: #4a4d57;
-  --header-disabled-button-color: rgba(255, 255, 255, 0.3);
 }
 
 /* ---- Text ---------------------------------------------------------------- */
@@ -92,67 +167,134 @@ html body p, html body ::placeholder {
 }
 
 /* The engine's own ring appears only when a keyboard moves the focus. */
-html body :focus:not(:focus-visible) {
-  outline: none;
-}
+html body :focus:not(:focus-visible) { outline: none; }
+
+html body :is(browser, web-view, iframe, input, textarea, [contenteditable]):focus-visible { outline: none; }
 
 html body :focus-visible {
-  outline: 0.2rem solid var(--rh-accent);
-  outline-offset: 0.1rem;
+  outline: 0.3rem solid var(--rh-accent);
+  outline-offset: -0.3rem;
 }
 
-/* ---- Headers ------------------------------------------------------------- */
+/* ---- Headers: a band in the family's colour, with two feather blades ------ */
+
+html body gaia-header, html body section[role="region"] > header:first-child:not(.hello) {
+  --header-background:
+    linear-gradient(var(--rh-tint), var(--rh-tint));
+  position: relative;
+  color: var(--rh-on-tint);
+}
+
+html body section[role="region"] > header:first-child:not(.hello) {
+  height: var(--rh-top);
+  background: var(--rh-tint);
+}
+
+html body gaia-header > *, html body section[role="region"] > header:first-child:not(.hello) > * { z-index: 1; }
+
+html body gaia-header::after, html body section[role="region"] > header:first-child:not(.hello)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: 24rem;
+  background: var(--rh-blade);
+  clip-path: path("M0 68C60 37 150 14 240 0V68Z");
+  pointer-events: none;
+}
+
+html body gaia-header::before, html body section[role="region"] > header:first-child:not(.hello)::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: 14rem;
+  background: var(--rh-blade);
+  clip-path: path("M0 68C50 48 100 31 140 21V68Z");
+  pointer-events: none;
+}
+
+html[dir="rtl"] body gaia-header::after, html[dir="rtl"] body gaia-header::before { transform: scaleX(-1); inset: 0 auto 0 0; }
 
 html body gaia-header > h1,
-html body gaia-header > h1[style],
-html body section[role="region"] > header:first-child h1 {
-  margin: 0 !important;
-  padding: 0 0.4rem !important;
-  text-align: start !important;
-  font-size: 2.1rem !important;
-  font-weight: 650;
+html body section[role="region"] > header:first-child:not(.hello) h1 {
+  position: relative;
+  color: var(--rh-on-tint);
+  font-style: italic;
+  font-weight: 300;
   letter-spacing: -0.02em;
+  text-align: start;
 }
 
-html body gaia-header:not([action]) > h1,
-html body gaia-header:not([action]) > h1[style] {
-  padding-inline-start: 2rem !important;
+html body section[role="region"] > header:first-child:not(.hello) h1 {
+  padding: 0 2rem;
+  font-size: 3.4rem;
+  line-height: var(--rh-top);
+}
+
+/* Tapping the title of an app's first page starts a search (see compat.js). */
+html.rh-titles body gaia-header:is(:not([action]), [action="menu"], [root]):not([no-search]) > h1::after {
+  content: "";
+  display: inline-block;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-inline-start: 1.2rem;
+  background: var(--rh-lens) center / contain no-repeat;
 }
 
 html body gaia-header > button, html body gaia-header > a,
-html body section[role="region"] > header:first-child button {
+html body section[role="region"] > header:first-child:not(.hello) button {
+  color: var(--rh-on-tint);
+  font-size: 1.7rem;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
 }
 
-html body section[role="region"] > header:first-child {
-  background: var(--rh-bg);
-}
+html body gaia-header > button[disabled] { opacity: 0.45; }
 
-/* ---- Section labels ------------------------------------------------------ */
+/* ---- Section labels: a grey strip from edge to edge ----------------------- */
 
 html body gaia-subheader,
 html body gaia-subheader[skin],
 html body section gaia-subheader[skin],
 html body section > div > header,
-html body [data-type="list"] > header {
-  height: auto;
-  padding: 2rem 2.4rem 0.8rem;
+html body [data-type="list"] > header, html body [data-type="list"] header {
+  box-sizing: border-box;
+  height: 3.6rem;
+  margin: 0;
+  padding: 0 2rem;
+  overflow: hidden;
   border: 0;
-  background: none;
+  background: var(--rh-strip);
   color: var(--rh-text-2);
-  font-size: 1.3rem;
-  line-height: 1.8rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 3.6rem;
+  text-overflow: ellipsis;
   text-transform: none;
+  white-space: nowrap;
 }
 
-/* ---- Buttons ------------------------------------------------------------- */
+/* ---- Lists: thin lines, edge to edge --------------------------------------- */
+
+html body [data-type="list"] { padding-inline: 0; }
+
+html body [data-type="list"] li {
+  border-bottom: 0.1rem solid var(--rh-line);
+  color: var(--rh-text);
+}
+
+html body [data-type="list"] li > a { color: var(--rh-text); }
+html body [data-type="list"] li > a:after, html body [data-type="list"].active li:after { left: 0; right: 0; }
+html body [data-type="list"].active li:active:after,
+html body [data-type="list"] li > a:active:after { background-color: color-mix(in srgb, var(--rh-tint) 30%, transparent); }
+
+/* ---- Buttons --------------------------------------------------------------- */
 
 html body button.recommend, html body .bb-button.recommend,
 html body form[role="dialog"][data-type="confirm"] menu button.recommend {
-  background-color: var(--rh-accent);
-  color: var(--rh-on-accent);
+  background-color: var(--rh-primary);
+  color: var(--rh-on-primary);
 }
 
 html body button.danger, html body .bb-button.danger,
@@ -161,166 +303,224 @@ html body form[role="dialog"][data-type="confirm"] menu button.danger {
   color: #fff;
 }
 
-/* ---- Text fields --------------------------------------------------------- */
+/* ---- Text fields: a grey strip with a line under it ------------------------ */
 
 html body input[type="text"], html body input[type="password"],
 html body input[type="email"], html body input[type="tel"],
 html body input[type="search"], html body input[type="url"],
 html body input[type="number"], html body textarea {
-  border-radius: var(--rh-radius-small);
-  border-color: transparent;
-  background-color: var(--rh-fill);
+  border: 0;
+  border-bottom: 0.2rem solid var(--rh-off);
+  border-radius: 0;
+  background-color: var(--rh-strip);
+  box-shadow: none;
   color: var(--rh-text);
 }
 
 html body input:focus, html body textarea:focus {
-  outline: 0.2rem solid var(--rh-accent);
-  outline-offset: -0.2rem;
+  outline: 0;
+  border-bottom-color: var(--rh-accent);
   box-shadow: none;
 }
 
-html body ::placeholder {
-  color: var(--rh-text-2) !important;
-}
+html body ::placeholder { color: var(--rh-text-2) !important; opacity: 1; }
 
-/* ---- Switches, checks and radios in plain pages -------------------------- */
+/* ---- Switches, checks and radios in plain pages ----------------------------- */
 
-html body label.pack-switch input ~ span:after {
-  width: 5.2rem;
+html[dir] body label.pack-switch input ~ span:after {
+  width: 5.8rem;
   height: 3.2rem;
   margin-top: -1.6rem;
   border-radius: 1.6rem;
-  background: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem)
-    left center / 3.2rem 3.2rem no-repeat var(--background-minus-minus);
-  transition: background-position 0.2s var(--rh-ease),
-              background-color 0.2s var(--rh-ease);
+  background: var(--rh-knob) 0.3rem center / 2.6rem no-repeat var(--rh-off);
+  transition: background-color 0.2s var(--rh-ease);
 }
 
 html[dir] body label.pack-switch input:checked ~ span:after {
-  background-image: radial-gradient(circle, #fff 1.25rem, transparent 1.32rem);
-  background-size: 3.2rem 3.2rem;
-  background-position: right center;
-  background-color: var(--rh-accent);
+  background: var(--rh-tick) 0.7rem center / 1.9rem no-repeat,
+    var(--rh-knob) 2.9rem center / 2.6rem no-repeat var(--rh-on);
 }
 
-html[dir="ltr"] body label.pack-switch input:not(:checked) ~ span:after {
-  background-position: left center;
-}
-
-/* ---- Tabs ---------------------------------------------------------------- */
-
-html body .bb-tablist:before {
-  border-color: var(--rh-line);
-}
-
-html body .bb-tablist > li {
-  background-color: var(--rh-bg);
-}
-
-html body .bb-tablist > li > a, html body .bb-tablist > li > button {
-  color: var(--rh-text-2);
-  font-size: 1.4rem;
-  font-weight: 600;
-}
-
-html body .bb-tablist > li > a[aria-selected="true"],
-html body .bb-tablist > li > button[aria-selected="true"] {
-  color: var(--rh-accent);
-  font-weight: 600;
-}
-
-html body .bb-tablist > li > a[aria-selected="true"]:after,
-html body .bb-tablist > li > button[aria-selected="true"]:after {
-  top: 0.5rem;
-  left: calc(50% - 4.4rem);
-  width: 8.8rem;
-  height: 3.5rem;
-  border: 0;
-  border-radius: 1.75rem;
-  background: var(--rh-accent-soft);
-  pointer-events: none;
-}
-
-/* ---- Dialogs ------------------------------------------------------------- */
-
-html body [role="dialog"][data-type="action"],
-html body form[role="dialog"][data-type="confirm"],
-html body form[role="dialog"][data-type="value-selector"] {
-  background: rgba(16, 17, 20, 0.72);
-  backdrop-filter: blur(2.4rem) saturate(1.4);
-}
-
-html body form[role="dialog"][data-type="confirm"] menu,
-html body [role="dialog"][data-type="action"] > menu {
+html body label.pack-checkbox input ~ span:after {
+  box-sizing: border-box;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-top: -1.3rem;
+  margin-inline-start: -1.3rem;
+  border: 0.2rem solid var(--rh-off);
+  border-radius: 50%;
   background: none;
 }
 
-/* A sheet at the bottom, instead of a page of its own. */
-html body form[role="dialog"][data-type="confirm"] > section {
-  position: absolute;
-  left: 1.2rem;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  width: auto;
-  max-height: calc(100% - 6rem);
-  padding: 2.4rem 2rem 8.8rem;
-  border-radius: 2.8rem;
-  background: var(--rh-card);
-  color: var(--rh-text);
+html body label.pack-checkbox input:checked ~ span:after {
+  border-color: var(--rh-on);
+  background: var(--rh-tick) center / 2rem no-repeat var(--rh-on);
+}
+
+/* ---- Tabs: text on a line, the open one underlined --------------------------- */
+
+html body .bb-tablist:before { border-color: var(--rh-line); }
+html body .bb-tablist > li { background-color: var(--rh-bg); }
+
+html body .bb-tablist > li > a, html body .bb-tablist > li > button {
+  color: var(--rh-text-2);
   font-size: 1.6rem;
   font-weight: 400;
 }
 
-html body form[role="dialog"][data-type="confirm"] > section > * {
+html body .bb-tablist > li > a[aria-selected="true"],
+html body .bb-tablist > li > button[aria-selected="true"] {
+  color: var(--rh-text);
+  font-weight: 500;
+}
+
+html body .bb-tablist > li > a[aria-selected="true"]:after,
+html body .bb-tablist > li > button[aria-selected="true"]:after {
+  content: "";
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0.4rem;
   border: 0;
+  border-radius: 0;
+  background: var(--rh-tint);
+  pointer-events: none;
+}
+
+html body .bb-tablist > li > a:active, html body .bb-tablist > li > button:active { background-color: var(--rh-accent-soft); }
+
+/* ---- Questions and menus: a dark page, as in Gaia, with buttons as strips ---- */
+
+html body [role="dialog"][data-type="action"],
+html body form[role="dialog"][data-type="confirm"],
+html body form[role="dialog"][data-type="value-selector"] {
+  background: rgba(20, 28, 34, 0.95);
+  color: #f3f6f7;
+}
+
+html body form[role="dialog"][data-type="confirm"] { padding-bottom: 6.4rem; }
+
+html body form[role="dialog"][data-type="confirm"] > section {
+  padding: 0 2.4rem;
+  color: #f3f6f7;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+html body form[role="dialog"][data-type="confirm"] > section > * { border: 0; }
+
+html body form[role="dialog"][data-type="confirm"] h1 {
+  padding: 0;
+  color: #fff;
+  font-size: 3rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.2;
 }
 
 html body form[role="dialog"][data-type="confirm"] > section p {
   margin: 0;
-  padding: 0.8rem 0 0;
-  color: var(--rh-text-2);
-  font-size: 1.55rem;
-  line-height: 1.5;
+  padding: 1.2rem 0 0;
+  color: #d3dbdf;
+  font-size: 1.8rem;
 }
 
 html body form[role="dialog"][data-type="confirm"] > menu {
-  left: 1.2rem;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  gap: 0.8rem;
-  padding: 1.6rem;
+  gap: 0;
+  padding: 0;
+  background: none;
 }
 
 html body form[role="dialog"][data-type="confirm"] > menu button {
-  font-style: normal;
-  flex: 1;
+  flex: 1 1 0;
+  width: auto;
+  height: 6.4rem;
   margin: 0;
-  background-color: var(--rh-fill);
-  color: var(--rh-text);
+  border-radius: 0;
+  background-color: #33414b;
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 6.4rem;
 }
 
-html body form[role="dialog"][data-type="confirm"] h1 {
+html body [role="dialog"][data-type="action"] > header,
+html body [role="dialog"][data-type="action"] > header h1 {
+  height: auto;
+  border: 0;
+  color: #fff;
+  font-size: 2.6rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 6rem;
+}
+
+html body [role="dialog"][data-type="action"] > menu { padding: 0; background: none; }
+
+html body [role="dialog"][data-type="action"] > menu button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 6rem;
+  margin: 0;
+  padding: 0 2.4rem;
+  border: 0;
+  border-top: 0.1rem solid rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 6rem;
+}
+
+html body [role="dialog"][data-type="action"] > menu button:last-child { color: #7fe3f7; }
+
+/* Some menus keep "Cancel" in a bar of its own. */
+html body [role="dialog"][data-type="action"]:has(.last-button-container) { padding-bottom: 6.4rem; }
+
+html body [role="dialog"][data-type="action"] .last-button-container {
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: auto;
+  height: 6.4rem;
+  margin: 0;
   padding: 0;
-  color: var(--rh-text);
-  font-size: 2rem;
-  line-height: 1.3;
-  font-weight: 650;
+  background: #33414b;
 }
 
-/* ---- Empty screens ------------------------------------------------------- */
+html body [role="dialog"][data-type="action"] > menu .last-button-container button {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 6.4rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-weight: 500;
+  line-height: 6.4rem;
+  text-align: center;
+}
+
+html body [role="dialog"][data-type="action"] > menu button:nth-last-child(2):has(+ .last-button-container) { color: #fff; }
+html body [role="dialog"][data-type="action"] > menu button:active { background: rgba(255, 255, 255, 0.14); }
+
+/* ---- Empty screens ------------------------------------------------------------ */
 
 html body #threads-no-messages, html body #no-contacts {
-  background: url("icons/sms.svg") center calc(50% - 8.4rem) / 7.2rem no-repeat var(--rh-bg);
+  background: url("icons/sms.svg") center calc(50% - 11rem) / 9.6rem no-repeat var(--rh-bg);
 }
 
-html body #no-contacts {
-  background-image: url("icons/contacts.svg");
-}
+html body #no-contacts { background-image: url("icons/contacts.svg"); }
 
 html body #no-result-message, html body #no-messages-title,
 html body #threads-no-messages > *, html body #no-contacts .info {
   position: absolute;
-  top: calc(50% - 1.6rem);
+  top: calc(50% + 1rem);
   left: 0;
   right: 0;
   width: auto;
@@ -328,20 +528,24 @@ html body #threads-no-messages > *, html body #no-contacts .info {
   padding: 0 3rem;
   border: 0;
   color: var(--rh-text-2);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   font-weight: 400;
+  line-height: 1.45;
   text-align: center;
 }
 
-html body #threads-no-messages p, html body #no-contacts p {
-  margin: 0 0 0.6rem;
-  font-size: 1.5rem;
-}
+html body #threads-no-messages p, html body #no-contacts p { margin: 0 0 0.6rem; font-size: 1.7rem; }
 
-html body #threads-no-messages p:first-child, html body #no-contacts p:first-child {
+html body #threads-no-messages p:first-child, html body #no-contacts p:first-child,
+html body #overlay-title, html body #empty-overlay h1 {
+  margin: 0 0 0.8rem;
+  padding: 0;
+  border: 0;
   color: var(--rh-text);
-  font-size: 1.9rem;
-  font-weight: 650;
+  font-size: 2.6rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.25;
 }
 
 /* Music, Video, Gallery: nothing to show yet, or the card is missing. */
@@ -361,46 +565,37 @@ html body #overlay-content, html body #empty-overlay > section {
 
 html body #overlay-content::before, html body #empty-overlay > section::before {
   content: "";
-  width: 7.2rem;
-  height: 7.2rem;
-  margin-bottom: 1.6rem;
+  width: 9.6rem;
+  height: 9.6rem;
+  margin-bottom: 2.4rem;
   background: var(--rh-empty-icon, none) center / 100% no-repeat;
 }
 
-html body #overlay-title, html body #empty-overlay h1 {
+html body #overlay-text, html body #empty-overlay p {
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--rh-text);
-  font-size: 1.9rem;
-  font-weight: 650;
-}
-
-html body #overlay-text, html body #empty-overlay p {
-  margin: 0.6rem 0 0;
-  padding: 0;
-  border: 0;
   color: var(--rh-text-2);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   font-weight: 400;
   line-height: 1.45;
 }
 
-html body [role="dialog"] menu button, html body #overlay-menu button {
-  font-style: normal !important;
-  height: 4.8rem;
-  border-radius: 2.4rem;
-  font-weight: 600;
-  line-height: 4.8rem;
-}
+html body #overlay-menu, html body #empty-overlay menu { padding: 0; border: 0; background: none; }
 
 html body .theme-media button:not([class]), html body.theme-media #overlay-menu button,
 html.theme-media body #empty-overlay button {
-  background-color: var(--rh-accent);
-  color: var(--rh-on-accent);
+  height: 6.4rem;
+  border-radius: 0;
+  background-color: var(--rh-primary);
+  color: var(--rh-on-primary);
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 6.4rem;
 }
 
-/* ---- Fields that open a list, buttons in lists, sliders ------------------ */
+/* ---- Fields that open a list, buttons in lists, sliders ------------------------ */
+
 :is(html, #rh) body :is(.button, .bb-button, button).icon-dialog { position: relative; }
 
 :is(html, #rh) body select,
@@ -410,24 +605,26 @@ html.theme-media body #empty-overlay button {
   box-sizing: border-box;
   height: 4.8rem;
   min-height: 4.8rem;
-  margin: 0 0 0.8rem;
+  margin: 0 0 1rem;
   padding: 0;
-  padding-inline: 1.4rem 4rem;
+  padding-inline: 1.4rem 4.4rem;
   border: 0;
-  border-radius: var(--rh-radius-small);
-  background-color: var(--rh-fill);
+  border-bottom: 0.2rem solid var(--rh-off);
+  border-radius: 0;
+  background-color: var(--rh-strip);
   color: var(--rh-text);
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   font-style: normal;
-  line-height: 4.8rem;
+  line-height: 4.6rem;
+  text-align: start;
 }
 
 :is(html, #rh) body select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888a96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8l4.500 4.500L14.500 8'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8b95' stroke-width='2.2'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1.2rem center;
-  background-size: 2rem;
+  background-size: 2.2rem;
   text-shadow: none;
 }
 
@@ -437,23 +634,23 @@ html.theme-media body #empty-overlay button {
   inset: 0;
   width: 100%;
   margin: 0;
+  border: 0;
   background: none;
 }
 
 :is(html, #rh) body li :is(.button, .bb-button, button).icon-dialog::before {
   content: "";
   position: absolute;
-  top: 1.3rem;
+  top: 1.2rem;
   bottom: auto;
   left: auto;
-  right: 1.6rem;
-  width: 0.8rem;
-  height: 0.8rem;
+  right: 1.2rem;
+  width: 2.2rem;
+  height: 2.2rem;
   margin: 0;
-  border: solid #888a96;
-  border-width: 0 0.2rem 0.2rem 0;
-  background: none;
-  transform: rotate(45deg) translate(0.3rem, 0.3rem);
+  border: 0;
+  background: var(--rh-down) center / contain no-repeat;
+  transform: none;
 }
 
 :is(html, #rh) body :is(.button, .bb-button, button) input:is([type="date"], [type="time"]) {
@@ -464,30 +661,34 @@ html.theme-media body #empty-overlay button {
   opacity: 0;
 }
 
-:is(html, #rh) body li button[role="option"], :is(html, #rh) body .settings-list li button:not(.icon-dialog) {
+/* A plain button in a list: a full round one, as in Gaia. */
+:is(html, #rh) body li button[role="option"],
+:is(html, #rh) body .settings-list li button:not(.icon-dialog),
+:is(html, #rh) body li button.check-update-now,
+:is(html, #rh) body li > button:only-child:not([class*="icon"]) {
   align-items: center;
-  min-height: 5.2rem;
+  min-height: 4.8rem;
   border: 0;
-  border-radius: var(--rh-radius);
-  background-color: var(--rh-card);
+  border-radius: 2.4rem;
+  background-color: var(--rh-fill);
   color: var(--rh-text);
-  font-size: 1.6rem;
-  font-weight: 500;
+  font-size: 1.8rem;
+  font-weight: 400;
 }
 
 :is(html, #rh) body li button:is([role="option"], .button-like)[disabled] { opacity: 0.45; }
 
-:is(html, #rh) body input[type="range"]::-moz-range-track {
-  height: 0.6rem;
-  border-radius: 0.3rem;
-  background: var(--rh-fill);
+:is(html, #rh) body input[type="range"] { height: 3.6rem; overflow: visible; }
+
+:is(html, #rh) body input[type="range"]::-moz-range-track,
+:is(html, #rh) body input[type="range"]::-moz-range-progress {
+  height: 0.4rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--rh-off);
 }
 
-:is(html, #rh) body input[type="range"]::-moz-range-progress {
-  height: 0.6rem;
-  border-radius: 0.3rem;
-  background: var(--rh-accent);
-}
+:is(html, #rh) body input[type="range"]::-moz-range-progress { background: var(--rh-on); }
 
 :is(html, #rh) body input[type="range"]::-moz-range-thumb {
   box-sizing: border-box;
@@ -496,39 +697,38 @@ html.theme-media body #empty-overlay button {
   border: 0;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 0.2rem var(--rh-on);
 }
 
 :is(html, #rh) body :is(header, gaia-header) button, :is(html, #rh) body header menu button {
   background-color: transparent;
 }
 
-/* A plain button in a list of settings. */
-:is(html, #rh) body li button.check-update-now, :is(html, #rh) body li > button:only-child:not([class*="icon"]) {
-  min-height: 4.8rem;
-  border: 0;
-  border-radius: var(--rh-radius-small);
-  background-color: var(--rh-fill);
-  color: var(--rh-text);
-  font-weight: 600;
-}
+/* ---- Short messages: a strip along the bottom ------------------------------------ */
 
-:is(html, #rh) body input[type="range"] { height: 3.6rem; overflow: visible; }
-
-/* Short messages at the bottom of the screen. */
 :is(html, #rh) body section[role="status"] {
-  left: 1.2rem;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  border-radius: 1.8rem;
-  background: #2b2d35;
-  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.25);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0;
+  background: #14232b;
+  box-shadow: none;
 }
 
 :is(html, #rh) body section[role="status"] p {
-  margin: 1.4rem 2rem;
-  font-size: 1.5rem;
-  font-weight: 450;
+  margin: 1.6rem 2rem;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
-:is(html, #rh) body section[role="status"] p strong { font-weight: 650; }
+:is(html, #rh) body section[role="status"] p strong { font-weight: 500; }
+
+/* ---- Tabs: a finger on them leaves a quiet mark ------------------------------ */
+html body .bb-tablist > li > :is(a, button):active {
+  background-color: var(--rh-strip);
+  color: var(--rh-text);
+}
+
+html body .bb-tablist > li > :is(a, button)[aria-selected="true"]:active { background-color: transparent; }

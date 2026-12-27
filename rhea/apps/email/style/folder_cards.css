@@ -43,13 +43,13 @@ cards-folder-picker.one-account .fld-folders-container {
 
 .fld-content-container {
   position: absolute;
-  top: 5rem;
+  top: var(--rh-top);
   width: 100%;
    /* Our goal is to leave the bottom toolbar visible, so 5rem for the header
    from the message_list, and 4.5rem so that the bottom toolbar from the
    message_list is viewable through the translucent shield div to help indicate
    the drawer is overlaid in front of the message list. */
-  height: calc(100% - 9.5rem);
+  height: calc(100% - var(--rh-top) - var(--rh-tabs));
   overflow: hidden;
 }
 
@@ -73,11 +73,11 @@ cards-folder-picker.opened .fld-content {
 
 .fld-shield {
   position: absolute;
-  top: 5rem;
+  top: var(--rh-top);
   width: 100%;
   /* Height is -5rem so that it only covers the message_list area below the
   message_list's 5rem header, and this div's top is at 5rem. */
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   background-color: black;
 
   opacity: 0;
@@ -104,7 +104,7 @@ cards-folder-picker .fld-acct-scrollouter {
   toolbar from the message_list. Since this is inside .fld-content-container,
   it only needs to account for the toolbar area, not the header, as this
   div is already below the header. */
-  height: calc(100% - 4.5rem);
+  height: calc(100% - var(--rh-tabs));
   background-color: #e7e7e7;
 }
 
@@ -156,8 +156,8 @@ cards-folder-picker.card {
   background: white;
   color: black;
   bottom: 0;
-  height: 4.5rem;
-  line-height: 4.5rem;
+  height: var(--rh-tabs);
+  line-height: var(--rh-tabs);
 }
 
 .fld-accounts-header-label {
@@ -368,7 +368,7 @@ html[dir="rtl"] .fld-folder-depthnonzero .fld-folder-name {
   top: 0;
   left: 0;
   width: 100%;
-  height: 4.5rem;
+  height: var(--rh-tabs);
   background: url("images/icons/settings_icon.png") no-repeat 50% 50% / 3rem auto;
 }
 

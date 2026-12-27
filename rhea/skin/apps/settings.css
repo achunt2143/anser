@@ -1,59 +1,56 @@
-/* Lists as cards on a quiet background. */
-html body, html body section[role="region"], html body section[role="region"] > div {
-  background: var(--rh-bg);
-}
+/* Strips and thin lines, from edge to edge. */
+html body, html body section[role="region"], html body section[role="region"] > div { background: var(--rh-bg); }
 
 html body section[role="region"] > div > ul,
 html body section[role="region"] > div > div > ul,
-html body section[role="region"] form ul {
-  margin: 0 1.2rem;
-  border-radius: var(--rh-radius);
-  background: var(--rh-card);
-}
+html body section[role="region"] form ul { margin: 0; background: var(--rh-bg); }
 
-html body section[role="region"] > div {
-  padding-bottom: 2.4rem;
-  box-sizing: border-box;
-}
+html body section[role="region"] > div { padding-bottom: 2.4rem; box-sizing: border-box; }
 
 html body ul li, html body ul + ul li:first-child {
-  border-top-color: var(--rh-line);
+  border: 0;
   color: var(--rh-text);
+}
+
+html body section[role="region"] li:not([hidden])::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -1.5rem;
+  right: -1.5rem;
+  height: 0.1rem;
+  background: var(--rh-line);
+  pointer-events: none;
 }
 
 html body ul li > a, html body ul li > span, html body ul li > label > span {
   color: var(--rh-text);
-  font-size: 1.65rem;
+  font-size: 2rem;
 }
 
 html body ul li > small, html body ul li > a > small, html body ul li > label > small {
   color: var(--rh-text-2);
-  font-size: 1.3rem;
+  font-size: 1.6rem;
 }
 
 html body ul li:not([aria-disabled="true"]) > a:active,
 html body ul li:not([aria-disabled="true"]) > small + a:active,
 html body ul li:not([aria-disabled="true"]) > a:focus {
-  background-color: var(--rh-fill);
+  background-color: var(--rh-strip);
   color: var(--rh-text);
 }
 
 html body section[role="region"] > div > header,
-html body section[role="region"] > div > div > header {
-  padding: 0;
-  height: auto;
-  background: none;
-  border: 0;
-}
+html body section[role="region"] > div > div > header { height: 4rem; padding: 0; border: 0; background: var(--rh-strip); }
 
 html body section[role="region"] > div > header > h2,
 html body section[role="region"] > div > div > header > h2 {
   margin: 0;
-  padding: 2rem 2.8rem 0.8rem;
+  padding: 0 2rem;
   border: 0;
   background: none;
   color: var(--rh-text-2);
-  font-size: 1.3rem;
-  line-height: 1.8rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 4rem;
 }

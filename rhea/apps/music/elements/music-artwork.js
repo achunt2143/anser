@@ -1,8 +1,6 @@
 (function(window) {
 'use strict';
 
-const HIDE_OVERLAY_TIMEOUT = 5000;
-
 const REPEAT_VALUES = ['off', 'list', 'song'];
 const SHUFFLE_VALUES = ['off', 'on'];
 
@@ -26,129 +24,126 @@ proto.createdCallback = function() {
     -webkit-font-smoothing: antialiased;
   }
   #container {
-    background-color: #000;
-    position: relative;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
+    padding-top: 3rem;
     overflow: hidden;
+    background: none;
+    color: var(--rh-text, #fff);
     -moz-user-select: none;
   }
-  #container > img {
-    background-color: #000;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  #cover {
+    position: relative;
+    flex: none;
+    width: min(31.6rem, 100vw - 6rem, 100vh - 34rem);
+    aspect-ratio: 1;
+    touch-action: none;
   }
-  #container > img[data-layer="front"] {
+  #cover > img {
+    position: absolute;
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+    border-radius: 50%;
+    background-color: #26313a;
+    object-fit: cover;
+  }
+  #cover > img[data-layer="front"] {
     opacity: 0;
     visibility: hidden;
     transition: opacity 150ms linear, visibility 0s linear 150ms;
   }
-  #container > img[data-layer="front"].active {
+  #cover > img[data-layer="front"].active {
     opacity: 1;
     visibility: visible;
     transition-delay: 0s, 0s;
   }
-  #container button {
-    background: none;
-    border: none;
-    border-radius: 0;
-    color: #fff;
-    flex: 0 0 auto;
-    margin: 0 1rem;
-    width: 6rem;
-    transition: background 200ms ease;
-  }
-  #container button:hover {
-    background: transparent;
-  }
-  #container button:active {
-    background: #00caf2;
-    transition-duration: 0s;
-  }
-  #container button:disabled,
-  #container button[data-value="off"] {
-    opacity: 0.3;
-  }
-  #container button:disabled:active {
-    background: transparent;
-  }
-  #container button[data-icon="repeat"][data-value="song"]:before {
-    content: 'repeat-once'
-  }
-  #caption,
-  #controls {
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-flow: row nowrap;
+  #ring {
     position: absolute;
-    left: 0;
+    inset: 0;
     width: 100%;
-    height: 5rem;
-    visibility: hidden;
-    transition: transform 300ms ease-in-out, visibility 0s linear 300ms;
+    height: 100%;
+    overflow: visible;
+    fill: none;
   }
-  #caption {
-    top: 0;
-    transform: translateY(-5rem);
-  }
-  #controls {
-    bottom: 0;
-    transform: translateY(5rem);
-  }
-  .show-overlay > #caption,
-  .show-overlay > #controls {
-    transform: translateY(0);
-    visibility: visible;
-    transition-delay: 0s, 0s;
-  }
+  #ring .track { stroke: var(--rh-line, #3a4750); stroke-width: 2; }
+  #ring .played { stroke: var(--rh-accent, #ff62be); stroke-width: 3.4; }
+  #ring .knob { fill: #fff; }
   #caption-text {
-    position: relative;
-    flex: 0 0 auto;
-    width: calc(100% - 8rem);
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 2.2rem;
+    padding: 0 2.4rem;
+    text-align: center;
   }
+  #song,
   #artist,
   #album {
-    color: #fff;
-    font-weight: normal;
-    text-shadow: 0 0.1rem rgba(0, 0, 0, 0.5);
-    text-indent: 3rem;
-    position: relative;
     margin: 0;
-    width: 100%;
-    height: 2.5rem;
     overflow: hidden;
+    font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  #artist {
-    font-size: 1.9rem;
-    line-height: 3rem;
+  #song {
+    font-size: 3.6rem;
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
-  #album {
-    font-size: 1.7rem;
-    line-height: 2.5rem;
+  #artist, #album {
+    display: inline;
+    color: var(--rh-text-2, #b4c0c7);
+    font-size: 1.8rem;
+    line-height: 1.5;
   }
-  #rating {
-    flex: 1 0 auto;
+  #album:not(:empty)::before { content: " \\2013  "; }
+  #names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #controls {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    width: 100%;
+    height: 5.6rem;
+    margin-top: auto;
+    border-top: 0.1rem solid var(--rh-line, #3a4750);
   }
+  #controls button {
+    flex: 0 0 auto;
+    width: 6rem;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #fff;
+  }
+  #controls button:active { background: rgba(255, 255, 255, 0.14); }
+  #controls button:disabled,
+  #controls button[data-value="off"] { color: #8b9aa3; }
+  #controls button:not([data-value="off"])[data-value] { color: var(--rh-accent, #ff62be); }
+  #controls button[data-icon="repeat"][data-value="song"]:before { content: 'repeat-once'; }
+  #rating { flex: 1 0 auto; height: 100%; }
 </style>
 <div id="container">
-  <img data-layer="back">
-  <img data-layer="front" class="active">
-  <div id="caption">
-    <div id="caption-text">
-      <h1 id="artist"></h1>
-      <h2 id="album"></h2>
-    </div>
-    <button type="button"
-        data-action="share"
-        data-icon="share"
-        data-l10n-id="share-song">
-    </button>
+  <div id="cover">
+    <img data-layer="back">
+    <img data-layer="front" class="active">
+    <svg id="ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="track" cx="50" cy="50" r="48"/>
+      <path class="played"/>
+      <circle class="knob" r="3.6" cx="50" cy="2"/>
+    </svg>
+  </div>
+  <div id="caption-text">
+    <h1 id="song"></h1>
+    <div id="names"><h2 id="artist"></h2><h2 id="album"></h2></div>
   </div>
   <div id="controls">
     <button type="button"
@@ -156,11 +151,16 @@ proto.createdCallback = function() {
         data-icon="repeat"
         data-l10n-id="repeat-off">
     </button>
-    <music-rating id="rating"></music-rating>
     <button type="button"
         data-action="shuffle"
         data-icon="shuffle"
         data-l10n-id="shuffle-toggle">
+    </button>
+    <music-rating id="rating"></music-rating>
+    <button type="button"
+        data-action="share"
+        data-icon="share"
+        data-l10n-id="share-song">
     </button>
   </div>
 </div>`;
@@ -171,8 +171,10 @@ proto.createdCallback = function() {
     container:  $('#container'),
     backImage:  $('img[data-layer="back"]'),
     frontImage: $('img[data-layer="front"]'),
-    caption:    $('#caption'),
-    controls:   $('#controls'),
+    cover:      $('#cover'),
+    played:     $('#ring .played'),
+    knob:       $('#ring .knob'),
+    song:       $('#song'),
     artist:     $('#artist'),
     album:      $('#album'),
     share:      $('[data-action="share"]'),
@@ -182,9 +184,9 @@ proto.createdCallback = function() {
   };
 
   var onImageLoad = (evt) => {
+    var newActiveImage = evt.target;
     window.requestAnimationFrame(() => {
-      var newActiveImage = evt.target.closest('img:not(.active)');
-      if (!newActiveImage) {
+      if (newActiveImage.classList.contains('active')) {
         return;
       }
 
@@ -204,18 +206,12 @@ proto.createdCallback = function() {
     }
 
     var oldActiveImage = evt.target;
-    oldActiveImage.src = null;
+    oldActiveImage.removeAttribute('src');
   });
 
   this.els.container.addEventListener('click', (evt) => {
     var button = evt.target.closest('button');
     if (!button) {
-      if (evt.target.closest('#rating')) {
-        this.overlayVisible = true;
-        return;
-      }
-
-      this.overlayVisible = !this.overlayVisible;
       return;
     }
 
@@ -229,7 +225,6 @@ proto.createdCallback = function() {
         break;
     }
 
-    this.overlayVisible = true;
     this.dispatchEvent(new CustomEvent(action));
   });
 
@@ -246,7 +241,44 @@ proto.createdCallback = function() {
   this.repeat = this.getAttribute('repeat');
   this.shuffle = this.getAttribute('shuffle');
 
-  this.overlayVisible = true;
+  // Rhea: the ring shows how far the song has played. Dragging it seeks.
+  var seekTo = (evt) => {
+    var box = this.els.cover.getBoundingClientRect();
+    var angle = Math.atan2(evt.clientX - box.left - box.width / 2,
+      box.top + box.height / 2 - evt.clientY) / (2 * Math.PI);
+    this._seeking = true;
+    this.drawProgress((angle + 1) % 1);
+    this.dispatchEvent(new CustomEvent('ringmove', {
+      detail: { progress: this._drawn }
+    }));
+  };
+
+  this.els.cover.addEventListener('pointerdown', (evt) => {
+    var box = this.els.cover.getBoundingClientRect();
+    var distance = Math.hypot(evt.clientX - box.left - box.width / 2,
+      evt.clientY - box.top - box.height / 2) / (box.width / 2);
+    if (distance < 0.8 || distance > 1.15) {
+      return;
+    }
+    this.els.cover.setPointerCapture(evt.pointerId);
+    this.els.cover.addEventListener('pointermove', seekTo);
+    seekTo(evt);
+  });
+
+  ['pointerup', 'pointercancel'].forEach((type) => {
+    this.els.cover.addEventListener(type, () => {
+      if (!this._seeking) {
+        return;
+      }
+      this.els.cover.removeEventListener('pointermove', seekTo);
+      this._seeking = false;
+      this.dispatchEvent(new CustomEvent('ringseek', {
+        detail: { progress: this._drawn }
+      }));
+    });
+  });
+
+  this.progress = 0;
 };
 
 proto.attachedCallback = function() {
@@ -260,6 +292,9 @@ proto.detachedCallback = function() {
 
 proto.attributeChangedCallback = function(attr, oldVal, newVal) {
   switch (attr) {
+    case 'song':
+      this.els.song.textContent = newVal;
+      break;
     case 'artist':
       this.els.artist.textContent = newVal;
       break;
@@ -288,7 +323,7 @@ proto.nextShuffle = function() {
   this.shuffle = SHUFFLE_VALUES[SHUFFLE_VALUES.indexOf(this.shuffle) + 1];
 };
 
-['artist', 'album', 'src'].forEach(function(prop) {
+['song', 'artist', 'album', 'src'].forEach(function(prop) {
   Object.defineProperty(proto, prop, {
     get: function() {
       return this.getAttribute(prop);
@@ -326,25 +361,26 @@ Object.defineProperty(proto, 'shuffle', {
   }
 });
 
-Object.defineProperty(proto, 'overlayVisible', {
+proto.drawProgress = function(value) {
+  // A full circle would start and end on the same point and vanish.
+  this._drawn = Math.min(Math.max(value || 0, 0), 0.9999);
+  var angle = this._drawn * 2 * Math.PI;
+  var x = (50 + 48 * Math.sin(angle)).toFixed(2);
+  var y = (50 - 48 * Math.cos(angle)).toFixed(2);
+  this.els.played.setAttribute('d',
+    `M50 2A48 48 0 ${angle > Math.PI ? 1 : 0} 1 ${x} ${y}`);
+  this.els.knob.setAttribute('cx', x);
+  this.els.knob.setAttribute('cy', y);
+};
+
+Object.defineProperty(proto, 'progress', {
   get: function() {
-    return this.els.container.classList.contains('show-overlay');
+    return this._drawn;
   },
 
   set: function(value) {
-    var overlayVisible = !!value;
-
-    clearTimeout(this._hideOverlayTimeout);
-
-    if (overlayVisible) {
-      this.els.container.classList.add('show-overlay');
-      this._hideOverlayTimeout = setTimeout(() => {
-        this.overlayVisible = false;
-      }, HIDE_OVERLAY_TIMEOUT);
-    }
-
-    else {
-      this.els.container.classList.remove('show-overlay');
+    if (!this._seeking) {
+      this.drawProgress(value);
     }
   }
 });

@@ -52,9 +52,19 @@ Db.prototype = {
     function setupDefaults() {
       if (self.oldVersion < 8) {
         self._setupDefaults(callback);
-      } else {
-        nextTick(callback);
+        return;
       }
+      // Rhea: if the very first start was cut off, the database is there but
+      // has no calendar in it, and no event would ever be shown.
+      var count = self.transaction('accounts').objectStore('accounts').count();
+      count.onsuccess = () => {
+        if (count.result === 0) {
+          self._setupDefaults(callback);
+        } else {
+          callback();
+        }
+      };
+      count.onerror = () => callback();
     }
 
     if (this.isOpen) {

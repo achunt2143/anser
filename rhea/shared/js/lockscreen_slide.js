@@ -46,12 +46,12 @@
     },
 
     trackNew: {
-      length: {tiny: '276', large: '406'},
-      strokeColorTop: 'rgba(255, 255, 255, 0.28)',
-      strokeColorBottom: 'rgba(255, 255, 255, 0.28)',
-      fillColorTop: 'rgba(255, 255, 255, 0.16)',
-      fillColorBottom: 'rgba(255, 255, 255, 0.16)',
-      backColor: 'rgba(255, 255, 255, 0.04)',
+      length: {tiny: '320', large: '406'},
+      strokeColorTop: 'rgba(255, 255, 255, 0)',
+      strokeColorBottom: 'rgba(255, 255, 255, 0)',
+      fillColorTop: 'rgba(24, 10, 14, 0.6)',
+      fillColorBottom: 'rgba(24, 10, 14, 0.6)',
+      backColor: 'rgba(24, 10, 14, 0)',
       from: 0,
       to: 0,
       radius: 0,
@@ -90,7 +90,7 @@
     overlay: null,
 
     width: 0, // We need dynamic length here.
-    height: 80,
+    height: 84,
     center: {x: null, y: null},
 
     handle: {
@@ -131,10 +131,10 @@
         sentinelWidth: 0   // Max width - offset
       },
       bounceBackTime: 200,  // ms
-      radius: 30, // The radius of the handle in pixel.
-      innerRadius: 15,
-      outerColor: 'rgba(255, 255, 255, 0.9)',
-      innerColor: 'rgba(0, 0, 0, 0.05)',
+      radius: 38, // The radius of the handle in pixel.
+      innerRadius: 21,
+      outerColor: '#ffffff',
+      innerColor: '#d9480f',
       lineWidth: 1.6,
       maxWidth: 0,  // We need dynamic length here.
       towardLeft: false,
@@ -987,13 +987,15 @@
 
           ctx.arc(center.x, center.y,
               this.handle.innerRadius, 0, 2 * Math.PI, false);
-          ctx.fillStyle = this.handle.innerColor;
+          // Rhea: the ring of the Home button.
+          ctx.strokeStyle = this.handle.innerColor;
+          ctx.lineWidth = this._dpx(2.5);
 
           // Note: When setting both the fill and stroke for a shape,
           // make sure that you use fill() before stroke().
           // Otherwise, the fill will overlap half of the stroke.
           ctx.closePath();
-          ctx.fill();
+          ctx.stroke();
         } else {
           // from 0.9 to 0.2
           fillAlpha = 0.9 - Math.min(0.7, (urw / this.handle.maxWidth) * 0.7);

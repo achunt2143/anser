@@ -1,25 +1,14 @@
-html body, html body section[role="region"] { background: var(--rh-bg); }
-
-html body gaia-header > h1 { color: var(--rh-text) !important; font-style: normal !important; }
-html body gaia-header:not([action]) > h1 { padding-inline-start: 2rem !important; }
+html body, html body section[role="region"], html body #cards > .card { background-color: var(--rh-bg); }
 
 html body section[role="region"] button.sup-info-next-btn:not([disabled]),
-html body button.recommend:not([disabled]) { background: var(--rh-accent); color: var(--rh-on-accent); }
+html body button.recommend:not([disabled]) { background: var(--rh-primary); color: var(--rh-on-primary); }
 
-html body button.recommend[disabled] {
-  background: var(--rh-accent-soft);
-  color: var(--rh-accent);
-  opacity: 0.6;
-}
-
-html body button { height: 4.8rem; border-radius: 2.4rem; font-weight: 600; }
+html body button.recommend[disabled] { background: var(--rh-fill); color: var(--rh-text-2); }
 html body input[type] { height: 4.8rem; }
 
-/* Mail draws its own headers. */
+/* Mail draws some of its headers itself. */
 html body header.sup-account-header h1, html body section[role="region"] > header:first-child h1 {
   padding: 0 2rem !important;
-  color: var(--rh-text);
-  font-style: normal;
+  color: var(--rh-on-tint);
+  font-style: italic;
 }
-
-html body #cards > .card { background-color: var(--rh-bg); }

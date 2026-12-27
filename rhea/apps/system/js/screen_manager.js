@@ -538,7 +538,8 @@
         if (Service.query('getTopMostWindow') &&
             Service.query('getTopMostWindow').CLASS_NAME ===
             'LockScreenWindow') {
-          this._setIdleTimeout(this.LOCKING_TIMEOUT, true);
+          // Rhea: a screen that is set to stay on does so here as well.
+          this._setIdleTimeout(this._idleTimeout && this.LOCKING_TIMEOUT, true);
           window.addEventListener('lockscreen-appclosing', this);
           window.addEventListener('lockpanelchange', this);
         } else {

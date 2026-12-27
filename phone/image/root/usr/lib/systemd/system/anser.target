@@ -1,0 +1,10 @@
+# What the phone starts when Anser is its system.
+[Unit]
+Description=Anser
+Requires=basic.target
+After=basic.target
+Wants=dbus.service systemd-logind.service halium-udev-rules.service cpuidle-deep.service pstore-save.service
+Wants=anser-prepare.service anser-screen.service anser-daemon.service anser.service anser-power.path
+Wants=anser-devices.service wlan-dynamic-start.service wpa-supplicant.service connman.service pulseaudio.service
+Wants=anser-camera.socket anser-cameras.service
+AllowIsolate=yes

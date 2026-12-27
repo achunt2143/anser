@@ -4,6 +4,7 @@
  *   node tools/anser.mjs shot out.png        save what the screen shows
  *   node tools/anser.mjs tap x y [ms]        tap, or press for longer
  *   node tools/anser.mjs swipe x1 y1 x2 y2 [ms]
+ *   node tools/anser.mjs down x y              put a finger down; "up x y" lifts it
  *   node tools/anser.mjs js 'return ...'     run code in the system app
  *   node tools/anser.mjs chrome 'return ...' run code in the engine's shell window
  *   node tools/anser.mjs app settings 'return ...'   run code in an open app
@@ -100,6 +101,10 @@ const commands = {
     await pause(args[2]);
     point(utils.TOUCH_REMOVE, args[0], args[1]);`,
     [x, y, ms || 60].map(Number)),
+  down: ([x, y]) => run(`${TOUCH}
+    point(utils.TOUCH_CONTACT, args[0], args[1]);`, [x, y].map(Number)),
+  up: ([x, y]) => run(`${TOUCH}
+    point(utils.TOUCH_REMOVE, args[0], args[1]);`, [x, y].map(Number)),
   swipe: ([x1, y1, x2, y2, ms]) => run(`${TOUCH}
     const [x1, y1, x2, y2, ms] = args;
     point(utils.TOUCH_CONTACT, x1, y1);
@@ -116,7 +121,10 @@ const commands = {
   chrome: ([code]) => run(code),
   app: ([name, code]) => run(`
     const view = [...sys.document.querySelectorAll('web-view')].find(v =>
-      (v.currentURI || '').includes('//' + args[0] + '.localhost'));
+      // "clock/onring" is the page onring.html of the app "clock"
+      (v.currentURI || '').includes('//' + args[0].split('/')[0] +
+        '.localhost') &&
+      (v.currentURI || '').includes(args[0].split('/').slice(1).join('/')));
     if (!view) { throw new Error(args[0] + ' is not open'); }
     const manager = view.browser.messageManager;
     const id = 'rhea-test-' + Math.random();

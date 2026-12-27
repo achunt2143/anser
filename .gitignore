@@ -7,3 +7,6 @@
 node_modules/
 /rhea/build_stage/
 /rhea/build/node_modules/
+/phone/bin/
+/phone/backup/
+/phone/image/work/

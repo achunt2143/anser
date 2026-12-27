@@ -279,3 +279,29 @@ gaia-buttons[skin="dark"] {
 
 }
 
+
+/* Rhea: buttons at the foot of a page are strips, side by side. */
+gaia-buttons { height: 6.4rem; }
+gaia-buttons:not(.inline),
+gaia-buttons:not(.inline):dir(ltr),
+gaia-buttons:not(.inline):dir(rtl) { padding: 0; border: 0; background: none; }
+gaia-buttons a, gaia-buttons button, a, button,
+:dir(ltr) a, :dir(ltr) button, :dir(rtl) a, :dir(rtl) button {
+  flex: 1 1 0;
+  height: 6.4rem;
+  margin: 0;
+  border-radius: 0;
+  background: var(--rh-fill, #e3eaee);
+  color: var(--rh-text, #14232b);
+  font-family: inherit;
+  font-size: 1.9rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 6.4rem;
+}
+[skin="dark"] a, [skin="dark"] button { background: #33414b; color: #fff; }
+a.recommend, button.recommend { background-color: var(--rh-primary, #00caf2); color: var(--rh-on-primary, #14232b); }
+a.danger, button.danger { background-color: var(--rh-danger, #c42b1c); color: #fff; }
+a:active, button:active { background-color: var(--rh-accent-soft, #b2f2ff); color: var(--rh-text, #14232b); }
+a[aria-disabled="true"], button[disabled],
+a[aria-disabled="true"].recommend, button[disabled].recommend { background-color: var(--rh-fill, #e3eaee); color: var(--rh-text-2, #52626b); }

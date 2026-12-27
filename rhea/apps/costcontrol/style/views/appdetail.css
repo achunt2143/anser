@@ -3,7 +3,7 @@
 }
 
 #appdetail-view > .view-scroll {
-  top: 5rem;
+  top: var(--rh-top);
 }
 
 #appdetail-view .info {

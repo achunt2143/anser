@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Writes /run/anser/cameras: number, side, angle and sizes of each camera."""
+import os, re, gi
+gi.require_version('Gst', '1.0')
+from gi.repository import Gst
+
+LIST = '/run/anser/cameras'
+Gst.init(None)
+lines, number = [], 0
+if Gst.ElementFactory.find('droidcamsrc'):
+    source = Gst.ElementFactory.make('droidcamsrc')
+    for number in range(source.find_property('camera-device').maximum + 1):
+        source = Gst.ElementFactory.make('droidcamsrc')
+        source.set_property('camera-device', number)
+        source.set_state(Gst.State.READY); source.get_state(5 * Gst.SECOND)
+        caps, sizes = source.get_static_pad('vfsrc').query_caps(None), []
+        for i in range(caps.get_size()):
+            s = caps.get_structure(i)
+            if caps.get_features(i).to_string() != 'memory:SystemMemory': continue
+            # "width=(int)1920" or "width=(int){ 1280, 960 }"
+            w, h = ([int(n) for n in re.findall(r'\d+', re.search(name + r'=\(int\)(\d+|{[^}]*})', s.to_string())[1])] for name in ('width', 'height'))
+            sizes += [(x, y) for x in w for y in h if y >= 240]
+        # The side is not told. A phone's front camera is mounted the other way.
+        angle = source.get_property('sensor-orientation')
+        source.set_state(Gst.State.NULL)
+        if sizes: lines.append(' '.join([str(number), 'front' if number else 'back', str(angle)] + [f'{w}x{h}' for w, h in sorted(set(sizes), reverse=True)]))
+with open(LIST + '.new', 'w') as f: f.write('\n'.join(lines) + '\n' if lines else '')
+os.replace(LIST + '.new', LIST)
+print(len(lines), 'cameras')

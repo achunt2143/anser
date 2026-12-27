@@ -4,7 +4,7 @@
 }
 
 #settings-view .view-scroll {
-  top: 5rem;
+  top: var(--rh-top);
   bottom: 1rem;
 }
 

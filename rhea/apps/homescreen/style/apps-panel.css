@@ -1,3 +1,9 @@
+/* gaia-container asks for this in its shadow tree, where it has no effect in
+   today's engine. Without it the icons do not scroll. */
+gaia-container {
+  position: relative;
+}
+
 #apps-panel > .scrollable {
   overflow-y: auto;
   height: 100%;

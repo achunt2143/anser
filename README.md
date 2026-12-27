@@ -3,8 +3,9 @@
 A revival of Firefox OS: Gaia 2.6, the last and best-looking version, on a
 modern Gecko. **Anser** is the system, **Rhea** is its interface.
 
-This is a desktop development build. It runs in a phone-sized window on Linux;
-it is not yet something to put on a phone.
+It runs in a phone-sized window on Linux, and on one phone, the Sony Xperia XA2,
+as a system of its own next to LuneOS ([docs/dual-boot.md](docs/dual-boot.md)).
+This is development work, not something for every day.
 
 ## Run it
 
@@ -20,8 +21,10 @@ the engine. All data is kept in `run/profile`.
 | --- | --- | --- |
 | `rhea/` | The interface: Gaia 2.6 with a compatibility layer and a new look | Apache-2.0 |
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
-| `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, the Inter font | Apache-2.0, font OFL-1.1 |
+| `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
+| `service/patches/` | Anser's changes to the background service, on top of `258e11daf` | as api-daemon |
+| `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
 | `src/gecko-b2g/` | The engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
 | `src/api-daemon/` | Device services and app server, in Rust (not in this repository) | see there |
 | `src/nutria/` | Capyloon's interface. For reading only: AGPL-3.0, no code is taken from it | AGPL-3.0 |

@@ -1,0 +1,8 @@
+[Unit]
+Description=Anser's folders and the screen's light
+After=android-system.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/anser-prepare

@@ -1,0 +1,13 @@
+[Unit]
+Description=Pictures from a camera
+CollectMode=inactive-or-failed
+
+[Service]
+Environment=XDG_RUNTIME_DIR=/tmp/xdg
+ExecStart=/usr/bin/gst-droid-env /usr/libexec/anser-camera
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+MemoryMax=300M
+OOMScoreAdjust=200
+TimeoutStopSec=3

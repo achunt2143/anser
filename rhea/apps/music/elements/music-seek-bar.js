@@ -12,12 +12,12 @@ proto.createdCallback = function() {
   shadowRoot.innerHTML =
 `<style>
   #container {
-    background-color: rgba(0, 0, 0, 0.85);
     display: flex;
+    justify-content: space-between;
     flex-flow: row nowrap;
     position: relative;
     width: 100%;
-    height: 4.2rem;
+    height: 3rem;
     -moz-user-select: none;
   }
   #container > span {
@@ -27,25 +27,27 @@ proto.createdCallback = function() {
   }
   #elapsed-time,
   #remaining-time {
-    color: #e7e7e7;
-    font-size: 1.4rem;
+    color: var(--rh-text-2, #b4c0c7);
+    font-size: 1.6rem;
     font-weight: 400;
-    line-height: 4.2rem;
+    line-height: 3rem;
     direction: ltr;
     vertical-align: top;
     flex: 0 0 auto;
-    width: 5.3rem;
+    min-width: 6rem;
   }
   #elapsed-time {
-    padding-left: 1.5rem;
+    padding-left: 2.8rem;
   }
   #remaining-time {
-    padding-right: 1.5rem;
+    padding-right: 2.8rem;
     text-align: right;
   }
+  /* Rhea: the ring around the cover does this now. */
   #seek-bar {
     flex: 1 0 auto;
-    z-index: 1;
+    visibility: hidden;
+    pointer-events: none;
   }
   #seek-bar-progress {
     background-color: #a6b4b7;
@@ -114,7 +116,7 @@ proto.createdCallback = function() {
 
   var seekTimeout = null;
 
-  container.addEventListener(isTouch ? 'touchstart' : 'mousedown', (evt) => {
+  seekBar.addEventListener(isTouch ? 'touchstart' : 'mousedown', (evt) => {
     clearTimeout(seekTimeout);
 
     container.addEventListener(isTouch ? 'touchmove' : 'mousemove',

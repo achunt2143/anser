@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+"""The phone's parts, for Anser: battery, Wi-Fi, sound, vibration, clock.
+
+Anser has no rights over the system. It connects to /run/anser/devices.sock,
+which only its user may open, and sends lines of JSON:
+    {"id": 1, "op": "wifi.networks", "args": {}}
+which are answered with {"id": 1, "value": ...} or {"id": 1, "error": "..."}.
+In between come {"state": {"battery": {...}}} and the like, whenever a part
+changes and all of them right after connecting; and {"event": "wifi", ...}.
+Every op is a function of Devices below; nothing else can be asked for.
+"""
+import json, os, re, shutil, socket, struct, subprocess, sys, time
+import dbus, dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+
+USER = 5599
+SOCKET = '/run/anser/devices.sock'
+DATA = '/userdata/anser'
+ZONES = '/usr/share/zoneinfo/'
+SINK, SOURCE = 'sink.primary_output', 'source.primary_input'
+CONNMAN = 'net.connman'
+SAVED = '/var/lib/connman/'
+# connman's words for a connection, in those of Firefox OS.
+STATUS = {'association': 'connecting', 'configuration': 'associated', 'ready': 'connected', 'online': 'connected'}
+
+
+def log(*what): print(*what, file=sys.stderr, flush=True)
+
+
+def read(path, other=''):
+    try:
+        with open(path) as f: return f.read().strip()
+    except OSError: return other
+
+
+def write(path, text):
+    with open(path, 'w') as f: f.write(str(text))
+
+
+def plain(v):
+    """A D-Bus value as an ordinary one."""
+    if isinstance(v, dbus.Boolean): return bool(v)
+    if isinstance(v, dict): return {str(k): plain(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)): return [plain(x) for x in v]
+    if isinstance(v, str): return str(v)
+    return float(v) if isinstance(v, float) else int(v) if isinstance(v, int) else v
+
+
+def network_of(path, p):
+    """A connman service as Firefox OS describes a network."""
+    keys = [k for k, words in (('WPA-PSK', ('psk', 'wpa-psk', 'sae')), ('WPA-EAP', ('ieee8021x',)), ('WEP', ('wep',)))
+            if any(w in p.get('Security', []) for w in words)]
+    strength = p.get('Strength', 0)
+    return {'id': path.rsplit('/', 1)[-1], 'ssid': p.get('Name', ''), 'bssid': p.get('BSSID', ''), 'security': keys,
+            'capabilities': ['WPS'] if 'wps' in p.get('Security', []) else [],
+            'signalStrength': strength - 120, 'relSignalStrength': strength, 'known': p.get('Favorite', False),
+            'connected': p.get('State') in ('ready', 'online'), 'hidden': not p.get('Name')}
+
+
+def saved_networks(folder=SAVED):
+    """The networks connman remembers, also those out of reach."""
+    found = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not re.fullmatch(r'wifi_\w+', name): continue
+        text = read(f'{folder}/{name}/settings')
+        if not re.search(r'^Favorite=true$', text, re.M): continue
+        title = re.search(r'^Name=(.*)$', text, re.M)
+        kind = name.rsplit('_', 1)[-1]
+        found.append({'id': name, 'ssid': title[1] if title else '', 'known': True, 'hidden': False, 'capabilities': [],
+                      'security': {'psk': ['WPA-PSK'], 'wep': ['WEP'], 'ieee8021x': ['WPA-EAP']}.get(kind, [])})
+    return found
+
+
+class Agent(dbus.service.Object):
+    """connman asks here for a password. Nobody is asked twice: a wrong one
+    ends the attempt, and the settings screen asks for another."""
+    PATH = '/org/anser/wifi'
+
+    def __init__(self, bus): super().__init__(bus, self.PATH); self.key = {}; self.error = ''
+
+    @dbus.service.method('net.connman.Agent', in_signature='oa{sv}', out_signature='a{sv}')
+    def RequestInput(self, service, fields):
+        if 'PreviousPassphrase' in fields or not self.key: self.key = {}; raise dbus.DBusException('no password', name='net.connman.Agent.Error.Canceled')
+        key, self.key = self.key, {}
+        answer = {f: key[f] for f in ('Name', 'Passphrase', 'Identity') if f in fields and key.get(f)}
+        if 'Name' in fields and not answer.get('Name') and 'SSID' in fields: raise dbus.DBusException('no name', name='net.connman.Agent.Error.Canceled')
+        return dbus.Dictionary(answer, signature='sv')
+
+    @dbus.service.method('net.connman.Agent', in_signature='os')
+    def ReportError(self, service, error): self.error = str(error)
+
+    @dbus.service.method('net.connman.Agent')
+    def Release(self): pass
+
+    @dbus.service.method('net.connman.Agent')
+    def Cancel(self): self.key = {}
+
+
+class Devices:
+    def __init__(self):
+        self.clients, self.state = {}, {}
+        self.volumes, self.channel, self.shown = {}, 'content', None
+        self.jack = {}
+        self.battery(); GLib.timeout_add_seconds(30, self.battery)
+        self.clock_start(); self.wifi_start(); self.jack_start(); self.uevents(); self.listen()
+
+    # ---- Anser's side --------------------------------------------------------
+
+    def listen(self):
+        if os.path.lexists(SOCKET): os.unlink(SOCKET)
+        self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.server.bind(SOCKET); os.chmod(SOCKET, 0o600); os.chown(SOCKET, USER, -1); self.server.listen(4)
+        GLib.io_add_watch(self.server.fileno(), GLib.IO_IN, self.connected)
+
+    def connected(self, *_):
+        s, _a = self.server.accept(); s.setblocking(False)
+        self.clients[s.fileno()] = [s, b'']
+        GLib.io_add_watch(s.fileno(), GLib.IO_IN | GLib.IO_HUP, self.heard)
+        self.send(s, {'state': self.state}); return True
+
+    def send(self, s, message):
+        try: s.sendall(json.dumps(message).encode() + b'\n')
+        except OSError as e: log('Anser does not listen:', e)
+
+    def tell(self, message):
+        for s, _b in list(self.clients.values()): self.send(s, message)
+
+    def update(self, part, value):
+        if self.state.get(part) != value: self.state[part] = value; self.tell({'state': {part: value}})
+
+    def heard(self, fd, _why):
+        c = self.clients[fd]
+        try: data = c[0].recv(65536)
+        except BlockingIOError: return True
+        except OSError: data = b''
+        if not data: del self.clients[fd]; c[0].close(); return False
+        *lines, c[1] = (c[1] + data).split(b'\n')
+        for line in lines:
+            if line.strip(): self.asked(c[0], line)
+        if len(c[1]) > 65536: c[1] = b''
+        return True
+
+    def asked(self, s, line):
+        number = None
+        try:
+            m = json.loads(line); number = m.get('id')
+            do = getattr(self, 'op_' + str(m['op']).replace('.', '_'))
+            done = lambda value=None: self.send(s, {'id': number, 'value': value})
+            failed = lambda why: self.send(s, {'id': number, 'error': str(why)})
+            do(m.get('args') or {}, done, failed)
+        except Exception as e:
+            log('refused:', type(e).__name__, e); self.send(s, {'id': number, 'error': f'{type(e).__name__}: {e}'})
+
+    # ---- Battery ------------------------------------------------------------
+
+    def battery(self):
+        b = '/sys/class/power_supply/battery/'
+        if os.path.exists(b + 'capacity'):
+            self.update('battery', {'level': min(int(read(b + 'capacity', '100')), 100) / 100,
+                                    'charging': read(b + 'status') in ('Charging', 'Full')})
+        return True
+
+    def uevents(self):
+        """The kernel says at once when a charger is plugged in or out."""
+        self.kernel = socket.socket(socket.AF_NETLINK, socket.SOCK_DGRAM, 15); self.kernel.bind((0, 1)); self.kernel.setblocking(False)
+        def heard(*_):
+            try:
+                if b'SUBSYSTEM=power_supply' in self.kernel.recv(16384): self.battery()
+            except OSError: pass
+            return True
+        GLib.io_add_watch(self.kernel.fileno(), GLib.IO_IN, heard)
+
+    # ---- Wi-Fi ----------------------------------------------------------------
+
+    def wifi_start(self):
+        self.bus = dbus.SystemBus(); self.agent = Agent(self.bus)
+        self.tech, self.services, self.trying = None, {}, None
+        self.update('wifi', {'enabled': False, 'mac': '', 'status': 'disconnected', 'network': None, 'info': None})
+        heard = lambda f: (lambda *a, **k: f(*a, **k))
+        for name, face, f in (('PropertyChanged', 'Service', self.service_changed), ('ServicesChanged', 'Manager', self.services_changed),
+                              ('PropertyChanged', 'Technology', self.tech_changed), ('TechnologyAdded', 'Manager', self.tech_found),
+                              ('TechnologyRemoved', 'Manager', self.tech_gone)):
+            self.bus.add_signal_receiver(heard(f), name, CONNMAN + '.' + face, CONNMAN, path_keyword='path')
+        self.bus.watch_name_owner(CONNMAN, self.connman_came)
+        GLib.timeout_add_seconds(10, self.wifi_info)
+
+    def of(self, path, face): return dbus.Interface(self.bus.get_object(CONNMAN, path, introspect=False), CONNMAN + '.' + face)
+
+    def connman_came(self, owner):
+        self.tech, self.services = None, {}
+        if owner:
+            m = self.of('/', 'Manager')
+            try:
+                m.RegisterAgent(dbus.ObjectPath(Agent.PATH))
+                for path, p in m.GetTechnologies(): self.tech_found(path, p)
+                for path, p in m.GetServices(): self.services[str(path)] = plain(p)
+            except dbus.DBusException as e: log('connman:', e)
+        self.wifi_changed()
+
+    def tech_found(self, path, p, **_):
+        if p.get('Type') == 'wifi': self.tech = str(path); self.powered = bool(p.get('Powered')); self.wifi_changed()
+
+    def tech_gone(self, path, **_):
+        if path == self.tech: self.tech = None; self.wifi_changed()
+
+    def tech_changed(self, name, value, path=None):
+        if path == self.tech and name == 'Powered': self.powered = bool(value); self.wifi_changed()
+
+    def services_changed(self, changed, removed, **_):
+        for path in removed: self.services.pop(str(path), None)
+        for path, p in changed: self.services.setdefault(str(path), {}).update(plain(p))
+        self.wifi_changed()
+
+    def service_changed(self, name, value, path=None):
+        s = self.services.get(str(path))
+        if s is None: return
+        s[str(name)] = plain(value)
+        if name == 'State' and value == 'failure': self.wifi_failed(str(path))
+        if name in ('State', 'Favorite'): self.wifi_changed()
+
+    def wifi_failed(self, path):
+        if self.trying == path:
+            self.trying = None
+            self.tell({'event': 'wifi', 'status': 'connectingfailed', 'network': network_of(path, self.services.get(path, {})), 'reason': self.agent.error})
+
+    def wifi_changed(self):
+        on = bool(self.tech and self.powered); status, network = 'disconnected', None
+        wifi = [(p, s) for p, s in self.services.items() if s.get('Type') == 'wifi']
+        for want in ('connected', 'associated', 'connecting'):
+            if found := [(p, s) for p, s in wifi if STATUS.get(s.get('State')) == want]:
+                status, network = want, network_of(*found[0]); break
+        if status == 'connected' and network['id'] == (self.trying or '').rsplit('/', 1)[-1]: self.trying = None
+        if network: network.pop('signalStrength'); network.pop('relSignalStrength')
+        old = self.state.get('wifi', {})
+        self.update('wifi', {'enabled': on, 'mac': read('/sys/class/net/wlan0/address'), 'status': status if on else 'disconnected',
+                             'network': network if on else None, 'info': old.get('info') if on and status == 'connected' else None})
+        if on and status == 'connected' and not self.state['wifi']['info']: self.wifi_info()
+
+    def wifi_info(self):
+        w = self.state['wifi']
+        if w['status'] == 'connected':
+            s = self.services.get('/net/connman/service/' + w['network']['id'], {})
+            rate = re.search(r'tx bitrate: ([\d.]+)', subprocess.run(['iw', 'dev', 'wlan0', 'link'], capture_output=True, text=True).stdout)
+            self.update('wifi', {**w, 'info': {'signalStrength': s.get('Strength', 0) - 120, 'relSignalStrength': s.get('Strength', 0),
+                                               'linkSpeed': round(float(rate[1])) if rate else 0, 'ipAddress': s.get('IPv4', {}).get('Address', '')}})
+        return True
+
+    def op_wifi_enable(self, a, done, failed):
+        if not self.tech: return failed('no Wi-Fi')
+        if self.powered == bool(a['on']): return done()
+        self.of(self.tech, 'Technology').SetProperty('Powered', dbus.Boolean(a['on'], variant_level=1), reply_handler=done, error_handler=failed)
+
+    def op_wifi_networks(self, a, done, failed):
+        if not self.tech or not self.powered: return failed('Wi-Fi is off')
+        def answer(*_):
+            done([network_of(p, s) for p, s in self.services.items() if s.get('Type') == 'wifi' and s.get('Name')])
+        # A scan can be refused while another runs; the list is good all the same.
+        self.of(self.tech, 'Technology').Scan(reply_handler=answer, error_handler=answer, timeout=12)
+
+    def op_wifi_known(self, a, done, failed): done(saved_networks())
+
+    def op_wifi_connect(self, a, done, failed):
+        n = a['network']; key = n.get('psk') or n.get('wep') or n.get('password') or ''
+        def fits(p, s):
+            o = network_of(p, s); return s.get('Type') == 'wifi' and o['ssid'] == n['ssid'] and (o['id'] == n.get('id') or set(o['security']) == set(n.get('security') or []))
+        path = next((p for p, s in self.services.items() if fits(p, s)), None)
+        hidden = path is None
+        if hidden: path = next((p for p, s in self.services.items() if s.get('Type') == 'wifi' and not s.get('Name')), None)
+        if not path: return failed('NotFoundError: this network is not in reach')
+        service = self.of(path, 'Service')
+        self.agent.error = ''; self.agent.key = {'Passphrase': key, 'Identity': n.get('identity', ''), **({'Name': n['ssid']} if hidden else {})}
+        self.trying = path
+        def bad(e):
+            log('connecting:', e.get_dbus_name()); self.agent.key = {}
+            if e.get_dbus_name().endswith('AlreadyConnected'): self.trying = None
+            elif not e.get_dbus_name().endswith('InProgress'): self.wifi_failed(path)
+        def go(*_):
+            service.Connect(reply_handler=lambda: None, error_handler=bad, timeout=90); done()
+        # With a new password for a known network, the old one has to go first.
+        if key and self.services[path].get('Favorite'): service.Remove(reply_handler=go, error_handler=go)
+        else: go()
+
+    def op_wifi_forget(self, a, done, failed):
+        n = a['network']
+        name = n.get('id') or next((o['id'] for o in saved_networks() if o['ssid'] == n['ssid']), '')
+        path = '/net/connman/service/' + name
+        if not re.fullmatch(r'wifi_\w+', name): return failed('NotFoundError')
+        if self.services.get(path): return self.of(path, 'Service').Remove(reply_handler=done, error_handler=failed)
+        if os.path.isdir(SAVED + name): shutil.rmtree(SAVED + name)
+        done()
+
+    # ---- Sound ------------------------------------------------------------------
+
+    def pactl(self, *what):
+        return subprocess.run(['pactl', '-s', 'unix:/run/pulse/native', *what], capture_output=True, text=True, timeout=5)
+
+    def sound(self, again=8):
+        """Firefox OS has a volume for each kind of sound. The kind that is
+        playing decides how loud the phone is."""
+        level = self.volumes.get(self.channel, 8) / (5 if self.channel == 'telephony' else 15)
+        port = 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
+        want = (min(max(round(level * 100), 0), 100), port)
+        if want == self.shown: return False
+        try:
+            ok = self.pactl('set-sink-volume', SINK, f'{want[0]}%').returncode == 0
+            if ok and (not self.shown or self.shown[1] != port):
+                self.pactl('set-sink-port', SINK, port)
+                self.pactl('set-source-port', SOURCE, 'input-wired_headset' if self.jack.get(4) else 'input-builtin_mic')
+        except subprocess.TimeoutExpired: ok = False
+        if ok: self.shown = want
+        elif again: GLib.timeout_add_seconds(2, lambda: self.sound(again - 1) and False)
+        return False
+
+    def op_sound_volumes(self, a, done, failed):
+        self.volumes.update({str(k): int(v) for k, v in a['volumes'].items()}); self.sound(); done()
+
+    def op_sound_channel(self, a, done, failed): self.channel = str(a['channel']); self.sound(); done()
+
+    def jack_start(self):
+        """The headset jack: switches 2 (headphones) and 4 (microphone)."""
+        for n in sorted(os.listdir('/sys/class/input')) if os.path.isdir('/sys/class/input') else []:
+            if n.startswith('event') and read(f'/sys/class/input/{n}/device/name').endswith('Headset Jack'):
+                import fcntl
+                fd = os.open('/dev/input/' + n, os.O_RDONLY | os.O_NONBLOCK)
+                now = fcntl.ioctl(fd, 0x8008451b, bytes(8))  # EVIOCGSW
+                self.jack = {k: bool(now[k // 8] >> k % 8 & 1) for k in (2, 4)}
+                def heard(*_):
+                    size = struct.calcsize('qqHHi'); data = os.read(fd, size * 32)
+                    for i in range(0, len(data), size):
+                        _s, _u, kind, code, value = struct.unpack_from('qqHHi', data, i)
+                        if kind == 5 and code in (2, 4): self.jack[code] = bool(value)
+                    self.update('headphones', bool(self.jack.get(2))); GLib.timeout_add(150, self.sound); return True
+                GLib.io_add_watch(fd, GLib.IO_IN, heard)
+        self.update('headphones', bool(self.jack.get(2)))
+
+    # ---- Vibration -------------------------------------------------------------
+
+    def op_vibrate(self, a, done, failed):
+        """On, off, on… in thousandths of a second. An empty list stops it."""
+        v = '/sys/class/leds/vibrator/'; times = [min(max(int(t), 0), 5000) for t in a['pattern']][:32]
+        self.buzz = turn = object()
+        write(v + 'activate', 0)
+        def step(i=0):
+            if self.buzz is turn and i < len(times):
+                if i % 2 == 0 and times[i]: write(v + 'duration', times[i]); write(v + 'activate', 1)
+                GLib.timeout_add(max(times[i], 1), step, i + 1)
+            return False
+        step(); done()
+
+    # ---- Clock -------------------------------------------------------------------
+    # The phone's own clock only counts from 1970 and can't be set. What it is
+    # behind by is kept in a file. Android's time service, which has no such
+    # file here, sets the year 1972 soon after the start: that is put right.
+
+    SENSIBLE = 1767225600 - 86400 * 30  # nothing before December 2025 is a date for Anser
+
+    def clock_start(self):
+        self.timer = os.timerfd_create(time.CLOCK_REALTIME, flags=os.TFD_NONBLOCK | os.TFD_CLOEXEC)
+        self.clock_check(); GLib.io_add_watch(self.timer, GLib.IO_IN, self.clock_check); GLib.timeout_add_seconds(3600, self.clock_check)
+
+    def clock_check(self, *_):
+        try: os.read(self.timer, 8)
+        except OSError: pass  # "cancelled": the clock was set, which is what this waits for
+        path, count = DATA + '/clock-offset', int(read('/sys/class/rtc/rtc0/since_epoch', '0'))
+        if count:
+            behind = int(read(path, '0') or 0)
+            if time.time() >= self.SENSIBLE:
+                now = round(time.time()) - count
+                if abs(now - behind) > 2: write(path + '.new', now); os.replace(path + '.new', path)
+            elif count + behind >= self.SENSIBLE: time.clock_settime(time.CLOCK_REALTIME, count + behind); log('the clock was put right')
+        os.timerfd_settime(self.timer, flags=os.TFD_TIMER_ABSTIME | os.TFD_TIMER_CANCEL_ON_SET, initial=2**32)
+        return True
+
+    def op_time_set(self, a, done, failed):
+        t = float(a['ms']) / 1000
+        if not self.SENSIBLE <= t < 2**32: return failed('not a date for this phone')
+        time.clock_settime(time.CLOCK_REALTIME, t); done()
+
+    def op_time_zone(self, a, done, failed):
+        zone = str(a['zone'])
+        if not re.fullmatch(r'[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*', zone) or not os.path.isfile(ZONES + zone): return failed('no such time zone')
+        link = os.readlink('/etc/localtime'); os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(ZONES + zone, link + '.new'); os.replace(link + '.new', link); done()
+
+
+if __name__ == '__main__':
+    DBusGMainLoop(set_as_default=True)
+    devices = Devices()
+    GLib.MainLoop().run()

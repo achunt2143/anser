@@ -427,7 +427,7 @@ exports.UtilityTray = {
         '.fake-notification.displayed').length;
 
     document.l10n.setAttributes(this.notificationTitle,
-      count ? 'statusbarNotifications' : 'statusbarNoNotifications', {
+      count ? 'notifications-new' : 'statusbarNoNotifications', {
         n: count
       });
   },

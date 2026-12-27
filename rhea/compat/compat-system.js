@@ -20,6 +20,95 @@
   define(win, 'systemLocation', new URL('http://system.localhost:' +
     Services.prefs.getIntPref('rhea.port', 8081) + '/'));
 
+  // ---- The phone's own screen and buttons ----------------------------------
+
+  // As a system of its own, Anser finds these in /run/anser: "backlight", a
+  // link to the light's folder; "screen", where it leaves "off" while the
+  // panel is to be dark; and "power", for what the phone should do. Inside
+  // LuneOS or on a computer there is no such folder.
+  const RUN = '/run/anser';
+  let light = null;  // the highest value the light takes, once it is known
+  const lit = () => light && IOUtils.writeUTF8(RUN + '/backlight/brightness',
+    String(screenOn && panelOn ?
+      Math.max(Math.round(Math.pow(brightness, 1.7) * light),
+        Math.round(light / 100)) : 0), { mode: 'overwrite' })
+    .catch(e => console.error('backlight: ' + e));
+  const ownSystem = IOUtils.readUTF8(RUN + '/backlight/max_brightness')
+    .then(text => {
+      light = Number(text);
+      IOUtils.remove(RUN + '/screen/off');  // left by an Anser that crashed
+      drawVeil();
+      lit();
+      return true;
+    }, () => false);
+
+  let panelOn = true;
+  let panelTimer = 0;
+  const switchPanel = () => {
+    win.clearTimeout(panelTimer);
+    if (screenOn) {
+      IOUtils.remove(RUN + '/screen/off');
+      // The panel needs a moment before it shows a picture worth lighting.
+      panelTimer = win.setTimeout(() => { panelOn = true; lit(); }, 90);
+    } else {
+      panelOn = false;
+      lit();
+      panelTimer = win.setTimeout(() =>
+        IOUtils.writeUTF8(RUN + '/screen/off', ''), 60);
+    }
+  };
+
+  const askPhone = what => ownSystem.then(own => own ?
+    IOUtils.writeUTF8(RUN + '/power/' + what, '') :
+    call('quit', { restart: what === 'reboot' }));
+  win.navigator.mozPower.powerOff = () => askPhone('off');
+  win.navigator.mozPower.reboot = () => askPhone('reboot');
+
+  // ---- Brightness ----------------------------------------------------------
+
+  // A window cannot dim the computer's screen, so a veil stands in for it.
+  // When the screen is off the veil is black, and a tap or a key wakes it.
+  let brightness = 1;
+  let screenOn = true;
+  const veil = win.document.createElement('div');
+  veil.id = 'rhea-dimmer';
+  veil.style.cssText = 'position: fixed; inset: 0; z-index: 2147483647;' +
+    'background: #000; opacity: 0; pointer-events: none;';
+  const drawVeil = () => {
+    if (!veil.parentNode && win.document.body) {
+      win.document.body.appendChild(veil);
+    }
+    veil.style.opacity = !screenOn ? 1 : light ? 0 : (1 - brightness) * 0.7;
+    veil.style.pointerEvents = screenOn ? 'none' : 'auto';
+  };
+  defineGetter(win.navigator.mozPower, 'screenBrightness', () => brightness,
+    value => {
+      brightness = Math.min(Math.max(Number(value) || 0, 0), 1);
+      drawVeil();
+      lit();
+    });
+  defineGetter(win.navigator.mozPower, 'screenEnabled', () => screenOn,
+    value => {
+      const changed = screenOn !== !!value;
+      screenOn = !!value;
+      drawVeil();
+      if (light && changed) {
+        switchPanel();
+      }
+    });
+  for (const type of ['touchstart', 'mousedown', 'keydown']) {
+    win.addEventListener(type, event => {
+      // A phone's glass sleeps, and its buttons decide by themselves.
+      if (!screenOn && !(light && type === 'keydown')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!light) {
+          win.Service.request('turnScreenOn');
+        }
+      }
+    }, { capture: true, passive: false });
+  }
+
   // ---- Storage, which privileged pages do not have ------------------------
 
   class MemoryStorage {
@@ -391,9 +480,10 @@
     }
   });
 
-  // ---- Keys that stand in for a phone's buttons ----------------------------
+  // ---- A phone's buttons, and the keys that stand in for them -------------
 
   const BUTTONS = {
+    PowerOff: 'sleep', AudioVolumeUp: 'volume-up', AudioVolumeDown: 'volume-down',
     Home: 'home', End: 'sleep',
     PageUp: 'volume-up', PageDown: 'volume-down'
   };

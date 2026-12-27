@@ -1,0 +1,9 @@
+# LuneOS's waits for its message hub, which Anser's system doesn't start.
+[Unit]
+Description=Wi-Fi's passwords
+After=dbus.service wlan-dynamic-start.service
+
+[Service]
+OOMScoreAdjust=-500
+ExecStart=/usr/sbin/wpa_supplicant -u -s
+Restart=on-failure

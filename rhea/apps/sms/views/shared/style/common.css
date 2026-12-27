@@ -5,7 +5,7 @@
 .view-body {
   overflow-y: auto;
   overflow-x: hidden;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   width: 100%;
   /* This box-sizing is necessary to prevent vertical scrolling in views that
    * specify vertical paddings and/or borders. */

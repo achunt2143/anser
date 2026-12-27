@@ -54,7 +54,7 @@ gaia-header {
                  the input form, 10 is the z-index for the header */
   left: 0;
   right: 0;
-  top: 5rem;
+  top: var(--rh-top);
 }
 
 /* Container for conversation/new message view  */

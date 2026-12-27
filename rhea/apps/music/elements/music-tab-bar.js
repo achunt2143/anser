@@ -10,7 +10,9 @@ proto.createdCallback = function() {
 
   this.querySelector('style').innerHTML +=
 `music-tab-bar {
-  background-color: var(--background-minus);
+  height: var(--rh-tabs);
+  border-top: 0.1rem solid var(--rh-line);
+  background-color: var(--rh-bg);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -27,8 +29,17 @@ proto.createdCallback = function() {
   transition: none;
 }
 
+.-content > button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: var(--rh-text-2);
+}
+
 .-content > .selected {
-  color: var(--highlight-color);
+  color: var(--rh-text);
+  box-shadow: inset 0 -0.4rem var(--rh-accent);
 }`;
 
   this.addEventListener('click', (evt) => {
@@ -52,6 +63,11 @@ proto.createdCallback = function() {
   // Fixes issue where rAF-wrapped `reflow()` doesn't get
   // called in the inherited <gaia-toolbar> `createdCallback()`.
   this.reflow();
+};
+
+// Rhea: the five tabs share the width, so none is ever moved to a menu.
+proto.getOverflowData = function() {
+  return { willFit: this.children.length, remaining: 0, overflowed: false };
 };
 
 Object.defineProperty(proto, 'selectedElement', {

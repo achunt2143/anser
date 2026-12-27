@@ -1,5 +1,5 @@
 /* global MozActivity, AppsMetadata, Datastore, LazyLoader, FirstRun,
-          IconsHelper, Settings */
+          IconsHelper, LiveIcons, Settings */
 'use strict';
 
 (function(exports) {
@@ -44,8 +44,26 @@
    * size.
    */
   const GRID_PADDING = 6;
-  const ICON_BORDER = 8;
+  const ICON_BORDER = 18;
   const SMALL_ICON_BORDER = 4;
+
+  /**
+   * Rhea: headings divide the grid into groups. They are stored among the
+   * icons, with these ids, and the name after the colon picks their text.
+   */
+  const HEADING_PREFIX = 'heading:';
+  const HEADING_FOLDED = 'folded';
+
+  /**
+   * How many small icons fit next to the name of a folded group.
+   */
+  const SMALL_ICONS = 5;
+
+  /**
+   * The groups have been folded once, for people who come from the look in
+   * which a folded group had no icons.
+   */
+  const FOLDED_ONCE = 'rhea.home.folded-once';
 
   /**
    * App roles that will be skipped on the homescreen.
@@ -91,7 +109,7 @@
           return;
         }
       }
-      this.meta.content = 'transparent';
+      this.meta.content = this.glance ? this.glance.color : 'transparent';
       document.body.classList.remove('dialog-active');
     };
     for (dialog of this.dialogs) {
@@ -149,6 +167,17 @@
     this.attachInputHandlers(this.icons);
     this.touchSelectedIcon = this.touchSelectedIcon.bind(this);
     this.icons.addEventListener('touchstart', this);
+    this.icons.addEventListener('mousedown', this);
+    // Rhea: the time and the search field are beside an open group, too.
+    this.scrollable.addEventListener('touchstart', e => {
+      if (this.openGroup && !this.icons.contains(e.target)) {
+        this.closeOpenGroup();
+      }
+    });
+    this.live = new LiveIcons(icon => this.paintSmallIcon(icon));
+    this.counts = {};
+    this.foldTimeout = null;
+    this.touchedApp = null;
     navigator.mozApps.mgmt.addEventListener('install', this);
     navigator.mozApps.mgmt.addEventListener('uninstall', this);
     window.addEventListener('localized', this);
@@ -188,6 +217,7 @@
             return FirstRun().then((results) => {
               this.toggleSmall(results.small);
               this.startupMetadata = results.order;
+              this.addHeadings();
               this.settings.small = results.small;
               this.settings.save();
               return Promise.resolve();
@@ -208,6 +238,10 @@
 
             // Process results in batches as they come in
             var processResult = data => {
+              if (data.id.startsWith(HEADING_PREFIX)) {
+                this.addHeadings();
+                return;
+              }
               if (this.pendingIcons[data.id]) {
                 var args = this.pendingIcons[data.id];
                 delete this.pendingIcons[data.id];
@@ -220,7 +254,7 @@
               this.refreshGridSize();
             } else if ((this.metadataLoaded % this.iconsPerPage) === 0) {
               this.icons.freeze();
-              for (var entry of this.startupMetadata) {
+              for (var entry of [...this.startupMetadata]) {
                 processResult(entry);
               }
               this.refreshGridSize();
@@ -335,6 +369,8 @@
         }
       }
       this.startupMetadata = null;
+      this.foldIcons();
+      this.foldOnce();
 
       // Update icons that we've added from the startup metadata in case their
       // icons have updated or the icon size has changed.
@@ -411,7 +447,8 @@
       this.icons.synchronise();
       for (var container of this.icons.children) {
         var child = container.firstElementChild;
-        if (child.localName === 'homescreen-group') {
+        if (!this.isHeading(container) &&
+            child.localName === 'homescreen-group') {
           child.container.synchronise();
         }
       }
@@ -448,6 +485,9 @@
      */
     iterateIcons: function(callback) {
       for (var container of this.icons.children) {
+        if (this.isHeading(container)) {
+          continue;
+        }
         var child = container.firstElementChild;
         if (child.localName === 'homescreen-group') {
           for (var subContainer of child.container.children) {
@@ -458,6 +498,182 @@
           callback(child, container, this.icons);
         }
       }
+    },
+
+    isHeading: function(container) {
+      return !!(container && container.headingId);
+    },
+
+    isShown: function(container) {
+      return container.style.display !== 'none' &&
+        !container.classList.contains('folded');
+    },
+
+    /**
+     * Take the headings out of the startup metadata and put them in the grid.
+     */
+    addHeadings: function() {
+      var isHeading = data => data.id.startsWith(HEADING_PREFIX);
+      var headings = this.startupMetadata.filter(isHeading);
+
+      for (var data of headings) {
+        var container = document.createElement('div');
+        container.classList.add('heading-container');
+        container.headingId = data.id;
+
+        var button = document.createElement('button');
+        button.className = 'heading';
+        var name = document.createElement('span');
+        name.setAttribute('data-l10n-id',
+          'heading-' + data.id.slice(HEADING_PREFIX.length));
+        button.appendChild(name);
+        container.appendChild(button);
+        var apps = document.createElement('div');
+        apps.className = 'heading-apps';
+        container.appendChild(apps);
+        this.setFolded(container, data.group === HEADING_FOLDED ||
+                                  !localStorage.getItem(FOLDED_ONCE));
+
+        this.insertInOrder(container, data.order, this.icons);
+        this.startupMetadata.splice(this.startupMetadata.indexOf(data), 1);
+      }
+    },
+
+    /**
+     * The first start with folded groups: keep them that way.
+     */
+    foldOnce: function() {
+      if (this.icons.children.some(this.isHeading) &&
+          !localStorage.getItem(FOLDED_ONCE)) {
+        localStorage.setItem(FOLDED_ONCE, 'true');
+        this.storeAppOrder();
+      }
+    },
+
+    setFolded: function(container, folded) {
+      container.folded = folded;
+      container.classList.toggle('is-folded', folded);
+      container.firstElementChild.setAttribute('aria-expanded', !folded);
+    },
+
+    /**
+     * Show the icons below folded headings small, next to the heading, and
+     * all others in the grid.
+     */
+    foldIcons: function() {
+      var heading = null;
+      var members = [];
+      for (var container of this.icons.children) {
+        if (this.isHeading(container)) {
+          this.fillHeading(heading, members);
+          heading = container;
+          members = [];
+          continue;
+        }
+        container.classList.toggle('folded', !!(heading && heading.folded));
+        if (container.style.display === 'none') {
+          continue;
+        }
+        if (this.isGroup(container)) {
+          // Its icons may have been added before it had a size.
+          container.firstElementChild.container.synchronise();
+          members.push(...container.firstElementChild.container.children.map(
+            child => child.firstElementChild));
+        } else {
+          members.push(container.firstElementChild);
+        }
+      }
+      this.fillHeading(heading, members);
+      this.icons.synchronise();
+      this.refreshGridSize();
+    },
+
+    fillHeading: function(heading, icons) {
+      if (!heading) {
+        return;
+      }
+
+      var apps = heading.querySelector('.heading-apps');
+      apps.textContent = '';
+      if (!heading.folded) {
+        return;
+      }
+
+      var fits = icons.length <= SMALL_ICONS;
+      for (var icon of icons.slice(0, fits ? SMALL_ICONS : SMALL_ICONS - 1)) {
+        var button = document.createElement('button');
+        button.className = 'heading-app';
+        button.icon = icon;
+        apps.appendChild(button);
+        this.paintSmallIcon(icon, button);
+      }
+      if (!fits) {
+        // A tap on this one opens the group, as one on its name does.
+        var more = document.createElement('button');
+        more.className = 'heading-more';
+        more.textContent = '+' + (icons.length - SMALL_ICONS + 1);
+        more.setAttribute('data-l10n-id', 'heading-more');
+        apps.appendChild(more);
+      }
+    },
+
+    /**
+     * Copy the picture, name and count of an icon to its small copy.
+     */
+    paintSmallIcon: function(icon, button) {
+      button = button || [...this.icons.querySelectorAll('.heading-app')].find(
+        element => element.icon === icon);
+      if (!button) {
+        return;
+      }
+      button.setAttribute('aria-label', icon.name);
+      var source = icon.pictureURL;
+      var image = button.querySelector('img');
+      if (source && !image) {
+        image = document.createElement('img');
+        image.setAttribute('role', 'presentation');
+        button.insertBefore(image, button.firstChild);
+      }
+      if (source && image.src !== source) {
+        image.src = source;
+      }
+      this.showCount(button, this.countFor(icon));
+    },
+
+    /**
+     * How many new things there are per app, from the notification tray.
+     */
+    setCounts: function(counts) {
+      this.counts = counts || {};
+      this.iterateIcons((icon, container) => {
+        this.showCount(container, this.countFor(icon));
+        this.paintSmallIcon(icon);
+      });
+    },
+
+    countFor: function(icon) {
+      // Phone and Contacts are one app; what is new there are missed calls.
+      if (!icon.app || (icon.entryPoint && icon.entryPoint !== 'dialer')) {
+        return 0;
+      }
+      return this.counts[icon.app.manifestURL] || 0;
+    },
+
+    showCount: function(parent, count) {
+      var badge = parent.querySelector(':scope > .count');
+      if (!count) {
+        if (badge) {
+          badge.remove();
+        }
+        return;
+      }
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'count';
+        parent.appendChild(badge);
+      }
+      badge.textContent = count > 99 ? '99+' : count;
+      document.l10n.setAttributes(badge, 'new-items', { n: count });
     },
 
     addGroup: function(before) {
@@ -501,19 +717,8 @@
 
       // Try to insert the container in the right order
       if (entry !== -1 && this.startupMetadata[entry].order >= 0) {
-        container.order = this.startupMetadata[entry].order;
-        var children = parent.children;
-        for (var i = 0, iLen = children.length; i < iLen; i++) {
-          var child = children[i];
-          if (child.order !== -1 && child.order < container.order) {
-            continue;
-          }
-          parent.insertBefore(container, child);
-          if (this.startupMetadata === null) {
-            this.iconAdded(container);
-          }
-          break;
-        }
+        this.insertInOrder(container, this.startupMetadata[entry].order,
+                           parent);
       }
 
       if (!container.parentNode) {
@@ -524,6 +729,13 @@
       }
 
       return container;
+    },
+
+    insertInOrder: function(container, order, parent) {
+      container.order = order;
+      var next = parent.children.find(
+        child => child.order === -1 || child.order >= order);
+      parent.insertBefore(container, next || null);
     },
 
     getIconId: function(appOrBookmark, entryPoint) {
@@ -611,11 +823,18 @@
         icon.app = appOrBookmark;
 
         // Hide/show the icon if the role changes to/from a hidden role
-        var handleRoleChange = function(app, container) {
+        var handleRoleChange = (app, container) => {
           var manifest = app.manifest || app.updateManifest;
           var hidden = (manifest && manifest.role &&
             HIDDEN_ROLES.includes(manifest.role));
           container.style.display = hidden ? 'none' : '';
+          // Rhea: it was counted as a visible one when it was added.
+          if (hidden && this.foldTimeout === null) {
+            this.foldTimeout = setTimeout(() => {
+              this.foldTimeout = null;
+              this.foldIcons();
+            });
+          }
         };
 
         icon.app.addEventListener('downloadapplied',
@@ -630,6 +849,7 @@
       // Save the new icon if it gets refreshed.
       this.iconsToRetry.push(id);
       icon.addEventListener('icon-loaded', function(icon, id) {
+        this.paintSmallIcon(icon);
         if (icon.isUserSet) {
           // If the icon was set manually, we don't cache it.
           return;
@@ -673,6 +893,9 @@
 
     refreshIcon: function(icon) {
       icon.size = this.iconSize;
+      if (this.live.paint(icon)) {
+        return;
+      }
       if (icon.bookmark) {
         IconsHelper.setElementIcon(icon, this.iconSize).then(() => {},
           e => {
@@ -700,16 +923,31 @@
         var i = 0;
         var storedOrders = [];
         var group = '';
+        var headings = this.icons.children.filter(this.isHeading);
+        var children = this.icons.children;
+        // The headings that come before an icon are stored before it.
+        var storeHeadings = before => {
+          while (headings.length &&
+                 children.indexOf(headings[0]) < before) {
+            var heading = headings.shift();
+            storedOrders.push({ id: heading.headingId, order: i++,
+              group: heading.folded ? HEADING_FOLDED : '' });
+          }
+        };
         this.iterateIcons((icon, container, parent) => {
           var id = this.getIconId(icon.app ? icon.app : icon.bookmark,
                                   icon.entryPoint);
           if (parent === this.icons) {
             group = '';
+            storeHeadings(children.indexOf(container));
           } else if (group === '') {
             group = id;
+            storeHeadings(children.findIndex(child =>
+              child.firstElementChild.container === parent));
           }
           storedOrders.push({ id: id, order: i++, group: group });
         });
+        storeHeadings(Infinity);
 
         this.metadata.set(storedOrders).then(
           () => {},
@@ -725,7 +963,8 @@
         return;
       }
 
-      this.refreshGridSize();
+      // It may have landed under a folded heading. This sets the size too.
+      this.foldIcons();
     },
 
     refreshGridSize: function() {
@@ -734,9 +973,19 @@
 
       var visibleChildren = 0;
       var firstVisibleChild = -1;
+      var column = 0;
+      var rows = 0;
+      var headingsHeight = 0;
       for (var i = 0, iLen = children.length; i < iLen; i++) {
-        if (children[i].style.display !== 'none') {
+        if (this.isHeading(children[i])) {
+          headingsHeight += children[i].offsetHeight;
+          column = 0;
+        } else if (this.isShown(children[i])) {
           visibleChildren ++;
+          if (column === 0) {
+            rows ++;
+          }
+          column = (column + 1) % cols;
           if (firstVisibleChild === -1) {
             firstVisibleChild = i;
             this.iconsLeft = this.icons.getChildOffsetRect(children[i]).left;
@@ -752,17 +1001,19 @@
         this.pageHeight = this.scrollable.clientHeight;
       } else {
         var iconHeight = Math.round(children[firstVisibleChild].offsetHeight);
-        var scrollHeight = this.scrollable.clientHeight;
-        var rowsPerPage = Math.floor(scrollHeight / iconHeight);
+        // Rhea: the time and the search field come before the icons.
+        var scrollHeight = this.scrollable.clientHeight - this.icons.offsetTop;
+        var rowsPerPage = Math.max(1, Math.floor(scrollHeight / iconHeight));
         var pageHeight = rowsPerPage * iconHeight;
         var gridHeight;
 
         if (this.settings.scrollSnapping) {
-          gridHeight = (Math.ceil((iconHeight *
-            Math.ceil(visibleChildren / cols)) / pageHeight) *
-            pageHeight) + (scrollHeight - pageHeight);
+          gridHeight = (Math.ceil((iconHeight * rows + headingsHeight) /
+            pageHeight) * pageHeight) + (scrollHeight - pageHeight);
         } else {
-          gridHeight = (Math.ceil(visibleChildren / cols) + 1) * iconHeight;
+          // Room to drag an icon to the end, once the grid fills the screen.
+          gridHeight = iconHeight * rows + headingsHeight;
+          gridHeight += gridHeight < scrollHeight ? 0 : iconHeight;
         }
 
         this.pageHeight = pageHeight;
@@ -772,7 +1023,7 @@
         // When a full screen of apps is visible, we mark that as visual loading
         // being complete.
         if (!this.visualLoadComplete &&
-            Math.floor(visibleChildren / cols) * iconHeight >= scrollHeight) {
+            rows * iconHeight + headingsHeight >= scrollHeight) {
           this.onVisualLoad();
         }
       }
@@ -803,7 +1054,7 @@
 
     snapScrollPosition: function(bias) {
       bias = bias || 0;
-      var gridHeight = this.pendingGridHeight;
+      var gridHeight = this.pendingGridHeight + this.icons.offsetTop;
       var currentScroll = this.scrollable.scrollTop;
       var scrollHeight = this.scrollable.clientHeight;
 
@@ -1025,6 +1276,17 @@
         }
 
         e.preventDefault();
+        if (this.isHeading(e.detail.target)) {
+          if (this.touchedApp) {
+            this.touchedApp.launch();
+            this.touchedApp = null;
+            break;
+          }
+          this.setFolded(e.detail.target, !e.detail.target.folded);
+          this.foldIcons();
+          this.storeAppOrder();
+          break;
+        }
         icon = e.detail.target.firstElementChild;
         if (icon.localName === 'homescreen-group') {
           this.openGroup = icon;
@@ -1071,8 +1333,26 @@
         break;
 
       // Close open group if we touch something in a different container
+      case 'mousedown':
       case 'touchstart':
-        if (!this.openGroup || e.target === this.openGroup) {
+        // One of the small icons of a folded group?
+        var small = e.target.closest && e.target.closest('.heading-app');
+        this.touchedApp = small ? small.icon : null;
+        if (e.type === 'mousedown') {
+          break;
+        }
+
+        if (!this.openGroup) {
+          break;
+        }
+
+        // Rhea: the ground of an open group fills the screen; a touch on it is
+        // one beside the group.
+        if (e.target === this.openGroup) {
+          if (e.composedPath()[0].id === 'group-background') {
+            this.closeOpenGroup();
+            e.preventDefault();
+          }
           break;
         }
 
@@ -1089,6 +1369,10 @@
 
       // Disable scrolling during dragging, and display bottom-bar
       case 'drag-start':
+        if (this.isHeading(e.detail.target)) {
+          e.preventDefault();
+          break;
+        }
         console.debug('Drag-start on ' + this.elementName(e.detail.target));
         this.dragging = true;
         this.draggingGroup = this.isGroup(e.detail.target);
@@ -1204,6 +1488,7 @@
       // Save the app grid after rearrangement
       case 'drag-rearrange':
         console.debug('Drag rearrange');
+        this.foldIcons();
         this.storeAppOrder();
         break;
 
@@ -1254,7 +1539,10 @@
             }
           }
 
-          if (this.hoverIcon && !this.draggingGroup && !this.openGroup) {
+          if (this.isHeading(this.hoverIcon)) {
+            this.shouldCreateGroup = false;
+          } else if (this.hoverIcon && !this.draggingGroup &&
+                     !this.openGroup) {
             // Evaluate whether we should create a group
             var before = this.hoverIcon.classList.contains('hover-before');
             rect = this.container.getChildOffsetRect(this.hoverIcon);

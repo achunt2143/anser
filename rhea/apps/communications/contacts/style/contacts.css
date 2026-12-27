@@ -178,7 +178,7 @@ section[role="region"] > gaia-header .icon.icon-edit-contact {
 }
 
 .view-edit-contact form li.closed {
-  height: 4.5rem;
+  height: var(--rh-tabs);
   background-color: transparent;
   border: 0;
 }
@@ -310,7 +310,7 @@ form p textarea + button[type="reset"].hide {
 /* "import contacts" button and throbber */
 .importContacts {
   font-size: 1.6rem;
-  margin-top: 5rem;
+  margin-top: var(--rh-top);
   margin-left: 1.5rem;      /* BiDi-proof */
   width: calc(100% - 6rem); /* 4.5rem = view-jumper width */
 }

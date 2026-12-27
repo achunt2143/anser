@@ -1,0 +1,5 @@
+#!/bin/sh
+# The computers allowed to connect over USB, as LuneOS knows them.
+L=/var/lib/adbd/adb_keys; umask 077; mkdir -p "${L%/*}"
+if [ -s /userdata/anser/adb_keys ]; then cp /userdata/anser/adb_keys $L.new && mv $L.new $L
+else rm -f $L; echo "no computer is allowed over USB: /userdata/anser/adb_keys is missing"; fi

@@ -194,8 +194,8 @@
     var bgOffsetTop = Math.round((targetHeight / 2) - (originalHeight / 2));
     var bgLeft = Math.round(bgOffsetLeft + targetLeft) - originalLeft;
     var bgTop = Math.round(bgOffsetTop + targetTop) - originalTop;
-    var bgTargetSize =
-      Math.sqrt(2 * Math.pow(Math.max(targetWidth, targetHeight), 2));
+    // Rhea: large enough to cover the whole screen, from wherever it starts.
+    var bgTargetSize = 2.4 * Math.max(window.innerWidth, window.innerHeight);
     var bgScale = bgTargetSize / Math.max(originalWidth, originalHeight);
     this.background.style.transform =
       `translate(${bgLeft}px, ${bgTop}px) scale(${bgScale})`;

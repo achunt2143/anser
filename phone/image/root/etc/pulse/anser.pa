@@ -1,0 +1,11 @@
+# The phone's own sound card, without the many named channels LuneOS puts
+# before it. Anser's user is in the group that may use it.
+load-module module-native-protocol-unix auth-group=pulse-access auth-group-enable=true
+.nofail
+.include /run/droid-audio/droid-card.pa
+set-default-sink sink.primary_output
+set-default-source source.primary_input
+load-module module-droid-hidl
+load-module module-always-sink
+.fail
+load-module module-suspend-on-idle timeout=3

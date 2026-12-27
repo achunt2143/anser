@@ -8,7 +8,7 @@
 
 #modify-event-view form {
   overflow-Y: auto;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
 }
 
 #modify-event-view form ol {

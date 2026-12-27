@@ -191,7 +191,7 @@ html[dir="rtl"] .header-end-btn { background-position: right 0 center; }
 }
 .scrollregion-below-header {
   overflow-x: hidden;
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--rh-top));
   will-change: scroll-position;
 }
 
@@ -277,7 +277,7 @@ section[role="region"] > header:first-child menu[type="toolbar"] a[aria-disabled
 
 /* Toaster */
 section[role="status"].toaster {
-  bottom: 4.5rem;
+  bottom: var(--rh-tabs);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

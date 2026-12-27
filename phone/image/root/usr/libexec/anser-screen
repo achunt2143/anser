@@ -1,0 +1,20 @@
+#!/bin/sh
+# LuneOS's display program with Anser's interface file in place of LuneOS's.
+[ -r /run/luneos-device/device.env ] && . /run/luneos-device/device.env
+touch=$LUNEOS_TOUCHSCREEN_DEVICE
+[ -n "$touch" ] || for e in /dev/input/event*; do
+  udevadm info -q property -n "$e" 2>/dev/null | grep -q ID_INPUT_TOUCHSCREEN=1 && { touch=$e; break; }; done
+export HOME=/home/root LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/xdg XDG_CACHE_HOME=/var/cache/xdg
+export EGL_PLATFORM=hwcomposer GLIBC_TUNABLES=glibc.rtld.optional_static_tls=8192
+export QML2_IMPORT_PATH=/usr/lib/qml QT_QPA_FONTDIR=/usr/share/fonts QT_HARFBUZZ=new QT_IM_MODULE=none
+export QT_ENABLE_HIGHDPI_SCALING=0 QT_SCALE_FACTOR=1.0 QML_NO_TOUCH_COMPRESSION=1
+export QT_QPA_EVDEV_KEYBOARD_PARAMETERS=keymap=/usr/share/webos-keymap/webos-keymap.qmap QT_WAYLAND_XKB_RULE_NAMES=evdev:pc105:us::
+export QT_WAYLAND_HARDWARE_INTEGRATION=wayland-egl WEBOS_GL_DISABLE_THREADED_RENDERING=1
+export QSG_ATLAS_WIDTH=512 QSG_ATLAS_HEIGHT=512 QSG_TRANSIENT_IMAGES=1
+export WEBOS_COMPOSITOR_DISPLAYS=1 WEBOS_CURSOR_HIDE=1 WEBOS_CURSOR_TIMEOUT=0
+export WEBOS_COMPOSITOR_GEOMETRY="${LUNEOS_PANEL_WIDTH:-1080}x${LUNEOS_PANEL_HEIGHT:-1920}+0+0r0s1"
+export WEBOS_COMPOSITOR_MAIN=file:///usr/share/anser/main.qml
+rm -f /tmp/xdg/wayland-0 /tmp/xdg/wayland-0.lock; mkdir -p /var/cache/xdg
+g=/sys/fs/cgroup/schedtune/anser; [ -d ${g%/*} ] && { mkdir -p $g; echo $$ > $g/cgroup.procs; }  # see front in anser.sh
+echo "touch screen: ${touch:-none}, $WEBOS_COMPOSITOR_GEOMETRY"
+exec /usr/bin/surface-manager -platform ${ANSER_PLATFORM:-hwcomposer} ${touch:+-plugin evdevtouch:$touch} -plugin evdevkeyboard
