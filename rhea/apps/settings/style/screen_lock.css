@@ -141,3 +141,49 @@ span.passcode-digit[data-dot]::before {
   margin-top: -0.75rem;
 }
 
+
+/* The fingers that unlock the phone: one line for each */
+#screenLock:not([data-lockscreen-enabled="true"]) .fingers {
+  display: none;
+}
+
+#screenLock .finger {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+#screenLock .finger > p {
+  flex: 1;
+  padding: 0 1.5rem;
+  line-height: 1.35;
+}
+
+#screenLock .finger > button {
+  width: auto;
+  margin: 0.6rem 0;
+  padding: 0 2rem;
+}
+
+#screenLock .finger-adding > p {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+#screenLock .finger-adding > progress {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 3rem);
+  height: 0.8rem;
+  margin: 0.6rem 1.5rem 1.4rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: var(--rh-fill);
+  overflow: hidden;
+}
+
+#screenLock .finger-adding > progress::-moz-progress-bar {
+  border-radius: 0.4rem;
+  background: var(--rh-on);
+  transition: width 0.3s;
+}

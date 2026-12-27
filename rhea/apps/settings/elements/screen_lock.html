@@ -34,6 +34,24 @@
           <button class="passcode-edit" data-l10n-id="change-passcode"></button>
         </li>
       </ul>
+      <div class="fingers" hidden>
+        <header>
+          <h2 data-l10n-id="fingerprints"></h2>
+        </header>
+        <ul>
+          <li class="finger-add">
+            <button data-l10n-id="fingerprint-add"></button>
+          </li>
+          <li class="finger-adding" hidden>
+            <p data-l10n-id="fingerprint-touch"></p>
+            <progress max="1" value="0"></progress>
+            <button data-l10n-id="cancel"></button>
+          </li>
+          <li class="finger-hint description">
+            <p data-l10n-id="fingerprint-hint"></p>
+          </li>
+        </ul>
+      </div>
     </div>
 
     <panel data-path="panels/screen_lock/panel"></panel>

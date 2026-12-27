@@ -3,6 +3,7 @@ define(function(require) {
 
   var SettingsPanel = require('modules/settings_panel');
   var ScreenLock = require('panels/screen_lock/screen_lock');
+  var Fingers = require('panels/screen_lock/fingers');
 
   return function ctor_screenlock() {
     var screenLock = ScreenLock();
@@ -16,6 +17,10 @@ define(function(require) {
           passcodeEditButton: panel.querySelector('.passcode-edit')
         };
         screenLock.onInit(elements);
+        this._fingers = Fingers(panel, screenLock);
+      },
+      onHide: function() {
+        this._fingers.stop();
       }
     });
   };

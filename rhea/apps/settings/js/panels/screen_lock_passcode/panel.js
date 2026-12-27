@@ -29,7 +29,8 @@ define(function(require) {
         'new': 8,
         'edit': 4,
         'confirm': 4,
-        'confirmLock': 4
+        'confirmLock': 4,
+        'check': 4
       },
 
       _headerL10nIdMapping: {
@@ -37,7 +38,8 @@ define(function(require) {
         'edit': 'current-passcode',
         'new': 'new-passcode',
         'confirm': 'enter-passcode',
-        'confirmLock': 'enter-passcode'
+        'confirmLock': 'enter-passcode',
+        'check': 'enter-passcode'
       },
 
       _submitButtonL10nIdMapping: {
@@ -45,7 +47,8 @@ define(function(require) {
         'create': 'create',
         'edit': '', // we have to hide button in this case
         'confirm': '', // we have to hide button in this case
-        'confirmLock': '' // we have to hide button in this case
+        'confirmLock': '', // we have to hide button in this case
+        'check': ''
       },
 
       onInit: function(panel) {
@@ -193,6 +196,18 @@ define(function(require) {
                 }
               });
               break;
+            case 'check': // for something else that needs the passcode
+              this._checkPasscode().then((result) => {
+                if (result) {
+                  this._checked();
+                  this._showSuccessPasscodeStatus();
+                  this.cancel();
+                } else {
+                  this._passcodeBuffer = '';
+                  this._updatePassCodeUI();
+                }
+              });
+              break;
             case 'edit':
               this._checkPasscode().then((result) => {
                 if (result) {
@@ -211,7 +226,7 @@ define(function(require) {
 
       _showDialogInMode: function(mode) {
         this._mode = mode;
-        this._elements.panel.dataset.mode = mode;
+        this._elements.panel.dataset.mode = mode === 'check' ? 'confirm' : mode;
 
         this._hideErrorMessage();
         this._updatePassCodeUI();
@@ -250,6 +265,7 @@ define(function(require) {
 
       onBeforeShow: function(panel, options) {
         this._mode = options.mode;
+        this._checked = options.checked;
         if (!this._leftApp) {
           this._showDialogInMode(this._mode);
         }

@@ -22,6 +22,7 @@
     "webapps-manage":{},
     "open-remote-window":{},
     "permissions":{},
+    "fingerprint":{},
     "systemXHR": {},
     "settings":{ "access": "readwrite" },
     "wifi-manage":{},
