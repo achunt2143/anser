@@ -1010,3 +1010,9 @@ html body .chrome .controls > :is(.menu-button, .windows-button) { width: 4.8rem
 html body .appWindow.browser .chrome.maximized .urlbar > button { top: 0; }
 html body .appWindow:not(.homescreen) .chrome.maximized .title { font-size: 1.9rem; }
 html body .appWindow.search-app .chrome.maximized .chrome-title-container { padding-inline-start: 4.4rem; }
+
+/* ---- Unlocking: Home's bar comes in while the lock screen goes, not before --------- */
+@keyframes rh-bar-in { from { opacity: 0; } }
+#screen:has(> #windows > .lockScreenWindow.transition-closing) #software-buttons { animation: rh-bar-in var(--transition-duration) both; }
+/* Its own copy of the status icons would grow with it, over those that stay. */
+#screen #windows > .lockScreenWindow.transition-closing > .titlebar > .titlebar-icons { visibility: hidden; }
