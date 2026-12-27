@@ -74,7 +74,7 @@ class Bluetooth:
     def __init__(self, d):
         self.d, self.bus = d, d.bus
         self.things, self.adapter, self.question, self.changing, self.offered, self.transfers = {}, None, None, None, None, {}
-        self.number = 0; self.wanted = False
+        self.number = 0; self.wanted = False; self.hope = 0
         if not os.path.exists('/usr/sbin/bluebinder') and not os.environ.get('ANSER_BLUETOOTH'): return
         self.agent, self.files = Agent(self.bus, self), FileAgent(self.bus, self)
         self.publish()
@@ -93,12 +93,21 @@ class Bluetooth:
     # ---- What BlueZ has -----------------------------------------------------
 
     def came(self, owner):
+        if not owner: self.missed()
         self.things, self.adapter = {}, None
         if owner:
             try:
                 for path, faces in self.of('/', 'org.freedesktop.DBus.ObjectManager').GetManagedObjects().items(): self.added(path, faces)
             except dbus.DBusException as e: self.d.log('BlueZ:', e)
         self.publish()
+
+    def missed(self):
+        """It went off, and nobody switched it off: a service had to start again.
+        It is switched on again, and shown as starting until then."""
+        if not self.wanted or not self.on or self.changing is not None: return
+        self.hope = time.monotonic() + 20
+        GLib.timeout_add_seconds(1, lambda: self.wanted and not self.on and self.adapter and self.power(True) and False)
+        GLib.timeout_add_seconds(21, lambda: self.publish() and False)
 
     def added(self, path, faces):
         path = str(path)
@@ -123,7 +132,9 @@ class Bluetooth:
     def changed(self, face, values, gone, path=None):
         thing = self.things.get(str(path))
         if not thing or thing['face'] != face: return
-        values = self.d.plain(values); thing.update(values)
+        values = self.d.plain(values)
+        if str(path) == self.adapter and values.get('Powered') is False: self.missed()
+        thing.update(values)
         for name in gone: thing.pop(str(name), None)
         if face.endswith('Device1'):
             if values.get('Paired'): self.set(path, face, 'Trusted', dbus.Boolean(True), reply_handler=lambda: None, error_handler=lambda e: None)
@@ -159,7 +170,7 @@ class Bluetooth:
 
     def publish(self):
         a = self.things.get(self.adapter) or {}
-        state = {True: 'enabling', False: 'disabling'}[self.changing] if self.changing is not None else 'enabled' if self.on else 'disabled'
+        state = {True: 'enabling', False: 'disabling'}[self.changing] if self.changing is not None else 'enabled' if self.on else 'enabling' if self.wanted and time.monotonic() < self.hope else 'disabled'
         devices = [self.describe(p) for p, t in self.things.items() if t['face'].endswith('Device1') and t.get('Paired')] if self.on else []
         self.d.update('bluetooth', {'state': state, 'address': a.get('Address', ''), 'name': a.get('Alias') or self.d.setting('bluetooth.name', 'Anser'),
                                     'discoverable': bool(self.on and a.get('Discoverable')), 'discovering': bool(self.on and a.get('Discovering')), 'devices': devices})
@@ -188,6 +199,7 @@ class Bluetooth:
             else: self.d.log('Bluetooth power:', e)
         def named(*_):
             self.set(self.adapter, 'org.bluez.Adapter1', 'Powered', dbus.Boolean(on), reply_handler=lambda: None, error_handler=bad)
+        if on: subprocess.run(['rfkill', 'unblock', 'bluetooth'])
         if on: self.set(self.adapter, 'org.bluez.Adapter1', 'Alias', dbus.String(self.d.setting('bluetooth.name', 'Anser')), reply_handler=named, error_handler=named)
         else: named()
 

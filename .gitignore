@@ -10,3 +10,4 @@ node_modules/
 /phone/bin/
 /phone/backup/
 /phone/image/work/
+__pycache__/

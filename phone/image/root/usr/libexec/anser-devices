@@ -223,10 +223,13 @@ class Devices:
 
     def connman_came(self, owner):
         self.tech, self.services = None, {}
+        if not owner:  # It is started again at once: nobody needs to see that.
+            GLib.timeout_add_seconds(5, lambda: self.tech is None and self.wifi_changed()); return
         if owner:
             m = self.of('/', 'Manager')
+            try: m.RegisterAgent(dbus.ObjectPath(Agent.PATH))
+            except dbus.DBusException as e: e.get_dbus_name().endswith('AlreadyExists') or log('connman:', e)
             try:
-                m.RegisterAgent(dbus.ObjectPath(Agent.PATH))
                 for path, p in m.GetTechnologies(): self.tech_found(path, p)
                 for path, p in m.GetServices(): self.services[str(path)] = plain(p)
             except dbus.DBusException as e: log('connman:', e)

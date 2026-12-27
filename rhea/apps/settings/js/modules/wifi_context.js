@@ -107,10 +107,9 @@ define(function(require) {
         return;
       }
 
-      // Set wifi.enabled so that it mirrors the state of the hardware.
-      // wifi.enabled is not an ordinary user setting because the system
-      // turns it on and off when wifi goes up and down.
-      settings.createLock().set({'wifi.enabled': wifiManager.enabled});
+      // wifi.enabled is what the user wants, and the engine makes the hardware
+      // follow it. Gaia copied the state of the hardware into it here: Wi-Fi
+      // that was away for a moment then stayed off for good.
 
       this._bindEvents();
 
@@ -364,21 +363,15 @@ define(function(require) {
     },
 
     /**
-     * Keep the setting in sync with the hardware state.  We need to do this
-     * because b2g/dom/wifi/WifiWorker.js can turn the hardware on and off.
+     * Gaia copied the hardware's state into the setting. In Rhea the setting
+     * leads (see _init), so this only calls back.
      *
      * @memberOf WifiContext
      * @param {Boolean} enabled
      * @param {Function} callback
      */
     _syncWifiEnabled: function(enabled, callback) {
-      SettingsCache.getSettings(function(results) {
-        var wifiEnabled = results['wifi.enabled'];
-        if (wifiEnabled !== enabled) {
-          settings.createLock().set({'wifi.enabled': enabled});
-        }
-        callback();
-      });
+      callback();
     },
     /**
      * This is an internal function that can help us find out the matched

@@ -1,9 +1,13 @@
 [Unit]
 Description=Network connections
 Wants=wpa-supplicant.service
+# Without it, connman goes on asking a password service that is gone, and never
+# finds a network again.
+PartOf=wpa-supplicant.service
 After=dbus.service wpa-supplicant.service wlan-dynamic-start.service
 
 [Service]
 OOMScoreAdjust=-500
-ExecStart=/usr/sbin/connmand -n --nobacktrace
+# Its Bluetooth part would block Bluetooth at every start; anser-devices has that.
+ExecStart=/usr/sbin/connmand -n --nobacktrace --noplugin=bluetooth
 Restart=on-failure
