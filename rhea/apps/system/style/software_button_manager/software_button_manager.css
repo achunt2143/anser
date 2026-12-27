@@ -122,7 +122,10 @@
   position: absolute;
   bottom: 0.5rem;
   left: calc(50% - var(--button-width) / 2);
-  opacity: 0.5;
+  /* The page below it can have any colour */
+  background: rgba(20, 28, 34, 0.55);
+  border-radius: 2.5rem !important; /* the skin makes buttons square */
+  opacity: 1;
   visibility: hidden;
 }
 

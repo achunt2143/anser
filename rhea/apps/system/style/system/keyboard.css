@@ -1,5 +1,5 @@
 #keyboards {
-  /* See the new mozpasspointerevents attribute added in bug 796452 */
+  /* Only the keys take touches: .inputWindow.active below */
   pointer-events: none;
 
   position: absolute;
@@ -30,6 +30,13 @@
 .inputWindow.active {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
+  /* Cut to the keys; the height comes from input_window.js */
+  clip-path: inset(calc(100% - var(--keyboard-height, 0px)) 0 0 0);
+}
+
+.inputWindow.active.touched {
+  clip-path: none;
 }
 
 .inputWindow.top-most :is(iframe, web-view) {

@@ -22,6 +22,10 @@
   define(win, 'systemLocation', new URL('http://system.localhost:' +
     Services.prefs.getIntPref('rhea.port', 8081) + '/'));
 
+  // Newer engines have a Scheduler of their own. The system app looks for its
+  // module of that name first, and would take the engine's for it.
+  delete win.Scheduler;
+
   // ---- The phone's own screen and buttons ----------------------------------
 
   // As a system of its own, Anser finds these in /run/anser: "backlight", a

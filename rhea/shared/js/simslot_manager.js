@@ -35,7 +35,7 @@
     ready: false,
 
     init: function ssm_init() {
-      if (!IccManager) {
+      if (!IccManager || !navigator.mozMobileConnections) {
         return;
       }
 

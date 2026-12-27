@@ -116,14 +116,20 @@ const commands = {
     }
     point(utils.TOUCH_REMOVE, x2, y2);`,
     [x1, y1, x2, y2, ms || 250].map(Number)),
-  js: ([code]) => run(`return await sys.eval('(async () => {' + args[0] +
-    '})()');`, [code]),
+  js: ([code]) => run(`const box = Cu.Sandbox(sys, { sandboxPrototype: sys,
+      wantXrays: false, sameZoneAs: sys });
+    return await Cu.evalInSandbox('(async () => {' + args[0] + '})()', box);`,
+    [code]),
   chrome: ([code]) => run(code),
   app: ([name, code]) => run(`
-    const view = [...sys.document.querySelectorAll('web-view')].find(v =>
+    // The visible one first, if there are several
+    const views = [...sys.document.querySelectorAll('web-view')]
+      .sort((a, b) => b.active - a.active);
+    const view = views.find(v =>
       // "clock/onring" is the page onring.html of the app "clock"
+      // and "localhost:8377" any page of that server
       (v.currentURI || '').includes('//' + args[0].split('/')[0] +
-        '.localhost') &&
+        (args[0].includes(':') ? '' : '.localhost')) &&
       (v.currentURI || '').includes(args[0].split('/').slice(1).join('/')));
     if (!view) { throw new Error(args[0] + ' is not open'); }
     const manager = view.browser.messageManager;

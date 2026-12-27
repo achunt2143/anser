@@ -756,6 +756,9 @@
             contactID: message.contactID, reason: message.reason
           });
           break;
+        case 'download':
+          onDownload(message.change, message.download);
+          break;
         case 'data-change':
           for (const store of dataStores) {
             if (store.name === message.name && store.owner === message.owner) {
@@ -1211,13 +1214,75 @@
     remove() {}
   });
 
-  define(nav, 'mozDownloadManager', new Quiet({
-    getDownloads: () => Promise.resolve([]),
-    remove: download => Promise.resolve(download),
-    clearAllDone() {},
-    adoptDownload: () => Promise.reject(new Error('NotSupportedError')),
-    ondownloadstart: null
-  }));
+  // Downloads, from AnserDownloads.sys.mjs. An engine without it has none.
+  class Download extends EventTarget {
+    _update({ startTime, ...values }) {
+      Object.assign(this, values, { startTime: new Date(startTime) });
+    }
+
+    pause() {
+      return call('download.do', { what: 'pause', id: this.id })
+        .then(() => this);
+    }
+
+    resume() {
+      return call('download.do', { what: 'resume', id: this.id })
+        .then(() => this);
+    }
+  }
+  handlers(Download.prototype, 'statechange');
+
+  const downloads = new Map();
+
+  function toDownload(data) {
+    let download = downloads.get(data.id);
+    if (!download) {
+      downloads.set(data.id, download = new Download());
+    }
+    download._update(data);
+    return download;
+  }
+
+  function onDownload(change, data) {
+    const isNew = !downloads.has(data.id);
+    const download = toDownload(data);
+    if (change === 'removed') {
+      downloads.delete(data.id);
+    }
+    if (change === 'added' && isNew) {
+      fire(nav.mozDownloadManager, 'downloadstart', { download });
+    } else {
+      fire(download, 'statechange', { download });
+    }
+  }
+
+  class DownloadManager extends EventTarget {
+    // Only pages that ask for downloads hear of them.
+    getDownloads() {
+      return call('download.list')
+        .then(list => list.map(toDownload), () => []);
+    }
+
+    addEventListener(type, ...rest) {
+      super.addEventListener(type, ...rest);
+      this.getDownloads();
+    }
+
+    remove(download) {
+      return call('download.do', { what: 'remove', id: download.id })
+        .then(() => download);
+    }
+
+    clearAllDone() {
+      return call('download.do', { what: 'clear' }).catch(() => {});
+    }
+
+    adoptDownload() {
+      return Promise.reject(new Error('NotSupportedError'));
+    }
+  }
+  handlers(DownloadManager.prototype, 'downloadstart');
+  define(nav, 'mozDownloadManager', new DownloadManager());
 
   // ---- The phone's own parts ---------------------------------------------
 

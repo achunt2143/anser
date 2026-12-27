@@ -147,6 +147,31 @@
     }
 
     this.height = height;
+    this._setTouchArea(height);
+  };
+
+  /**
+   * The keyboard's window covers the whole screen, the keys only its lower
+   * part. Firefox OS had an addition to the engine that let touches through
+   * where the window is transparent (mozpasspointerevents). Without it the
+   * window is cut to the keys, see keyboard.css. While a finger is on the keys
+   * the cut is lifted, for the letters that pop up above them.
+   */
+  InputWindow.prototype._setTouchArea = function iw_setTouchArea(height) {
+    if (!this.element) {
+      return;
+    }
+    this.element.style.setProperty('--keyboard-height', height + 'px');
+    if (this._watchesTouches) {
+      return;
+    }
+    this._watchesTouches = true;
+    var touched = evt => {
+      this.element.classList.toggle('touched', evt.touches.length > 0);
+    };
+    ['touchstart', 'touchend', 'touchcancel'].forEach(type => {
+      this.element.addEventListener(type, touched, true);
+    });
   };
 
   // Set the input method activeness of this InputWindow:

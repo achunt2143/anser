@@ -79,7 +79,9 @@ html body #search-results #suggestions li {
 html[dir="rtl"] body #search-results #suggestions li { background-position: right 2rem center; }
 html body #search-results :is(#suggestions li, .local .result):active { background-color: var(--rh-strip); }
 
-html body #search-results .local .result { padding: 1.2rem 2rem; border-bottom: 0.1rem solid var(--rh-line); }
+/* The picture stands in the space on the left, in line with the suggestions. */
+html body #search-results .local .result { position: relative; padding: 1.2rem 2rem; padding-inline-start: 6.4rem; border-bottom: 0.1rem solid var(--rh-line); }
+html body #search-results .local .result > .icon { inset-inline-start: 2rem; }
 html body #search-results .local .result::after { content: none; }
 html body #search-results .local .icon.empty { border: 0; border-radius: 50%; background: var(--rh-fill); }
 html body #search-results .local .title { color: var(--rh-text); font-size: 1.8rem; font-style: normal; }

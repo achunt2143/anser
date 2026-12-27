@@ -43,17 +43,20 @@
 form[role="dialog"][data-type="action"] > menu > button.icon,
 form[role="dialog"][data-type="object"] > menu > button.icon {
   background-repeat: no-repeat;
-  background-size: 3rem;
+  background-size: 3rem auto;
 }
+
+/* In line with the menus without pictures, in the middle of the row */
 html[dir="ltr"] form[role="dialog"][data-type="action"] > menu > button.icon,
 html[dir="ltr"] form[role="dialog"][data-type="object"] > menu > button.icon {
-  background-position: left 0.5rem top 0.5rem;
-  padding-left: 4rem;
+  background-position: left 2.4rem center;
+  padding-left: 6.8rem;
 }
+
 html[dir="rtl"] form[role="dialog"][data-type="action"] > menu > button.icon,
 html[dir="rtl"] form[role="dialog"][data-type="object"] > menu > button.icon {
-  background-position: right 0.5rem top 0.5rem;
-  padding-right: 4rem;
+  background-position: right 2.4rem center;
+  padding-right: 6.8rem;
 }
 
 form[role="dialog"][data-type="action"],

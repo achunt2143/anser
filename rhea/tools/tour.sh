@@ -2,7 +2,8 @@
 # Open apps one after the other on a running Anser and save a picture of each.
 #   tools/tour.sh <output folder> <app>...
 out="$1"; shift; here="$(dirname "$0")"; mkdir -p "$out"
-log="$HOME/anser/logs/run.log"
+# On the new engine: LOG=~/anser/logs/run-esr153.log MARIONETTE_PORT=2829
+log="${LOG:-$HOME/anser/logs/run.log}"
 for app in "$@"; do
   entry=""; host="$app"
   case "$app" in dialer|contacts) entry="$app"; host=communications;; esac
