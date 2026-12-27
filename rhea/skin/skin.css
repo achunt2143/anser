@@ -48,6 +48,25 @@
   --color-blue: var(--rh-accent);
 }
 
+/* Settings, opened by Messages, is a window within that app's window: it starts
+ * from the plain colours again, and not from those of the app around it. */
+:where(.appWindow) .appWindow {
+  --rh-bg: #ffffff;
+  --rh-strip: #eef2f4;
+  --rh-fill: #e3eaee;
+  --rh-text: #14232b;
+  --rh-text-2: #52626b;
+  --rh-line: #d9e1e5;
+  --rh-tint: #c9d7de;
+  --rh-on-tint: #14232b;
+  --rh-blade: rgba(255, 255, 255, 0.35);
+  --rh-accent: #006b85;
+  --rh-primary: #00caf2;
+  --rh-on-primary: #14232b;
+  --rh-off: #8b9aa3;
+  --rh-lens: var(--rh-lens-ink);
+}
+
 html .theme-communications, html.theme-communications {
   --rh-tint: #27c8c2;
   --rh-blade: rgba(255, 255, 255, 0.2);
