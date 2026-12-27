@@ -48,4 +48,6 @@ Whether the phone's start-up program follows these marks as expected is known on
 
 ## Not connected yet in Anser's own system
 
-Wi-Fi, mobile network, calls and messages, battery level, Bluetooth, sound, camera. USB debugging is open without asking, for development only; a finished Anser must ask first.
+Wi-Fi, mobile network, calls and messages, battery level, Bluetooth, sound, camera. USB debugging lets in only computers that were allowed on LuneOS's screen (`/userdata/anser/adb_keys`, a copy of LuneOS's list made by `push-image.sh` and `anser.sh own`); Anser itself cannot ask yet.
+
+First start on the phone, 26 December 2026, with `fastboot boot`: the start-up image and the system came up as far as USB debugging, which then let nobody in, because the list was empty. That is what the copy of the list fixes; not tried on the phone yet.
