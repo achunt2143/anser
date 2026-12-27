@@ -122,7 +122,11 @@ html body .appWindow.homescreen > .browser-container > :is(iframe, web-view) { t
 /* The veil of its page goes on below the ring. */
 #screen:not(.locked):has(#windows > .homescreen.active) #software-buttons { background: rgba(42, 6, 12, 0.5) !important; }
 
-#screen.cards-view:not(.locked) #software-buttons { background: rgba(58, 6, 4, 0.72) !important; }
+/* From the moment the task view begins, not only once it is there. */
+#screen:is(.cards-view, :has(#task-manager.active)):not(.locked) #software-buttons {
+  background: rgba(58, 6, 4, 0.72) !important;
+  transition: background-color var(--transition-duration);
+}
 
 /* A sign from the icon font; the others are white pictures. */
 #statusbar-icons .sb-icon-debugging { color: #fff; }

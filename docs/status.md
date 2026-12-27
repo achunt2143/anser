@@ -113,7 +113,30 @@ stale picture. Now each frame is drawn in full (`phone/phone.js`); scrolling sta
 at 60 pictures per second, with 22 ms as the longest pause. Screenshots by remote
 control cannot show this kind of fault, `phone/tests/frames.sh` can.
 
+**Flashes and empty windows** (27 December, found with `frames.sh` and
+`flashes.py`): the Wi-Fi switch showed "off" first; pages in Settings slid in
+empty; an app's start picture went before there was anything to see; going Home
+showed the bare wallpaper; an app that was still open came back white; the status
+icons were doubled while unlocking. All cured. Home and the last four apps now keep
+their picture while they are away.
+
 **Memory:** about 1.0 of 2.7 GB in use with the whole system. **At rest:** 99% idle.
+The kernel does not close apps by itself, and a full memory froze the phone for
+minutes. `anser-memory` closes them in time, those in the background first; in the
+task view they stay and start again. With 1.7 GB taken by a test program the phone
+answered within 0.12 s; with 1.9 GB, which nothing can make up for, Anser itself was
+started again (`phone/tests/memory.py`).
+
+**After a crash** each service is back within 0.3 to 5 s, sound in up to 10 s, and
+what was on is on again (`phone/tests/crashes.py`). Before, Wi-Fi stayed switched off
+for good, Bluetooth was blocked, and Home came back only once.
+
+**USB:** the connection to the computer dropped twice within five seconds on 27
+December, right after the camera had closed, and a few times earlier that day. It
+could not be brought about again: not with 15 more rounds of the camera, nor in the
+stress test. The cause is **not known**; the phone was short of memory at the time.
+What is new: after a drop the phone plugs itself in again when it came back too slow
+(`anser.d/usb.py`), and its USB service is among the last to be closed.
 
 ## Not tried
 
@@ -155,6 +178,9 @@ control cannot show this kind of fault, `phone/tests/frames.sh` can.
 
 - A profile from before 26 December keeps its old order on Home, without the
   groups.
+- Changing quickly between apps holds about 7 MB more each time, which comes back
+  after a few seconds of rest.
+- When Home starts anew, the calendar and the clock come a moment after the others.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
   "Failed to retrieve icon". No visible effect has been found.
 - The engine's user agent still says `Firefox/123.0 B2GOS/4.0`.

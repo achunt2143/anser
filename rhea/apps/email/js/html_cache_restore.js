@@ -397,6 +397,17 @@ window.appDispatchedMessage = false;
     cardsNode.innerHTML = contents;
     window.startupCacheEventsSent = !!contents;
 
+    // The page to set up an account is not orange like the list of messages, and
+    // the bars above and below follow the first page (see cards.js).
+    var header = !cardsNode.querySelector('[data-statuscolor]') &&
+      cardsNode.querySelector('section > header, gaia-header');
+    var color = header && getComputedStyle(header)
+      .getPropertyValue('--rh-tint').trim();
+    if (color) {
+      document.querySelector('meta[name="theme-color"]')
+        .setAttribute('content', color);
+    }
+
     if (contents) {
       console.log('Using HTML cache for ' + id);
     }

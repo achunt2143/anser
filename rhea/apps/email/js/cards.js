@@ -356,7 +356,7 @@ var cards = {
     } else {
       // The status bar continues the header below it. Only a card without a
       // header has it in the colour of the page.
-      var header = element.querySelector('gaia-header');
+      var header = element.querySelector('section > header, gaia-header');
       color = header && getComputedStyle(header)
         .getPropertyValue('--rh-tint').trim() ||
         getComputedStyle(element).backgroundColor;

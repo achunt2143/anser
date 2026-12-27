@@ -298,11 +298,10 @@
         ['communications', 'media', 'productivity', 'settings'].forEach(
           group => homeBar.classList.toggle('theme-' + group,
             app.element.classList.contains('theme-' + group)));
-        if (this._cardsShown) {
-          color = '';
-        }
+        // In the task view its own colour goes over this one (skin.css).
         homeBar.style.backgroundColor = color;
         homeBar.classList.toggle('light', color !== '' && !!known &&
+          !this._cardsShown &&
           this.element.classList.contains('light'));
       }
 
