@@ -1,3 +1,22 @@
+/* Side by side: the keyboard needs the lower half of the screen. */
+#simlock-dialog fieldset {
+  display: flex;
+}
+
+#simlock-dialog fieldset > button {
+  flex: 1;
+}
+
+/* The error already says how many tries are left. */
+#simlock-dialog #errorMsg:not([hidden]) ~ #triesLeft {
+  display: none;
+}
+
+#simlock-dialog gaia-text-input {
+  margin-top: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
 #simlock-dialog .error #messageHeader {
   color: red;
 }

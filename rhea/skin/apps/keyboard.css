@@ -51,3 +51,8 @@ html.rh-dark #keyboard :is(.popup, #keyboard-accent-char-menu) { background-colo
 html.rh-dark #keyboard #keyboard-accent-char-menu .keyboard-key > .visual-wrapper > .key-element { background: none; color: #14232b; }
 html.rh-dark #keyboard .keyboard-candidate-panel { background: #26313a; }
 html.rh-dark #keyboard .keyboard-candidate-panel .candidate-row span { color: #f3f6f7; }
+/* Number keys: the digit above, its letters below, both inside the key. */
+#keyboard .keyboard-key.big-key:not([data-keycode="8"]):not(.highlighted) > .visual-wrapper > .key-element { font-size: 2.4rem; font-weight: 300; background-color: #fff; padding-bottom: 1.2rem; box-sizing: border-box; line-height: 3.6rem; }
+#keyboard .keyboard-key.bottom-symbol > .visual-wrapper:after { bottom: 0.6rem; margin: 0; font: 400 1.1rem/1.4rem "Fira Sans", sans-serif; letter-spacing: 0.1rem; color: #0c6a6a; }
+html.rh-dark #keyboard .keyboard-key.big-key:not([data-keycode="8"]):not(.highlighted) > .visual-wrapper > .key-element { background-color: #33414b; }
+html.rh-dark #keyboard .keyboard-key.bottom-symbol > .visual-wrapper:after { color: #7fd6d2; }

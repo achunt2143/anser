@@ -92,7 +92,9 @@
   function toDOMError(e) {
     const text = String(e && (e.message || e.name) || e || 'UnknownError');
     const name = /^[A-Za-z_]+(?=:|$)/.exec(text);
-    return { name: name ? name[0] : 'UnknownError', message: text };
+    // Some errors tell more, like how many attempts a PIN has left.
+    return { ...(typeof e === 'object' ? e : null),
+      name: name ? name[0] : 'UnknownError', message: text };
   }
 
   class DOMRequest extends EventTarget {
@@ -587,6 +589,8 @@
   // ---- The keyboard app's side of text input ----------------------------
 
   const messageHooks = new Map(); // message type -> function
+  // System messages that bring more than words: name -> function(detail).
+  const incoming = new Map();
 
   const KEY_NAMES = {
     8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 37: 'ArrowLeft',
@@ -734,7 +738,8 @@
           onSettingsChange(message.values);
           break;
         case 'system-message':
-          deliverMessage(message.name, message.message);
+          deliverMessage(message.name, (incoming.get(message.name) ||
+            (detail => detail))(message.message));
           break;
         case 'port': {
           const port = ports.get(message.port);
@@ -1409,8 +1414,34 @@
     }
     define(nav, 'mozWifiManager', wifi);
   }
-  defineMissing(nav, 'addIdleObserver', () => {});
-  defineMissing(nav, 'removeIdleObserver', () => {});
+  // An app is idle when nobody has touched it for some seconds.
+  const idlers = new Map();
+  const wait = (observer, seconds) => {
+    clearTimeout(idlers.get(observer));
+    idlers.set(observer, setTimeout(() => {
+      idlers.set(observer, null);
+      observer.onidle && observer.onidle();
+    }, seconds * 1000));
+  };
+  const awake = () => idlers.forEach((timer, observer) => {
+    if (timer === null) {
+      observer.onactive && observer.onactive();
+    }
+    if (idlers.has(observer)) {
+      wait(observer, observer.time);
+    }
+  });
+  defineMissing(nav, 'addIdleObserver', observer => {
+    if (!idlers.size) {
+      ['touchstart', 'mousedown', 'keydown'].forEach(type =>
+        win.addEventListener(type, awake, { capture: true, passive: true }));
+    }
+    wait(observer, observer.time);
+  });
+  defineMissing(nav, 'removeIdleObserver', observer => {
+    clearTimeout(idlers.get(observer));
+    idlers.delete(observer);
+  });
   define(nav, 'getFeature', name =>
     Promise.resolve(name === 'hardware.memory' ? 2048 : undefined));
   define(nav, 'hasFeature', () => Promise.resolve(false));
@@ -1853,7 +1884,7 @@
   define(win, '__rheaCompat', {
     bus, call, ready, define, defineMissing, defineGetter, handlers, fire,
     request, refuse, encode, decode, allApps, DOMRequest, DOMCursor,
-    messageHooks, phone, device, deviceHooks, eventHooks
+    messageHooks, incoming, phone, device, deviceHooks, eventHooks
   });
   Object.defineProperty(win, '__rheaCompat', { enumerable: false });
 })(window);

@@ -136,10 +136,9 @@ var TelephonyHelper = (function() {
         installHandlers(obj, sanitizedNumber, emergencyOnly, cardIndex,
                         oncall, onconnected, ondisconnected);
       } else {
-        /* This is an MMICall object, manually invoke the handlers to provide
+        /* This is an MMICall object, manually invoke the handler to provide
          * feedback to the user, the rest of the UX will be dealt with by the
-         * MMI manager. */
-        oncall();
+         * MMI manager. A call screen would only flash up. */
         onconnected();
         MmiManager.handleDialing(conn, sanitizedNumber, obj.result);
       }

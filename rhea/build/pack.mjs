@@ -63,6 +63,8 @@ const COMPAT = [
   ['compat.js', () => true],
   ['compat-bluetooth.js', (asks, app) => asks.bluetooth],
   ['compat-camera.js', (asks, app) => asks.camera && app !== 'system'],
+  ['compat-phone.js', (asks, app) => app === 'system' || ['telephony', 'sms',
+    'mobileconnection', 'voicemail', 'cellbroadcast'].some(p => asks[p])],
   ['compat-system.js', (asks, app) => app === 'system']
 ];
 const compatOf = new Map(); // app -> its files
@@ -143,6 +145,55 @@ function nameGreys(css) {
     });
 }
 
+// Gaia's components put a <style scoped> into the page, for what is inside of
+// them. Engines forgot that attribute, so without this a page takes on the
+// looks of the first dialog it opens. outside.css is the component's style.css
+// with every selector kept to the component; ":where" adds no weight.
+function keepTo(tag, css) {
+  const only = selector => {
+    const [, plain, pseudo] =
+      /^(.*?)(::[a-z-]+.*|:(?:before|after)\b.*)?$/s.exec(selector.trim());
+    return `${plain}:where(${tag}, ${tag} *)${pseudo || ''}`;
+  };
+  const list = selectors => {
+    const parts = [''];
+    let depth = 0;
+    for (const c of selectors) {
+      depth += c === '(' || c === '[' ? 1 : c === ')' || c === ']' ? -1 : 0;
+      if (c === ',' && !depth) {
+        parts.push('');
+      } else {
+        parts[parts.length - 1] += c;
+      }
+    }
+    return parts.map(only).join(', ');
+  };
+  const rules = text => {
+    let out = '', start = 0;
+    while (start < text.length) {
+      const open = text.indexOf('{', start);
+      if (open < 0) {
+        return out + text.slice(start);
+      }
+      let end = open + 1;
+      for (let depth = 1; depth && end < text.length; end++) {
+        depth += text[end] === '{' ? 1 : text[end] === '}' ? -1 : 0;
+      }
+      let head = text.slice(start, open);
+      const statements = head.lastIndexOf(';') + 1; // @import, @charset
+      out += head.slice(0, statements);
+      head = head.slice(statements).trim();
+      const body = text.slice(open + 1, end - 1);
+      out += /^@(media|supports)/.test(head) ? `${head} {${rules(body)}}\n` :
+        head.startsWith('@') ? `${head} {${body}}\n` :
+          `${list(head)} {${body}}\n`;
+      start = end;
+    }
+    return out;
+  };
+  return rules(css.replace(/\/\*.*?\*\//gs, ''));
+}
+
 function transform(text, file, app) {
   const extension = path.extname(file);
   const isSystem = app === 'system';
@@ -170,8 +221,14 @@ function pack(from, to, app) {
     if (entry.isDirectory()) {
       pack(source, target, app);
     } else if (TEXT.has(path.extname(entry.name))) {
-      fs.writeFileSync(target,
-        transform(fs.readFileSync(source, 'utf8'), source, app));
+      const text = transform(fs.readFileSync(source, 'utf8'), source, app);
+      fs.writeFileSync(target, text);
+      const [, component] = /\/elements\/(gaia_\w+)\/style\.css$/.exec(target) ||
+        [];
+      if (component) {
+        fs.writeFileSync(path.join(to, 'outside.css'),
+          keepTo(component.replace(/_/g, '-'), text));
+      }
     } else {
       fs.copyFileSync(source, target);
     }

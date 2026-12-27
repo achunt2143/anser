@@ -189,7 +189,8 @@
     var self = this;
 
     inputField.addEventListener('input', function(evt) {
-      if (evt.target !== inputField) {
+      // The element's own <input> may be inside it, without a shadow root.
+      if (!inputField.contains(evt.target)) {
         return;
       }
 

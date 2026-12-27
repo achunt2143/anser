@@ -21,6 +21,7 @@ SOCKET = '/run/anser/devices.sock'
 DATA = '/userdata/anser'
 ZONES = '/usr/share/zoneinfo/'
 SINK, SOURCE = 'sink.primary_output', 'source.primary_input'
+CARD, LINE = 'droid_card.primary', 0x11C05000
 CONNMAN = 'net.connman'
 SAVED = '/var/lib/connman/'
 # connman's words for a connection, in those of Firefox OS.
@@ -101,7 +102,7 @@ class Agent(dbus.service.Object):
 
 class Devices:
     def __init__(self):
-        self.clients, self.state = {}, {}
+        self.clients, self.state, self.waiting = {}, {}, []
         self.volumes, self.channel, self.shown = {}, 'content', None
         self.jack = {}
         self.battery(); GLib.timeout_add_seconds(30, self.battery)
@@ -143,13 +144,18 @@ class Devices:
         s, _a = self.server.accept(); s.setblocking(False)
         self.clients[s.fileno()] = [s, b'']
         GLib.io_add_watch(s.fileno(), GLib.IO_IN | GLib.IO_HUP, self.heard)
-        self.send(s, {'state': self.state}); return True
+        self.send(s, {'state': self.state})
+        for message in self.waiting: self.send(s, message)
+        self.waiting = []; return True
 
     def send(self, s, message):
-        try: s.sendall(json.dumps(message).encode() + b'\n')
+        try: s.settimeout(5); s.sendall(json.dumps(message).encode() + b'\n')  # a long list may need a moment
         except OSError as e: log('Anser does not listen:', e)
+        finally: s.setblocking(False)
 
-    def tell(self, message):
+    def tell(self, message, keep=False):
+        """keep: must not get lost while Anser starts, like a text message."""
+        if keep and not self.clients: self.waiting = (self.waiting + [message])[-50:]
         for s, _b in list(self.clients.values()): self.send(s, message)
 
     def update(self, part, value):
@@ -226,10 +232,10 @@ class Devices:
             except dbus.DBusException as e: log('connman:', e)
         self.wifi_changed()
 
-    def tech_found(self, path, p, **_):
+    def tech_found(self, path, p, /, **_):
         if p.get('Type') == 'wifi': self.tech = str(path); self.powered = bool(p.get('Powered')); self.wifi_changed()
 
-    def tech_gone(self, path, **_):
+    def tech_gone(self, path, /, **_):
         if path == self.tech: self.tech = None; self.wifi_changed()
 
     def tech_changed(self, name, value, path=None):
@@ -327,8 +333,9 @@ class Devices:
     def sound(self, again=8):
         """Firefox OS has a volume for each kind of sound. The kind that is
         playing decides how loud the phone is."""
-        level = self.volumes.get(self.channel, 8) / (5 if self.channel == 'telephony' else 15)
-        port = 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
+        channel = 'telephony' if self.call else self.channel
+        level = self.volumes.get(channel, 5 if channel == 'telephony' else 8) / (5 if channel == 'telephony' else 15)
+        port = 'output-speaker' if self.call == 'speaker' else 'output-earpiece' if self.call and not self.jack.get(2) else 'output-wired_headphone' if self.jack.get(2) and not self.jack.get(4) else 'output-wired_headset' if self.jack.get(2) else 'output-speaker'
         want = (min(max(round(level * 100), 0), 100), port, self.away)
         if want == self.shown: return False
         try:
@@ -341,6 +348,24 @@ class Devices:
         elif again: GLib.timeout_add_seconds(2, lambda: self.sound(again - 1) and False)
         return False
 
+    call = None  # during a call: 'ear' or 'speaker'
+
+    def call_sound(self, call, muted=False):
+        """The sound chip connects a call itself, in its call mode."""
+        if call == self.call and muted == self.muted: return
+        begins, ends = call and not self.call, self.call and not call
+        self.call, self.muted = call, muted
+        try:
+            if begins or ends:
+                self.pactl('set-card-profile', CARD, 'voicecall' if begins else 'default')
+                # Qualcomm's sound driver wants to hear which line, and that it is in use.
+                self.pactl('send-message', '/card/' + CARD, 'droid.set_parameters.v1', json.dumps(f'vsid={LINE};call_state={2 if begins else 1}'))
+                self.shown = None
+            self.pactl('set-source-mute', SOURCE, '1' if muted else '0')
+        except subprocess.TimeoutExpired: log('the call mode does not switch')
+        self.sound()
+
+    muted = False
     away = None  # the headset that has the sound, instead of the phone itself
 
     def sound_goes_to(self, sink):

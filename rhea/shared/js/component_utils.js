@@ -14,11 +14,11 @@
      */
     style: function(baseUrl) {
       var style = document.createElement('style');
-      var url = baseUrl + 'style.css';
       var self = this;
 
-      style.setAttribute('scoped', '');
-      style.innerHTML = '@import url(' + url + ');';
+      // The same rules, kept to this component: written by build/pack.mjs,
+      // as engines no longer know <style scoped>.
+      style.innerHTML = '@import url(' + baseUrl + 'outside.css);';
       this.appendChild(style);
 
       this.style.visibility = 'hidden';
@@ -35,7 +35,9 @@
         // can do all our styling from a single style-sheet
         // within the shadow-dom.
         if (self.shadowRoot) {
-          self.shadowRoot.appendChild(style.cloneNode(true));
+          var inside = document.createElement('style');
+          inside.innerHTML = '@import url(' + baseUrl + 'style.css);';
+          self.shadowRoot.appendChild(inside);
         }
 
         self.style.visibility = '';

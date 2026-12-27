@@ -4,6 +4,8 @@
   "dom.w3c_touch_events.enabled": 1,
   "dom.w3c_touch_events.legacy_apis.enabled": true,
   "dom.virtualcursor.enabled": false,
+  "dom.min_background_timeout_value": 100,
+  "dom.min_background_timeout_value_without_budget_throttling": 100,
   "dom.meta-viewport.enabled": true,
   "ui.status-top.enabled": false,
   "ui.useOverlayScrollbars": 1,

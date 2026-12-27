@@ -20,8 +20,7 @@
         return;
       }
 
-      this.icon = window.location.protocol + '//' +
-        window.location.hostname + '/style/icons/voicemail.png';
+      this.icon = window.location.origin + '/style/icons/voicemail.png';
 
       // Cleanup any pending notification and prepare event handler
       return this.setupNotifications();
