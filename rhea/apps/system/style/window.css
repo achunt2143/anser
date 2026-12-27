@@ -40,6 +40,25 @@
   background-color: transparent;
 }
 
+/* The start picture belongs to the window, behind the page. A page paints its
+   background long before it has anything to show, so until then the picture is
+   repeated on top. */
+
+.appWindow.splashing > .browser-container {
+  background: inherit;
+  background-color: black !important;
+}
+
+.appWindow.splashing > .browser-container::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: inherit;
+  background-color: black !important;
+  pointer-events: none;
+}
+
 /* Utility tray needs to be actionable on the attention screen */
 
 .appWindow.attentionWindow,

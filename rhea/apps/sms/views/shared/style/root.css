@@ -12,7 +12,10 @@ body {
   font-size: 1.6rem;
   line-height: 2.2rem;
   vertical-align: middle;
-  background: var(--header-background);
+  /* The picture is the empty inbox's. Named here it is loaded with the page and
+     does not turn up half a second after the text. */
+  background: var(--rh-bg, #fff) url("../../inbox/style/images/SMS_200x200_bubble.png")
+              no-repeat 0 0 / 0 0;
 }
 
 /* Text conventions */

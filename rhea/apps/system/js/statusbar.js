@@ -290,10 +290,11 @@
       var homeBar = document.getElementById('software-buttons');
       if (homeBar) {
         // Pages that name no colour get white, as their address bar does.
-        var color = app.isHomescreen ? '' : app.themeColor ||
-          (app.isBrowser && app.isBrowser() ?
-            (document.documentElement.classList.contains('rh-dark') ?
-              '#1a2126' : '#ffffff') : '');
+        // Apps are black until their colour is known, like the start picture.
+        var known = app.themeColor || app.isBrowser && app.isBrowser();
+        var color = app.isHomescreen ? '' : app.themeColor || (!known ? '#000' :
+          document.documentElement.classList.contains('rh-dark') ?
+            '#1a2126' : '#ffffff');
         ['communications', 'media', 'productivity', 'settings'].forEach(
           group => homeBar.classList.toggle('theme-' + group,
             app.element.classList.contains('theme-' + group)));
@@ -301,7 +302,7 @@
           color = '';
         }
         homeBar.style.backgroundColor = color;
-        homeBar.classList.toggle('light', color !== '' &&
+        homeBar.classList.toggle('light', color !== '' && !!known &&
           this.element.classList.contains('light'));
       }
 

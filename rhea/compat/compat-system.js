@@ -331,6 +331,7 @@
     };
   }
   const FRAME_EVENTS = ['close', 'contextmenu', 'documentfirstpaint', 'error',
+    'firstpicture',
     'iconchange', 'loadend', 'loadstart', 'locationchange', 'manifestchange',
     'metachange', 'opensearch', 'resize', 'scroll', 'scrollareachanged',
     'securitychange', 'showmodalprompt', 'titlechange'];
@@ -378,10 +379,38 @@
     }
   }
 
+  // An app that is left behind is made inactive when its way out begins, and
+  // the engine would drop its picture at once: it went black or white in full
+  // view. It keeps the picture until it has gone from the screen.
+  const KEEP_PICTURE = 1200;
+
+  function activate(frame, active) {
+    const browser = frame.browser;
+    clearTimeout(frame._rheaKeep);
+    if (!browser || !browser.preserveLayers) {
+      frame.active = active;
+      return;
+    }
+    if (active) {
+      browser.preserveLayers(false);
+      frame.active = true;
+      browser.renderLayers = true;
+    } else if (frame.active) {
+      browser.preserveLayers(true);
+      frame.active = false;
+      frame._rheaKeep = setTimeout(() => {
+        browser.preserveLayers(false);
+        if (!frame.active) {
+          browser.renderLayers = false; // now its memory is free
+        }
+      }, KEEP_PICTURE);
+    }
+  }
+
   const FRAME_METHODS = {
     setVisible(visible) {
       if (this.active !== visible) {
-        this.active = visible;
+        activate(this, visible);
         this._rheaVisible = visible;
         sendFrameEvent(this, 'visibilitychange', { visible });
       }
@@ -390,7 +419,7 @@
       return request(Promise.resolve(this._rheaVisible !== false));
     },
     setActive(active) {
-      this.active = active;
+      activate(this, active);
     },
     getActive() {
       return this.active;

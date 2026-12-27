@@ -920,6 +920,10 @@
       return;
     }
 
+    // Whether its text is light or dark is known only during the fade, but the
+    // home bar follows the colour itself.
+    this.app.publish('titlestatechanged');
+
     var self = this;
     var finishedFade = false;
     var endBackgroundFade = function(evt) {

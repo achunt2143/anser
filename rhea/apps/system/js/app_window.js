@@ -466,6 +466,7 @@
     this.inError = false;
     this.loading = false;
     this.loaded = false;
+    this._hasPicture = false;
     this.metachangeDetails = [];
     this.suspended = true;
     this.element && this.element.classList.add('suspended');
@@ -825,6 +826,7 @@
    */
   AppWindow.REGISTERED_EVENTS =
     ['mozbrowserclose', 'mozbrowsererror', 'mozbrowservisibilitychange',
+     'mozbrowserfirstpicture',
      'mozbrowserloadend', 'mozbrowseractivitydone', 'mozbrowserloadstart',
      'mozbrowsertitlechange', 'mozbrowserlocationchange',
      'mozbrowsermetachange', 'mozbrowsericonchange',
@@ -1113,14 +1115,13 @@
       }
       this.loading = false;
       this.loaded = true;
-      this.element.classList.add('render');
-      // Bug 1043408 - Marionette tests relies on the render class of the
-      // iframe parent in order to starts. So let's replicate the 'render'
-      // class on browser-container until the proper patch on the external
-      // repo.
-      this.browserContainer.classList.add('render');
-      // Force removing background image.
-      this.element.style.backgroundImage = 'none';
+      // The page is loaded, but it may take a while to draw something. Until
+      // then the start picture stays.
+      if (this._hasPicture || !this.splashed) {
+        this._showContent();
+      } else {
+        this._pictureTimeout = setTimeout(() => this._showContent(), 2000);
+      }
       this._changeState('loading', false);
       this.publish('loaded');
       var backgroundColor = evt.detail.backgroundColor;
@@ -1140,6 +1141,33 @@
         this.browser.element.style.backgroundColor = backgroundColor;
       }
     };
+
+  AppWindow.prototype._handle_mozbrowserfirstpicture =
+    function aw__handle_mozbrowserfirstpicture() {
+      this._hasPicture = true;
+      // First the window gets its colour, then the page is seen.
+      this.broadcast('firstpicture');
+      this._showContent();
+    };
+
+  /**
+   * Takes the start picture away.
+   */
+  AppWindow.prototype._showContent = function aw__showContent() {
+    clearTimeout(this._pictureTimeout);
+    if (!this.element) {
+      return;
+    }
+    this.element.classList.remove('splashing');
+    this.element.classList.add('render');
+    // Bug 1043408 - Marionette tests relies on the render class of the
+    // iframe parent in order to starts. So let's replicate the 'render'
+    // class on browser-container until the proper patch on the external
+    // repo.
+    this.browserContainer.classList.add('render');
+    // Force removing background image.
+    this.element.style.backgroundImage = 'none';
+  };
 
   AppWindow.prototype._handle_mozbrowserlocationchange =
     function aw__handle_mozbrowserlocationchange(evt) {
@@ -1990,6 +2018,9 @@
 
         if (this._splash) {
           this.splashed = true;
+          if (!this._hasPicture) {
+            this.element.classList.add('splashing');
+          }
           this.element.style.backgroundImage = 'url("' + this._splash + '")';
 
           var iconCSSSize = 2 * (ScreenLayout.getCurrentLayout('tiny') ?

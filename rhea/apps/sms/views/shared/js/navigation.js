@@ -584,8 +584,6 @@ function switchPanel() {
     from && from.panel &&
     from.panel.behavior !== newView.behavior;
 
-  var doFadeInAnimation = !from || !from.panel;
-
   var animationPromise;
   if (doSlideAnimation) {
     var shouldGoRight = isGoingBack ^ (document.dir === 'rtl');
@@ -593,11 +591,11 @@ function switchPanel() {
       shouldGoRight ? 'left-to-current' : 'right-to-current';
     oldPanelElement.style.animationName =
       shouldGoRight ? 'current-to-right' : 'current-to-left';
-  } else if (doFadeInAnimation) {
-    newPanelElement.style.animationName = 'fade-in';
   }
 
-  if (doFadeInAnimation || doSlideAnimation) {
+  // The first panel is just there: the system shows the start picture until the
+  // app has drawn something, and fading in after that would show an empty page.
+  if (doSlideAnimation) {
     animationPromise = waitForPanelAnimation(newPanelElement).catch(
       () => {}
     ).then(() => {

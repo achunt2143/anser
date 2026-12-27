@@ -56,6 +56,7 @@
       this.app.element.addEventListener('_opentransitionstart', this);
       this.app.element.addEventListener('_closetransitionstart', this);
       this.app.element.addEventListener('_loaded', this);
+      this.app.element.addEventListener('_firstpicture', this);
       this.app.element.addEventListener('_openingtimeout', this);
       this.app.element.addEventListener('_closingtimeout', this);
       this.app.element.addEventListener('animationend', this);
@@ -73,6 +74,7 @@
     this.app.element.removeEventListener('_opentransitionstart', this);
     this.app.element.removeEventListener('_closetransitionstart', this);
     this.app.element.removeEventListener('_loaded', this);
+    this.app.element.removeEventListener('_firstpicture', this);
     this.app.element.removeEventListener('_openingtimeout', this);
     this.app.element.removeEventListener('_closingtimeout', this);
     this.app.element.removeEventListener('animationend', this);
@@ -376,6 +378,7 @@
           this.changeTransitionState('timeout', evt.type);
           break;
         case '_loaded':
+        case '_firstpicture':
           if (this._waitingForLoad) {
             this._waitingForLoad = false;
             this.changeTransitionState('complete');
@@ -395,8 +398,10 @@
           // We decide to drop this event if system is busy loading
           // the active app or doing some other more important task.
           // In case of the browser, we don't want to wait for the page
-          // being fully loaded to trigger the 'opened' event
-          if (!this.app.isBrowser() && Service.query('isBusyLoading')) {
+          // being fully loaded to trigger the 'opened' event. An app that
+          // shows something already can be used, so it is open too.
+          if (!this.app.isBrowser() && !this.app._hasPicture &&
+              Service.query('isBusyLoading')) {
             this._waitingForLoad = true;
             if (this.app.isHomescreen && this._transitionState == 'opening') {
               /**
