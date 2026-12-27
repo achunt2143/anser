@@ -1,0 +1,71 @@
+From 27a0d51c73812e8e4ed994414d1e2341bafc2a8a Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sat, 26 Dec 2026 23:18:03 -0500
+Subject: [PATCH 1/2] Answer at once, and without compressing
+
+Without TCP_NODELAY the last piece of every answer after the first on a
+connection waited 40 ms for the client's acknowledgement. Apps load 30 to 50
+files each.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ daemon/src/api_server.rs | 22 +++++++++++-----------
+ 1 file changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/daemon/src/api_server.rs b/daemon/src/api_server.rs
+index eb7668241..f111c4c11 100644
+--- a/daemon/src/api_server.rs
++++ b/daemon/src/api_server.rs
+@@ -6,7 +6,7 @@ use actix::{Actor, Addr, AsyncContext, Handler, StreamHandler};
+ use actix_cors::Cors;
+ use actix_http::ws::Codec;
+ use actix_web::http::header;
+-use actix_web::middleware::{Compress, Logger};
++use actix_web::middleware::Logger;
+ use actix_web::web::{Bytes, Data};
+ use actix_web::{guard, web, App, Error, HttpRequest, HttpResponse, HttpServer};
+ use actix_web_actors::ws::{self, WebsocketContext};
+@@ -327,7 +327,6 @@ pub fn start(
+         App::new()
+             .wrap(Logger::new("\"%r\" %{Host}i %s %b %D")) // Custom log to display the vhost
+             .wrap(Cors::default().allow_any_origin().send_wildcard())
+-            .wrap(Compress::default())
+             .wrap(NoCacheForErrors::default())
+             .service(
+                 web::scope("")
+@@ -358,6 +357,14 @@ pub fn start(
+     .keep_alive(actix_http::KeepAlive::Timeout(
+         std::time::Duration::from_secs(60),
+     )) // To prevent slow request timeout 408 errors when under load
++    // Answers are written in small pieces. Without this the kernel holds the last
++    // piece back until the client confirms the one before, about 40 ms each time.
++    // Nor are they compressed: the client is on the same device.
++    .on_connect(|io, _| {
++        if let Some(stream) = io.downcast_ref::<actix_rt::net::TcpStream>() {
++            let _ = stream.set_nodelay(true);
++        }
++    })
+     .bind(addr)
+     .expect("Failed to bind to actix http")
+     .disable_signals() // For now, since that's causing issues with Ctrl-C
+@@ -503,15 +510,8 @@ mod test {
+             // No Cache-Control header should be set on successful responses.
+             assert!(!headers.contains_key(CACHE_CONTROL));
+         }
+-        {
+-            let mut content_encodings = headers
+-                .get(CONTENT_ENCODING)
+-                .unwrap()
+-                .to_str()
+-                .unwrap()
+-                .split(',');
+-            assert!(content_encodings.any(|e| e == "gzip"));
+-        }
++        // Nothing is gained from compressing for a client on the same device.
++        assert!(!headers.contains_key(CONTENT_ENCODING));
+ 
+         assert_eq!(resp.headers()["content-length"], "29");
+     }
+-- 
+2.53.0
+

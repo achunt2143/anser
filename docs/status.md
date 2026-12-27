@@ -45,8 +45,8 @@ strips and lists from edge to edge.
 
 - **Phone functions:** no calls, messages, mobile data or SIM card. Usage only
   says "No SIM card".
-- **Wi-Fi and Bluetooth:** the screens are there, but they control nothing. The
-  build uses the computer's own connection.
+- **Wi-Fi and Bluetooth:** on a computer the screens control nothing; the build
+  uses the computer's own connection. On the phone Wi-Fi works, see below.
 - **FM Radio:** says there is no tuner.
 - **Location:** pages get "position unavailable". Mozilla's location service has
   shut down and nothing replaces it here.
@@ -59,28 +59,49 @@ strips and lists from edge to edge.
 
 ## On the Xperia XA2 (H3113)
 
-Anser runs as an app inside LuneOS, from its own folder `/userdata/anser`;
-nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engine.sh build`,
-`phone/build-daemon.sh`, `phone/make-kit.sh`, `phone/push.sh`, then on the phone
-`sh /userdata/anser/anser.sh start` (or `stop`, `log`).
+Anser is a system of its own there, in the phone's second start-up slot, next to
+LuneOS: [dual boot](dual-boot.md). It also runs as an app inside LuneOS
+(`anser.sh start`), without the phone's parts below.
 
-- **Seen working on the phone's screen (26 December):** first-time setup, lock
-  screen, Home, tray, Phone's keypad, Messages, Music, Browser's first page,
-  Camera with the engine's test picture. Settings opened by finger.
-- **Drawn by the graphics chip** (Adreno 508): Home scrolls at 52-61 frames per
-  second, the tray opens at 55. Needs engine patch 0011. Without the chip: twice
-  the processor load and the tray at 40-49.
-- **Memory:** about 300 MB. **Processor with the display off:** 0%.
-- **Not connected yet:** calls, SMS, Wi-Fi and Bluetooth switches, brightness,
-  battery level, camera, sound not tried.
-- Anser does not start by itself after the phone restarts, and has no icon in
-  LuneOS.
-- LuneOS gives the window 1080x1656, not the whole screen.
-- **Its own system for the second slot** ([dual boot](dual-boot.md)): built, and
-  started on a virtual phone with the XA2's partition table, from slot B up to
-  Anser's window; LuneOS was the next system again, and its files untouched. The
-  virtual phone has no Android drivers, screen or touch. Not started on the
-  phone, and no slot written.
+| Part | State on 26 December 2026 |
+| --- | --- |
+| Display, touch, buttons, brightness | work |
+| Graphics chip | draws everything; see "Speed" |
+| Battery | level and charging, at once when a charger comes or goes |
+| Sound | speaker and microphone, checked by recording a tone from an app; each kind of sound has its own volume |
+| Headphones | the jack is watched and the sound follows it; not tried with a headset |
+| Vibration | works from apps; checked by its hum in the microphone |
+| Wi-Fi | switch, list, password, wrong password. **A real connection is not tried**: it needs the network's password |
+| Cameras | both: preview, photos of 1920x1080, video with sound. Tried in a dark room only. Not yet the full 23 and 8 megapixels, nor flash and focus |
+| Clock and time zone | right after a start, and kept |
+| Modem | starts and answers ofono; no SIM card was in the phone. **Rhea's Phone and Messages are not connected to it** |
+| Bluetooth, GPS, FM radio, fingerprint, sensors, rotation | not connected |
+
+The parts are the work of two small services of the system, `anser-devices` and
+`anser-camera`, because Anser itself has no rights over the phone. The engine
+talks to them over local sockets (`RheaDevices.sys.mjs`,
+`video_capture_anser.cc`). `phone/tests/parts.py` asks each part whether it
+answers.
+
+**Speed.** Measured on the display itself, not by the engine's own count
+(`phone/tests/shown.c`, with a made-up finger from `finger.c`):
+
+| | First start | Now |
+| --- | --- | --- |
+| First picture after a touch | 60-106 ms | 28-68 ms |
+| Longest pause, first opening of the tray | 532 ms | 116 ms |
+| Longest pause while the tray moves, later | 120-158 ms | 52-130 ms |
+| An app opens | 1.15-1.42 s | 1.08-1.20 s |
+| It opens again | 0.43-0.51 s | 0.35 s |
+
+What was wrong: the engine's test of the graphics driver failed, so nothing the
+driver had prepared was kept (patch 0013); every file from the background
+service came 40 ms late (`service/patches/0001`); opening the tray restyled
+everything on the screen; the processor slowed down between touches. What is
+left: closing the tray with the round button pauses for about 0.1 s, and each app
+start spends about 0.3 s in the compatibility layer and in measuring titles.
+
+**Memory:** about 1.0 of 2.7 GB in use with the whole system. **At rest:** 99% idle.
 
 ## Not tried
 
@@ -127,5 +148,6 @@ nothing in LuneOS or in the start-up slots is changed. How to: `phone/build-engi
 
 1. Move to a supported engine: Firefox ESR 153, with Anser's changes as patches.
 2. Turn the sandbox back on.
-3. First phone: Sony Xperia XA2, next to LuneOS. See
-   [xperia-xa2-plan.md](xperia-xa2-plan.md). The Pixel 6a can follow.
+3. On the Xperia XA2: calls and messages through ofono (needs a SIM card),
+   Bluetooth, full-size photos. The Pixel 6a can follow.
+4. Android apps: [android-apps-plan.md](android-apps-plan.md).

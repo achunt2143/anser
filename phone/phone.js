@@ -9,7 +9,15 @@ user_pref("widget.dmabuf.enabled", false);
 user_pref("media.navigator.streams.fake", true);
 // 3 GB of memory, shared with LuneOS.
 user_pref("dom.ipc.processCount", 4);
-user_pref("dom.ipc.processPrelaunch.enabled", false);
 // LuneOS answers at once when a hidden window asks for its next frame, which
 // would keep the processor busy. A steady 60 per second does not.
 user_pref("widget.wayland.vsync.enabled", false);
+// Keep the graphics driver's compiled programs. Without this every start compiles
+// them again at first use, with pauses of up to half a second.
+user_pref("gfx.webrender.program-binary-disk", true);
+// One process in reserve, so an app opens 0.2 s sooner. The engine's own limit
+// for that is 4 GB of memory.
+user_pref("dom.ipc.processPrelaunch.enabled", true);
+user_pref("dom.ipc.processPrelaunch.lowmem_mb", 1024);
+user_pref("dom.ipc.processPrelaunch.fission.number", 1);
+user_pref("dom.ipc.processPrelaunch.delayMs", 300);

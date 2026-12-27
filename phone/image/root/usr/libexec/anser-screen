@@ -15,5 +15,6 @@ export WEBOS_COMPOSITOR_DISPLAYS=1 WEBOS_CURSOR_HIDE=1 WEBOS_CURSOR_TIMEOUT=0
 export WEBOS_COMPOSITOR_GEOMETRY="${LUNEOS_PANEL_WIDTH:-1080}x${LUNEOS_PANEL_HEIGHT:-1920}+0+0r0s1"
 export WEBOS_COMPOSITOR_MAIN=file:///usr/share/anser/main.qml
 rm -f /tmp/xdg/wayland-0 /tmp/xdg/wayland-0.lock; mkdir -p /var/cache/xdg
+g=/sys/fs/cgroup/schedtune/anser; [ -d ${g%/*} ] && { mkdir -p $g; echo $$ > $g/cgroup.procs; }  # see front in anser.sh
 echo "touch screen: ${touch:-none}, $WEBOS_COMPOSITOR_GEOMETRY"
 exec /usr/bin/surface-manager -platform ${ANSER_PLATFORM:-hwcomposer} ${touch:+-plugin evdevtouch:$touch} -plugin evdevkeyboard

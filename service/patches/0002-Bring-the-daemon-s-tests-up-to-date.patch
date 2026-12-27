@@ -1,0 +1,95 @@
+From 7e35ef6791d7be82cff9557fbdd849cff9e77acf Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sat, 26 Dec 2026 23:47:06 -0500
+Subject: [PATCH 2/2] Bring the daemon's tests up to date
+
+They didn't compile any more, and gave a slow start only one second.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ daemon/src/api_server.rs      | 11 ++++++++---
+ daemon/src/config.rs          |  5 +++++
+ daemon/src/uds_server.rs      |  6 +++---
+ daemon/valid_test_config.toml |  7 +++++++
+ 4 files changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/daemon/src/api_server.rs b/daemon/src/api_server.rs
+index f111c4c11..fa490a008 100644
+--- a/daemon/src/api_server.rs
++++ b/daemon/src/api_server.rs
+@@ -410,7 +410,12 @@ mod test {
+         });
+ 
+         // Wait for the server to start.
+-        thread::sleep(time::Duration::from_millis(1000));
++        for _ in 0..200 {
++            if TcpStream::connect(format!("127.0.0.1:{}", port)).is_ok() {
++                break;
++            }
++            thread::sleep(time::Duration::from_millis(100));
++        }
+         port
+     }
+ 
+@@ -510,8 +515,8 @@ mod test {
+             // No Cache-Control header should be set on successful responses.
+             assert!(!headers.contains_key(CACHE_CONTROL));
+         }
+-        // Nothing is gained from compressing for a client on the same device.
+-        assert!(!headers.contains_key(CONTENT_ENCODING));
++        // A file that is stored compressed is sent as it is.
++        assert_eq!(headers.get(CONTENT_ENCODING).unwrap().as_bytes(), b"gzip");
+ 
+         assert_eq!(resp.headers()["content-length"], "29");
+     }
+diff --git a/daemon/src/config.rs b/daemon/src/config.rs
+index 892df8a8a..787181933 100644
+--- a/daemon/src/config.rs
++++ b/daemon/src/config.rs
+@@ -115,6 +115,11 @@ impl Config {
+                 socket_path: "".into(),
+                 hints_path: "".into(),
+             },
++            #[cfg(feature = "contentmanager-service")]
++            content_manager: toml::from_str("storage_path = ''\nmetadata_cache_capacity = 10")
++                .unwrap(),
++            #[cfg(feature = "dweb-service")]
++            dweb: toml::from_str("storage_path = ''").unwrap(),
+         }
+     }
+ }
+diff --git a/daemon/src/uds_server.rs b/daemon/src/uds_server.rs
+index 43a03d24c..61218fb3e 100644
+--- a/daemon/src/uds_server.rs
++++ b/daemon/src/uds_server.rs
+@@ -168,9 +168,9 @@ mod test {
+     use std::thread;
+ 
+     fn start_uds(id: &str) -> String {
+-        let mut config = crate::config::Config::test_on_port(8080);
+-        let path = format!("/tmp/api-daemon-socket-{}", id);
+-        config.general.socket_path = Some(path.clone());
++        let config = crate::config::Config::test_on_port(8080);
++        // The one path the server uses: run the tests with a TMPDIR of their own.
++        let path = std::env::temp_dir().join("api-daemon-socket").display().to_string();
+         let uds_context = GlobalContext::new(&config);
+ 
+         // Register a handshake token for the tests.
+diff --git a/daemon/valid_test_config.toml b/daemon/valid_test_config.toml
+index c256a030f..769837f3e 100644
+--- a/daemon/valid_test_config.toml
++++ b/daemon/valid_test_config.toml
+@@ -26,3 +26,10 @@ allow_remove_preloaded = true
+ [procmanager_service]
+ socket_path = "/tmp/b2gkiller_hints"
+ hints_path = "/tmp/prochints.dat"
++
++[content_manager]
++storage_path = "/tmp/content"
++metadata_cache_capacity = 100
++
++[dweb]
++storage_path = "/tmp/dweb"
+-- 
+2.53.0
+

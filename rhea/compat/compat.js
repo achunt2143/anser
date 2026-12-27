@@ -1191,7 +1191,13 @@
     factoryReset() {}
   }));
 
-  define(nav, 'mozTime', { set() {} });
+  define(nav, 'mozTime', {
+    // A date, or seconds since 1970.
+    set(time) {
+      const ms = typeof time === 'number' ? time * 1000 : time.getTime();
+      call('time.set', { ms }).catch(e => console.warn('mozTime: ' + e));
+    }
+  });
 
   define(nav, 'mozPermissionSettings', {
     get: () => 'allow',
@@ -1208,10 +1214,67 @@
     ondownloadstart: null
   }));
 
-  define(nav, 'mozAudioChannelManager', new Quiet({
-    headphones: false,
-    volumeControlChannel: 'normal'
-  }));
+  // ---- The phone's own parts ---------------------------------------------
+
+  // What the engine's bridge knows of them (RheaDevices.sys.mjs); nothing on a
+  // computer. Changes arrive as messages.
+  const device = part => bus && bus.device ? bus.device(part) : undefined;
+  const deviceHooks = new Map(); // part -> function
+  messageHooks.set('device', ({ part, value }) =>
+    (deviceHooks.get(part) || (() => {}))(value));
+
+  class AudioChannelManager extends EventTarget {}
+  handlers(AudioChannelManager.prototype, 'headphoneschange');
+  const channelManager = new AudioChannelManager();
+  channelManager.headphones = !!device('headphones');
+  channelManager.volumeControlChannel = 'normal';
+  deviceHooks.set('headphones', plugged => {
+    if (channelManager.headphones !== plugged) {
+      channelManager.headphones = plugged;
+      fire(channelManager, 'headphoneschange');
+    }
+  });
+  define(nav, 'mozAudioChannelManager', channelManager);
+
+  // Every kind of sound has its own volume, and the phone uses that of the
+  // most urgent one that plays. So each page says what it is playing.
+  const media = new Set();
+  const known = new WeakSet();
+  let told = '';
+  const tellSounds = () => {
+    const channels = [...new Set([...media].map(el =>
+      el.mozAudioChannelType || el.getAttribute('mozaudiochannel') ||
+      'normal'))].sort();
+    if (told !== channels.join()) {
+      told = channels.join();
+      call('sound.playing', { channels }).catch(() => {});
+    }
+  };
+  const followMedia = el => {
+    if (known.has(el)) {
+      return;
+    }
+    known.add(el);
+    const update = () => {
+      media[el.paused || el.ended || el.muted ? 'delete' : 'add'](el);
+      tellSounds();
+    };
+    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange']) {
+      el.addEventListener(type, update);
+    }
+    update();
+  };
+  const play = win.HTMLMediaElement.prototype.play;
+  define(win.HTMLMediaElement.prototype, 'play', function() {
+    const result = play.call(this);
+    followMedia(this);
+    return result;
+  });
+  win.addEventListener('play', e => {
+    if (e.target instanceof win.HTMLMediaElement) {
+      followMedia(e.target);
+    }
+  }, true);
 
   // Messages: an empty store. Sending needs a modem.
   define(nav, 'mozMobileMessage', new Quiet({
@@ -1231,28 +1294,34 @@
   }));
 
   if (!nav.battery) {
-    const battery = new Quiet({
+    class Battery extends EventTarget {}
+    handlers(Battery.prototype, 'chargingchange', 'levelchange',
+      'chargingtimechange', 'dischargingtimechange');
+    const battery = Object.assign(new Battery(), {
       charging: true, level: 1, chargingTime: 0, dischargingTime: Infinity
     });
-    defineGetter(nav, 'battery', () => battery);
-    if (!nav.getBattery) {
-      define(nav, 'getBattery', () => Promise.resolve(battery));
-    } else {
-      nav.getBattery().then(real => {
-        const update = type => () => {
-          battery.charging = real.charging;
-          battery.level = real.level;
-          if (type) {
-            battery.dispatchEvent(new Event(type));
-          }
-        };
-        for (const type of ['chargingchange', 'levelchange']) {
-          real.addEventListener(type, update(type));
+    const update = real => {
+      for (const name of ['charging', 'level']) {
+        if (battery[name] !== real[name]) {
+          battery[name] = real[name];
+          fire(battery, name + 'change');
         }
-        update('chargingchange')();
-        update('levelchange')();
+      }
+    };
+    const phones = device('battery');
+    if (phones) {
+      update(phones);
+    } else if (nav.getBattery) {
+      nav.getBattery().then(real => {
+        for (const type of ['chargingchange', 'levelchange']) {
+          real.addEventListener(type, () => update(real));
+        }
+        update(real);
       }, () => {});
     }
+    deviceHooks.set('battery', update);
+    defineGetter(nav, 'battery', () => battery);
+    define(nav, 'getBattery', () => Promise.resolve(battery));
   }
 
   define(nav, 'requestWakeLock', topic => ({ topic, unlock() {} }));
@@ -1267,29 +1336,74 @@
     define(nav, 'mozIccManager', cards);
   }
 
-  // No Wi-Fi control yet: say so in the way Gaia understands, as switched off
-  // and with nothing in reach. A device service takes this place later.
+  // Without a phone's Wi-Fi this is one that is switched off, with nothing in
+  // reach.
+  class MozWifiNetwork {
+    constructor(network) {
+      Object.assign(this, { bssid: '', security: [], capabilities: [],
+        known: false, connected: false, hidden: false }, network);
+      if (this.known && this.security.length) {
+        this.password = '*'; // the phone remembers it, nobody has to type it
+      }
+    }
+  }
   if (!('mozWifiManager' in nav)) {
+    define(win, 'MozWifiNetwork', MozWifiNetwork);
+    let now = device('wifi') || { enabled: false, mac: '',
+      status: 'disconnected', network: null, info: null };
+    const network = () => now.network && new MozWifiNetwork(now.network);
     const wifi = new (class MozWifiManager extends EventTarget {
-      get enabled() { return false; }
-      get macAddress() { return ''; }
-      get connection() { return { status: 'disconnected', network: null }; }
-      get connectionInformation() { return null; }
+      get enabled() { return now.enabled; }
+      get macAddress() { return now.mac; }
+      get connection() { return { status: now.status, network: network() }; }
+      get connectionInformation() { return now.info; }
     })();
-    const none = () => request(Promise.resolve([]));
-    const refuse = () => request(Promise.reject(new Error('no Wi-Fi')));
-    for (const name of ['getNetworks', 'getKnownNetworks',
-                        'getImportedCerts']) {
-      define(wifi, name, none);
-    }
-    for (const name of ['associate', 'forget', 'wps', 'setPowerSavingMode',
-                        'setStaticIpMode', 'setHttpProxy', 'importCert',
-                        'deleteCert', 'setWifiEnabled']) {
-      define(wifi, name, refuse);
-    }
-    for (const name of ['enabled', 'disabled', 'statuschange',
-                        'connectioninfoupdate', 'stationinfoupdate']) {
-      wifi['on' + name] = null;
+    handlers(Object.getPrototypeOf(wifi), 'enabled', 'disabled',
+      'statuschange', 'connectioninfoupdate', 'stationinfoupdate');
+    deviceHooks.set('wifi', value => {
+      const was = now;
+      now = value;
+      if (was.enabled !== now.enabled) {
+        fire(wifi, now.enabled ? 'enabled' : 'disabled');
+      }
+      if (was.status !== now.status ||
+          (was.network || {}).id !== (now.network || {}).id) {
+        // The end of a connection names the network that is gone.
+        fire(wifi, 'statuschange', { status: now.status,
+          network: network() || (was.network &&
+            new MozWifiNetwork(was.network)) });
+      }
+      if (now.info && JSON.stringify(was.info) !== JSON.stringify(now.info)) {
+        fire(wifi, 'connectioninfoupdate',
+          Object.assign({ network: network() }, now.info));
+      }
+    });
+    messageHooks.set('device-event', message => {
+      if (message.event === 'wifi') {
+        fire(wifi, 'statuschange', { status: message.status,
+          network: new MozWifiNetwork(message.network) });
+      }
+    });
+    const act = (action, network) => {
+      const plainOne = network && Object.assign({}, network);
+      for (const secret of ['password', 'psk', 'wep']) {
+        if (plainOne && plainOne[secret] === '*') {
+          delete plainOne[secret];
+        }
+      }
+      return call('wifi.do', { action, network: plainOne });
+    };
+    const list = action => () => request(act(action).then(
+      networks => networks.map(n => new MozWifiNetwork(n))));
+    define(wifi, 'getNetworks', list('networks'));
+    define(wifi, 'getKnownNetworks', list('known'));
+    define(wifi, 'associate', n => request(act('connect', n)));
+    define(wifi, 'forget', n => request(act('forget', n)));
+    define(wifi, 'getImportedCerts', () => request(Promise.resolve([])));
+    for (const name of ['wps', 'setPowerSavingMode', 'setStaticIpMode',
+                        'setHttpProxy', 'importCert', 'deleteCert']) {
+      define(wifi, name, () =>
+        request(Promise.reject(new Error('NotSupportedError'))));
     }
     define(nav, 'mozWifiManager', wifi);
   }
@@ -1298,6 +1412,12 @@
   define(nav, 'getFeature', name =>
     Promise.resolve(name === 'hardware.memory' ? 2048 : undefined));
   define(nav, 'hasFeature', () => Promise.resolve(false));
+  if (device('battery')) {
+    define(nav, 'vibrate', pattern => {
+      call('vibrate', { pattern: [].concat(pattern) }).catch(() => {});
+      return true;
+    });
+  }
   defineMissing(nav, 'vibrate', () => true);
   defineMissing(nav, 'mozPhoneNumberService', {
     normalize: digits,

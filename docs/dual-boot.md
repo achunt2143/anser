@@ -27,7 +27,7 @@ To remove Anser completely: delete `anser*` in `/userdata` and write `phone/back
 
 LuneOS carries `qbootctl` to choose a slot. On this phone `qbootctl -s` always fails with "Couldn't find required partition dtbo_a": the XA2 has no such partition. `phone/slot/anser-slot.c` does it instead. It changes the "active" marks and the types of each pair in the partition table, nothing else; a then b then a gives the first table byte for byte. It refuses if either copy of the table is damaged. `phone/slot/build.sh` tries it on copies of the phone's table.
 
-Whether the phone's start-up program follows these marks as expected is known only after a try. `fastboot set_active` is its own way to set them: compare the two before relying on `anser-slot`.
+The phone's start-up program follows these marks: tried on the phone on 26 December 2026, from slot A to B and back. It counts a try on `boot_b` (`3b` becomes `7b`) and otherwise leaves the table alone. LuneOS's types and marks come back as they were.
 
 ## Building
 
@@ -40,14 +40,27 @@ Whether the phone's start-up program follows these marks as expected is known on
 
 `phone/image/vm/` holds the scripts of the virtual phone (used from `phone/image/work/vm`, with QEMU, an ARM kernel and a made-up driver container next to them). It found three faults before anything reached the phone: `qbootctl`, a circle in the start order that left out a different service each time, and the display starting before the phone's settings were read.
 
-## Order of the first tries
+## Start it
 
-1. `push-image.sh try`: `fastboot boot` starts the image from the computer once. No slot is written; the next restart is LuneOS.
-2. When that works: write `anser-boot.img` to `boot_b`, and choose it with `fastboot set_active b`.
-3. When the marks match those `anser-slot` makes: `sh /userdata/anser/anser.sh own` in LuneOS starts Anser's system without a computer.
+In LuneOS, as root:
 
-## Not connected yet in Anser's own system
+    sh /userdata/anser/anser.sh own
 
-Wi-Fi, mobile network, calls and messages, battery level, Bluetooth, sound, camera. USB debugging lets in only computers that were allowed on LuneOS's screen (`/userdata/anser/adb_keys`, a copy of LuneOS's list made by `push-image.sh` and `anser.sh own`); Anser itself cannot ask yet.
+The phone restarts into Anser, about 45 seconds to the lock screen. The next restart, from Anser's power menu or otherwise, is LuneOS again. Before it changes the slot, the command checks that `boot_b` holds Anser's start-up image, whole; takes LuneOS's list of computers allowed over USB along; and notes what the phone's clock is behind by, because that clock only counts from 1970.
 
-First start on the phone, 26 December 2026, with `fastboot boot`: the start-up image and the system came up as far as USB debugging, which then let nobody in, because the list was empty. That is what the copy of the list fixes; not tried on the phone yet.
+`boot_b` was written with `dd` from LuneOS, and read back. Its old content, the same as `boot_a`, is in `phone/backup/boot_b.img`.
+
+## After a change
+
+`phone/make-kit.sh` and `phone/push.sh` for Anser itself, `phone/image/build-image.py` and `phone/image/push-image.sh` for its system. Both want the phone in LuneOS. Then `anser.sh own`, and `phone/tests/parts.py` to check the parts.
+
+## What Anser's system adds to LuneOS's base
+
+| Service | What it does |
+|---|---|
+| `anser-screen`, `anser-daemon`, `anser` | the display, the background service, Anser |
+| `anser-devices` | battery, Wi-Fi (through connman), volume and headphones (PulseAudio), vibration, clock, time zone. Only Anser's user may open its socket, and it does only what its `op_…` functions say |
+| `anser-camera.socket`, `anser-cameras` | pictures from the cameras, through GStreamer's `droidcamsrc`; runs only while a camera is open |
+| `anser-way-back` | makes LuneOS the next system |
+
+LuneOS's modem service (`ofono`) is in the image but not started, since nothing in Rhea uses it yet: `systemctl start ofono`.

@@ -1,0 +1,15 @@
+[Unit]
+Description=Pictures from the cameras
+After=anser-prepare.service
+# Its default place is before basic.target, which would close a circle.
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Socket]
+ListenStream=/run/anser/camera.sock
+SocketUser=5599
+SocketMode=0600
+SendBuffer=4M
+Accept=yes
+MaxConnections=2

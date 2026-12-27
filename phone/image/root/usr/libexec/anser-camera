@@ -1,0 +1,10 @@
+#!/bin/sh
+# One connection to /run/anser/camera.sock, which is this program's input and
+# output. It takes "camera width height pictures-per-second" and sends NV21
+# pictures until the other side hangs up.
+read -r c w h f || exit 0
+case "$c$w$h$f" in ""|*[!0-9]*) echo "not a wish for a camera" >&2; exit 1 ;; esac
+exec 3>&1 1>&2
+exec gst-launch-1.0 -q droidcamsrc camera-device="$c" name=s s.vfsrc ! \
+  "video/x-raw,format=NV21,width=$w,height=$h,framerate=$f/1" ! \
+  queue leaky=downstream max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! fdsink fd=3 sync=false

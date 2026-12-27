@@ -3,8 +3,24 @@
   transform: translateX(0);
 }
 
-#screen.utility-tray #windows > .appWindow {
+/* A cover that takes the windows' touches while the tray is open. "pointer-events:
+   none" on the windows would be inherited by everything inside and restyle it
+   all, in the middle of the tray's movement. */
+#windows::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
   pointer-events: none;
+}
+
+/* Keeps the cover above the windows only, not above the tray. */
+#screen.utility-tray #windows {
+  isolation: isolate;
+}
+
+#screen.utility-tray #windows::after {
+  pointer-events: auto;
 }
 
 .appWindow:not(.homescreen):not(.searchWindow):not(.lockScreenInputWindow):not(.globalOverlayWindow) {

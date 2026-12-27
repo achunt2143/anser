@@ -21,6 +21,11 @@ LINKS = {SYS + 'default.target': '/' + LIB + 'anser.target',
 FILES = {'etc/hostname': 'anser\n',
          'etc/os-release': 'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser 0.1"\nVERSION_ID=0.1\n'}
 
+# Anser's user, by name: the sound server looks up who is in its group.
+def changed(n, text):
+    if n == 'etc/passwd': return text + 'anser:x:5599:505:Anser:/userdata/anser/home:/bin/false\n'
+    if n == 'etc/group': return re.sub(r'(?m)^(pulse-access:.*)$', r'\1,anser', text)
+
 def wanted(n):
     if n in LINKS or n in FILES or n in DROP or MORE.match(n): return False
     if re.match(SYS + r'[^/]+\.(wants|requires)/.', n): return n in KEEP or bool(KEEP_IN.match(n))
@@ -44,6 +49,8 @@ with tarfile.open(os.path.join(here, 'work/base.tar')) as src, \
         n = m.name.removeprefix('./').rstrip('/')
         if n in own and not m.isdir(): continue
         if not wanted(n): continue
+        if n in ('etc/passwd', 'etc/group'):
+            add(n, m.mode, changed(n, src.extractfile(m).read().decode()).encode()); continue
         dst.addfile(m, src.extractfile(m) if m.isreg() else None); total += m.size; count += 1; seen.add(n)
     for n in sorted(own):
         p = own[n]

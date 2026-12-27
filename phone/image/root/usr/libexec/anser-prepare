@@ -6,4 +6,7 @@ for l in /sys/class/leds/lcd-backlight /sys/class/backlight/*; do
   [ -e "$l/max_brightness" ] || continue
   ln -sfn "$l" $R/backlight; chown $ID "$l/brightness"; break
 done
+# /etc/localtime leads to a file of LuneOS; Anser's settings change it later.
+l=$(readlink /etc/localtime); z=$(cat /userdata/anser/zone 2>/dev/null)
+[ -e "$l" ] || { mkdir -p "${l%/*}"; ln -sfn "/usr/share/zoneinfo/${z:-UTC}" "$l"; }
 exec /bin/sh /userdata/anser/anser.sh prepare
