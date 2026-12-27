@@ -1,6 +1,6 @@
 # Status
 
-As of 26 December 2026. Everything under "Works" was tried on the running
+As of 27 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
 ![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
@@ -43,13 +43,10 @@ strips and lists from edge to edge.
 
 ## Does not work yet
 
-- **Phone functions:** no calls, messages, mobile data or SIM card. Usage only
-  says "No SIM card".
-- **Wi-Fi and Bluetooth:** on a computer the screens control nothing; the build
-  uses the computer's own connection. On the phone Wi-Fi works, see below.
-- **FM Radio:** says there is no tuner.
-- **Location:** pages get "position unavailable". Mozilla's location service has
-  shut down and nothing replaces it here.
+- **Picture messages (MMS) and the SIM card's own menu:** not connected.
+- **On a computer:** no calls, messages or mobile data; the Wi-Fi and Bluetooth
+  screens control nothing; FM Radio says there is no tuner; pages get "position
+  unavailable". On the phone these work, see below.
 - **Camera picture:** without a webcam it is the engine's moving test picture.
 - **Languages:** English (US) only.
 
@@ -63,22 +60,29 @@ Anser is a system of its own there, in the phone's second start-up slot, next to
 LuneOS: [dual boot](dual-boot.md). It also runs as an app inside LuneOS
 (`anser.sh start`), without the phone's parts below.
 
-| Part | State on 26 December 2026 |
+| Part | State on 27 December 2026 |
 | --- | --- |
-| Display, touch, buttons, brightness | work |
+| Display, touch, buttons, brightness | work; automatic brightness too |
 | Graphics chip | draws everything; see "Speed" |
 | Battery | level and charging, at once when a charger comes or goes |
+| Sleep | the whole phone stands still while the screen is off, and an alarm wakes it on the second. Measured without a cable: asleep about three quarters of the time |
 | Sound | speaker and microphone, checked by recording a tone from an app; each kind of sound has its own volume |
-| Headphones | the jack is watched and the sound follows it; not tried with a headset |
+| Headphones | the jack is watched and the sound follows it; the button takes and ends calls. Tried with a pretend headset |
 | Vibration | works from apps; checked by its hum in the microphone |
-| Wi-Fi | switch, list, password, wrong password. **A real connection is not tried**: it needs the network's password |
-| Cameras | both: preview, photos of 1920x1080, video with sound. Tried in a dark room only. Not yet the full 23 and 8 megapixels, nor flash and focus |
+| Wi-Fi | connected to a real network; the list stays put while it searches |
+| Hotspot | opens, with a password of its own. No guest has joined yet |
+| Bluetooth | switch, search, pairing asked from here, sound to a headset, files. Little of it tried with a real device |
+| Cameras | both: photos in full size (23 and 8 megapixels), flash, focus, video with sound. Tried in a dark room |
 | Clock and time zone | right after a start, and kept |
-| Modem | starts and answers ofono; no SIM card was in the phone. **Rhea's Phone and Messages are not connected to it** |
-| Bluetooth, GPS, FM radio, fingerprint, sensors, rotation | not connected |
+| Location | from the satellites, for apps that ask |
+| Sensors, rotation | turning the screen, light, nearness to the ear |
+| Fingerprint | add, name, delete, unlock. The reader was asked for real, the fingers were made up |
+| NFC | the reader is found and switches; tags open the browser, a contact or the keypad. Tried with made-up tags |
+| FM radio | the tuner answers and plays; needs headphones as its aerial. No station was heard yet |
+| Calls, texts, mobile data | connected through ofono. **Tried only against a stand-in** (`phone/tests/fake_modem.py`), since no SIM card was in the phone: calls in and out, waiting, hold, texts, SIM PIN, voicemail, airplane mode, access points |
 
-The parts are the work of two small services of the system, `anser-devices` and
-`anser-camera`, because Anser itself has no rights over the phone. The engine
+The parts are the work of small services of the system, `anser-devices` (with one
+file per part in `/usr/libexec/anser.d`), `anser-sensors` and `anser-camera`, because Anser itself has no rights over the phone. The engine
 talks to them over local sockets (`RheaDevices.sys.mjs`,
 `video_capture_anser.cc`). `phone/tests/parts.py` asks each part whether it
 answers.
@@ -105,8 +109,11 @@ start spends about 0.3 s in the compatibility layer and in measuring titles.
 
 ## Not tried
 
-- The tray's switches with a real Wi-Fi or mobile network; Reply and Call were
-  tried with made-up messages and missed calls.
+- With a SIM card: anything. Also not with the stand-in: the PUK, `*101#` and
+  `*#06#`, choosing an operator by hand. Emergency calls were never tried.
+- A real finger, a real NFC tag, a real radio station, a guest in the hotspot,
+  calls through a Bluetooth headset, pairing asked for by the other device.
+- How long the battery lasts over a day.
 - Setting up a real mail account, and calendar sync.
 - Importing contacts from a memory card.
 - E-Mail beyond its first page, and calls: both only by their styles.
@@ -148,6 +155,6 @@ start spends about 0.3 s in the compatibility layer and in measuring titles.
 
 1. Move to a supported engine: Firefox ESR 153, with Anser's changes as patches.
 2. Turn the sandbox back on.
-3. On the Xperia XA2: calls and messages through ofono (needs a SIM card),
-   Bluetooth, full-size photos. The Pixel 6a can follow.
+3. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
+   picture messages. The Pixel 6a can follow.
 4. Android apps: [android-apps-plan.md](android-apps-plan.md).

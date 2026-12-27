@@ -59,8 +59,15 @@ The phone restarts into Anser, about 45 seconds to the lock screen. The next res
 | Service | What it does |
 |---|---|
 | `anser-screen`, `anser-daemon`, `anser` | the display, the background service, Anser |
-| `anser-devices` | battery, Wi-Fi (through connman), volume and headphones (PulseAudio), vibration, clock, time zone. Only Anser's user may open its socket, and it does only what its `op_…` functions say |
+| `anser-devices` | everything of the phone that Anser itself has no rights over: battery, Wi-Fi (connman), sound (PulseAudio), vibration, clock. The rest has one file each in `/usr/libexec/anser.d`: calls, texts and data (ofono), Bluetooth (bluez), sensors, GPS, camera light and focus, FM radio, headset button, fingerprint reader, hotspot, NFC (nfcd), sleep. Only Anser's user may open its socket, and it does only what its `op_…` functions say |
+| `ofono` | the modem; LuneOS's own |
 | `anser-camera.socket`, `anser-cameras` | pictures from the cameras, through GStreamer's `droidcamsrc`; runs only while a camera is open |
 | `anser-way-back` | makes LuneOS the next system |
 
-LuneOS's modem service (`ofono`) is in the image but not started, since nothing in Rhea uses it yet: `systemctl start ofono`.
+## Sleep
+
+While the screen is off and nothing is going on, the phone stands still (`anser.d/sleep.py`). It stays awake during calls, radio, hotspot, file transfers, for apps that ask for it, and always while it is plugged into a computer. The next alarm is known to the clock chip and wakes it. If sleep ever makes trouble, turn it off in `/userdata/anser/devices.json` with `"sleep": false` and start Anser again.
+
+## The modem without a SIM card
+
+`phone/tests/fake_modem.py` takes ofono's place on the phone and plays card, network and callers: stop `ofono`, start the script, and type `ring 5550100` or `text 5550100 Hello`.

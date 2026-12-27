@@ -169,7 +169,7 @@ html body p, html body ::placeholder {
 /* The engine's own ring appears only when a keyboard moves the focus. */
 html body :focus:not(:focus-visible) { outline: none; }
 
-html body :is(browser, web-view, iframe, input, textarea, [contenteditable]):focus-visible { outline: none; }
+html body :is(browser, web-view, iframe, input, textarea, [contenteditable], [role="dialog"], [tabindex="-1"]:not(button, a)):focus-visible { outline: none; }
 
 html body :focus-visible {
   outline: 0.3rem solid var(--rh-accent);

@@ -13,6 +13,8 @@ for a in "$@"; do [ "$a" = engine ] && { ENGINE=1; continue; }
 node "$A/rhea/build/pack.mjs" "$K/run/profile" > /dev/null
 grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
 cat "$A/phone/phone.js" >> "$K/run/profile/user.js"; cp "$A/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
+# A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
+sed -i 's/"screen.timeout":0/"screen.timeout":60/' "$K/run/profile/rhea/settings-default.json"
 for f in "$G"/Rhea*.sys.mjs; do cp "$f" "$K/engine/modules/"; done; for f in "$G"/actors/RheaBus*.sys.mjs; do cp "$f" "$K/engine/actors/"; done
 cp "$A/src/gecko-b2g/b2g/chrome/content/shell.js" "$K/engine/chrome/chrome/content/"
 [ -z "$ENGINE" ] || "$HOME/.mozbuild/clang/bin/llvm-strip" -o "$K/engine/libxul.so" "$B/libxul.so"
@@ -36,7 +38,7 @@ cd /run/dev/new; for d in usr/libexec usr/share/anser etc/*; do [ -d /run/dev/ne
   mount | grep -q " on /$d type overlay" || { mkdir -p /run/dev/up/$d /run/dev/work/$d; mount -t overlay overlay -o lowerdir=/$d,upperdir=/run/dev/up/$d,workdir=/run/dev/work/$d /$d; }
   cd /run/dev/new/$d; find . -type f | while read -r f; do cmp -s "$f" "/$d/$f" || { mkdir -p "/$d/${f%/*}"; cp "$f" "/$d/$f"; echo "/$d/$f"; }; done; cd /run/dev/new; done
 cd /run/dev/new/usr/lib/systemd/system; find . -type f | while read -r f; do cmp -s "$f" "/run/systemd/system/$f" || cmp -s "$f" "/usr/lib/systemd/system/$f" || { mkdir -p "/run/systemd/system/${f%/*}"; cp "$f" "/run/systemd/system/$f"; echo "$f"; }; done
-systemctl daemon-reload; systemctl restart anser-devices; sleep 1; systemctl start anser-screen'
+systemctl daemon-reload; systemctl restart anser-devices'
 [ -z "${DEV-1}" ] || adb shell "mkdir -p /run/systemd/system/anser.service.d; printf '[Service]\nEnvironment=ANSER_DEV=dev\n' > /run/systemd/system/anser.service.d/dev.conf; systemctl daemon-reload"
 adb forward tcp:2829 tcp:2828 > /dev/null
 adb shell 'systemctl start anser-screen anser; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do sleep 1; grep -qi ":0B0C " /proc/net/tcp && break; done; sleep 7; systemctl is-active anser anser-devices' | tr '\n' ' '; echo

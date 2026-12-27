@@ -36,7 +36,9 @@ Anser would use the same base: the Linux kernel, the drivers and the small Andro
 
 Still to check on the phone: that Sony's bootloader accepts switching slots by command, and that it doesn't fall back to the other slot after a few starts. It may do that if a system never reports a successful start.
 
-## Where it stands (26 December 2026)
+## Where it stood on 26 December 2026
+
+All five steps are done since; the state is in [status.md](status.md).
 
 Step 1 is done. Step 2 was not needed: the phone already ran LuneOS. Step 3, the
 go/no-go point, is passed in a simpler way than planned: Anser runs inside LuneOS
