@@ -211,7 +211,7 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 ## Next
 
 1. The new engine on the phone: build it for 64-bit ARM and carry over the rest.
-2. Try on a computer how Rhea and the parts of Pyxis work together.
+2. One source for this engine and Pyxis's: [pyxis.md](pyxis.md).
 3. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
    picture messages. The Pixel 6a can follow.
 4. Android apps: [android-apps-plan.md](android-apps-plan.md).

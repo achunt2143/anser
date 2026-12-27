@@ -56,11 +56,12 @@ Anser's engine work moves to **Firefox ESR 153**, the base that
 [Pyxis](https://github.com/achunt2143/pyxis) already uses for its engine, Vela. Anser
 stays a system of its own and shares that base. Later, both can share one repository:
 the exact version of Firefox, the way to build it, and three sets of patches, one for
-both and one for each. A security update is then done once.
+both and one for each. A security update is then done once. The two sets fit together,
+and Rhea runs on Pyxis's display server: [pyxis.md](pyxis.md).
 
 gecko-b2g is **not** rebased from 123 to 153. Its front end was not carried over either:
 what Rhea needs of it fits into an application of its own, `anser/`, of about 4,600
-lines, next to `browser/` in a clean ESR 153. Seven patches make the difference, in
+lines, next to `browser/` in a clean ESR 153. Eight patches make the difference, in
 `engine-esr153/patches`; outside `anser/` they change ten files.
 
 1. **It starts.** Done on 27 December 2026.

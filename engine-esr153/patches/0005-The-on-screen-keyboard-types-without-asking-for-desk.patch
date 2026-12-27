@@ -1,7 +1,7 @@
 From 29451035e7a6b1fd9d4a10328c2b8f5b7f522c9e Mon Sep 17 00:00:00 2001
 From: Andrew Hunt <achunt@bellsouth.net>
 Date: Sun, 27 Dec 2026 17:37:24 -0500
-Subject: [PATCH 5/7] The on-screen keyboard types without asking for desktop
+Subject: [PATCH 5/8] The on-screen keyboard types without asking for desktop
  shortcuts
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

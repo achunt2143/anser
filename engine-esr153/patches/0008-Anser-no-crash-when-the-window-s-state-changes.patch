@@ -1,0 +1,28 @@
+From ba42c3587a4c846a0a421f56754bea5c9c98ab56 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 17:52:57 -0500
+Subject: [PATCH 8/8] Anser: no crash when the window's state changes
+
+The system app is part of the window and follows it; only a page of its own
+may be made active or inactive.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/chrome/content/shell.js | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/anser/chrome/content/shell.js b/anser/chrome/content/shell.js
+index 9cb4144..39c283b 100644
+--- a/anser/chrome/content/shell.js
++++ b/anser/chrome/content/shell.js
+@@ -68,10 +68,6 @@ var shell = {
+     AnserAlerts.register();
+     AnserFiles.register();
+     this.createSystemAppFrame();
+-    window.addEventListener("sizemodechange", () => {
+-      this.contentBrowser.docShellIsActive =
+-        window.windowState !== window.STATE_MINIMIZED;
+-    });
+ 
+     // Sent by the system app's half, web-embedder.sys.mjs.
+     Services.obs.addObserver(browserWindow => {
