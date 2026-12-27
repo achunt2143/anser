@@ -14,7 +14,7 @@ define(function(require) {
           body: panel.querySelector('.addon-details-body'),
           header: panel.querySelector('.addon-details-header'),
           gaiaHeader: panel.querySelector('gaia-header'),
-          enabledState: panel.querySelector('.addon-enabled details'),
+          enabledState: panel.querySelector('.addon-enabled gaia-details'),
           name: panel.querySelector('.addon-details-name'),
           icon: panel.querySelector('.addon-details-icon'),
           version: panel.querySelector('.addon-details-version'),

@@ -1865,12 +1865,14 @@
 
   // ---- Titles start a search ----------------------------------------------
 
-  // The first page of every app. Pages below it have a way back instead, and
-  // first-time setup has nothing to search yet.
+  // The first page of every app. Pages below it have a way back instead,
+  // dialogs have buttons to end them, and first-time setup has nothing to
+  // search yet.
   if (bus && !isSystem && !/^(?:ftu|keyboard)\./.test(win.location.hostname)) {
     doc.documentElement.classList.add('rh-titles');
     const TITLE = 'gaia-header:is(:not([action]), [action="menu"], [root])' +
-      ':not([no-search]) > h1';
+      ':not([no-search], :has(> button:is([type="reset"], [type="submit"])))' +
+      ' > h1';
     win.addEventListener('click', event => {
       if (!event.defaultPrevented && event.target.closest &&
           event.target.closest(TITLE)) {
@@ -1884,7 +1886,8 @@
   define(win, '__rheaCompat', {
     bus, call, ready, define, defineMissing, defineGetter, handlers, fire,
     request, refuse, encode, decode, allApps, DOMRequest, DOMCursor,
-    messageHooks, incoming, phone, device, deviceHooks, eventHooks
+    messageHooks, incoming, phone, device, deviceHooks, eventHooks,
+    deliverMessage
   });
   Object.defineProperty(win, '__rheaCompat', { enumerable: false });
 })(window);

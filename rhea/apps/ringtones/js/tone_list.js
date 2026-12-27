@@ -93,7 +93,7 @@ var ToneList = (function() {
       var item = domify(Templates.soundItem(templateArgs));
       item.dataset.id = tone.id;
 
-      var detailNode = item.querySelector('details');
+      var detailNode = item.querySelector('gaia-details');
       if (detailNode && tone.subtitle) {
         detailNode.textContent = tone.subtitle;
       } else if (detailNode) {

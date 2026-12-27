@@ -155,7 +155,7 @@ window.GaiaSwitch = (function(win) {
   template.innerHTML = `<span id="switch">
       <input type="checkbox">
       <span><slot data-select="label"></slot></span>
-      <div class="details"><slot data-select="details"></slot></div>
+      <div class="details"><slot data-select="gaia-details"></slot></div>
       <slot data-select="a"></slot>
     </span>`;
 

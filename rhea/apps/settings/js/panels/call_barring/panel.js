@@ -55,7 +55,7 @@ define(function(require) {
      * }
      */
     function _updateCallBarringItem(item, newStatus) {
-      var descText = item.querySelector('details');
+      var descText = item.querySelector('gaia-details');
       var input = item.querySelector('gaia-switch');
 
       // disable the item

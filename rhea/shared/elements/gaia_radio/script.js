@@ -209,7 +209,7 @@ window.GaiaRadio = (function(win) {
   var template = document.createElement('template');
   template.innerHTML = '<span role="radio" id="radio">' +
       '<span><slot data-select="p,label"></slot></span>' +
-      '<div class="details"><slot data-select="details"></slot></div>' +
+      '<div class="details"><slot data-select="gaia-details"></slot></div>' +
       '<div class="divider"></div>' +
     '</span>';
 

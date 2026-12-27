@@ -61,7 +61,8 @@ define(function(require) {
       },
 
       _initSecurityOptions: function() {
-        var types = ['open', 'wpa-psk', 'wpa2-psk'];
+        // The older ones are not safe, and phones no longer offer them.
+        var types = ['wpa2-psk'];
         types.forEach((type) => {
           var option = document.createElement('option');
           option.value = type;

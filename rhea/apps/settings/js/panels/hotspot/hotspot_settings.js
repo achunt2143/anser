@@ -118,20 +118,12 @@ define(function(require) {
    * @memberOf HotspotSettings
    */
   HotspotSettings.prototype._generateHotspotPassword = function() {
-    var words = ['amsterdam', 'ankara', 'auckland',
-               'belfast', 'berlin', 'boston',
-               'calgary', 'caracas', 'chicago',
-               'dakar', 'delhi', 'dubai',
-               'dublin', 'houston', 'jakarta',
-               'lagos', 'lima', 'madrid',
-               'newyork', 'osaka', 'oslo',
-               'porto', 'santiago', 'saopaulo',
-               'seattle', 'stockholm', 'sydney',
-               'taipei', 'tokyo', 'toronto'];
-    var password = words[Math.floor(Math.random() * words.length)];
-    for (var i = 0; i < 4; i++) {
-      password += Math.floor(Math.random() * 10);
-    }
+    // Without the characters that look alike.
+    var signs = 'abcdefghijkmnpqrstuvwxyz23456789';
+    var password = '';
+    crypto.getRandomValues(new Uint8Array(12)).forEach(n => {
+      password += signs[n % signs.length];
+    });
     return password;
   };
 

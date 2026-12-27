@@ -31,7 +31,7 @@ gaia-switch .menu-item[data-icon] {
   -moz-padding-start: 4rem;
 }
 
-gaia-switch .menu-item[data-icon] ~ details {
+gaia-switch .menu-item[data-icon] ~ gaia-details {
   -moz-padding-start: 4rem;
 }
 

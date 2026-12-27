@@ -233,7 +233,7 @@ html body section[role="region"] > header:first-child:not(.hello) h1 {
 }
 
 /* Tapping the title of an app's first page starts a search (see compat.js). */
-html.rh-titles body gaia-header:is(:not([action]), [action="menu"], [root]):not([no-search]) > h1::after {
+html.rh-titles body gaia-header:is(:not([action]), [action="menu"], [root]):not([no-search], :has(> button:is([type="reset"], [type="submit"]))) > h1::after {
   content: "";
   display: inline-block;
   width: 1.8rem;
@@ -744,3 +744,7 @@ html body .bb-tablist > li > :is(a, button):active {
 }
 
 html body .bb-tablist > li > :is(a, button)[aria-selected="true"]:active { background-color: transparent; }
+
+/* The explanation in a switch or a choice. Gaia used <details> for it, which
+   today folds its content away. */
+gaia-details { display: block; }

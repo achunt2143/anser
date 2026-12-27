@@ -13,7 +13,7 @@ define(function(require) {
 
         this._elements = {
           panel: panel,
-          simFdnDesc: panel.querySelector('.fdn-enabled details'),
+          simFdnDesc: panel.querySelector('.fdn-enabled gaia-details'),
           resetPin2Item: panel.querySelector('.fdn-resetPIN2'),
           simFdnCheckBox: panel.querySelector('.fdn-enabled gaia-switch'),
           resetPin2Button: panel.querySelector('.fdn-resetPIN2 button')
