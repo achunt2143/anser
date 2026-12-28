@@ -13,10 +13,10 @@ export type Named = {
   exposureTool: Instance<"duyo.Control">;
   /** rhea.Slider */
   exposure: Instance<"rhea.Slider">;
-  /** duyo.Control */
-  cropTool: Instance<"duyo.Control">;
-  /** duyo.Control */
-  effectsTool: Instance<"duyo.Control">;
+  /** rhea.Segmented */
+  cropTool: Instance<"rhea.Segmented">;
+  /** rhea.Segmented */
+  effectsTool: Instance<"rhea.Segmented">;
   /** duyo.Control */
   tools: Instance<"duyo.Control">;
   /** rhea.RoundButton */
@@ -30,7 +30,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'closeTapped' | 'cropChanged' | 'cropTapped' | 'effectsTapped' | 'enhanceTapped' | 'exposureMoved' | 'exposureTapped' | 'pictureReady' | 'saveTapped';
+export type Handlers = 'closeTapped' | 'cropChanged' | 'cropTapped' | 'effectTapped' | 'effectsTapped' | 'enhanceTapped' | 'exposureMoved' | 'exposureTapped' | 'pictureReady' | 'saveTapped' | 'shapeTapped';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

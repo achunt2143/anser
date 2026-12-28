@@ -51,13 +51,17 @@
     },
     {
       "name": "cropTool",
+      "kind": "rhea.Segmented",
       "classes": "gallery-tool gallery-choices",
-      "showing": false
+      "showing": false,
+      "onChange": "shapeTapped"
     },
     {
       "name": "effectsTool",
+      "kind": "rhea.Segmented",
       "classes": "gallery-tool gallery-choices",
-      "showing": false
+      "showing": false,
+      "onChange": "effectTapped"
     },
     {
       "name": "tools",

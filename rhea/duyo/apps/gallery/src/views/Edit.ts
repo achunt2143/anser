@@ -1,4 +1,3 @@
-import { dataOf } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
 import { changed, FILTER } from '../crop.js';
@@ -29,8 +28,8 @@ export default view(spec, {
     this.look = { ...PLAIN } as Look;
     this.part = ALL as Part;
     this.shape = 0;
-    this.$.cropTool.createComponents(SHAPES.map(([content, data]) => ({ kind: 'Kit.Button', content, data, ontap: 'shapeTapped' })), { owner: this });
-    this.$.effectsTool.createComponents(EFFECTS.map(([content, data]) => ({ kind: 'Kit.Button', content, data, ontap: 'effectTapped' })), { owner: this });
+    this.$.cropTool.setOptions(SHAPES.map(([label, value]) => ({ value, label })));
+    this.$.effectsTool.setOptions(EFFECTS.map(([label, value]) => ({ value, label })));
     this.$.crop.set('src', this['file']);
     this.tool('exposure');
     this.draw();
@@ -47,11 +46,8 @@ export default view(spec, {
     const part = this.part as Part;
     this.$.crop.set('look', { ...look });
     this.$.enhance.setAttributes({ 'aria-pressed': String(!!look.enhance) } as never);
-    const press = (bar: Component, now: unknown) => {
-      for (const button of bar.children) button.setAttributes({ 'aria-pressed': String(dataOf(button) === now) } as never);
-    };
-    press(this.$.cropTool, this.shape);
-    press(this.$.effectsTool, look.effect);
+    this.$.cropTool.setValue(this.shape);
+    this.$.effectsTool.setValue(look.effect);
     this.$.save.setDisabled(!this.pixels || !!this.saving || !(changed(look) || part.width < 0.999 || part.height < 0.999));
   },
   pictureReady(_sender, { value }) {
@@ -82,13 +78,13 @@ export default view(spec, {
     this.draw();
     return true;
   },
-  effectTapped(sender: Component) {
-    (this.look as Look).effect = dataOf<Effect>(sender);
+  effectTapped(_sender: Component, { value }: Record<string, unknown>) {
+    (this.look as Look).effect = value as Effect;
     this.draw();
     return true;
   },
-  shapeTapped(sender: Component) {
-    this.shape = dataOf<number>(sender);
+  shapeTapped(_sender: Component, { value }: Record<string, unknown>) {
+    this.shape = value as number;
     this.$.crop.set('aspect', this.shape);
     this.draw();
     return true;
