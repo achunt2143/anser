@@ -126,7 +126,8 @@ strips and lists from edge to edge.
 
 - **Groups on Home:** the headings can be folded, but not renamed, added or
   removed.
-- **Restart in the power menu:** quits Anser but does not start it again.
+- **Restart in the power menu:** on a computer it quits Anser but does not start it again. The
+  phone restarts, but into LuneOS ([dual boot](dual-boot.md)).
 
 ## On the Xperia XA2 (H3113)
 
@@ -287,6 +288,8 @@ What is new: after a drop the phone plugs itself in again when it came back too 
   one that crashes starts a crash reporter that crashes, too, and so on without end.
 
 ## Next
+
+**What 1.0 needs, point by point, is in [1.0.md](1.0.md).** The longer list:
 
 1. The new engine for `./run.sh`, too, and Gecko 123 goes.
 2. One source for this engine and Pyxis's: [pyxis.md](pyxis.md).

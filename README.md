@@ -68,8 +68,8 @@ The engine needs what `mozconfig-anser` names: Mozilla's clang 19 and system roo
 The new engine is built with `mozconfig-esr153`: a current Rust and Mozilla's own
 tools. Its script waits until there is enough memory, since the last step takes much.
 
-What works and what does not is in [docs/status.md](docs/status.md), the longer
-road in [docs/plan.md](docs/plan.md).
+What works and what does not is in [docs/status.md](docs/status.md), what is left
+for 1.0 in [docs/1.0.md](docs/1.0.md), the longer road in [docs/plan.md](docs/plan.md).
 
 ## Credits
 
