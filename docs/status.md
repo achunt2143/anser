@@ -148,7 +148,7 @@ LuneOS: [dual boot](dual-boot.md). It also runs as an app inside LuneOS
 | Fingerprint | add, name, delete, unlock. The reader was asked for real, the fingers were made up |
 | NFC | the reader is found and switches; tags open the browser, a contact or the keypad. Tried with made-up tags |
 | FM radio | the tuner answers and plays; needs headphones as its aerial. No station was heard yet |
-| Calls, texts, mobile data | connected through ofono. With an AT&T card (28 December 2026) texts arrived; calls ended at once, and mobile data did not connect. The reason for the data is found and mended (`dummy_netd` was missing), LTE calling is switched on; **neither was tried with a card since**. Against a stand-in (`phone/tests/fake_modem.py`): calls in and out, waiting, hold, texts, SIM PIN, voicemail, airplane mode, access points |
+| Calls, texts, mobile data | connected through ofono. With an AT&T card (28 December 2026) texts arrived; and since the same afternoon a card put in while the phone runs is found, and mobile data connects by itself (AT&T's own DNS answers over IPv4 and IPv6). **AT&T does not accept this phone model**: it lets nothing else through, does not register it for calls over LTE, and has no older network. So calls and real use of data are still to be tried with another operator. Against a stand-in (`phone/tests/fake_modem.py`): calls in and out, waiting, hold, texts, SIM PIN, voicemail, airplane mode, access points |
 
 The parts are the work of small services of the system, `anser-devices` (with one
 file per part in `/usr/libexec/anser.d`), `anser-sensors` and `anser-camera`, because Anser itself has no rights over the phone. The engine
@@ -224,8 +224,8 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 
 ## Not tried
 
-- With a SIM card: mobile data and calls since they were mended, picture messages, putting
-  the card in while the phone runs. Also not with the stand-in: the PUK, `*101#` and
+- With a SIM card of an operator that accepts the phone: calls, websites over mobile data,
+  picture messages. Also not with the stand-in: the PUK, `*101#` and
   `*#06#`, choosing an operator by hand. Emergency calls were never tried.
 - A real finger, a real NFC tag, a real radio station, a guest in the hotspot,
   calls through a Bluetooth headset, pairing asked for by the other device.

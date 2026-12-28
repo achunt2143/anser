@@ -23,11 +23,24 @@ class Connman(dbus.service.Object):
     @dbus.service.method('net.connman.Manager', out_signature='a(oa{sv})')
     def GetTechnologies(self): return dbus.Array([], signature='(oa{sv})') if self.hide else [(dbus.ObjectPath('/cellular'), {'Type': 'cellular', 'Powered': dbus.Boolean(self.on)})]
     @dbus.service.method('net.connman.Manager', out_signature='a(oa{sv})')
-    def GetServices(self): return dbus.Array([], signature='(oa{sv})')
+    def GetServices(self): return dbus.Array([(dbus.ObjectPath('/service'), {'Type': 'cellular', 'State': Service.state})] if Service.there else [], signature='(oa{sv})')
 
 class Switch(dbus.service.Object):
     @dbus.service.method('net.connman.Technology', in_signature='sv')
     def SetProperty(self, name, value): Connman.on = bool(value)
+
+class Service(dbus.service.Object):
+    """Connects at the second try. As the real one, it takes AutoConnect only after that."""
+    there, state, tries, auto = False, 'idle', 0, False
+    @dbus.service.method('net.connman.Service')
+    def Connect(self):
+        Service.tries += 1
+        if Service.tries < 2: raise dbus.exceptions.DBusException('no', name='net.connman.Error.Failed')
+        Service.state = 'ready'
+    @dbus.service.method('net.connman.Service', in_signature='sv')
+    def SetProperty(self, name, value):
+        if Service.state != 'ready': raise dbus.exceptions.DBusException('no', name='net.connman.Error.InvalidService')
+        Service.auto = bool(value)
 
 class Devices:
     """What anser-devices is to its parts."""
@@ -56,7 +69,7 @@ def points():
 for _ in range(50):
     if bus.name_has_owner('org.ofono'): break
     time.sleep(.1)
-name = dbus.service.BusName('net.connman', bus); Connman(bus, '/'); Switch(bus, '/cellular')
+name = dbus.service.BusName('net.connman', bus); Connman(bus, '/'); Switch(bus, '/cellular'); Service(bus, '/service')
 bad = 0
 def expect(what, point, on, resets):
     global bad
@@ -84,6 +97,12 @@ d4 = Devices(); phone3.want['apn'] = False; Connman.hide = True; phone4 = part.P
 tell(phone4, True, None); wait(.4); Connman.hide = False
 added = dbus.lowlevel.SignalMessage('/', 'net.connman.Manager', 'TechnologyAdded'); added.append(dbus.ObjectPath('/cellular'), {'Type': 'cellular', 'Powered': dbus.Boolean(True)}, signature='oa{sv}'); bus.send_message(added)
 expect('connman comes later: cleared, and on again', 'goose.lte', True, 4)
+
+# A new card's connection: it has to be connected once, then connman does it.
+part.GLib.timeout_add_seconds, seconds = (lambda s, f, *a: GLib.timeout_add(int(s * 10), f, *a)), part.GLib.timeout_add_seconds
+Service.there = True; phone4.want['apn'] = False; d5 = Devices(); d5.kept = d4.kept; phone5 = part.Phone(d5); wait(.4); tell(phone5, True, None); wait(1.2)
+ok = (Service.state, Service.tries, Service.auto) == ('ready', 2, True); bad += not ok; print('ok   a new card connects by itself, also after a failure' if ok else f'BAD  {Service.state} {Service.tries} {Service.auto}')
+part.GLib.timeout_add_seconds = seconds
 
 # The tray: only with one that is closed, and no card known.
 part.glob.glob = lambda p: ['/x/name']; tray = {'/x/name': 'soc:sim_detect', '/x/state': 'MECHANICAL=1'}; Devices.read = lambda self, f, other='': tray.get(f, other)

@@ -399,9 +399,9 @@ class Phone:
             self.bus.send_message(off); self.bus.send_message_with_reply(reset, answer)
         self.switch(False); GLib.timeout_add(300, clear)  # the connection has to end first
 
-    def connman(self, path, face, method, *what, done=None):
+    def connman(self, path, face, method, *what, done=None, failed=None):
         getattr(dbus.Interface(self.bus.get_object(CONNMAN, path, introspect=False), f'{CONNMAN}.{face}'), method)(
-            *what, timeout=60, reply_handler=lambda *a: done and done(*[self.d.plain(x) for x in a]), error_handler=lambda e: self.d.log(f'mobile data, {method}:', e.get_dbus_name()))
+            *what, timeout=60, reply_handler=lambda *a: done and done(*[self.d.plain(x) for x in a]), error_handler=lambda e: (self.d.log(f'mobile data, {method}:', e.get_dbus_name()), failed and failed()))
 
     def connman_came(self, owner):
         self.cell = {}
@@ -424,8 +424,10 @@ class Phone:
         if path in self.cell: self.cell[path][str(name)] = self.d.plain(value); self.publish()
 
     def link(self, path, p):
-        if self.want['on'] and p.get('State') in ('idle', 'failure', 'disconnect'):
-            self.connman(path, 'Service', 'SetProperty', 'AutoConnect', dbus.Boolean(True, variant_level=1), done=lambda: self.connman(path, 'Service', 'Connect'))
+        """connman connects by itself only what was connected before: a new card has to be, once."""
+        def always(): self.connman(path, 'Service', 'SetProperty', 'AutoConnect', dbus.Boolean(True, variant_level=1))
+        def later(): GLib.timeout_add_seconds(30, lambda: path in self.cell and self.link(path, self.cell[path]))
+        if self.want['on'] and p.get('State') in ('idle', 'failure', 'disconnect'): self.connman(path, 'Service', 'Connect', done=always, failed=later)
 
 
 start = Phone
