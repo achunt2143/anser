@@ -111,12 +111,13 @@ export async function knownApns(): Promise<Apn[]> {
   return (all[mcc]?.[mnc] ?? []).filter(({ type, apn }) => apn && type?.includes('default')).map(({ type, ...rest }) => ({ ...rest, types: type! }));
 }
 
+/** The one somebody chose. */
 export const currentApn = async (): Promise<Apn | null> => (await settings.get<Apn[][]>(APNS, []))[0]?.find(({ types }) => types?.includes('default')) ?? null;
 
-/** For data only: what is set for picture messages and the like stays. */
-export async function useApn(apn: Apn): Promise<void> {
+/** For data only: what is set for picture messages and the like stays. Without one, the phone takes the one that fits the card. */
+export async function useApn(apn: Apn | null): Promise<void> {
   const [mine = [], ...others] = await settings.get<Apn[][]>(APNS, []);
-  await settings.set({ [APNS]: [[{ ...apn, types: ['default'] }, ...mine.filter(({ types }) => !types?.includes('default'))], ...others] });
+  await settings.set({ [APNS]: [[...(apn ? [{ ...apn, types: ['default'] }] : []), ...mine.filter(({ types }) => !types?.includes('default'))], ...others] });
 }
 
 // ---- Calls ----------------------------------------------------------------------------------------------------------

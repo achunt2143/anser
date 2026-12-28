@@ -15,7 +15,7 @@ export default view(spec, {
     this.inherited();
     this.onDestroy(settings.watch(ON, false, (on) => this.$.on.setValue(on)));
     this.onDestroy(settings.watch(ROAMING, false, (on) => this.$.roaming.setValue(on)));
-    this.onDestroy(settings.watch('ril.data.apnSettings', [], () => void currentApn().then((apn) => !this.destroyed && this.$.apn.setDetail(apn?.apn ?? 'Not set'))));
+    this.onDestroy(settings.watch('ril.data.apnSettings', [], () => void currentApn().then((apn) => !this.destroyed && this.$.apn.setDetail(apn?.apn ?? 'Automatic'))));
     this.onDestroy(followMobile(() => {
       const ready = cardReady();
       this.$.operator.setDetail(ready ? operatorName() || 'No network' : connection() ? 'No SIM card' : 'Not available');

@@ -68,7 +68,9 @@ To go back to the kept engine, as root on the phone: stop `anser-screen` and `an
 |---|---|
 | `anser-screen`, `anser-daemon`, `anser` | the display, the background service, Anser |
 | `anser-devices` | everything of the phone that Anser itself has no rights over: battery, Wi-Fi (connman), sound (PulseAudio), vibration, clock. The rest has one file each in `/usr/libexec/anser.d`: calls, texts and data (ofono), Bluetooth (bluez), sensors, GPS, camera light and focus, FM radio, headset button, fingerprint reader, hotspot, NFC (nfcd), sleep. Only Anser's user may open its socket, and it does only what its `op_…` functions say |
-| `ofono` | the modem; LuneOS's own |
+| `ofono` | the modem; LuneOS's own, with its part for calls over LTE (`extPlugin = qti`) |
+| `dummy_netd` | LuneOS's own. The radio's data manager (`netmgrd`) waits for Android's `netd` before it does anything; this stands in for it. **Without it there is no mobile data**: the radio answers every request with status 4100 and never asks the network |
+| `luneos-clatd` | LuneOS's own: old addresses (IPv4) on mobile networks that only have new ones |
 | `anser-camera.socket`, `anser-cameras` | pictures from the cameras, through GStreamer's `droidcamsrc`; runs only while a camera is open |
 | `anser-way-back` | makes LuneOS the next system |
 
@@ -78,4 +80,10 @@ While the screen is off and nothing is going on, the phone stands still (`anser.
 
 ## The modem without a SIM card
 
-`phone/tests/fake_modem.py` takes ofono's place on the phone and plays card, network and callers: stop `ofono`, start the script, and type `ring 5550100` or `text 5550100 Hello`.
+`phone/tests/fake_modem.py` takes ofono's place on the phone and plays card, network and callers: stop `ofono`, start the script, and type `ring 5550100` or `text 5550100 Hello`. `phone/tests/access_point.py` tries on the computer which access point mobile data gets.
+
+`phone/tests/radio_data.py` asks the radio for a data connection by hand, also without a card. Its answer tells where a fault is: `4100` comes from the phone itself, anything else from the modem or the network.
+
+## The access point
+
+ofono finds the one that fits the card (`/usr/share/mobile-broadband-provider-info`). In Settings that is "Automatic". One that somebody picks there goes to ofono in its place, for this card only.

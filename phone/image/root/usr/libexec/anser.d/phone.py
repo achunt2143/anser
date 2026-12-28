@@ -3,7 +3,7 @@
 The state "modem" is what mozMobileConnections and mozIccManager say, "calls"
 what mozTelephony says (rhea/compat/compat-phone.js). Neither is there on a
 device that has no ofono."""
-import os, re, time
+import glob, hashlib, os, re, time
 import dbus
 from gi.repository import GLib
 
@@ -30,10 +30,11 @@ class Phone:
     def __init__(self, d):
         self.d, self.bus, self.path, self.modem, self.p, self.calls, self.ended = d, d.bus, None, {}, {}, {}, {}
         self.speaker = self.muted = False
-        self.want = {'on': False, 'roaming': False, 'apn': None}
+        self.want = {'on': False, 'roaming': False, 'apn': False}  # False: Rhea has not said yet
         self.cell = {}  # connman's side of mobile data: path -> properties
         self.radio = d.setting('radio')  # what Rhea wanted last, for a modem that comes back
         self.changing = None  # 'enabling' or 'disabling'
+        self.waking = None  # a card that may be in
         self.faces = {}  # what another part does once an interface is there
         d.phone = self
         if not os.path.exists('/usr/sbin/ofonod') and not d.bus.name_has_owner(OFONO): return
@@ -47,6 +48,7 @@ class Phone:
         on(self.call_changed, 'PropertyChanged', 'VoiceCall'); on(self.call_ending, 'DisconnectReason', 'VoiceCall')
         on(lambda text, path=None: self.ussd(text, False), 'NotificationReceived', 'SupplementaryServices')
         on(lambda text, path=None: self.ussd(text, True), 'RequestReceived', 'SupplementaryServices')
+        d.on_kernel.append(self.tray)
         d.bus.watch_name_owner(CONNMAN, self.connman_came)
         d.bus.add_signal_receiver(self.services, 'ServicesChanged', CONNMAN + '.Manager', CONNMAN)
         d.bus.add_signal_receiver(self.service_changed, 'PropertyChanged', CONNMAN + '.Service', CONNMAN, path_keyword='path')
@@ -106,6 +108,29 @@ class Phone:
     def changed(self, face, name, value, path):
         if path != self.path or face not in self.p: return
         self.p[face][str(name)] = self.d.plain(value); self.publish()
+
+    # ---- A card that is put in while the phone runs ------------------------------
+
+    def tray(self, said):
+        """The modem sees a card go, but not one that comes (Xperia XA2): the kernel tells of the tray."""
+        if b'SUBSYSTEM=extcon' in said and b'sim_detect' in said and not self.waking: self.waking = GLib.timeout_add_seconds(4, self.wake_card)
+
+    def wake_card(self):
+        self.waking = None
+        closed = any('MECHANICAL=1' in self.d.read(f[:-4] + 'state') for f in glob.glob('/sys/class/extcon/*/name') if 'sim_detect' in self.d.read(f))
+        if closed and self.path and not self.p.get('SimManager', {}).get('Present'):
+            self.d.log('a card may be in: the modem looks for it')
+            self.card_power(0); GLib.timeout_add_seconds(2, self.card_power, 1)
+
+    def card_power(self, on):
+        """ofono has no word for this. IRadio 1.1, setSimCardPower_1_1(serial, state); ofono hears the answer and what follows."""
+        import gbinder
+        face, slot = 'android.hardware.radio@1.1::IRadio', int(re.sub(r'\D', '', self.path or '') or 0) + 1
+        self.names = gbinder.ServiceManager('/dev/hwbinder')
+        remote, _status = self.names.get_service_sync(f'{face}/slot{slot}')
+        if not remote: return self.d.log('the radio does not answer')
+        self.radio_client = gbinder.Client(remote, face); q = self.radio_client.new_request()
+        q.append_int32(0x7a000000 + on); q.append_int32(on); self.radio_client.transact_sync_oneway(132, q)
 
     # ---- What everybody may see -------------------------------------------------
 
@@ -327,21 +352,34 @@ class Phone:
         """ofono speaks with the network, connman makes the connection of it. It
         also switches ofono's side on and off: two who do that would argue."""
         packet = self.p.get('ConnectionManager')
-        if not packet: return
+        if not packet or self.want['apn'] is False: return
         if packet.get('RoamingAllowed') != self.want['roaming']: self.put('ConnectionManager', 'RoamingAllowed', bool(self.want['roaming']))
-        apn = self.want['apn']
-        if apn: self.ask('ConnectionManager', 'GetContexts', done=lambda all: self.point(all, apn))
+        self.ask('ConnectionManager', 'GetContexts', done=self.point)
         self.connman('/', 'Manager', 'GetTechnologies', done=lambda all: [self.data_on(path, p) for path, p in all])
         for path, p in self.cell.items(): self.link(path, p)
 
-    def point(self, contexts, apn):
+    def point(self, contexts):
+        """ofono knows the access point that fits the card. Only one that somebody chose in Settings takes its place."""
+        apn, imsi = self.want['apn'], self.p.get('SimManager', {}).get('SubscriberIdentity')
+        if not imsi: return
+        # ofono keeps the access point of each card, so this has to be known of each, too.
+        card, whose = hashlib.sha256(imsi.encode()).hexdigest()[:16], self.d.setting('apn', {})
+        def note(who):
+            if whose.get(card) != who: self.d.keep('apn', {**whose, card: who})
+        if not apn: return None if whose.get(card) == 'ofono' else self.back_to_ofono(lambda: note('ofono'))
+        note('Settings')
         path, now = next(((path, p) for path, p in contexts if p.get('Type') == 'internet'), (None, None))
-        if not path: return self.ask('ConnectionManager', 'AddContext', 'internet', done=lambda new: self.point([(new, {'Type': 'internet'})], apn))
+        if not path: return self.ask('ConnectionManager', 'AddContext', 'internet', done=lambda new: self.point([(new, {'Type': 'internet'})]))
         new = {'AccessPointName': apn.get('apn') or '', 'Username': apn.get('user') or '', 'Password': apn.get('password') or ''}
         if all(now.get(k, '') == v for k, v in new.items()): return
         def fill(*_):
             for k, v in new.items(): self.put('ConnectionContext', k, v, path=path)
         self.put('ConnectionContext', 'Active', False, done=fill, failed=fill, path=path) if now.get('Active') else fill()
+
+    def back_to_ofono(self, done):
+        """Forgets what was written there, also by an older Anser that guessed. Only while data is off."""
+        def reset(): self.ask('ConnectionManager', 'ResetContexts', done=lambda *_: (done(), self.data()), failed=lambda e: self.d.log('access point:', why(e)))
+        self.put('ConnectionManager', 'Powered', False, done=reset, failed=lambda e: self.d.log('access point:', why(e))) if self.p['ConnectionManager'].get('Powered') else reset()
 
     def connman(self, path, face, method, *what, done=None):
         getattr(dbus.Interface(self.bus.get_object(CONNMAN, path, introspect=False), f'{CONNMAN}.{face}'), method)(
@@ -352,7 +390,7 @@ class Phone:
         if owner: self.connman('/', 'Manager', 'GetServices', done=lambda all: self.services(all, []))
 
     def data_on(self, path, p):
-        if self.d.plain(p).get('Type') == 'cellular' and bool(p.get('Powered')) != self.want['on']:
+        if self.want['apn'] is not False and self.d.plain(p).get('Type') == 'cellular' and bool(p.get('Powered')) != self.want['on']:
             self.connman(path, 'Technology', 'SetProperty', 'Powered', dbus.Boolean(self.want['on'], variant_level=1))
 
     def services(self, changed, removed):

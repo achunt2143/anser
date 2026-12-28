@@ -6,5 +6,9 @@ After=basic.target
 Wants=dbus.service systemd-logind.service halium-udev-rules.service cpuidle-deep.service pstore-save.service
 Wants=anser-prepare.service anser-screen.service anser-daemon.service anser.service anser-power.path
 Wants=anser-devices.service wlan-dynamic-start.service wpa-supplicant.service connman.service pulseaudio.service
+# The radio's data manager (netmgrd) waits for Android's netd before it does anything.
+# dummy_netd stands in for it: without it there is no mobile data at all. luneos-clatd
+# is for networks that only speak IPv6.
+Wants=dummy_netd.service luneos-clatd.service
 Wants=ofono.service anser-camera.socket anser-cameras.service anser-memory.service
 AllowIsolate=yes

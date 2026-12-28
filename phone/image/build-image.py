@@ -21,12 +21,15 @@ LINKS = {SYS + 'default.target': '/' + LIB + 'anser.target',
 FILES = {'etc/hostname': 'anser\n',
          'etc/os-release': 'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser 0.1"\nVERSION_ID=0.1\n'}
 
-CHANGED = ('etc/passwd', 'etc/group', 'etc/bluetooth/main.conf')
+PIONEER = 'usr/share/luneos/adaptations/pioneer/deviceinfo'
+CHANGED = ('etc/passwd', 'etc/group', 'etc/bluetooth/main.conf', PIONEER)
 
 def changed(n, text):
     # Anser's user, by name: the sound server looks up who is in its group.
     if n == 'etc/passwd': return text + 'anser:x:5599:505:Anser:/userdata/anser/home:/bin/false\n'
     if n == 'etc/group': return re.sub(r'(?m)^(pulse-access:.*)$', r'\1,anser', text)
+    # Calls over LTE, through the modem's own service for them. AT&T, for one, has no other network left.
+    if n == PIONEER: return text.rstrip('\n') + '\n\ndeviceinfo_binder_ext_plugin="qti"\n'
     # Only Anser switches Bluetooth on. Otherwise it came on after a crash of its service.
     if n == 'etc/bluetooth/main.conf': return re.sub(r'(?m)^AutoEnable=true$', 'AutoEnable=false', text)
 

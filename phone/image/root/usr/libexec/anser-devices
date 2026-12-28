@@ -196,12 +196,16 @@ class Devices:
         return True
 
     def uevents(self):
-        """The kernel says at once when a charger is plugged in or out."""
+        """The kernel says at once when a charger is plugged in or out, or the card's tray."""
+        self.on_kernel = []  # what the parts do with it
         self.kernel = socket.socket(socket.AF_NETLINK, socket.SOCK_DGRAM, 15); self.kernel.bind((0, 1)); self.kernel.setblocking(False)
         def heard(*_):
             try:
-                if b'SUBSYSTEM=power_supply' in self.kernel.recv(16384): self.battery()
+                said = self.kernel.recv(16384)
+                if b'SUBSYSTEM=power_supply' in said: self.battery()
+                for f in self.on_kernel: f(said)
             except OSError: pass
+            except Exception: traceback.print_exc()
             return True
         GLib.io_add_watch(self.kernel.fileno(), GLib.IO_IN, heard)
 
