@@ -1,6 +1,5 @@
 import { activity, dataOf, onShown, sizeText } from '#kit';
 import { allContacts, nameOf as nameOfContact, plain, type Contact } from '#kit/contacts.js';
-import type { Addressee } from '#kit/to.js';
 import { view, type Component } from '@duyojs/duyo';
 
 import type { Composer, Enclosed, Peep } from '../engine.js';
@@ -8,6 +7,14 @@ import { api } from '../mail.js';
 import { isAddress, many, MOST_ATTACHED, nameOf, peepsIn, whyNotSent } from '../model.js';
 import spec from './Compose.view.json';
 import type { CodeBehind } from './Compose.view.gen.js';
+
+interface Addressee {
+  /** The address. */
+  id: string;
+  name: string;
+  /** Nothing can be sent there. */
+  wrong?: boolean;
+}
 
 /** How a mail begins. */
 export interface Begin {
@@ -95,15 +102,15 @@ export default view(spec, {
   // ---- Whom it is for
   drawPeople() {
     const people = this.people as Record<Field, Peep[]>;
-    for (const field of FIELDS) this.$[field].setPeople(people[field].map((peep): Addressee => ({ id: peep.address, name: nameOf(peep), ...(isAddress(peep.address) ? {} : { wrong: true }) })));
-    this.$.send.setDisabled(!this.composer || this.sending || !FIELDS.some((field) => people[field].length || this.$[field].words.trim()));
+    for (const field of FIELDS) this.$[field].setItems(people[field].map((peep): Addressee => ({ id: peep.address, name: nameOf(peep), ...(isAddress(peep.address) ? {} : { wrong: true }) })));
+    this.$.send.setDisabled(!this.composer || this.sending || !FIELDS.some((field) => people[field].length || this.$[field].value.trim()));
   },
   add(field: Field, more: Peep[]) {
     const people = this.people as Record<Field, Peep[]>;
     const known = new Set(people[field].map(({ address }) => address.toLowerCase()));
     people[field] = [...people[field], ...more.filter(({ address }) => address && !known.has(address.toLowerCase()))];
     this.dirty = true;
-    this.$[field].setWords('');
+    this.$[field].setValue('');
     this.offer(field, []);
     this.drawPeople();
   },
@@ -112,7 +119,7 @@ export default view(spec, {
   },
   added(sender: Component) {
     const field: Field = this.fieldOf(sender);
-    const words = this.$[field].words;
+    const words = this.$[field].value;
     if (words.trim()) this.add(field, peepsIn(words, api.parseMailbox.bind(api)));
     return true;
   },
@@ -126,7 +133,7 @@ export default view(spec, {
   },
   wordsTyped(sender: Component) {
     const field: Field = this.fieldOf(sender);
-    const words = plain(this.$[field].words);
+    const words = plain(this.$[field].value);
     const found: Peep[] = [];
     if (words) {
       for (const contact of this.contacts as Contact[]) {

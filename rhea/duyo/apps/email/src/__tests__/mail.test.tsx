@@ -1,5 +1,4 @@
 import { kept } from '#kit/db.js';
-import { toPack } from '#kit/to.js';
 import { pretendActivity, pretendPhone, type PretendPhone } from '#kit/pretend.js';
 import { open, settle, tap, text, texts } from '#kit/test/open.js';
 import { act, fireEvent, screen, within } from '@testing-library/react';
@@ -38,7 +37,7 @@ beforeEach(async () => {
 });
 
 const start = async () => {
-  open({ kind: 'Mail.App' }, mailPack, toPack);
+  open({ kind: 'Mail.App' }, mailPack);
   await settle(60);
 };
 const lines = () => [...document.querySelectorAll('.mail-line')].filter(shownOnly);
@@ -232,7 +231,7 @@ describe('writing', () => {
     await type('To', 'alan');
     await tap('Send');
     expect(document.body.textContent).toContain('“alan” is no mail address.');
-    expect(document.querySelector('.to-person[data-wrong]')).toBeTruthy();
+    expect(document.querySelector('.rhea-chip[data-wrong]')).toBeTruthy();
     expect(engine.sent).toHaveLength(0);
   });
 
@@ -243,7 +242,7 @@ describe('writing', () => {
     await tap('Reply or forward');
     await choose('Reply to all');
     await settle(60);
-    expect(texts('.to-person')).toEqual(['Charles Babbage', 'Mary Somerville', 'Luigi Menabrea']);
+    expect(texts('.rhea-chip')).toEqual(['Charles Babbage', 'Mary Somerville', 'Luigi Menabrea']);
     expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toContain('Charles Babbage wrote:');
     // Nothing was written: nothing to keep.
     await tap('Close');
@@ -328,7 +327,7 @@ describe('writing', () => {
     phone.send('activity', asked);
     await start();
     await settle(60);
-    expect(texts('.to-person')).toEqual(['alan@example.org', 'mary@example.org']);
+    expect(texts('.rhea-chip')).toEqual(['alan@example.org', 'mary@example.org']);
     expect((screen.getByPlaceholderText('Subject') as HTMLInputElement).value).toBe('Can a machine think?');
     await tap('Send');
     await settle(360);

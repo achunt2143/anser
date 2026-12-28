@@ -53,18 +53,18 @@ export default view(spec, {
     this.showPeople();
   },
   showPeople() {
-    this.$.to.setPeople((this.numbers as string[]).map((number) => ({ id: number, name: whose(number) ? nameOf(whose(number)!.contact) : number })));
+    this.$.to.setItems((this.numbers as string[]).map((number) => ({ id: number, name: whose(number) ? nameOf(whose(number)!.contact) : number })));
     this.typed();
   },
   add(number: string) {
     if (!(this.numbers as string[]).some((known) => sameNumber(known, number) || known === number)) this.numbers = [...this.numbers, number];
-    this.$.to.setWords('');
+    this.$.to.setValue('');
     this.$.found.setItems([]);
     this.showPeople();
   },
   /** A whole number counts when the field is left; a name has to be chosen. */
   added() {
-    const words = this.$.to.words.trim();
+    const words = this.$.to.value.trim();
     if (isNumber(words)) this.add(words);
     else if (this.$.found.items.length === 1) this.add((this.$.found.items[0] as Found).number.value);
     return true;
@@ -75,7 +75,7 @@ export default view(spec, {
     return true;
   },
   wordsTyped() {
-    const words = plain(this.$.to.words);
+    const words = plain(this.$.to.value);
     const digits = digitsOf(words);
     const found: Found[] = [];
     if (words) {
@@ -103,7 +103,7 @@ export default view(spec, {
   },
   typed() {
     const text = this.$.composer.value;
-    this.$.composer.setReady(!!text.trim() && ((this.numbers as string[]).length > 0 || isNumber(this.$.to.words)));
+    this.$.composer.setReady(!!text.trim() && ((this.numbers as string[]).length > 0 || isNumber(this.$.to.value)));
     void counterFor(text).then((counter) => !this.destroyed && this.$.composer.value === text && this.$.composer.setCounter(counter));
     return true;
   },

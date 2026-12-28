@@ -11,16 +11,16 @@ export type Named = {
   send: Instance<"rhea.HeaderButton">;
   /** duyo.Control */
   wrong: Instance<"duyo.Control">;
-  /** Kit.To */
-  to: Instance<"Kit.To">;
+  /** rhea.Chips */
+  to: Instance<"rhea.Chips">;
   /** duyo.Control */
   found: Instance<"duyo.Control">;
   /** rhea.Button */
   others: Instance<"rhea.Button">;
-  /** Kit.To */
-  cc: Instance<"Kit.To">;
-  /** Kit.To */
-  bcc: Instance<"Kit.To">;
+  /** rhea.Chips */
+  cc: Instance<"rhea.Chips">;
+  /** rhea.Chips */
+  bcc: Instance<"rhea.Chips">;
   /** rhea.Field */
   subject: Instance<"rhea.Field">;
   /** duyo.Control */

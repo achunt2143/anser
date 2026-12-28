@@ -42,7 +42,6 @@ What the apps share, imported from `#kit`:
 - **`Kit.Toggle`, `Kit.Choice`:** a switch and a list that show one of the phone's
   settings and follow it;
 - **`Kit.Back`:** a header whose arrow closes the page;
-- **`Kit.To`** (`#kit/to.js`, with `toPack` for `start()`): to whom a message goes, as chips;
 - **`notice()`, `takeNotices()`** (`#kit/notes.js`): notices in the tray, and taking them back;
 - **`kept`** (`#kit/db.js`): small things to remember from one start to the next;
 
