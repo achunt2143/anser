@@ -1,7 +1,6 @@
 /* Apps and sites, four in a row. */
 .search-things { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 8px 8px; }
 .search-thing { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit; }
-.search-thing > .rhea-picture { background: none; }
 .search-thing-name { max-width: 100%; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .search-engine { display: flex; align-items: center; gap: 7px; }
 
@@ -12,12 +11,9 @@
 .search-sites { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 14px 12px; }
 .search-sites:empty { display: none; }
 .search-site { display: block; position: relative; width: 100%; height: 96px; padding: 0; border: 0; background: var(--rh-strip); color: #fff; font: inherit; }
-.search-site > .rhea-picture { width: 100%; height: 100%; background: none; }
-.search-site > .rhea-picture > img { object-position: top; }
-.search-site .rhea-picture > .rhea-picture { margin-bottom: 28px; font: italic 300 20px/1 var(--rh-font); }
+.search-letter { margin-bottom: 28px; font: italic 300 20px/1 var(--rh-font); }
 .search-site-name { position: absolute; inset: auto 0 0; padding: 5px 10px; overflow: hidden; background: rgba(20, 28, 34, 0.75); font-size: 14px; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
 
-.search-hidden.rhea-app[data-dark] { --rh-bg: #392e54; --rh-strip: #473a68; --rh-fill: #5b4d80; --rh-line: #57497a; --rh-text-2: #cbc3df; }
 .search-private h1 { margin: 0 0 8px; font: italic 300 26px/1.2 var(--rh-font); }
 .search-private p { margin: 0 0 10px; }
-.search-private .rhea-check { width: calc(100% + 2 * var(--rh-gutter)); margin: 0 calc(-1 * var(--rh-gutter)); }
+.search-check { width: calc(100% + 2 * var(--rh-gutter)); margin: 0 calc(-1 * var(--rh-gutter)); }

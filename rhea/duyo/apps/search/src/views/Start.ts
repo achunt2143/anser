@@ -17,7 +17,7 @@ export default view(
       this.inherited();
       if (this.get('hidden')) {
         this.setAppearance('dark');
-        this.set('classes', 'search-hidden');
+        this.setGround('#392e54');
         void kept.get(ENOUGH, false).then((enough) => this.$.note.setShowing(!enough));
       }
       let drawing = 0;

@@ -21,7 +21,7 @@
               "tag": "p",
               "content": "Nothing on this phone tells which pages you visited, but your internet provider can still follow them."
             },
-            { "name": "enough", "kind": "rhea.Checkbox", "content": "Don’t tell me again" },
+            { "name": "enough", "kind": "rhea.Checkbox", "classes": "search-check", "content": "Don’t tell me again" },
             {
               "classes": "search-private-answers",
               "components": [

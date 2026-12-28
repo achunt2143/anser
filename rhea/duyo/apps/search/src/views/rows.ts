@@ -14,7 +14,7 @@ kind({
       kind: 'duyo.Button',
       classes: 'search-thing',
       ontap: 'tapped',
-      components: [{ name: 'icon', kind: 'rhea.Picture', size: 60 }, { name: 'name', tag: 'span', classes: 'search-thing-name' }],
+      components: [{ name: 'icon', kind: 'rhea.Picture', size: 60, bare: true }, { name: 'name', tag: 'span', classes: 'search-thing-name' }],
     },
   ],
   itemChanged() {
@@ -85,7 +85,10 @@ kind({
         {
           name: 'look',
           kind: 'rhea.Picture',
-          components: [{ name: 'icon', kind: 'rhea.Picture', size: 44, shape: 'round', components: [{ name: 'letter', tag: 'span' }] }],
+          fill: true,
+          bare: true,
+          align: 'top',
+          components: [{ name: 'icon', kind: 'rhea.Picture', classes: 'search-letter', size: 44, shape: 'round', components: [{ name: 'letter', tag: 'span' }] }],
         },
         { name: 'name', tag: 'span', classes: 'search-site-name' },
       ],
