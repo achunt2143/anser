@@ -17,6 +17,11 @@
    * Gestures are listened for on the previous/next elements, which is
    * above the app container. Forwards events when they are not relevant to
    * the app iframe.
+   *
+   * Forwarded events are poor ones: they neither scroll nor click. So where the
+   * engine can take a finger back from an app (frame.cancelTouch), these
+   * elements let it through. The app has it from the start, we look on, and
+   * only a swipe takes it away.
    * @class EdgeSwipeDetector
    */
   function EdgeSwipeDetector() {}
@@ -52,6 +57,9 @@
         this.rightPanel.addEventListener(e, this);
       }, this);
       this._touchForwarder = new TouchForwarder();
+      ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type =>
+        window.addEventListener(type, this._appTouch.bind(this),
+          { capture: true, passive: true }));
 
       SettingsListener.observe('edgesgesture.enabled', false,
                                this.settingUpdate.bind(this));
@@ -98,6 +106,7 @@
      * @memberof EdgeSwipeDetector.prototype
      */
     handleEvent: function esd_handleEvent(e) {
+      this._updatePanels();
       switch (e.type) {
         case 'hierarchychanged':
         case 'hierarchytopmostwindowchanged':
@@ -215,10 +224,75 @@
     _direction: null,
     _forwarding: null,
     _redispatching: null,
+    _shared: false,
 
-    _touchStart: function esd_touchStart(e) {
+    /** The app on top, if it can have a finger that we may take back. */
+    _sharingFrame: function esd_sharingFrame() {
+      var app = Service.query('getTopMostWindow');
+      return app && app.iframe && app.iframe.cancelTouch ? app.iframe : null;
+    },
+
+    _updatePanels: function esd_updatePanels() {
+      var shared = !!this._sharingFrame();
+      this.leftPanel.classList.toggle('shared', shared);
+      this.rightPanel.classList.toggle('shared', shared);
+    },
+
+    /** The panel that a finger is on, if it went through to the app. */
+    _panelUnder: function esd_panelUnder(e) {
+      var frame = this._sharingFrame();
+      if (!frame || !frame.contains(e.target)) {
+        return null;
+      }
+      var touch = e.touches[0];
+      return [this.leftPanel, this.rightPanel].find(panel => {
+        var box = panel.getBoundingClientRect();
+        return touch.clientX >= box.left && touch.clientX < box.right &&
+          touch.clientY >= box.top && touch.clientY < box.bottom &&
+          getComputedStyle(panel).visibility === 'visible';
+      }) || null;
+    },
+
+    /** Fingers on the app itself, before the app hears of them. */
+    _appTouch: function esd_appTouch(e) {
+      if (e.type === 'touchstart') {
+        if (this._shared && this._touchStartEvt && !this._beganTransition) {
+          this._letGo(); // a second finger: that is not our swipe
+        }
+        var enabled = this._lifecycleEnabled && this._settingEnabled;
+        var panel = enabled && e.touches.length === 1 && this._panelUnder(e);
+        if (panel) {
+          this._shared = true;
+          this._touchStart(e, panel);
+        }
+        return;
+      }
+      if (!this._shared || !this._touchStartEvt) {
+        return;
+      }
+      if (e.type === 'touchmove') {
+        this._touchMove(e);
+        return;
+      }
+      if (e.type === 'touchend' && this._beganTransition) {
+        this._touchEnd(e);
+      } else if (this._beganTransition) {
+        SheetsTransition.snapInPlace();
+      }
+      this._letGo();
+    },
+
+    /** The rest of what this finger does is only for the app. */
+    _letGo: function esd_letGo() {
+      this._clearForwardTimeout();
+      this._touchStartEvt = null;
+      this._shared = false;
+    },
+
+    _touchStart: function esd_touchStart(e, panel) {
       this._winWidth = window.innerWidth;
-      this._direction = (e.target == this.rightPanel) ? 'rtl' : 'ltr';
+      this._direction = ((panel || e.target) == this.rightPanel) ?
+        'rtl' : 'ltr';
       this._touchStartEvt = e;
       this._startDate = Date.now();
 
@@ -279,6 +353,9 @@
 
       // preparing to move the sheets...
       if (!this._beganTransition) {
+        if (this._shared) {
+          this._touchForwarder.destination.cancelTouch(touch);
+        }
         SheetsTransition.begin(this._direction);
         this._clearForwardTimeout();
         this._beganTransition = true;
@@ -394,7 +471,7 @@
      * @memberof EdgeSwipeDetector.prototype
      */
     _forward: function esd_forward(e) {
-      if (this._moved) {
+      if (this._moved || this._shared) { // the app has it already
         return;
       }
 

@@ -26,3 +26,6 @@ user_pref("dom.ipc.processPrelaunch.enabled", true);
 user_pref("dom.ipc.processPrelaunch.lowmem_mb", 1024);
 user_pref("dom.ipc.processPrelaunch.fission.number", 1);
 user_pref("dom.ipc.processPrelaunch.delayMs", 300);
+// Nobody drags a scroll bar on a phone, and a tap on the edge of a page is meant for
+// what is there, not for the bar over it (AnserStartup.sys.mjs in the engine).
+user_pref("apz.drag.enabled", false);

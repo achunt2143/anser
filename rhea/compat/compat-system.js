@@ -498,6 +498,24 @@
     sendTouchEvent() {}
   };
 
+  // Rhea sees a finger on an app as well as the app does. If it was meant for
+  // Rhea after all, the app loses it: the page gets a "touchcancel". Older
+  // engines cannot do that, see edge_swipe_detector.js.
+  if (win.synthesizeTouchEvent) {
+    FRAME_METHODS.cancelTouch = function({ identifier, clientX, clientY }) {
+      const { left, top } = this.getBoundingClientRect();
+      const page = this.browser && this.browser.browsingContext;
+      const touch = { identifier, offsetX: Math.round(clientX - left),
+        offsetY: Math.round(clientY - top) };
+      for (const part of page ? page.getAllBrowsingContextsInSubtree() : []) {
+        const global = part.currentWindowGlobal;
+        if (global && global.isProcessRoot) { // others share its touches
+          global.getActor('AnserPage').sendAsyncMessage('cancel-touch', touch);
+        }
+      }
+    };
+  }
+
   function adoptFrame(frame) {
     for (const name of Object.keys(FRAME_METHODS)) {
       define(frame, name, FRAME_METHODS[name]);

@@ -76,6 +76,11 @@ What changed in the system with them, on 28 December:
   apps any more, and Gaia's E-Mail is built on them. Apps whose manifest asks for `tcp-socket`
   get them from Anser (`RheaSockets.sys.mjs`, `rhea/compat/compat-socket.js`).
 - **Only apps that can open a file are offered for it.** Contacts was offered for every kind.
+- **Apps react up to the edge of the screen.** The outermost 20 pixels at the left and right
+  belonged to the swipe between apps alone: taps, holding and scrolling were lost there. Now the
+  app has the finger from the start, and loses it (`touchcancel`) when it turns out to be a swipe
+  (`edge_swipe_detector.js`, `cancelTouch` in `rhea/compat/compat-system.js`).
+- **Scroll bars on the phone only show where the page is.** A tap on one made the page jump.
 - **Notices on the lock screen** begin below the date on a short screen like the phone's.
   They lay over it.
 
@@ -274,9 +279,10 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 - The old engine's user agent still says `Firefox/123.0 B2GOS/4.0`. The new one says
   `Mobile`, so websites send their phone pages.
 - On the old engine, a page in fullscreen sits a little too low.
-- A touch in the outermost 20 pixels at the left and right never reaches an app: the system
-  waits there for a swipe between apps, and does not pass a mere tap on
-  (`sendMouseEvent` in `rhea/compat/compat-system.js` is empty).
+- A swipe between apps that begins on a row which scrolls sideways moves that row, too: the
+  engine scrolls it by itself, before anybody can tell it that the finger is Rhea's.
+- On the old engine, a touch in the outermost 20 pixels at the left and right never reaches
+  an app.
 - Android's own programs, such as `dumpsys`, must not be started from `adb shell` on the phone:
   one that crashes starts a crash reporter that crashes, too, and so on without end.
 

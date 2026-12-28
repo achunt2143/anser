@@ -1,0 +1,73 @@
+From f6f8049775d891736a756bb6b1bb870703f4e573 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 17:44:18 -0500
+Subject: [PATCH] Anser: a finger can be taken back from a page; scroll bars
+ let fingers through
+
+AnserPage's "cancel-touch" gives the page a touchcancel, for touches that turn
+out to be the window manager's. With apz.drag.enabled off, as on the phone, a
+scroll bar no longer takes taps, as in Firefox for Android.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/components/AnserStartup.sys.mjs          | 17 +++++++++++++++++
+ anser/components/actors/AnserPageChild.sys.mjs |  8 ++++++++
+ 2 files changed, 25 insertions(+)
+
+diff --git a/anser/components/AnserStartup.sys.mjs b/anser/components/AnserStartup.sys.mjs
+index 2955fbf..36a2aca 100644
+--- a/anser/components/AnserStartup.sys.mjs
++++ b/anser/components/AnserStartup.sys.mjs
+@@ -90,6 +90,7 @@ AnserStartup.prototype = {
+     if (topic === "profile-after-change") {
+       this.registerActors();
+       this.nameBrowser();
++      this.letFingersThroughScrollbars();
+       Services.obs.addObserver(this, "document-element-inserted");
+     } else if (subject.documentURI?.startsWith(`${SYSTEM_APP}index.html`)) {
+       Services.scriptloader.loadSubScript(
+@@ -110,6 +111,22 @@ AnserStartup.prototype = {
+       );
+   },
+ 
++  // On a phone a scroll bar only shows where the page is, as in Firefox for
++  // Android. Otherwise a tap on the page's edge would make it jump.
++  letFingersThroughScrollbars() {
++    if (Services.prefs.getBoolPref("apz.drag.enabled", true)) {
++      return;
++    }
++    const sheets = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
++      Ci.nsIStyleSheetService
++    );
++    const rule = "scrollbar { pointer-events: none !important; }";
++    sheets.loadAndRegisterSheet(
++      Services.io.newURI(`data:text/css,${encodeURIComponent(rule)}`),
++      sheets.AGENT_SHEET
++    );
++  },
++
+   registerActors() {
+     const { ActorManagerParent } = ChromeUtils.importESModule(
+       "resource://gre/modules/ActorManagerParent.sys.mjs"
+diff --git a/anser/components/actors/AnserPageChild.sys.mjs b/anser/components/actors/AnserPageChild.sys.mjs
+index 3f221bf..41488ba 100644
+--- a/anser/components/actors/AnserPageChild.sys.mjs
++++ b/anser/components/actors/AnserPageChild.sys.mjs
+@@ -227,6 +227,14 @@ export class AnserPageChild extends JSWindowActorChild {
+   }
+ 
+   receiveMessage({ name, data }) {
++    if (name === "cancel-touch") {
++      // The page sees a touchcancel, and nothing more of that finger.
++      this.contentWindow?.synthesizeTouchEvent("touchcancel", [data], 0, {
++        toWindow: true,
++        isDOMEventSynthesized: false,
++      });
++      return;
++    }
+     const { docShell } = this;
+     if (name === "menu-choice" && this.menuTarget) {
+       docShell.docViewer
+-- 
+2.53.0
+
