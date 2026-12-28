@@ -128,7 +128,7 @@ export default view(spec, {
     return true;
   },
   openThread(threadId: number, number: string) {
-    void closeNotes(threadId);
+    closeNotes(threadId);
     this.push({ kind: 'Messages.Conversation', threadId, number, onClosed: 'conversationClosed', onForward: 'forwarded', onSaid: 'said' });
   },
   /** A new message, or the one that was begun. */
@@ -244,7 +244,7 @@ export default view(spec, {
     for (const { threadId } of rows) {
       if (threadId === undefined) continue;
       await deleteMessages((await messagesOf(threadId)).map(({ id }) => id));
-      void closeNotes(threadId);
+      closeNotes(threadId);
     }
     await forgetDrafts(({ id, threadId }) => rows.some((row) => (row.threadId === undefined ? row.draftId === id : row.threadId === threadId)));
     await this.refresh();

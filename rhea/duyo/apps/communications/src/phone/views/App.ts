@@ -59,7 +59,7 @@ export default view(spec, {
     if (document.visibilityState !== 'visible') return;
     if (this.$.tabs.selected === LOG) {
       void this.log().refresh();
-      void closeMissed();
+      closeMissed();
     } else if (this.$.tabs.selected === KEYS) void (this.$.keypad as unknown as { refresh(): Promise<void> }).refresh();
   },
   log() {

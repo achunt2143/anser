@@ -1,0 +1,45 @@
+{
+  "name": "Calendar.App",
+  "kind": "rhea.App",
+  "family": "plans",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "menu",
+      "actionLabel": "Calendars",
+      "onAction": "menuTapped",
+      "components": [{ "kind": "rhea.HeaderButton", "icon": "plus", "attributes": { "aria-label": "New event" }, "ontap": "newTapped" }]
+    },
+    {
+      "name": "month",
+      "kind": "duyo.FittableRows",
+      "fit": true,
+      "components": [
+        { "name": "grid", "kind": "Calendar.Month", "onSelect": "daySelected" },
+        { "name": "date", "kind": "rhea.Subheader" },
+        { "name": "agenda", "kind": "Calendar.Agenda", "fit": true, "onOpen": "eventOpened" }
+      ]
+    },
+    { "name": "days", "kind": "Calendar.Days", "fit": true, "showing": false, "onOpen": "eventOpened", "onNew": "slotTapped", "onMove": "daysMoved", "onDay": "dayOpened" },
+    {
+      "kind": "duyo.FittableColumns",
+      "classes": "calendar-bar",
+      "components": [
+        { "kind": "Calendar.Today", "onPick": "todayTapped" },
+        { "name": "tabs", "kind": "rhea.Tabs", "fit": true, "tabs": ["Month", "Week", "Day"], "onChange": "tabChosen" }
+      ]
+    },
+    {
+      "name": "drawer",
+      "kind": "rhea.Panel",
+      "classes": "kit-drawer",
+      "components": [
+        { "kind": "Calendar.Drawer", "classes": "kit-drawer-page", "onSettings": "settingsTapped", "onSaid": "said" },
+        { "classes": "kit-drawer-rest", "ontap": "drawerLeft" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

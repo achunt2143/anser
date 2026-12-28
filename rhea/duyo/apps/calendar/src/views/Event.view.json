@@ -1,0 +1,29 @@
+{
+  "name": "Calendar.Event",
+  "kind": "duyo.FittableRows",
+  "published": { "occurrence": null },
+  "events": { "onEdit": "" },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Event",
+      "components": [{ "name": "edit", "kind": "rhea.HeaderButton", "icon": "edit", "attributes": { "aria-label": "Edit" }, "ontap": "editTapped" }]
+    },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "heading", "classes": "calendar-title", "attributes": { "role": "heading", "aria-level": 2 } },
+        { "name": "when", "classes": "calendar-when" },
+        { "name": "own", "classes": "calendar-own", "components": [{ "classes": "calendar-dot" }, { "name": "calendar", "tag": "span" }] },
+        { "name": "placeTitle", "kind": "rhea.Subheader", "content": "Location" },
+        { "name": "place", "classes": "calendar-text" },
+        { "name": "remindersTitle", "kind": "rhea.Subheader", "content": "Reminders" },
+        { "name": "reminders" },
+        { "name": "notesTitle", "kind": "rhea.Subheader", "content": "Notes" },
+        { "name": "notes", "classes": "calendar-text" },
+        { "name": "why", "classes": "rhea-note" }
+      ]
+    }
+  ]
+}

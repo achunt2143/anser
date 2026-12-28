@@ -1,0 +1,45 @@
+{
+  "name": "Calendar.Edit",
+  "kind": "duyo.FittableRows",
+  "published": { "event": null, "begin": null },
+  "events": { "onSaved": "", "onRemoved": "" },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back",
+      "components": [{ "name": "save", "kind": "rhea.HeaderButton", "content": "Save", "ontap": "saveTapped" }]
+    },
+    { "name": "wrong", "classes": "calendar-wrong", "attributes": { "role": "alert" }, "showing": false },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "title", "kind": "rhea.Field", "label": "Title", "oninput": "typed" },
+        { "name": "place", "kind": "rhea.Field", "label": "Location", "placeholder": "Where?", "oninput": "typed" },
+        { "name": "calendar", "kind": "rhea.Select", "label": "Calendar" },
+        { "name": "allDay", "kind": "rhea.Switch", "content": "All day", "onChange": "allDayChanged" },
+        {
+          "kind": "duyo.FittableColumns",
+          "classes": "calendar-pair",
+          "components": [
+            { "name": "startDate", "kind": "rhea.DateField", "fit": true, "label": "Starts", "from": 1970, "to": 2100, "onChange": "startChanged" },
+            { "name": "startTime", "kind": "rhea.TimeField", "label": "Time", "onChange": "startChanged" }
+          ]
+        },
+        {
+          "kind": "duyo.FittableColumns",
+          "classes": "calendar-pair",
+          "components": [
+            { "name": "endDate", "kind": "rhea.DateField", "fit": true, "label": "Ends", "from": 1970, "to": 2101, "onChange": "endChanged" },
+            { "name": "endTime", "kind": "rhea.TimeField", "label": "Time", "onChange": "endChanged" }
+          ]
+        },
+        { "name": "reminders", "kind": "rhea.Select", "label": "Reminders", "multiple": true, "onChange": "remindersChosen" },
+        { "name": "notes", "kind": "rhea.Field", "label": "Notes", "multiline": true },
+        { "name": "remove", "kind": "rhea.Button", "content": "Delete event", "tone": "danger", "ontap": "removeTapped" }
+      ]
+    },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete event", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "removeConfirmed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

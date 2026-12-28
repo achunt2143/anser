@@ -1,0 +1,38 @@
+{
+  "name": "Calendar",
+  "description": "Appointments, reminders, and the calendars of your accounts",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "alarms": {},
+    "settings": {
+      "access": "readwrite"
+    },
+    "systemXHR": {},
+    "desktop-notification": {},
+    "audio-channel-notification": {}
+  },
+  "locales": {
+    "en-US": {
+      "name": "Calendar",
+      "description": "Appointments, reminders, and the calendars of your accounts"
+    }
+  },
+  "default_locale": "en-US",
+  "orientation": "default",
+  "messages": [
+    {
+      "alarm": "/index.html"
+    },
+    {
+      "notification": "/index.html"
+    }
+  ],
+  "icons": {
+    "284": "/rhea/skin/icons/calendar.svg"
+  }
+}

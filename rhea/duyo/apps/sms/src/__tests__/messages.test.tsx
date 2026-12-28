@@ -9,7 +9,7 @@ import { talkPack } from '../talk.js';
 import '../views/App.js';
 
 let phone: PretendPhone;
-const notes: Array<{ title: string; options: NotificationOptions; click(): void }> = [];
+const notes: Array<{ title: string; options: NotificationOptions; click(): void; closed: boolean }> = [];
 
 beforeEach(async () => {
   phone = pretendPhone();
@@ -19,7 +19,12 @@ beforeEach(async () => {
     class extends EventTarget {
       constructor(title: string, options: NotificationOptions) {
         super();
-        notes.push({ title, options, click: () => this.dispatchEvent(new Event('click')) });
+        this.#note = { title, options, closed: false, click: () => this.dispatchEvent(new Event('click')) };
+        notes.push(this.#note);
+      }
+      #note: (typeof notes)[number];
+      close() {
+        this.#note.closed = true;
       }
     },
   );
@@ -143,6 +148,7 @@ describe('Messages', () => {
     await act(async () => notes[0]!.click());
     await settle(400);
     expect(top()).toBe('+15550188');
+    expect(notes[0]!.closed).toBe(true);
   });
 
   test('starts one with somebody found by name', async () => {

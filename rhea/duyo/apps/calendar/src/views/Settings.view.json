@@ -1,0 +1,32 @@
+{
+  "name": "Calendar.Settings",
+  "kind": "duyo.FittableRows",
+  "events": { "onSaid": "" },
+  "components": [
+    { "kind": "Kit.Back", "content": "Calendar settings" },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "rhea.Subheader", "content": "Accounts" },
+        { "name": "accounts" },
+        { "kind": "rhea.Item", "icon": "plus", "content": "Add account", "ontap": "addTapped" },
+        { "name": "every", "kind": "rhea.Select", "label": "Sync calendars", "onChange": "everyChosen" },
+        { "kind": "rhea.Subheader", "content": "Reminders for new events" },
+        { "name": "timed", "kind": "rhea.Select", "label": "Events", "onChange": "timedChosen" },
+        { "name": "wholeDay", "kind": "rhea.Select", "label": "All-day events", "onChange": "wholeDayChosen" }
+      ]
+    },
+    {
+      "name": "which",
+      "kind": "rhea.Menu",
+      "title": "Add account",
+      "options": [
+        { "value": "caldav", "label": "CalDAV" },
+        { "value": "yahoo", "label": "Yahoo" }
+      ],
+      "onSelect": "whichChosen"
+    },
+    { "name": "pages", "kind": "Kit.Stack" }
+  ]
+}

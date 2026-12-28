@@ -50,7 +50,7 @@ export default view(spec, {
     const unread = (this.messages as Message[]).filter(({ delivery, read }) => delivery === 'received' && !read);
     for (const message of unread) message.read = true;
     await markRead(unread);
-    void closeNotes(this.threadId);
+    closeNotes(this.threadId);
   },
   messageMoved(what: string, message?: Message) {
     if (this.destroyed) return;

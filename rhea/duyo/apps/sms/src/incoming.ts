@@ -1,7 +1,8 @@
 import { answer, phone, playSound, settings, stayAwake, type Request } from '#kit';
 import { nameOf } from '#kit/contacts.js';
-
 import { refreshNames, whose } from '#kit/names.js';
+import { notice, takeNotices } from '#kit/notes.js';
+
 import { deleteMessages, type Message } from './store.js';
 
 /** What a notification of ours knows. The system's Reply and Call use the number. */
@@ -52,8 +53,7 @@ export async function messageCame(message: Message, { inSight, flash, open }: In
     await refreshNames();
     const from = whose(message.sender);
     const data: Note = { id: message.id, threadId: message.threadId, number: message.sender };
-    const note = new Notification(from ? nameOf(from.contact) : message.sender, { body: message.body, tag: tagFor(message.threadId), data, icon: '/rhea/skin/icons/sms.svg' });
-    note.addEventListener('click', () => {
+    notice(from ? nameOf(from.contact) : message.sender, { body: message.body, tag: tagFor(message.threadId), data, icon: '/rhea/skin/icons/sms.svg' }, () => {
       void comeToFront();
       open(data);
     });
@@ -65,7 +65,4 @@ export async function messageCame(message: Message, { inSight, flash, open }: In
 const tagFor = (threadId: number): string => `threadId:${threadId}`;
 
 /** A conversation that is read needs no notification any more. */
-export async function closeNotes(threadId: number): Promise<void> {
-  const notes = await (Notification as unknown as { get?: (filter: object) => Promise<Notification[]> }).get?.({ tag: tagFor(threadId) }).catch(() => []);
-  for (const note of notes ?? []) note.close();
-}
+export const closeNotes = (threadId: number): void => takeNotices((_, tag) => tag === tagFor(threadId));

@@ -112,8 +112,8 @@ export const openedFor = (name: string): boolean => {
 
 // ---- Awake -----------------------------------------------------------------------------------------------------------
 
-/** Keeps the phone (`cpu`), its screen (`screen`) or the app itself (`high-priority`) awake until the function it returns is called, or for `most` ms. */
-export function stayAwake(topic: 'cpu' | 'screen' | 'high-priority', most?: number): () => void {
+/** Keeps the phone (`cpu`), its screen (`screen`), its connection (`wifi`) or the app itself (`high-priority`) awake until the function it returns is called, or for `most` ms. */
+export function stayAwake(topic: 'cpu' | 'screen' | 'wifi' | 'high-priority', most?: number): () => void {
   let lock: { unlock(): void } | null = null;
   try {
     lock = phone().requestWakeLock(topic);

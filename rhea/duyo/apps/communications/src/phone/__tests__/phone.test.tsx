@@ -23,7 +23,6 @@ beforeEach(async () => {
   vi.stubGlobal(
     'Notification',
     class {
-      static get = () => Promise.resolve(notes.filter(({ closed }) => !closed));
       closed = false;
       click = () => {};
       body: string;
@@ -33,8 +32,8 @@ beforeEach(async () => {
         this.data = options.data;
         notes.push(this);
       }
-      addEventListener(_type: string, heard: () => void) {
-        this.click = heard;
+      addEventListener(type: string, heard: () => void) {
+        if (type === 'click') this.click = heard;
       }
       close() {
         this.closed = true;

@@ -1,0 +1,12 @@
+{
+  "name": "Calendar.Drawer",
+  "kind": "duyo.FittableRows",
+  "events": { "onSettings": "", "onSaid": "" },
+  "components": [
+    { "kind": "rhea.Header", "content": "Calendars" },
+    { "kind": "rhea.Page", "fit": true, "components": [{ "name": "list" }] },
+    { "name": "busy", "kind": "rhea.Progress", "label": "Synchronizing…", "showing": false },
+    { "name": "sync", "kind": "rhea.Item", "icon": "refresh", "content": "Sync calendars", "showing": false, "ontap": "syncTapped" },
+    { "kind": "rhea.Item", "icon": "settings", "content": "Settings", "ontap": "settingsTapped" }
+  ]
+}

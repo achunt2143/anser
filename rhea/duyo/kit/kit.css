@@ -8,3 +8,11 @@ html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 /* Pages that slide over the app (kit/stack.ts). They are as large as the app, not as the place they are written in. */
 .kit-stack { display: contents; }
 .rhea-panel > [data-duyo-id] { min-height: 0; }
+
+/* What the menu button in a header brings in from the side: a `rhea.Panel` with these classes in it. */
+.kit-drawer.rhea-panel { flex-direction: row; background: none; transform: none; }
+.kit-drawer-page { flex: none; width: min(86%, 340px); background: var(--rh-bg); transform: translateX(-100%); transition: transform var(--rh-time) var(--rh-ease); }
+[dir='rtl'] .kit-drawer-page { transform: translateX(100%); }
+.kit-drawer-rest { flex: 1; background: rgba(12, 18, 22, 0.6); opacity: 0; transition: opacity var(--rh-time); }
+.kit-drawer[data-open] > .kit-drawer-page { transform: none; }
+.kit-drawer[data-open] > .kit-drawer-rest { opacity: 1; }

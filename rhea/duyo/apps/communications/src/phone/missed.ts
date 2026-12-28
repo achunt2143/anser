@@ -1,6 +1,7 @@
 import { answer, phone, type Request } from '#kit';
 import { nameOf } from '#kit/contacts.js';
 import { refreshNames, whose } from '#kit/names.js';
+import { notice, takeNotices } from '#kit/notes.js';
 
 const TAG = 'missed';
 
@@ -14,15 +15,11 @@ export const comeToFront = async (): Promise<void> => {
 export async function tellMissed(number: string, clicked: () => void): Promise<void> {
   await refreshNames();
   const from = whose(number);
-  const note = new Notification('Missed call', { body: number ? `From ${from ? nameOf(from.contact) : number}` : 'From withheld number', data: { number, [TAG]: true }, icon: '/rhea/skin/icons/dialer.svg' });
-  note.addEventListener('click', () => {
+  notice('Missed call', { body: number ? `From ${from ? nameOf(from.contact) : number}` : 'From withheld number', data: { number, [TAG]: true }, icon: '/rhea/skin/icons/dialer.svg' }, () => {
     void comeToFront();
     clicked();
   });
 }
 
 /** Whoever sees the call log knows of the missed calls. */
-export async function closeMissed(): Promise<void> {
-  const notes = await (Notification as unknown as { get?: () => Promise<Notification[]> }).get?.().catch(() => []);
-  for (const note of notes ?? []) if ((note.data as Record<string, unknown> | null)?.[TAG]) note.close();
-}
+export const closeMissed = (): void => takeNotices<Record<string, unknown> | undefined>((data) => !!data?.[TAG]);
