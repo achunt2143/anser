@@ -36,7 +36,7 @@ describe('the calendar', () => {
     await day('Thursday, December 31, 2026, 1 event');
     expect([text('.rhea-subheader'), lines()]).toEqual(['Thursday, December 31, 2026', [['…', 'Night shift']]]);
     await day('Tuesday, December 1, 2026$');
-    expect(text('.calendar-nothing')).toBe('No Events');
+    expect(text('.rhea-calendar-nothing')).toBe('No Events');
     await tap('Today');
     expect(lines()).toHaveLength(2);
   });
@@ -97,7 +97,7 @@ describe('the calendar', () => {
     await start();
     await act(async () => void fireEvent.click(screen.getByRole('tab', { name: 'Day' })));
     expect(text('.rhea-header-title')).toBe('Mon, Dec 28');
-    fireEvent.click(document.querySelectorAll('.calendar-column')[1]!, { clientY: 15 * 56 + 10 });
+    fireEvent.click(document.querySelectorAll('.rhea-calendar-column')[1]!, { clientY: 15 * 56 + 10 });
     await tap('New event, Monday, December 28, 2026, 3:00 PM');
     type('Title', 'Tea');
     await tap('Save');

@@ -1,4 +1,21 @@
-import { timeText } from '#kit';
+import { hour12 } from '#kit';
+import {
+  addDays,
+  addMonths,
+  dayOf,
+  daysBetween,
+  longDay,
+  sameDay,
+  sideBySide,
+  timesOn as packTimesOn,
+  weekOf,
+  weeksOf,
+  weekStart,
+  whenText as packWhenText,
+  type Placed,
+} from '@duyojs/rhea/calendar';
+
+export { addDays, addMonths, dayOf, daysBetween, longDay, sameDay, sideBySide, weekOf, weeksOf, weekStart, type Placed };
 
 /** What the calendar keeps, and how days, times and reminders are said. */
 
@@ -77,48 +94,12 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-export const dayOf = (date: Date | number): Date => {
-  const at = new Date(date);
-  return new Date(at.getFullYear(), at.getMonth(), at.getDate());
-};
-export const addDays = (day: Date, days: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
-export const addMonths = (day: Date, months: number): Date => {
-  const last = new Date(day.getFullYear(), day.getMonth() + months + 1, 0);
-  return new Date(last.getFullYear(), last.getMonth(), Math.min(day.getDate(), last.getDate()));
-};
-export const sameDay = (a: Date | number, b: Date | number): boolean => dayOf(a).getTime() === dayOf(b).getTime();
-/** Whole days between two days, whatever the clocks did in between. */
-export const daysBetween = (from: Date, to: Date): number => Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / DAY);
-
 /** A whole day as it is kept, and back. */
 export const keptDay = (day: Date): number => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
 export const shownDay = (kept: number): Date => {
   const day = new Date(kept);
   return new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
 };
-
-/** The day a week begins on here: 0 is Sunday. */
-export function weekStart(language = navigator.language): number {
-  try {
-    const locale = new Intl.Locale(language) as Intl.Locale & { getWeekInfo?(): { firstDay: number }; weekInfo?: { firstDay: number } };
-    const info = locale.getWeekInfo?.() ?? locale.weekInfo;
-    if (info) return info.firstDay % 7;
-    // An older engine: Sunday in America and a few more, Monday elsewhere.
-    return ['US', 'CA', 'MX', 'BR', 'JP', 'KR', 'TW', 'IL', 'IN', 'ZA', 'AU'].includes(locale.maximize().region ?? '') ? 0 : 1;
-  } catch {
-    return 1;
-  }
-}
-export const weekOf = (day: Date, first = weekStart()): Date => addDays(day, -((day.getDay() - first + 7) % 7));
-
-/** The weeks that show a month, each as its first day. */
-export function weeksOf(month: Date, first = weekStart()): Date[] {
-  const begin = weekOf(new Date(month.getFullYear(), month.getMonth(), 1), first);
-  const next = new Date(month.getFullYear(), month.getMonth() + 1, 1);
-  const weeks: Date[] = [];
-  for (let week = begin; week < next; week = addDays(week, 7)) weeks.push(week);
-  return weeks;
-}
 
 /** Where the days on the week page begin: five are shown, Monday to Friday, or five from Saturday or Sunday on. */
 export function fiveDaysOf(day: Date): Date {
@@ -129,24 +110,12 @@ export function fiveDaysOf(day: Date): Date {
 // ---- Words -----------------------------------------------------------------------------------------------------------
 
 export const monthText = (day: Date): string => day.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-export const longDay = (day: Date | number): string => new Date(day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
 /** When something is, in a sentence. */
-export function whenText({ allDay, start, end }: Pick<Occurrence, 'allDay' | 'start' | 'end'>): string {
-  if (allDay) {
-    const last = addDays(dayOf(end), -1);
-    return last > dayOf(start) ? `All day from ${longDay(start)} to ${longDay(last)}` : `All day ${longDay(start)}`;
-  }
-  const [from, to] = [timeText(new Date(start)), timeText(new Date(end))];
-  return sameDay(start, end) || end - start < 1 ? `${longDay(start)} from ${from} to ${to}` : `From ${from} ${longDay(start)} to ${to} ${longDay(end)}`;
-}
+export const whenText = (event: Pick<Occurrence, 'allDay' | 'start' | 'end'>, half = hour12()): string => packWhenText(event, half);
 
 /** The time on one day, for a line in a list: an event of several days begins or ends on others. */
-export function timesOn(day: Date, { allDay, start, end }: Occurrence): [string, string] {
-  const next = addDays(day, 1).getTime();
-  if (allDay || (start <= day.getTime() && end >= next)) return ['All day', ''];
-  return [start < day.getTime() ? '…' : timeText(new Date(start)), end > next ? '…' : timeText(new Date(end))];
-}
+export const timesOn = (day: Date, event: Pick<Occurrence, 'allDay' | 'start' | 'end'>, half = hour12()): [string, string] => packTimesOn(day, event, half);
 
 const UNITS: Array<[string, number]> = [
   ['week', 604800],
@@ -197,35 +166,3 @@ export const TROUBLES: Record<Trouble, string> = {
   offline: 'No connection. Check your network configuration and try again.',
   other: 'Something is wrong. Try again later.',
 };
-
-// ---- Side by side ----------------------------------------------------------------------------------------------------
-
-export interface Placed<T> {
-  item: T;
-  /** Which column of how many. */
-  column: number;
-  columns: number;
-}
-
-/** Puts what is at the same time next to each other. */
-export function sideBySide<T extends { start: number; end: number }>(items: T[], least = 0): Array<Placed<T>> {
-  const placed: Array<Placed<T>> = [];
-  let group: Array<Placed<T>> = [];
-  let ends: number[] = [];
-  const close = () => {
-    for (const one of group) one.columns = ends.length;
-    group = [];
-    ends = [];
-  };
-  for (const item of [...items].sort((a, b) => a.start - b.start || b.end - a.end)) {
-    if (ends.every((end) => end <= item.start)) close();
-    let column = ends.findIndex((end) => end <= item.start);
-    if (column < 0) column = ends.length;
-    ends[column] = Math.max(item.end, item.start + least);
-    const one = { item, column, columns: 1 };
-    group.push(one);
-    placed.push(one);
-  }
-  close();
-  return placed;
-}

@@ -16,12 +16,12 @@
       "kind": "duyo.FittableRows",
       "fit": true,
       "components": [
-        { "name": "grid", "kind": "Calendar.Month", "onSelect": "daySelected" },
+        { "name": "grid", "kind": "rhea.Month", "onSelect": "daySelected" },
         { "name": "date", "kind": "rhea.Subheader" },
-        { "name": "agenda", "kind": "Calendar.Agenda", "fit": true, "onOpen": "eventOpened" }
+        { "name": "agenda", "kind": "rhea.Agenda", "fit": true, "onOpen": "eventOpened" }
       ]
     },
-    { "name": "days", "kind": "Calendar.Days", "fit": true, "showing": false, "onOpen": "eventOpened", "onNew": "slotTapped", "onMove": "daysMoved", "onDay": "dayOpened" },
+    { "name": "days", "kind": "rhea.Days", "fit": true, "showing": false, "onOpen": "eventOpened", "onNew": "slotTapped", "onMove": "daysMoved", "onDay": "dayOpened" },
     {
       "kind": "duyo.FittableColumns",
       "classes": "calendar-bar",

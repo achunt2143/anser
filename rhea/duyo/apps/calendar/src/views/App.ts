@@ -1,10 +1,12 @@
-import { onMessage, onShown, onTimeChange, stayAwake, type Stack } from '#kit';
+import { hour12, onMessage, onShown, onTimeChange, stayAwake, type Stack } from '#kit';
 import { kept } from '#kit/db.js';
 import { notice } from '#kit/notes.js';
 import { view, type Component } from '@duyojs/duyo';
+import type { Appointment } from '@duyojs/rhea/calendar';
 
 import { addDays, addMonths, dayOf, daysBetween, fiveDaysOf, HOUR, longDay, monthText, sameDay, TROUBLES, weeksOf, type Event, type Occurrence, type Trouble } from '../model.js';
-import type { Coloured } from '../parts.js';
+
+type Coloured = Occurrence & Appointment;
 import { comeToFront, planReminders, planSync, remind, takeBack, type Noted, type Wake } from '../reminders.js';
 import { occurrences } from '../series.js';
 import * as store from '../store.js';
@@ -77,7 +79,7 @@ export default view(spec, {
     return VIEWS[this.$.tabs.selected as number] ?? 'month';
   },
   coloured(from: Date, to: Date): Coloured[] {
-    return store.between(from, to).map((one) => ({ ...one, colour: store.calendar(one.calendarId)!.colour }));
+    return store.between(from, to).map((one) => ({ ...one, color: store.calendar(one.calendarId)!.colour, reminded: one.reminders.length > 0 }));
   },
   draw() {
     if (this.destroyed) return;
@@ -94,18 +96,18 @@ export default view(spec, {
       for (const one of all) {
         for (let at = dayOf(Math.max(one.start, from.getTime())); at.getTime() < Math.max(one.end, one.start + 1) && at < to; at = addDays(at, 1)) {
           const dots = marks.get(at.getTime());
-          if (dots) dots.push(one.colour);
-          else marks.set(at.getTime(), [one.colour]);
+          if (dots) dots.push(one.color);
+          else marks.set(at.getTime(), [one.color]);
         }
       }
       assign(this.$.grid, { selected: day, marks });
       this.$.date.setContent(longDay(day));
       const next = addDays(day, 1).getTime();
-      assign(this.$.agenda, { day, items: all.filter((one) => one.start < next && (one.end > day.getTime() || one.start >= day.getTime())) });
+      assign(this.$.agenda, { day, items: all.filter((one) => one.start < next && (one.end > day.getTime() || one.start >= day.getTime())), hour12: hour12() });
     } else {
       const count = tab === 'week' ? 5 : 1;
       const first = tab === 'week' ? this.firstOf(day) : day;
-      assign(this.$.days, { first, count, items: this.coloured(addDays(first, -count), addDays(first, 2 * count)) });
+      assign(this.$.days, { first, count, items: this.coloured(addDays(first, -count), addDays(first, 2 * count)), hour12: hour12() });
     }
   },
   /** The first of the five days on the week page. It stays while the day is among them. */

@@ -7,14 +7,14 @@ export type Named = {
   header: Instance<"rhea.Header">;
   /** duyo.FittableRows */
   month: Instance<"duyo.FittableRows">;
-  /** Calendar.Month */
-  grid: Instance<"Calendar.Month">;
+  /** rhea.Month */
+  grid: Instance<"rhea.Month">;
   /** rhea.Subheader */
   date: Instance<"rhea.Subheader">;
-  /** Calendar.Agenda */
-  agenda: Instance<"Calendar.Agenda">;
-  /** Calendar.Days */
-  days: Instance<"Calendar.Days">;
+  /** rhea.Agenda */
+  agenda: Instance<"rhea.Agenda">;
+  /** rhea.Days */
+  days: Instance<"rhea.Days">;
   /** rhea.Tabs */
   tabs: Instance<"rhea.Tabs">;
   /** rhea.Drawer */

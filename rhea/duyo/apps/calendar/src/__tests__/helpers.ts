@@ -1,4 +1,5 @@
 import type { Component } from '@duyojs/duyo';
+import { rheaCalendarPack } from '@duyojs/rhea/calendar';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
@@ -7,8 +8,8 @@ import { pretendPhone, type PretendPhone } from '#kit/pretend.js';
 import { open, settle, tap as touch } from '#kit/test/open.js';
 
 import { LOCAL, type Event } from '../model.js';
-import { calendarPack } from '../parts.js';
 import * as store from '../store.js';
+import { todayPack } from '../today.js';
 import '../views/App.js';
 import { calendarServer, requestsTo, type CalendarServer } from './server.js';
 
@@ -22,10 +23,10 @@ export const notes: Array<{ title: string; options: NotificationOptions; click()
 export const event = (what: Partial<Event>): Event => ({ id: crypto.randomUUID(), calendarId: LOCAL, title: 'Event', place: '', notes: '', allDay: false, start: 0, end: 0, reminders: [], ics: '', url: '', etag: '', repeats: false, ...what });
 export const at = (text: string) => new Date(text).getTime();
 export const start = async () => {
-  app = open({ kind: 'Calendar.App' }, calendarPack).app;
+  app = open({ kind: 'Calendar.App' }, rheaCalendarPack, todayPack).app;
   await settle(30);
 };
-export const lines = () => [...document.querySelectorAll('.calendar-line')].map((line) => [line.querySelector('.calendar-times b')!.textContent, line.querySelector('.calendar-what b')!.textContent]);
+export const lines = () => [...document.querySelectorAll('.rhea-calendar-line')].map((line) => [line.querySelector('.rhea-calendar-times b')!.textContent, line.querySelector('.rhea-calendar-what b')!.textContent]);
 export const alarms = () => [...phone.alarms.values()].map(({ date, data }) => [date.toString().slice(4, 21), (data as { type: string }).type]);
 export const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 /** A page is there when it has slid in. */
@@ -34,7 +35,7 @@ export const tap = async (name: string | RegExp) => {
   await settle(60);
 };
 export const openLine = async () => {
-  await act(async () => void fireEvent.click(document.querySelector('.calendar-line')!));
+  await act(async () => void fireEvent.click(document.querySelector('.rhea-calendar-line')!));
   await settle(60);
 };
 export const day = (name: string) => act(async () => void fireEvent.click(screen.getAllByRole('gridcell', { name: new RegExp(name) })[0]!));
