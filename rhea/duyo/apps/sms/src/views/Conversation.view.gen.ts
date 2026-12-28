@@ -19,10 +19,10 @@ export type Named = {
   every: Instance<"rhea.Button">;
   /** duyo.Control */
   whose: Instance<"duyo.Control">;
-  /** Messages.Talk */
-  talk: Instance<"Messages.Talk">;
-  /** Messages.Composer */
-  composer: Instance<"Messages.Composer">;
+  /** rhea.Conversation */
+  talk: Instance<"rhea.Conversation">;
+  /** rhea.Composer */
+  composer: Instance<"rhea.Composer">;
   /** rhea.Stack */
   pages: Instance<"rhea.Stack">;
   /** rhea.Menu */

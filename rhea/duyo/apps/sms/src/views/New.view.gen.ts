@@ -9,8 +9,8 @@ export type Named = {
   page: Instance<"rhea.Page">;
   /** rhea.List */
   found: Instance<"rhea.List">;
-  /** Messages.Composer */
-  composer: Instance<"Messages.Composer">;
+  /** rhea.Composer */
+  composer: Instance<"rhea.Composer">;
   /** rhea.Dialog */
   say: Instance<"rhea.Dialog">;
 };

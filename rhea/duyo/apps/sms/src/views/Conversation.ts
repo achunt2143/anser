@@ -4,6 +4,7 @@ import { view, type Component } from '@duyojs/duyo';
 
 import { allDrafts, keepDraft, textOf } from '../drafts.js';
 import { closeNotes } from '../incoming.js';
+import { saidOf } from '../said.js';
 import { followNames, isNumber, refreshNames, whose } from '#kit/names.js';
 import { people, quietly } from '#kit/people.js';
 import { deleteMessages, markRead, messagesOf, segmentsOf, send, whyNot, type Message } from '../store.js';
@@ -79,7 +80,7 @@ export default view(spec, {
   showMessages() {
     const messages = this.messages as Message[];
     const marked = this.marked as Set<number> | null;
-    this.$.talk.setMessages(messages);
+    this.$.talk.setSaid(messages.map(saidOf));
     this.$.talk.setChoosing(!!marked);
     this.$.talk.setChosen([...(marked ?? [])]);
     if (!marked) return;

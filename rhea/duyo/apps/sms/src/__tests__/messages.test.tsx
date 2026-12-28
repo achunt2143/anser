@@ -4,8 +4,8 @@ import { open, settle, tap, text, texts } from '#kit/test/open.js';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { rheaTalkPack } from '@duyojs/rhea/talk';
 import { allDrafts } from '../drafts.js';
-import { talkPack } from '../talk.js';
 import '../views/App.js';
 
 let phone: PretendPhone;
@@ -44,13 +44,13 @@ declare global {
 }
 
 const start = async () => {
-  open({ kind: 'Messages.App' }, talkPack);
+  open({ kind: 'Messages.App' }, rheaTalkPack);
   await settle(120);
 };
 const rows = () => texts('.thread .rhea-item-title');
 const row = (name: string) => act(async () => void fireEvent.click(screen.getAllByText(name)[0]!));
 const write = (value: string) => act(async () => void fireEvent.change(screen.getByLabelText('Message'), { target: { value } }));
-const said = () => texts('.talk-message p');
+const said = () => texts('.rhea-talk-message p');
 const top = () => text('.rhea-panel[data-open] .rhea-header-title');
 
 describe('Messages', () => {
@@ -86,7 +86,7 @@ describe('Messages', () => {
     await tap('Send');
     await settle(80);
     expect(document.body.textContent).toContain('Airplane mode activated');
-    expect(text('.talk-failed')).toContain('Not sent');
+    expect(text('.rhea-talk-failed')).toContain('Not sent');
     phone.answerMessage = () => 'sent';
     await tap('OK');
     await settle(300);
@@ -96,7 +96,7 @@ describe('Messages', () => {
     await tap('Resend');
     await settle(120);
     expect(said()).toEqual(['Are you there?', 'Yes, I am', 'Hello?']);
-    expect(text('.talk-failed')).toBeNull();
+    expect(text('.rhea-talk-failed')).toBeNull();
   });
 
   test('is heard to leave, unless Settings says otherwise', async () => {
