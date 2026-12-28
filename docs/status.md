@@ -56,8 +56,8 @@ daily use.
 
 ## Apps written with Duyo
 
-Clock, Contacts, Phone, Messages, Settings, Camera, Gallery, Music, Video and the small apps
-no longer are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
+Clock, Contacts, Phone, Messages, Settings, Camera, Gallery, Music, Video, Calendar, E-Mail,
+Search, first-time setup and the small apps no longer are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
 which settings are gone because nothing stood behind them. They have been tried on the
 phone, on both engines, and on a computer, also next to Pyxis's programs.
 
@@ -72,6 +72,10 @@ What changed in the system with them, on 28 December:
 - **A video has the size that was chosen.** It always was 1080p
   (`rhea/compat/compat-camera.js`).
 - **Phone and Contacts have their own names** in the task view, though they are one app.
+- **E-Mail fetches mail.** Until now it could not: the engine has no network connections for
+  apps any more, and Gaia's E-Mail is built on them. Apps whose manifest asks for `tcp-socket`
+  get them from Anser (`RheaSockets.sys.mjs`, `rhea/compat/compat-socket.js`).
+- **Only apps that can open a file are offered for it.** Contacts was offered for every kind.
 - **Notices on the lock screen** begin below the date on a short screen like the phone's.
   They lay over it.
 
@@ -225,9 +229,8 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 - A real finger, a real NFC tag, a real radio station, a guest in the hotspot,
   calls through a Bluetooth headset, pairing asked for by the other device.
 - How long the battery lasts over a day.
-- Setting up a real mail account, and calendar sync.
+- A real mail account and a real calendar account: both only against stand-in servers.
 - Importing contacts from a memory card.
-- E-Mail beyond its first page, and calls: both only by their styles.
 - A real mouse or touch screen in the window; tests used simulated touch.
 - Any phone other than the H3113.
 
@@ -270,6 +273,11 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 - The old engine's user agent still says `Firefox/123.0 B2GOS/4.0`. The new one says
   `Mobile`, so websites send their phone pages.
 - On the old engine, a page in fullscreen sits a little too low.
+- A touch in the outermost 20 pixels at the left and right never reaches an app: the system
+  waits there for a swipe between apps, and does not pass a mere tap on
+  (`sendMouseEvent` in `rhea/compat/compat-system.js` is empty).
+- Android's own programs, such as `dumpsys`, must not be started from `adb shell` on the phone:
+  one that crashes starts a crash reporter that crashes, too, and so on without end.
 
 ## Next
 

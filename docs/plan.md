@@ -53,8 +53,8 @@ So one compatibility script, loaded before each app, can cover most of this with
 
 Decided on 27 December 2026: Rhea's look becomes a pack of Duyo's design system, and all
 of its apps are written anew with Duyo. The everyday ones are done, among them Phone,
-Contacts, Messages and Settings, and so are Camera, Gallery, Music and Video. Calendar and
-mail are next. Later, Duyo Designer learns to draw Rhea's apps. How far it is and what was
+Contacts, Messages and Settings, and so are Camera, Gallery, Music, Video, Calendar, E-Mail,
+Search and first-time setup. Later, Duyo Designer learns to draw Rhea's apps. How far it is and what was
 left out: [duyo.md](duyo.md).
 
 This also settles most of the table above: what an app needs from the phone it asks for
