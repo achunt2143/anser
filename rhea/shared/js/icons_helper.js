@@ -212,7 +212,8 @@
     return Object.keys(manifest.icons).map(function(size) {
       var url = manifest.icons[size];
       var sizes = [size + 'x' + size];
-      url = url.indexOf('http') > -1 ? url : origin + url;
+      // Apps of Pyxis bring the picture itself, as a data: address.
+      url = /^(https?|data):/.test(url) ? url : origin + url;
 
       return {
         src: new URL(url),
@@ -384,6 +385,14 @@
    * @returns {Promise}
    */
   function fetchIconBlob(iconUrl) {
+    var inline = /^data:(image\/[\w.+-]+);base64,(.*)$/.exec(iconUrl);
+    if (inline) {
+      // A request may not ask for one of these. It is all here already.
+      return Promise.resolve(new Blob(
+        [Uint8Array.from(atob(inline[2]), c => c.charCodeAt(0))],
+        { type: inline[1] }));
+    }
+
     return new Promise((resolve, reject) => {
       var xhr = new XMLHttpRequest({
         mozAnon: true,

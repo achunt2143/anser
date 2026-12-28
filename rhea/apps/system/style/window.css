@@ -716,3 +716,10 @@ html[dir="rtl"] .appWindow.invoked {
   background: none;
   pointer-events: none;
 }
+
+/* The picture of another program's window (rhea_windows.js). */
+.appWindow > .browser-container > .rh-window {
+  width: 100%;
+  height: 100%;
+  background: #000 center / 100% 100% no-repeat;
+}

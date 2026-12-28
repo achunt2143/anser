@@ -11,11 +11,19 @@ This is what the two can share, as tried on a computer on 27 December 2026.
 - **Rhea as the shell of Evo works.** Evo gives the whole screen to a trusted program with
   the ID of Pyxis's shell, and Rhea starts with that ID:
   `anser --name org.pyxis.bloom --kiosk`. Mouse, keys, the on-screen keyboard and
-  the apps work. No change to Evo was needed for this.
-- **Other programs run next to it,** as windows above Rhea.
-- **One source for both engines is possible.** Vela's 59 changed files and 24 new ones and
-  Anser's patches go onto the same Firefox 153.8.0esr without a conflict. They were not
-  built together yet.
+  the apps work.
+- **Other programs are apps in Rhea.** GNOME's calculator or a text editor opens between
+  Rhea's bars without a title bar, has its picture in the task view, and closes from its
+  card or by itself. Home, the tray and the task view work over it. A tapped card brings
+  the real window back in 0.3 seconds.
+- **Pyxis's apps are on Rhea's Home,** with their names and icons, as Pyxis's app host lists
+  them. They run in Rhea's own engine from their `pyxis://` addresses. Tasks opened in 0.4
+  seconds, took a task typed with Rhea's keyboard, and Echo wrote it into the app's folder.
+  Notes, Contacts and Files open, too; Files only with its sample files, because the test
+  has no signed-in user. Nothing in the apps was changed.
+- **One source for both engines works.** Vela's 59 changed files and 24 new ones and
+  Anser's patches go onto the same Firefox 153.8.0esr without a conflict. Anser's program
+  is built from both, and all of the above was tried with it.
 - **Rhea's apps should stay in one engine.** Five apps (Clock, Calendar, Messages, Music,
   Settings), memory with shared parts counted once:
 
@@ -27,15 +35,51 @@ This is what the two can share, as tried on a computer on 27 December 2026.
   Vela had fresh profiles and only its general settings, so Pyxis itself may do somewhat
   better. The gap is far too large for that to matter on a phone with 3 GB.
 
+## Try it
+
+    ./run-with-pyxis.sh                      Rhea with Pyxis's apps on Home
+    ./run-with-pyxis.sh gnome-calculator     and a program of the computer
+
+It opens one window. Where it looks for Pyxis is in the script. Echo runs in a closed box,
+so nothing on the computer changes. The engine needs Pyxis's changes as well:
+
+    WITH_VELA=1 ./get-sources.sh engine-esr153
+    ./build-esr153.sh                        Anser's program
+    ENGINE_APP=vela ./build-esr153.sh        Vela, from the same source
+
+## How it works
+
+| Part | What it does |
+| --- | --- |
+| `rhea/apps/system/js/rhea_windows.js` | makes an app of every program with a window: asks Evo over Echo to show it, put it away, close it, and for its picture |
+| `RheaBus.sys.mjs` in the engine | puts the apps of Pyxis's app host on Home |
+| `PyxisBridge` in the engine | from Pyxis, unchanged: `window.pyxis` for `pyxis://` pages, with Pyxis's own list of what each app may do |
+
+All of it is off unless Rhea is started as the shell, with `RHEA_IS_SHELL=1`. The system
+apps did not have to be rewritten.
+
+Changes on Pyxis's side, on its branch `anser-shared`:
+
+- **Echo:** `org.anser.*` names belong to the system, as `org.pyxis.*` do. Only root may
+  register one or send its signals, and apps cannot call or hear one that no rule names.
+  Before, any app could.
+- **Evo:** a shell may ask that every window fills the space between its bars and has no
+  title bar (`fill` in `SetWorkArea`). In a window on a desktop, Evo now draws other
+  programs at full speed (it was one picture a second) and can take their pictures.
+
 ## Missing
 
-- Rhea does not know of windows that are not its own: no card in the task view, no way to
-  them from Home. Evo reports windows over Pyxis's bus, Echo; Rhea would have to listen.
-- Echo was not run: its services would have acted on the computer itself. It has nothing
-  for calls, texts, mobile data or Bluetooth, so these stay with Anser's own services.
-- In a window (`--winit`), Evo gives each program one picture a second, because it does not
-  note there which windows can be seen. One call of `update_primary_scanout_output` before
-  `post_repaint` in `winit.rs` repairs it. On a real screen it does this already.
+- **No on-screen keyboard in other programs.** Rhea's keyboard knows the text fields of its
+  own engine only. Evo has the two protocols for it; a small program between them and
+  Rhea is needed.
+- Rhea's short notices and its volume display are behind another program's window.
+- Programs that are not Pyxis's have a plain gear as their icon.
+- A program that goes fullscreen covers Rhea's Home button.
+- Rhea starts Pyxis's web apps itself. Pyxis's native programs are not on Home yet.
+- Echo ran in a closed box with one user for all apps. With a user for each app, as on a
+  real Pyxis, it was not tried.
+- Echo has nothing for calls, texts, mobile data or Bluetooth. These stay with Anser's own
+  services until they move to names of their own there, `org.anser.*`.
 
 ## Where it fits
 

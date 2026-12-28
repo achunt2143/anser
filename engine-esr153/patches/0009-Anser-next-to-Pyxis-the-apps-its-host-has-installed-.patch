@@ -1,0 +1,268 @@
+From aa4599d6f5ef79dcaf0c2c739491353e0bf7e3f6 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 27 Dec 2026 18:39:32 -0500
+Subject: [PATCH] Anser next to Pyxis: the apps its host has installed are apps
+ here, too
+
+With RHEA_IS_SHELL=1, the engine asks Pyxis's app host (Nova, over Echo) which
+apps there are, and lists them for Rhea's Home with their names and icons. They
+open in this engine from their pyxis:// addresses and use their own bridge. An
+actor of their own tells Rhea when they show something, so the start picture
+goes as early as for Rhea's apps.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/components/AnserStartup.sys.mjs         | 10 ++
+ anser/components/RheaBus.sys.mjs              | 96 +++++++++++++++++++
+ anser/components/actors/RheaBusChild.sys.mjs  | 37 ++++---
+ anser/components/actors/RheaBusParent.sys.mjs | 20 +++-
+ 4 files changed, 145 insertions(+), 18 deletions(-)
+
+diff --git a/anser/components/AnserStartup.sys.mjs b/anser/components/AnserStartup.sys.mjs
+index 0d22b77..a2767bb 100644
+--- a/anser/components/AnserStartup.sys.mjs
++++ b/anser/components/AnserStartup.sys.mjs
+@@ -21,6 +21,16 @@ const WINDOW_ACTORS = {
+     allFrames: true,
+   },
+ 
++  // Pyxis's apps get no bus, but Rhea wants to know when they show something.
++  AnserPicture: {
++    parent: { esModuleURI: `${ACTORS}RheaBusParent.sys.mjs` },
++    child: {
++      esModuleURI: `${ACTORS}RheaBusChild.sys.mjs`,
++      events: { DOMWindowCreated: {}, DOMDocElementInserted: {} },
++    },
++    matches: ["pyxis://*/*"],
++  },
++
+   // What the window manager wants to know about any page.
+   AnserPage: {
+     parent: { esModuleURI: `${ACTORS}AnserPageParent.sys.mjs` },
+diff --git a/anser/components/RheaBus.sys.mjs b/anser/components/RheaBus.sys.mjs
+index 34ae382..18a96d2 100644
+--- a/anser/components/RheaBus.sys.mjs
++++ b/anser/components/RheaBus.sys.mjs
+@@ -21,6 +21,7 @@ const lazy = {};
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AnserDownloads: "resource://gre/modules/AnserDownloads.sys.mjs",
++  PyxisEcho: "resource://gre/actors/PyxisBridgeParent.sys.mjs",
+   RheaDevices: "resource://gre/modules/RheaDevices.sys.mjs",
+   RheaGeolocation: "resource://gre/modules/RheaGeolocation.sys.mjs",
+   mayUse: "resource://gre/modules/RheaDevices.sys.mjs",
+@@ -32,6 +33,9 @@ const SYSTEM = "system";
+ const SAVE_DELAY_MS = 400;
+ const MAX_TIMEOUT_MS = 0x7fffffff;
+ 
++// Where Pyxis's app host says which folder belongs to which app.
++const PYXIS_ORIGINS = "/run/pyxis/nova/origins.map";
++
+ // Manifest permissions that today's engine checks, under its own names.
+ const PERMISSIONS = {
+   systemXHR: ["systemXHR"],
+@@ -195,6 +199,9 @@ export const RheaBus = {
+     this._settingsFile = new SavedFile("settings.json", () => this._settings);
+     this._followDarkSetting();
+     this._publish();
++    if (Services.env.get("RHEA_IS_SHELL") === "1") {
++      this._watchPyxisApps();
++    }
+     await lazy.RheaDevices.start(
+       parts => this._onDeviceState(parts),
+       event => this._onDeviceEvent(event)
+@@ -244,6 +251,95 @@ export const RheaBus = {
+     }
+   },
+ 
++  // ---- Pyxis's apps -------------------------------------------------------
++
++  // Next to Pyxis's message bus, the apps its host has installed are apps here,
++  // too. They run in this engine from their own pyxis:// addresses, and talk to
++  // the bus themselves (PyxisBridge), so they are no part of _byOrigin.
++  _watchPyxisApps() {
++    const update = () =>
++      this._readPyxisApps().catch(e => log(`no Pyxis apps: ${e.message}`));
++    lazy.PyxisEcho.listen((service, event) => {
++      if (service === "nova" && event === "RegistryChanged") {
++        update();
++      }
++    });
++    update();
++  },
++
++  async _readPyxisApps() {
++    const { apps } = await lazy.PyxisEcho.call("nova", "List");
++    const folders = new Map(
++      (await IOUtils.readUTF8(PYXIS_ORIGINS))
++        .split("\n")
++        .map(line => line.split("\t"))
++        .filter(parts => parts.length === 2)
++    );
++    const now = new Map();
++    for (const app of apps) {
++      // The programs with a window of their own are for rhea_windows.js, and
++      // the desktop itself is no app here.
++      if (app.type !== "web" || !folders.has(app.id) || app.hidden) {
++        continue;
++      }
++      const origin = `pyxis://${app.id}`;
++      const icon = await this._pyxisIcon(app, folders.get(app.id));
++      const manifest = {
++        name: app.name,
++        type: "privileged",
++        launch_path: `/${app.entry || "index.html"}`,
++      };
++      if (icon) {
++        manifest.icons = { 256: icon };
++      }
++      if (app.accent) {
++        manifest.theme_color = app.accent;
++      }
++      const manifestURL = `${origin}/manifest.webapp`;
++      now.set(manifestURL, {
++        name: app.id,
++        origin,
++        manifestURL,
++        installTime: 0,
++        manifest,
++      });
++    }
++    const gone = [...this._apps.keys()].filter(
++      url => url.startsWith("pyxis:") && !now.has(url)
++    );
++    const added = [...now.keys()].filter(url => !this._apps.has(url));
++    gone.forEach(url => this._apps.delete(url));
++    now.forEach((entry, url) => this._apps.set(url, entry));
++    this._publish();
++    if (gone.length || added.length) {
++      this._broadcast({ type: "apps-change", gone, added });
++    }
++    log(`${now.size} Pyxis apps`);
++  },
++
++  // The icon lies beside the app's pages, where no page can read it.
++  async _pyxisIcon(app, folder) {
++    const home = PathUtils.parent(folder);
++    const named = Object.values(app.icons || {}).filter(
++      name => typeof name === "string" && !name.split("/").includes("..")
++    );
++    for (const name of [...named, "assets/icon.png"]) {
++      for (const base of [home, folder]) {
++        try {
++          const data = await IOUtils.read(
++            PathUtils.join(base, ...name.split("/").filter(Boolean)),
++            { maxBytes: 1 << 20 }
++          );
++          const kind = name.endsWith(".svg") ? "svg+xml" : "png";
++          return `data:image/${kind};base64,${data.toBase64()}`;
++        } catch (e) {
++          // Not there: the next one.
++        }
++      }
++    }
++    return null;
++  },
++
+   // What pages need without waiting: the app list, and which system messages
+   // are queued for them (navigator.mozHasPendingMessage is synchronous).
+   _publish() {
+diff --git a/anser/components/actors/RheaBusChild.sys.mjs b/anser/components/actors/RheaBusChild.sys.mjs
+index 831796f..88b2d1e 100644
+--- a/anser/components/actors/RheaBusChild.sys.mjs
++++ b/anser/components/actors/RheaBusChild.sys.mjs
+@@ -16,6 +16,29 @@ ChromeUtils.defineESModuleGetters(lazy, {
+  *   apps(), pending()           registry and queued messages, synchronously
+  *   device(part)                what is known about a part of the phone
+  */
++/** The window manager keeps its start picture until the page shows something. */
++function tellFirstPicture(actor, win) {
++  const seen = list => {
++    if (list.getEntriesByName("first-contentful-paint").length) {
++      observer.disconnect();
++      actor.sendAsyncMessage("picture");
++    }
++  };
++  const observer = new win.PerformanceObserver(Cu.exportFunction(seen, win));
++  observer.observe(Cu.cloneInto({ type: "paint", buffered: true }, win));
++}
++
++/** For Pyxis's apps: that, and nothing else. They have a bridge of their own. */
++export class AnserPictureChild extends JSWindowActorChild {
++  handleEvent() {
++    const win = this.contentWindow;
++    if (win && !this.watching) {
++      this.watching = true;
++      tellFirstPicture(this, win);
++    }
++  }
++}
++
+ export class RheaBusChild extends JSWindowActorChild {
+   handleEvent(event) {
+     // A frame's first page may move into the window that held about:blank, and
+@@ -39,7 +62,7 @@ export class RheaBusChild extends JSWindowActorChild {
+     }
+     this.exposed = true;
+     if (win === win.top) {
+-      this.tellFirstPicture(win);
++      tellFirstPicture(this, win);
+     }
+     const bus = Cu.createObjectIn(win, { defineAs: "__rheaBus" });
+     const define = (name, fn) => Cu.exportFunction(fn, bus, { defineAs: name });
+@@ -73,18 +96,6 @@ export class RheaBusChild extends JSWindowActorChild {
+     define("pending", () => Cu.cloneInto(this.shared.pending, win));
+   }
+ 
+-  /** The window manager keeps its start picture until the page shows something. */
+-  tellFirstPicture(win) {
+-    const seen = list => {
+-      if (list.getEntriesByName("first-contentful-paint").length) {
+-        observer.disconnect();
+-        this.sendAsyncMessage("picture");
+-      }
+-    };
+-    const observer = new win.PerformanceObserver(Cu.exportFunction(seen, win));
+-    observer.observe(Cu.cloneInto({ type: "paint", buffered: true }, win));
+-  }
+-
+   receiveMessage({ name, data }) {
+     if (name === "rhea" && this.listener && this.contentWindow) {
+       this.listener(Cu.cloneInto(data, this.contentWindow));
+diff --git a/anser/components/actors/RheaBusParent.sys.mjs b/anser/components/actors/RheaBusParent.sys.mjs
+index c650b2e..a5e5c2f 100644
+--- a/anser/components/actors/RheaBusParent.sys.mjs
++++ b/anser/components/actors/RheaBusParent.sys.mjs
+@@ -4,14 +4,24 @@
+ 
+ import { RheaBus } from "resource://gre/modules/RheaBus.sys.mjs";
+ 
++/** The page in this frame shows something now. */
++function firstPicture(actor) {
++  const view = actor.browsingContext?.top.embedderElement?.closest("web-view");
++  const win = view?.ownerDocument.defaultView;
++  view?.dispatchEvent(new win.CustomEvent("firstpicture"));
++  view?.dispatchEvent(new win.CustomEvent("documentfirstpaint"));
++}
++
++export class AnserPictureParent extends JSWindowActorParent {
++  receiveMessage() {
++    firstPicture(this);
++  }
++}
++
+ export class RheaBusParent extends JSWindowActorParent {
+   receiveMessage({ name, data }) {
+     if (name === "picture") {
+-      const view =
+-        this.browsingContext?.top.embedderElement?.closest("web-view");
+-      const win = view?.ownerDocument.defaultView;
+-      view?.dispatchEvent(new win.CustomEvent("firstpicture"));
+-      view?.dispatchEvent(new win.CustomEvent("documentfirstpaint"));
++      firstPicture(this);
+       return undefined;
+     }
+     return name === "rhea" ? RheaBus.handle(this, data) : undefined;
+-- 
+2.53.0
+

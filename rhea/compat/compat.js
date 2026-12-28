@@ -464,6 +464,13 @@
       if (!best) {
         return Promise.reject({ name: 'NO_ICON' });
       }
+      if (icons[best].startsWith('data:image/')) {
+        // A request may not ask for one of these. It is all here already.
+        const [head, body] = icons[best].split(',');
+        const type = head.slice(5).split(';')[0];
+        return Promise.resolve(new Blob(
+          [Uint8Array.from(atob(body), c => c.charCodeAt(0))], { type }));
+      }
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest({ mozSystem: true, mozAnon: true });
         xhr.open('GET', new URL(icons[best], app.origin).href);
@@ -748,6 +755,23 @@
             fire(port, 'close');
           } else if (port) {
             port._receive(message.data);
+          }
+          break;
+        }
+        case 'apps-change': {
+          // Apps of another system on this device came or went (Pyxis).
+          const { mgmt } = nav.mozApps;
+          for (const url of message.gone) {
+            const application = appObjects.get(url);
+            appObjects.delete(url);
+            if (application) {
+              fire(mgmt, 'uninstall', { application });
+            }
+          }
+          for (const application of allApps()) {
+            if (message.added.includes(application.manifestURL)) {
+              fire(mgmt, 'install', { application });
+            }
           }
           break;
         }

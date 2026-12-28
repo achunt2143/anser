@@ -2,7 +2,9 @@
 # Fetches the projects that Anser changes, each at one exact version, and puts
 # Anser's patches on top. What is in src/ already is left as it is.
 #   ./get-sources.sh                 the engine and the service
-#   ./get-sources.sh engine-esr153   the new engine, on Firefox ESR 153 (in the making)
+#   ./get-sources.sh engine-esr153   the new engine, on Firefox ESR 153
+#   WITH_VELA=1 ./get-sources.sh engine-esr153   with the changes of Pyxis's engine, too,
+#                                    on a branch "shared" (see docs/pyxis.md)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 get() { # name, folder, version, address ...
@@ -26,6 +28,11 @@ finish() { # name, folder, unfinished folder
   local name=$1 dir=$2 part=$3
   git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
     am -q --whitespace=nowarn "$PWD/$name/patches/"*.patch || { echo "$name: a patch does not fit"; return 1; }
+  if [ -n "$WITH_VELA" ] && [ -d "$name/vela" ]; then
+    git -C "$part" checkout -q -B shared
+    git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
+      am -q --whitespace=nowarn "$PWD/$name/vela/"*.patch || { echo "$name: Vela's changes do not fit"; return 1; }
+  fi
   mv "$part" "$dir" && echo "$name: ready in $dir"
 }
 

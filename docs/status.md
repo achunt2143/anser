@@ -31,6 +31,12 @@ Rhea's own means; the Home button can be seen in fullscreen; a history suggestio
 longer covers its text with the site's picture. Only on the new one: Rhea hears of
 downloads, and a long press on a link can save it.
 
+## Together with Pyxis
+
+Rhea also runs as the shell of [Pyxis](pyxis.md), on a computer in a window:
+`./run-with-pyxis.sh`. Pyxis's apps are on Home, and ordinary Linux programs are in the
+task view. A first proof, not for daily use.
+
 ## The look
 
 Firefox OS at the core, drawn anew: round icons, Fira Sans with thin italic
