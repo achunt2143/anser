@@ -1,8 +1,8 @@
-.camera { --turn: 0deg; background: #000; }
-.camera[data-turn='-90'] { --turn: -90deg; }
-.camera[data-turn='90'] { --turn: 90deg; }
-.camera[data-turn='180'] { --turn: 180deg; }
-.camera[data-turn='-180'] { --turn: -180deg; }
+.camera { --rh-turn: 0deg; background: #000; }
+.camera[data-turn='-90'] { --rh-turn: -90deg; }
+.camera[data-turn='90'] { --rh-turn: 90deg; }
+.camera[data-turn='180'] { --rh-turn: 180deg; }
+.camera[data-turn='-180'] { --rh-turn: -180deg; }
 .camera-finder { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
 .camera-finder video { width: 100%; height: 100%; object-fit: cover; }
 .camera-finder video[data-mirrored] { transform: scaleX(-1); }
@@ -26,9 +26,7 @@
 .camera-bar { position: absolute; inset-inline: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 0 20px; }
 .camera-top { inset-block-start: 0; gap: 12px; height: 80px; background: linear-gradient(rgba(20, 28, 34, 0.7), transparent); }
 .camera-bottom { inset-block-end: 0; height: 128px; background: linear-gradient(transparent, rgba(20, 28, 34, 0.75)); }
-.camera-bar .rhea-round-button { flex: none; border-color: rgba(255, 255, 255, 0.55); background: rgba(20, 28, 34, 0.45); color: #fff; }
-.camera-bar .rhea-round-button:active { background: rgba(255, 255, 255, 0.3); }
-.camera-bar .rhea-round-button svg, .camera-last { transform: rotate(var(--turn)); transition: transform var(--rh-time) var(--rh-ease); }
+.camera-last { transform: rotate(var(--rh-turn)); transition: transform var(--rh-time) var(--rh-ease); }
 .camera-bar [data-none] { visibility: hidden; }
 
 .camera-signs { display: flex; flex: 1; align-items: center; justify-content: center; gap: 12px; color: #fff; font: 500 15px/1 var(--rh-font); font-variant-numeric: tabular-nums; }
@@ -49,7 +47,7 @@ span.camera-last { visibility: hidden; }
 .camera-last svg { position: relative; }
 @keyframes camera-new { from { transform: scale(0.4); opacity: 0; } }
 
-.camera-count { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font: italic 300 180px/1 var(--rh-font); text-shadow: 0 0 24px rgba(0, 0, 0, 0.5); transform: rotate(var(--turn)); pointer-events: none; }
+.camera-count { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font: italic 300 180px/1 var(--rh-font); text-shadow: 0 0 24px rgba(0, 0, 0, 0.5); transform: rotate(var(--rh-turn)); pointer-events: none; }
 .camera-problem { position: absolute; inset: 80px 0 128px; color: #fff; pointer-events: none; }
 
 .camera-taken { position: absolute; inset: 0; background: #000; }
