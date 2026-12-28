@@ -1,7 +1,8 @@
 #!/bin/sh
 # Anser on the phone. Everything lives in /userdata/anser, for both ways to run:
 #   inside LuneOS, as an app:  anser.sh start [dev] | stop | log
-#   as a system of its own:    anser.sh own   restarts the phone into it, once;
+#   as a system of its own:    anser.sh own   restarts the phone into it, once
+#     (check: could it?). The LuneOS app in phone/luneos-app does the same;
 #     its services use run-daemon and run-engine
 A=/userdata/anser; ID=5599
 # A user of its own, without rights over the system: 505 may open windows, 44,
@@ -24,6 +25,12 @@ wait_daemon() {
   n=0; until curl -s -o /dev/null -m 1 http://system.localhost:8081/manifest.webapp; do
     n=$((n+1)); [ $n -gt 60 ] && { echo "the background service did not answer"; exit 1; }; sleep 0.5; done; }
 stop() { systemctl stop anser anser-daemon 2>/dev/null; systemctl reset-failed anser anser-daemon 2>/dev/null; }
+# Slot B must hold Anser's start-up image, whole, before it is chosen.
+check() {
+  [ -s /userdata/anser.img ] && [ -s $A/anser-boot.img ] || { echo "Anser's own system is not installed"; exit 1; }
+  dd if=/dev/disk/by-partlabel/boot_b bs=4096 count=$(($(stat -c %s $A/anser-boot.img) / 4096)) 2>/dev/null | cmp -s - $A/anser-boot.img ||
+    { echo "slot B does not hold Anser's start-up image"; exit 1; }
+  [ "$($A/anser-slot)" = a ] || { echo "the phone's slots are not as expected"; exit 1; }; }
 export HOME=$A/home
 case "$1" in
 start)
@@ -35,12 +42,9 @@ start)
   echo started ;;
 stop) stop; echo stopped ;;
 log) journalctl -u anser -u anser-daemon --no-pager -n "${2:-60}" ;;
+check) check ;;
 own)
-  # Slot B must hold Anser's start-up image, whole, before it is chosen.
-  [ -s /userdata/anser.img ] && [ -s $A/anser-boot.img ] || { echo "Anser's own system is not installed"; exit 1; }
-  dd if=/dev/disk/by-partlabel/boot_b bs=4096 count=$(($(stat -c %s $A/anser-boot.img) / 4096)) 2>/dev/null | cmp -s - $A/anser-boot.img ||
-    { echo "slot B does not hold Anser's start-up image"; exit 1; }
-  [ "$($A/anser-slot)" = a ] || { echo "the phone's slots are not as expected"; exit 1; }
+  check
   computers; clock
   $A/anser-slot b || exit 1
   sync; systemctl reboot ;;
@@ -71,5 +75,5 @@ run-engine)
   export GSETTINGS_SCHEMA_DIR=$A/share/glib-2.0/schemas GSETTINGS_BACKEND=memory LD_LIBRARY_PATH=$A/engine:$A/lib
   engine=$A/engine/anser; [ -x $engine ] || engine=$A/engine/b2g  # b2g: Gecko 123, until December 2026
   as $engine --no-remote --profile "${ANSER_PROFILE:-$A/run/profile}" --type=session $DEV ;;
-*) echo "usage: anser.sh start [dev] | stop | log | own" ;;
+*) echo "usage: anser.sh start [dev] | stop | log | check | own" ;;
 esac

@@ -42,11 +42,18 @@ The phone's start-up program follows these marks: tried on the phone on 26 Decem
 
 ## Start it
 
-In LuneOS, as root:
+In LuneOS: tap the **Anser** icon, then "Restart into Anser". If Anser can't be started, the app says why and nothing is changed.
+
+The app is in `phone/luneos-app`: a page in LuneOS's own look and a small service that calls `anser.sh`. LuneOS's installer puts it with the
+apps one installs oneself, so LuneOS's system stays as it is, and it can be removed like any other app. With LuneOS running and the phone on USB:
+
+    phone/luneos-app/install.sh          # or: install.sh remove
+
+Without the app, as root:
 
     sh /userdata/anser/anser.sh own
 
-The phone restarts into Anser, about 45 seconds to the lock screen. The next restart, from Anser's power menu or otherwise, is LuneOS again. Before it changes the slot, the command checks that `boot_b` holds Anser's start-up image, whole; takes LuneOS's list of computers allowed over USB along; and notes what the phone's clock is behind by, because that clock only counts from 1970.
+The phone restarts into Anser, about a minute to the lock screen. The next restart, from Anser's power menu or otherwise, is LuneOS again. Before it changes the slot, the command checks that `boot_b` holds Anser's start-up image, whole; takes LuneOS's list of computers allowed over USB along; and notes what the phone's clock is behind by, because that clock only counts from 1970.
 
 `boot_b` was written with `dd` from LuneOS, and read back. Its old content, the same as `boot_a`, is in `phone/backup/boot_b.img`.
 

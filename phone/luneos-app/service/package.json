@@ -1,0 +1,7 @@
+{
+    "name": "org.anser.start.service",
+    "version": "1.0.0",
+    "description": "Restarts the phone into Anser",
+    "main": "service.js",
+    "private": true
+}

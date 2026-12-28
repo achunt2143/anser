@@ -1,0 +1,6 @@
+{
+    "id": "org.anser.start.service",
+    "description": "Restarts the phone into Anser",
+    "engine": "node",
+    "services": [ { "name": "org.anser.start.service" } ]
+}
