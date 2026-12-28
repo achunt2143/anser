@@ -11,11 +11,12 @@ if [ "$(adb shell 'sha256sum < /userdata/anser.img 2>/dev/null' | cut -c1-64)" !
   gzip -1 -c anser.img > anser.img.gz; adb push anser.img.gz /userdata/anser.img.gz > /dev/null; rm anser.img.gz
   adb shell 'cd /userdata && gzip -dc anser.img.gz > anser.img.new && rm anser.img.gz && sync'
   [ "$(adb shell 'sha256sum < /userdata/anser.img.new' | cut -c1-64)" = "$S" ] || { echo "the copy is damaged"; exit 1; }
-  adb shell 'mv /userdata/anser.img.new /userdata/anser.img && sync'
+  adb shell 'chmod 644 /userdata/anser.img.new && mv /userdata/anser.img.new /userdata/anser.img && sync'  # LuneOS's shell lets everybody write
 fi
+adb shell 'chmod 644 /userdata/anser.img'
 for f in ../../phone/anser.sh ../../phone/image/work/anser-slot anser-boot.img; do adb push "$f" /userdata/anser/ > /dev/null; done
 # The computers allowed over USB: LuneOS asks for them, Anser cannot yet.
-adb shell 'chmod 755 /userdata/anser/anser.sh /userdata/anser/anser-slot; sh /userdata/anser/anser.sh computers && sh /userdata/anser/anser.sh clock; sync' || exit 1
+adb shell 'chmod 755 /userdata/anser/anser.sh /userdata/anser/anser-slot; sh /userdata/anser/anser.sh computers && sh /userdata/anser/anser.sh clock; cd /userdata/anser; chmod go-w anser-boot.img zone clock-offset home; sync' || exit 1
 echo "anser.img is on the phone, checked"
 [ "$1" = try ] || exit 0
 adb shell 'systemctl reboot --reboot-argument=bootloader' || true

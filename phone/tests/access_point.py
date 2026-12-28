@@ -18,16 +18,16 @@ said = []; threading.Thread(target=lambda: [said.append(l.split(' ', 1)[1].strip
 
 
 class Connman(dbus.service.Object):
-    """Only the switch: it sets ofono's, as connman does, and follows it."""
-    on = False
+    """Only the switch. As the real one, it puts ofono's side on again whenever that goes off."""
+    on = hide = False
     @dbus.service.method('net.connman.Manager', out_signature='a(oa{sv})')
-    def GetTechnologies(self): return [(dbus.ObjectPath('/cellular'), {'Type': 'cellular', 'Powered': dbus.Boolean(ofono('ConnectionManager')['Powered'])})]
+    def GetTechnologies(self): return dbus.Array([], signature='(oa{sv})') if self.hide else [(dbus.ObjectPath('/cellular'), {'Type': 'cellular', 'Powered': dbus.Boolean(self.on)})]
     @dbus.service.method('net.connman.Manager', out_signature='a(oa{sv})')
     def GetServices(self): return dbus.Array([], signature='(oa{sv})')
 
 class Switch(dbus.service.Object):
     @dbus.service.method('net.connman.Technology', in_signature='sv')
-    def SetProperty(self, name, value): state['ConnectionManager']['Powered'] = bool(value); fake('ConnectionManager', 'SetProperty', name, value)
+    def SetProperty(self, name, value): Connman.on = bool(value)
 
 class Devices:
     """What anser-devices is to its parts."""
@@ -42,11 +42,9 @@ class Devices:
         if isinstance(v, (list, tuple)): return [self.plain(x) for x in v]
         return str(v) if isinstance(v, str) else int(v) if isinstance(v, int) else v
 
-state = {'ConnectionManager': {'Powered': False}}
-def ofono(face): return state[face]
 def fake(face, method, *a): dbus.Interface(bus.get_object('org.ofono', '/fake', introspect=False), 'org.ofono.' + face).get_dbus_method(method)(*a, reply_handler=lambda *_: None, error_handler=print)
 def heard(name, value, **_):
-    if name == 'Powered': state['ConnectionManager']['Powered'] = bool(value)
+    if name == 'Powered' and not value: fake('ConnectionManager', 'SetProperty', 'Powered', dbus.Boolean(True, variant_level=1))
 bus.add_signal_receiver(heard, 'PropertyChanged', 'org.ofono.ConnectionManager')
 
 loop = GLib.MainLoop()
@@ -62,11 +60,11 @@ name = dbus.service.BusName('net.connman', bus); Connman(bus, '/'); Switch(bus, 
 bad = 0
 def expect(what, point, on, resets):
     global bad
-    wait(.6); now = (points(), state['ConnectionManager']['Powered'], sum('as provisioned' in s for s in said)); ok = now == (point, on, resets); bad += not ok
+    wait(1.2); now = (points(), Connman.on, sum('as provisioned' in s for s in said)); ok = now == (point, on, resets); bad += not ok
     print('ok  ' if ok else 'BAD ', what, '' if ok else f'{now}, not {(point, on, resets)}')
 tell = lambda phone, on, apn: phone.op_modem_data({'on': on, 'roaming': False, 'apn': apn}, lambda *a: None, print)
 
-d = Devices(); phone = part.Phone(d); expect('Rhea has not said anything: nothing is touched', 'goose.lte', False, 0)
+d = Devices(); phone = part.Phone(d); switched = lambda: sum('ConnectionManager Powered 0' in s for s in said); expect('Rhea has not said anything: nothing is touched', 'goose.lte', False, 0)
 tell(phone, False, None); expect('an older Anser may have written there: once as provisioned', 'goose.lte', False, 1)
 tell(phone, True, None); expect('data on, with the one of the card', 'goose.lte', True, 1)
 tell(phone, True, {'apn': 'mine.net', 'user': 'gray', 'password': ''}); expect('one that somebody chose', 'mine.net', True, 1)
@@ -74,6 +72,18 @@ d2 = Devices(); d2.kept = d.kept; phone2 = part.Phone(d2); expect('the service s
 tell(phone, True, None); expect('back to Automatic, while data is on', 'goose.lte', True, 2)
 tell(phone, False, None); expect('data off', 'goose.lte', False, 2)
 bad += (kept := str(d.kept)).count('001010000000000'); print('ok   the card is not named in what is kept' if '001010000000000' not in kept else 'BAD  the card is named')
+
+# Data is on already, and nobody noted yet whose access point it is: off, back to ofono's, on. No more.
+Connman.on = True; before = switched()
+d3 = Devices(); phone.want['apn'] = phone2.want['apn'] = False; phone3 = part.Phone(d3); wait(.4)
+tell(phone3, True, None); expect('on from the start: cleared once', 'goose.lte', True, 3)
+ok = switched() - before == 1; bad += not ok; print('ok   ofono went off once' if ok else f'BAD  ofono went off {switched() - before} times')
+
+# As after a start: connman finds the mobile part only while the access point is being cleared, and it is on.
+d4 = Devices(); phone3.want['apn'] = False; Connman.hide = True; phone4 = part.Phone(d4); wait(.4)
+tell(phone4, True, None); wait(.4); Connman.hide = False
+added = dbus.lowlevel.SignalMessage('/', 'net.connman.Manager', 'TechnologyAdded'); added.append(dbus.ObjectPath('/cellular'), {'Type': 'cellular', 'Powered': dbus.Boolean(True)}, signature='oa{sv}'); bus.send_message(added)
+expect('connman comes later: cleared, and on again', 'goose.lte', True, 4)
 
 # The tray: only with one that is closed, and no card known.
 part.glob.glob = lambda p: ['/x/name']; tray = {'/x/name': 'soc:sim_detect', '/x/state': 'MECHANICAL=1'}; Devices.read = lambda self, f, other='': tray.get(f, other)

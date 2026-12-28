@@ -35,6 +35,7 @@ class Phone:
         self.radio = d.setting('radio')  # what Rhea wanted last, for a modem that comes back
         self.changing = None  # 'enabling' or 'disabling'
         self.waking = None  # a card that may be in
+        self.clearing, self.cleared = False, set()  # access points going back to ofono's
         self.faces = {}  # what another part does once an interface is there
         d.phone = self
         if not os.path.exists('/usr/sbin/ofonod') and not d.bus.name_has_owner(OFONO): return
@@ -52,7 +53,7 @@ class Phone:
         d.bus.watch_name_owner(CONNMAN, self.connman_came)
         d.bus.add_signal_receiver(self.services, 'ServicesChanged', CONNMAN + '.Manager', CONNMAN)
         d.bus.add_signal_receiver(self.service_changed, 'PropertyChanged', CONNMAN + '.Service', CONNMAN, path_keyword='path')
-        d.bus.add_signal_receiver(lambda path, p: self.data_on(path, p), 'TechnologyAdded', CONNMAN + '.Manager', CONNMAN)
+        d.bus.add_signal_receiver(lambda path, p: self.switch(False) if self.clearing else self.data(), 'TechnologyAdded', CONNMAN + '.Manager', CONNMAN)
 
     # ---- ofono ------------------------------------------------------------------
 
@@ -349,37 +350,54 @@ class Phone:
         self.want.update({k: a[k] for k in ('on', 'roaming', 'apn') if k in a}); self.data(); done()
 
     def data(self):
-        """ofono speaks with the network, connman makes the connection of it. It
-        also switches ofono's side on and off: two who do that would argue."""
+        """ofono speaks with the network, connman makes the connection of it. Data
+        is on or off there; ofono's own side it always keeps on."""
         packet = self.p.get('ConnectionManager')
-        if not packet or self.want['apn'] is False: return
+        if not packet or self.want['apn'] is False or self.clearing: return
         if packet.get('RoamingAllowed') != self.want['roaming']: self.put('ConnectionManager', 'RoamingAllowed', bool(self.want['roaming']))
-        self.ask('ConnectionManager', 'GetContexts', done=self.point)
-        self.connman('/', 'Manager', 'GetTechnologies', done=lambda all: [self.data_on(path, p) for path, p in all])
+        self.ask('ConnectionManager', 'GetContexts', done=self.point, failed=lambda e: self.connect())
+
+    def connect(self):
+        """Only with the right access point."""
+        self.switch(self.want['on'])
         for path, p in self.cell.items(): self.link(path, p)
 
     def point(self, contexts):
         """ofono knows the access point that fits the card. Only one that somebody chose in Settings takes its place."""
         apn, imsi = self.want['apn'], self.p.get('SimManager', {}).get('SubscriberIdentity')
-        if not imsi: return
         # ofono keeps the access point of each card, so this has to be known of each, too.
-        card, whose = hashlib.sha256(imsi.encode()).hexdigest()[:16], self.d.setting('apn', {})
+        card, whose = imsi and hashlib.sha256(imsi.encode()).hexdigest()[:16], self.d.setting('apn', {})
         def note(who):
-            if whose.get(card) != who: self.d.keep('apn', {**whose, card: who})
-        if not apn: return None if whose.get(card) == 'ofono' else self.back_to_ofono(lambda: note('ofono'))
-        note('Settings')
+            if card and whose.get(card) != who: self.d.keep('apn', {**whose, card: who})
+        if not apn:
+            if not card or whose.get(card) == 'ofono' or card in self.cleared: return self.connect()
+            self.cleared.add(card); return self.back_to_ofono(lambda: note('ofono'))
+        note('Settings'); self.cleared.discard(card)
         path, now = next(((path, p) for path, p in contexts if p.get('Type') == 'internet'), (None, None))
         if not path: return self.ask('ConnectionManager', 'AddContext', 'internet', done=lambda new: self.point([(new, {'Type': 'internet'})]))
         new = {'AccessPointName': apn.get('apn') or '', 'Username': apn.get('user') or '', 'Password': apn.get('password') or ''}
-        if all(now.get(k, '') == v for k, v in new.items()): return
+        if all(now.get(k, '') == v for k, v in new.items()): return self.connect()
         def fill(*_):
             for k, v in new.items(): self.put('ConnectionContext', k, v, path=path)
+            self.connect()
         self.put('ConnectionContext', 'Active', False, done=fill, failed=fill, path=path) if now.get('Active') else fill()
 
     def back_to_ofono(self, done):
         """Forgets what was written there, also by an older Anser that guessed. Only while data is off."""
-        def reset(): self.ask('ConnectionManager', 'ResetContexts', done=lambda *_: (done(), self.data()), failed=lambda e: self.d.log('access point:', why(e)))
-        self.put('ConnectionManager', 'Powered', False, done=reset, failed=lambda e: self.d.log('access point:', why(e))) if self.p['ConnectionManager'].get('Powered') else reset()
+        self.clearing = True
+        def end(error=None):
+            self.clearing = False; self.d.log('access point:', error) if error else done()
+            self.put('ConnectionManager', 'Powered', True); self.data()
+        def clear(left=9):
+            # connman puts ofono's side on again whenever somebody puts it off. So both are ready before the first goes.
+            off, reset = (dbus.lowlevel.MethodCallMessage(OFONO, self.path or '/', f'{OFONO}.ConnectionManager', m) for m in ('SetProperty', 'ResetContexts'))
+            off.append('Powered', dbus.Boolean(False), signature='sv'); off.set_no_reply(True)
+            def answer(m):
+                if m.get_type() != dbus.lowlevel.MESSAGE_TYPE_ERROR: end()
+                elif left: GLib.timeout_add(500, clear, left - 1)
+                else: end(m.get_error_name())
+            self.bus.send_message(off); self.bus.send_message_with_reply(reset, answer)
+        self.switch(False); GLib.timeout_add(300, clear)  # the connection has to end first
 
     def connman(self, path, face, method, *what, done=None):
         getattr(dbus.Interface(self.bus.get_object(CONNMAN, path, introspect=False), f'{CONNMAN}.{face}'), method)(
@@ -389,9 +407,10 @@ class Phone:
         self.cell = {}
         if owner: self.connman('/', 'Manager', 'GetServices', done=lambda all: self.services(all, []))
 
-    def data_on(self, path, p):
-        if self.want['apn'] is not False and self.d.plain(p).get('Type') == 'cellular' and bool(p.get('Powered')) != self.want['on']:
-            self.connman(path, 'Technology', 'SetProperty', 'Powered', dbus.Boolean(self.want['on'], variant_level=1))
+    def switch(self, on):
+        def one(path, p):
+            if p.get('Type') == 'cellular' and bool(p.get('Powered')) != on: self.connman(path, 'Technology', 'SetProperty', 'Powered', dbus.Boolean(on, variant_level=1))
+        self.connman('/', 'Manager', 'GetTechnologies', done=lambda all: [one(path, self.d.plain(p)) for path, p in all])
 
     def services(self, changed, removed):
         for path in removed: self.cell.pop(str(path), None)
