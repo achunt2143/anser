@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /** One picture, song or video on it. */

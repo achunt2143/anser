@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 import { adapt, createPack } from '@duyojs/duyo/react';
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 const KEYS: Array<[string, string]> = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ','], ['0', '+'], ['#', '']];

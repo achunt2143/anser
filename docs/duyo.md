@@ -124,9 +124,9 @@ builds them along with Gaia's, and `rhea/build/pack.mjs` takes a converted app i
 Gaia's of the same name. `GAIA_APPS="clock fm" node rhea/build/pack.mjs` packs Gaia's of
 these once more, to compare.
 
-Duyo itself is expected in `src/duyo`. The pack is on its branch `feat/rhea-pack`, which
-is **not published yet**, so `get-sources.sh` cannot fetch it. Without `src/duyo`,
-`rhea/build.sh` says so and packs Gaia's apps.
+Duyo comes from npm (1.4.0). Rhea's look is a package of its own, `@duyojs/rhea`, in the
+repository `duyo-packs`, which is expected in `src/duyo-packs`. It is **not published yet**, so
+`get-sources.sh` cannot fetch it. Without it, `rhea/build.sh` says so and packs Gaia's apps.
 
 ## Next
 
@@ -134,4 +134,4 @@ is **not published yet**, so `get-sources.sh` cannot fetch it. Without `src/duyo
    them data yet.
 2. What only Gaia's apps needed goes: their folders, sheets and what is then unused of the
    compatibility layer.
-3. Rhea in Duyo Designer, so that such apps can be drawn and not only written.
+3. Rhea as a whole design system: the plan is in `duyo-packs`, `docs/next-steps.md`.

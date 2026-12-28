@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 import { dayText, timeText } from '#kit';
 import { adapt, createPack } from '@duyojs/duyo/react';
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 import { partsOf } from './links.js';

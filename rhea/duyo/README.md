@@ -8,7 +8,7 @@ Each folder in `apps/` is one app. Why they are here: [docs/duyo.md](../../docs/
     npm test                    # all tests
     npm run typecheck           # views and types
     npx duyo-views apps kit     # after a change to a *.view.json
-    node build.mjs --duyo       # after a change to Duyo or to the pack
+    node build.mjs --pack       # after a change to the Rhea pack
 
 `node ../build/pack.mjs` then puts them into Anser's profile. On the phone:
 `phone/dev.sh clock`.

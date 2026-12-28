@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { onShown, stayAwake } from '../phone.js';

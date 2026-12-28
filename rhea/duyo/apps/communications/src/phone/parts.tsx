@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 import { adapt, createPack } from '@duyojs/duyo/react';
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useRef, useState, type PointerEvent } from 'react';
 
 interface LineProps {

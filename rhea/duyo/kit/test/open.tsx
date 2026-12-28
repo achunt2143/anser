@@ -1,6 +1,6 @@
 import { createRuntime, defaultKindRegistry, type Component, type ComponentDefinition } from '@duyojs/duyo';
 import { basePack, createRenderer, installPack, RuntimeView, type KindPack } from '@duyojs/duyo/react';
-import { rheaPack } from '@duyojs/duyo/rhea';
+import { rheaPack } from '@duyojs/rhea';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect } from 'vitest';
 

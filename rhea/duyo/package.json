@@ -12,7 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@duyojs/duyo": "file:../../src/duyo/packages/duyo",
+    "@duyojs/duyo": "^1.4.0",
+    "@duyojs/rhea": "file:../../src/duyo-packs/packages/rhea",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

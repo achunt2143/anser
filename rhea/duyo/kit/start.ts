@@ -1,12 +1,12 @@
-import '@duyojs/duyo/rhea/css';
+import '@duyojs/rhea/css';
 import './kit.css';
 
 import { createRuntime, defaultKindRegistry, type Component, type ComponentDefinition } from '@duyojs/duyo';
 import { basePack, createRenderer, installPack, renderInto, type KindPack } from '@duyojs/duyo/react';
-import { rheaPack } from '@duyojs/duyo/rhea';
+import { rheaPack } from '@duyojs/rhea';
 
 // Anser has Fira Sans installed; an ordinary browser needs the pack's own copy.
-if (import.meta.env.DEV) void import('@duyojs/duyo/rhea/fonts');
+if (import.meta.env.DEV) void import('@duyojs/rhea/fonts');
 
 /** The status bar takes the colour of the band under it, which is another one in the dark. */
 function tintStatusBar(): void {

@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { around, closest, fit, inside, WHOLE, type Size, type Zoom } from './zoom.js';

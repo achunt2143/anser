@@ -3,42 +3,36 @@
  *
  *   node build.mjs             all of them
  *   node build.mjs clock fm    these
- *   node build.mjs --duyo      none, but brings Duyo up to date for the tests and `npx vite`
+ *   node build.mjs --pack      none, but brings the Rhea pack up to date for the tests and `npx vite`
  */
 import { execFile, execFileSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, readdirSync, rmSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 
 const here = import.meta.dirname;
-// Its real place: a script of Duyo's that is started through a link takes itself for a library and does nothing.
-const duyo = existsSync(join(here, '../../src/duyo')) ? realpathSync(join(here, '../../src/duyo')) : '';
+const pack = join(here, '../../src/duyo-packs/packages/rhea');
 const all = readdirSync(join(here, 'apps')).filter((name) => existsSync(join(here, 'apps', name, 'manifest.webapp')));
-const onlyDuyo = process.argv.includes('--duyo');
-const wanted = process.argv.slice(2).filter((name) => name !== '--duyo');
+const onlyPack = process.argv.includes('--pack');
+const wanted = process.argv.slice(2).filter((name) => name !== '--pack');
 const unknown = wanted.filter((name) => !all.includes(name));
 if (unknown.length) {
   console.error(`No Duyo app: ${unknown.join(', ')}. There are: ${all.join(', ')}`);
   process.exit(1);
 }
 
-// The one package the apps use is put together from Duyo's libraries.
-if (existsSync(join(duyo, 'packages/duyo/scripts/assemble.mjs'))) {
-  execFileSync(process.execPath, [join(duyo, 'packages/duyo/scripts/assemble.mjs')], { stdio: ['ignore', 'ignore', 'inherit'] });
-}
-if (!existsSync(join(here, 'node_modules'))) {
+if (!existsSync(join(here, 'node_modules/@duyojs/rhea'))) {
   execFileSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: here, stdio: 'inherit' });
 }
 
-// npm copies a package it installs from a folder, so a change in Duyo has to follow it here.
-const installed = join(here, 'node_modules/@duyojs/duyo');
-if (existsSync(join(duyo, 'packages/duyo/lib'))) {
-  rmSync(join(installed, 'lib'), { recursive: true, force: true });
-  for (const part of ['lib', 'package.json']) cpSync(join(duyo, 'packages/duyo', part), join(installed, part), { recursive: true });
-  for (const tool of readdirSync(join(installed, 'lib/views/bin'))) chmodSync(join(installed, 'lib/views/bin', tool), 0o755);
+// npm copies a package it installs from a folder (.npmrc), so a change in the pack has to follow it here.
+const installed = join(here, 'node_modules/@duyojs/rhea');
+if (existsSync(join(pack, 'src')) && !lstatSync(installed).isSymbolicLink()) {
+  rmSync(join(installed, 'src'), { recursive: true, force: true });
+  for (const part of ['src', 'package.json']) cpSync(join(pack, part), join(installed, part), { recursive: true, filter: (path) => !path.includes('__tests__') });
 }
 
-if (onlyDuyo) process.exit(0);
+if (onlyPack) process.exit(0);
 
 const queue = wanted.length ? wanted : all;
 let failed = false;

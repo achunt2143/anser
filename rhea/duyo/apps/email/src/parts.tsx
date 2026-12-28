@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 import { adapt, createPack } from '@duyojs/duyo/react';
-import { Glyph } from '@duyojs/duyo/rhea';
+import { Glyph } from '@duyojs/rhea';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 import type { Body, Header, Peep } from './engine.js';
