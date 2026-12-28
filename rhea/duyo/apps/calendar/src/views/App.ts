@@ -198,10 +198,6 @@ export default view(spec, {
     this.$.drawer.setOpen(true);
     return true;
   },
-  drawerLeft() {
-    this.$.drawer.setOpen(false);
-    return true;
-  },
   settingsTapped() {
     this.$.drawer.setOpen(false);
     (this.$.pages as unknown as Stack).push({ kind: 'Calendar.Settings', onSaid: 'said' }, this as unknown as Component);

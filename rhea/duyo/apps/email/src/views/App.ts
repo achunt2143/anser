@@ -240,10 +240,6 @@ export default view(spec, {
     else this.$.drawer.setOpen(true);
     return true;
   },
-  drawerLeft() {
-    this.$.drawer.setOpen(false);
-    return true;
-  },
   chooseTapped() {
     this.startChoosing();
     return true;

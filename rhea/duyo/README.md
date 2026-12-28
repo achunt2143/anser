@@ -45,7 +45,6 @@ What the apps share, imported from `#kit`:
 - **`Kit.To`** (`#kit/to.js`, with `toPack` for `start()`): to whom a message goes, as chips;
 - **`notice()`, `takeNotices()`** (`#kit/notes.js`): notices in the tray, and taking them back;
 - **`kept`** (`#kit/db.js`): small things to remember from one start to the next;
-- **`.kit-drawer`:** a panel that comes from the side, as in Calendar and E-Mail.
 
 The interfaces of the phone (`navigator.mozSettings`, `mozTelephony` and so on) still come
 from `rhea/compat`, which is loaded before every app.

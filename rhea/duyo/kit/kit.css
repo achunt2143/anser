@@ -1,14 +1,6 @@
 /* The page around an app. Everything in it is the pack's. */
 html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 
-/* What the menu button in a header brings in from the side: a `rhea.Panel` with these classes in it. */
-.kit-drawer.rhea-panel { flex-direction: row; background: none; transform: none; }
-.kit-drawer-page { flex: none; width: min(86%, 340px); background: var(--rh-bg); transform: translateX(-100%); transition: transform var(--rh-time) var(--rh-ease); }
-[dir='rtl'] .kit-drawer-page { transform: translateX(100%); }
-.kit-drawer-rest { flex: 1; background: rgba(12, 18, 22, 0.6); opacity: 0; transition: opacity var(--rh-time); }
-.kit-drawer[data-open] > .kit-drawer-page { transform: none; }
-.kit-drawer[data-open] > .kit-drawer-rest { opacity: 1; }
-
 /* Whom a message is for: names one after the other, and what is being typed (kit/to.tsx). */
 .to { display: flex; flex: none; align-items: flex-start; border-bottom: 1px solid var(--rh-line); }
 .to > div { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-height: 34vh; padding: 9px 0 9px var(--rh-gutter); overflow-y: auto; }

@@ -50,11 +50,9 @@
     },
     {
       "name": "drawer",
-      "kind": "rhea.Panel",
-      "classes": "kit-drawer",
+      "kind": "rhea.Drawer",
       "components": [
-        { "kind": "Mail.Drawer", "classes": "kit-drawer-page", "onFolder": "folderChosen", "onAccount": "accountChosen", "onSettings": "settingsTapped" },
-        { "classes": "kit-drawer-rest", "ontap": "drawerLeft" }
+        { "kind": "Mail.Drawer", "onFolder": "folderChosen", "onAccount": "accountChosen", "onSettings": "settingsTapped" }
       ]
     },
     { "name": "pages", "kind": "rhea.Stack" },

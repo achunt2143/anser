@@ -37,8 +37,8 @@ export type Named = {
   read: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */
   move: Instance<"rhea.RoundButton">;
-  /** rhea.Panel */
-  drawer: Instance<"rhea.Panel">;
+  /** rhea.Drawer */
+  drawer: Instance<"rhea.Drawer">;
   /** rhea.Stack */
   pages: Instance<"rhea.Stack">;
   /** rhea.Dialog */
@@ -48,7 +48,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'accountChosen' | 'chooseTapped' | 'deleteConfirmed' | 'deleteTapped' | 'drawerLeft' | 'folderChosen' | 'headerTapped' | 'inSight' | 'lineHeld' | 'lineTapped' | 'moreTapped' | 'moveTapped' | 'newsTapped' | 'readTapped' | 'refreshTapped' | 'searchTapped' | 'settingsTapped' | 'starTapped' | 'writeTapped';
+export type Handlers = 'accountChosen' | 'chooseTapped' | 'deleteConfirmed' | 'deleteTapped' | 'folderChosen' | 'headerTapped' | 'inSight' | 'lineHeld' | 'lineTapped' | 'moreTapped' | 'moveTapped' | 'newsTapped' | 'readTapped' | 'refreshTapped' | 'searchTapped' | 'settingsTapped' | 'starTapped' | 'writeTapped';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

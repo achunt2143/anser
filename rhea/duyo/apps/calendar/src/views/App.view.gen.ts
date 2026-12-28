@@ -17,8 +17,8 @@ export type Named = {
   days: Instance<"Calendar.Days">;
   /** rhea.Tabs */
   tabs: Instance<"rhea.Tabs">;
-  /** rhea.Panel */
-  drawer: Instance<"rhea.Panel">;
+  /** rhea.Drawer */
+  drawer: Instance<"rhea.Drawer">;
   /** rhea.Stack */
   pages: Instance<"rhea.Stack">;
   /** rhea.Toast */
@@ -26,7 +26,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'dayOpened' | 'daySelected' | 'daysMoved' | 'drawerLeft' | 'eventOpened' | 'menuTapped' | 'newTapped' | 'said' | 'settingsTapped' | 'slotTapped' | 'tabChosen' | 'todayTapped';
+export type Handlers = 'dayOpened' | 'daySelected' | 'daysMoved' | 'eventOpened' | 'menuTapped' | 'newTapped' | 'said' | 'settingsTapped' | 'slotTapped' | 'tabChosen' | 'todayTapped';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;
