@@ -2,6 +2,7 @@
   "name": "Fm.App",
   "kind": "rhea.App",
   "family": "quiet",
+  "ground": "#2c3236",
   "classes": "fm-app",
   "components": [
     {
@@ -12,13 +13,13 @@
         {
           "classes": "fm-top",
           "components": [
-            { "name": "speaker", "kind": "rhea.RoundButton", "icon": "sound", "label": "Speaker", "ontap": "speakerTapped" },
+            { "name": "speaker", "kind": "rhea.RoundButton", "icon": "sound", "label": "Speaker", "tone": "soft", "toggle": true, "ontap": "speakerTapped" },
             {
               "classes": "fm-figures",
               "attributes": { "role": "status" },
               "components": [{ "name": "figures", "tag": "span" }, { "tag": "small", "content": "MHz" }]
             },
-            { "name": "favourite", "kind": "rhea.RoundButton", "icon": "star", "label": "Favorite", "ontap": "favouriteTapped" }
+            { "name": "favourite", "kind": "rhea.RoundButton", "icon": "star", "label": "Favorite", "tone": "soft", "toggle": true, "ontap": "favouriteTapped" }
           ]
         },
         { "name": "scale", "kind": "Fm.Scale", "onTuning": "scaleMoved", "onTune": "scaleLetGo" },
@@ -33,9 +34,9 @@
         {
           "classes": "fm-actions",
           "components": [
-            { "kind": "rhea.RoundButton", "icon": "previous-track", "label": "Seek down", "ontap": "seekDownTapped" },
-            { "name": "power", "kind": "rhea.RoundButton", "classes": "fm-power", "icon": "play", "label": "On", "ontap": "powerTapped" },
-            { "kind": "rhea.RoundButton", "icon": "next-track", "label": "Seek up", "ontap": "seekUpTapped" }
+            { "kind": "rhea.RoundButton", "icon": "previous-track", "label": "Seek down", "tone": "soft", "ontap": "seekDownTapped" },
+            { "name": "power", "kind": "rhea.RoundButton", "classes": "fm-power", "icon": "play", "label": "On", "tone": "soft", "ontap": "powerTapped" },
+            { "kind": "rhea.RoundButton", "icon": "next-track", "label": "Seek up", "tone": "soft", "ontap": "seekUpTapped" }
           ]
         }
       ]

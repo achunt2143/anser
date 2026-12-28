@@ -7,7 +7,7 @@ export default view(spec, {
   itemChanged() {
     const { frequency, playing } = this.item as { frequency: number; playing: boolean };
     this.setContent(`${frequency.toFixed(1)} MHz`);
-    this.setAttributes({ 'aria-current': String(playing) });
+    this.setCurrent(playing);
     this.$.remove.setLabel(`Remove ${this.content}`);
   },
   removeTapped() {

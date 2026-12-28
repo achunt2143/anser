@@ -2,6 +2,7 @@
   "name": "Fm.Station",
   "kind": "rhea.Item",
   "classes": "fm-station",
+  "large": true,
   "events": { "onRemove": "" },
-  "components": [{ "name": "remove", "kind": "rhea.RoundButton", "icon": "trash", "label": "Remove", "ontap": "removeTapped" }]
+  "components": [{ "name": "remove", "kind": "rhea.RoundButton", "icon": "trash", "label": "Remove", "tone": "bare", "ontap": "removeTapped" }]
 }

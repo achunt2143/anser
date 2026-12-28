@@ -72,7 +72,7 @@ export default view(spec, {
     this.$.figures.setContent(this.at.toFixed(1));
     this.$.scale.set('value', this.at);
     this.$.favourite.setIcon(list.includes(this.at) ? 'star-on' : 'star');
-    this.$.favourite.setAttributes({ 'aria-pressed': String(list.includes(this.at)) });
+    this.$.favourite.setPressed(list.includes(this.at));
     this.$.stations.setItems(list.map((frequency) => ({ id: frequency, frequency, playing: frequency === this.at })));
   },
   showPower(busy: boolean) {
@@ -82,7 +82,7 @@ export default view(spec, {
     this.$.power.setClasses(`fm-power${busy ? ' fm-busy' : ''}`);
   },
   showSpeaker() {
-    this.$.speaker.setAttributes({ 'aria-pressed': String(!!(this.speaker as Loudspeaker | null)?.speakerforced) });
+    this.$.speaker.setPressed(!!(this.speaker as Loudspeaker | null)?.speakerforced);
   },
 
   // ---- The tuner
