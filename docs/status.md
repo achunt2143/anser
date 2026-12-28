@@ -38,7 +38,8 @@ downloads, and a long press on a link can save it.
 
 Rhea also runs as the shell of [Pyxis](pyxis.md), on a computer in a window:
 `./run-with-pyxis.sh`. Pyxis's apps are on Home, and ordinary Linux programs are in the
-task view. A first proof, not for daily use.
+task view. Rhea's keyboard types into them, and its notices are above them. A first proof,
+not for daily use.
 
 ## The look
 

@@ -124,16 +124,45 @@ window.addEventListener('load', function() {
 
   // ---- When the real window is there -------------------------------------
 
+  // Rhea's questions, and the menu of the power button. They lie over the open
+  // app without a word to anybody, so it is looked whether one is there.
+  const QUESTIONS = ['[data-z-index-level$="-dialog"]:not(:empty)',
+    '[data-z-index-level="sleep-menu"]',
+    '[data-z-index-level="permission-screen"]',
+    '[data-z-index-level="fullscreen-dialog-overlay"]',
+    '[data-z-index-level="icc-view"]'
+  ].map(question => `#screen > ${question}`).join(',');
+
+  const isVisible = element =>
+    // This knows about a hidden parent, too.
+    element.checkVisibility({ visibilityProperty: true }) &&
+    // Some have no size of their own, only what is in them has.
+    [element, ...element.children].some(part =>
+      part.getBoundingClientRect().height > 0);
+
+  const isAsking = () =>
+    [...document.querySelectorAll(QUESTIONS)].some(isVisible);
+
   function belongsInFront(program) {
     const app = program.app;
     const top = Service.query('getTopMostUI');
     // The task view signs off late. Until an app opens from it, it is a cover.
-    if (covers.size || !app.isActive() || !top ||
+    if (covers.size || isAsking() || !app.isActive() || !top ||
         !['AppWindowManager', 'TaskManager'].includes(top.name)) {
       return false;
     }
     // It comes when the opening movement of its picture has ended.
     return program.shown || !app.isTransitioning();
+  }
+
+  let inFront = false;
+  /** The keyboard needs to know (rhea_keyboard.js). */
+  function announce() {
+    const now = [...programs.values()].some(program => program.shown);
+    if (now !== inFront) {
+      inFront = now;
+      window.dispatchEvent(new CustomEvent('rhea-program', { detail: now }));
+    }
   }
 
   function update() {
@@ -155,6 +184,7 @@ window.addEventListener('load', function() {
         });
       }
     });
+    announce();
   }
 
   // ---- What the display server says --------------------------------------
@@ -213,6 +243,7 @@ window.addEventListener('load', function() {
       if (!program.app.isDead()) {
         program.app.kill();
       }
+      announce();
     }
   }
 
@@ -270,10 +301,12 @@ window.addEventListener('load', function() {
         if (body.minimized && program.shown) {
           // The program put itself away.
           program.shown = false;
+          announce();
           program.app.requestClose();
         } else if (!body.minimized && !program.shown) {
           // Someone called it back.
           program.shown = true;
+          announce();
           program.app.requestOpen();
         }
         break;
@@ -321,6 +354,7 @@ window.addEventListener('load', function() {
       return;
     }
     programs.delete(program.key);
+    announce();
     program.ids.forEach(id =>
       quietly(evo('CloseWindow', { window_id: id })));
     // It may have a question first ("save?"). Then it comes back.
@@ -329,16 +363,23 @@ window.addEventListener('load', function() {
 
   // ---- The room between Rhea's bars ---------------------------------------
 
-  function sendRoom() {
+  /** Evo counts in the desktop's pixels, a page in its own. */
+  function desktopScale() {
     const base = window.docShell.treeOwner
       .QueryInterface(Ci.nsIInterfaceRequestor)
       .getInterface(Ci.nsIBaseWindow);
-    const scale = window.devicePixelRatio / base.devicePixelsPerDesktopPixel;
+    return window.devicePixelRatio / base.devicePixelsPerDesktopPixel;
+  }
+
+  function sendRoom() {
+    const scale = desktopScale();
     const bar = document.getElementById('statusbar');
     return evo('SetWorkArea', {
       top: Math.round(bar.getBoundingClientRect().height * scale),
-      bottom: Math.round(
-        (Service.query('SoftwareButtonManager.height') || 0) * scale),
+      // The Home bar, and the keyboard above it while it is up.
+      bottom: Math.round(((Service.query('SoftwareButtonManager.height') || 0) +
+        (Service.query('keyboardEnabled') &&
+          Service.query('InputWindowManager.getHeight') || 0)) * scale),
       left: 0,
       right: 0,
       // Every window takes all of it, and has no title bar.
@@ -349,6 +390,99 @@ window.addEventListener('load', function() {
   ['system-resize', 'software-button-enabled', 'software-button-disabled'
   ].forEach(type => window.addEventListener(type, () =>
     setTimeout(() => quietly(sendRoom()))));
+
+  // ---- Notices above a program --------------------------------------------
+
+  // What comes for a moment and must be seen: Evo draws this much of Rhea's
+  // window above the programs. What stays (the tray, a question) puts the
+  // program away instead: belongsInFront().
+  const NOTICES = [
+    '#notification-toaster', '#update-manager-toaster',
+    '#emergency-callback-toaster', '#volume', '#battery',
+    'gaia-toast.banner', '.attentionWindow.toaster-mode'
+  ].join(',');
+  // They slide in and out. That long after the last movement they are still.
+  const STILL = 700;
+
+  let raised = '[]';
+  let movedAt = 0;
+  let isWatching = false;
+
+  function placeOf(notice) {
+    if (!isVisible(notice) || getComputedStyle(notice).opacity === '0') {
+      return null;
+    }
+    const box = notice.getBoundingClientRect();
+    const left = Math.max(0, Math.floor(box.left));
+    const top = Math.max(0, Math.floor(box.top));
+    const right = Math.min(window.innerWidth, Math.ceil(box.right));
+    const bottom = Math.min(window.innerHeight, Math.ceil(box.bottom));
+    return right > left && bottom > top ?
+      { left, top, width: right - left, height: bottom - top } : null;
+  }
+
+  function raiseNotices() {
+    const scale = desktopScale();
+    const rects = inFront ?
+      [...document.querySelectorAll(NOTICES)].map(placeOf).filter(Boolean)
+        .map(({ left, top, width, height }) => ({
+          x: left * scale,
+          y: top * scale,
+          width: width * scale,
+          height: height * scale
+        })) : [];
+    const now = JSON.stringify(rects);
+    if (now === raised) {
+      return false;
+    }
+    raised = now;
+    quietly(evo('SetShellRegion', { rects }));
+    return true;
+  }
+
+  function watchNotices() {
+    movedAt = performance.now();
+    if (isWatching) {
+      return;
+    }
+    isWatching = true;
+    const look = () => {
+      if (raiseNotices()) {
+        movedAt = performance.now();
+      }
+      isWatching = performance.now() - movedAt < STILL;
+      if (isWatching) {
+        requestAnimationFrame(look);
+      }
+    };
+    look();
+  }
+
+  const everything = document.getElementById('screen');
+  new MutationObserver(changes => {
+    if (programs.size && changes.some(({ target }) =>
+        target.matches(QUESTIONS))) {
+      soon();
+    }
+    if (inFront && (raised !== '[]' || changes.some(({ target }) =>
+        target.id === 'system-overlay' || target.matches(NOTICES)))) {
+      watchNotices();
+    }
+  }).observe(everything, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'hidden']
+  });
+  // The banner is put there when there is one.
+  new MutationObserver(() => inFront && watchNotices())
+    .observe(everything, { childList: true });
+  // A question that fades away is there until the end.
+  everything.addEventListener('transitionend', ({ target }) => {
+    if (programs.size && target.matches(QUESTIONS)) {
+      soon();
+    }
+  });
+  window.addEventListener('rhea-program', watchNotices);
 
   // For tests, and for looking into it by hand.
   window.RheaWindows = { programs, covers, update, sync };
