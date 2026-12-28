@@ -6,7 +6,7 @@ import { open, settle, tap, text, texts } from '#kit/test/open.js';
 
 import { isCode, setCode } from '../passcode.js';
 import { KEYBOARD, pretendSettings } from '../pretend.js';
-import { isPassword } from '../wifi.js';
+import { isPassword } from '#kit/wifi.js';
 import '../views/App.js';
 
 let set: ReturnType<typeof pretendSettings>;

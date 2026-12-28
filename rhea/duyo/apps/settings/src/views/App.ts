@@ -3,9 +3,9 @@ import { adapter } from '#kit/bluetooth.js';
 import { view, type Component } from '@duyojs/duyo';
 
 import { followBattery } from '../battery.js';
-import { card, connection, followMobile, operatorName } from '../mobile.js';
+import { card, connection, followMobile, operatorName } from '#kit/mobile.js';
 import { CODE, LOCK } from '../passcode.js';
-import { followWifi, STATES, wifi } from '../wifi.js';
+import { followWifi, STATES, wifi } from '#kit/wifi.js';
 import './About.js';
 import './Apns.js';
 import spec from './App.view.json';

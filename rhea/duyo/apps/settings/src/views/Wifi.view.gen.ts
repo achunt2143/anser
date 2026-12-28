@@ -11,22 +11,12 @@ export type Named = {
   off: Instance<"duyo.Control">;
   /** duyo.Control */
   more: Instance<"duyo.Control">;
-  /** duyo.Control */
-  searching: Instance<"duyo.Control">;
-  /** duyo.Control */
-  rows: Instance<"duyo.Control">;
-  /** rhea.Button */
-  search: Instance<"rhea.Button">;
-  /** Settings.Join */
-  join: Instance<"Settings.Join">;
-  /** rhea.Menu */
-  state: Instance<"rhea.Menu">;
-  /** rhea.Toast */
-  toast: Instance<"rhea.Toast">;
+  /** Kit.Networks */
+  networks: Instance<"Kit.Networks">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'forgetChosen' | 'joinDone' | 'manageTapped' | 'onChanged' | 'searchTapped';
+export type Handlers = 'manageTapped' | 'onChanged';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

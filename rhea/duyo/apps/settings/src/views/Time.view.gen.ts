@@ -7,20 +7,14 @@ export type Named = {
   page: Instance<"rhea.Page">;
   /** Kit.Toggle */
   auto: Instance<"Kit.Toggle">;
-  /** rhea.DateField */
-  date: Instance<"rhea.DateField">;
-  /** rhea.TimeField */
-  time: Instance<"rhea.TimeField">;
-  /** rhea.Select */
-  region: Instance<"rhea.Select">;
-  /** rhea.Select */
-  city: Instance<"rhea.Select">;
+  /** Kit.Clock */
+  clock: Instance<"Kit.Clock">;
   /** rhea.Select */
   format: Instance<"rhea.Select">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'cityChosen' | 'dateChosen' | 'formatChosen' | 'regionChosen' | 'timeChosen';
+export type Handlers = 'formatChosen';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

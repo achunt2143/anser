@@ -1,7 +1,7 @@
 import { settings } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { currentApn, knownApns, useApn, type Apn } from '../mobile.js';
+import { currentApn, knownApns, useApn, type Apn } from '#kit/mobile.js';
 import spec from './Apns.view.json';
 import type { CodeBehind } from './Apns.view.gen.js';
 

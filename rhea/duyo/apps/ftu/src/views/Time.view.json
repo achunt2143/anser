@@ -1,0 +1,21 @@
+{
+  "name": "Setup.Time",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "components": [
+    {
+      "kind": "rhea.Subheader",
+      "content": "Time Zone"
+    },
+    {
+      "kind": "Kit.Zone"
+    },
+    {
+      "kind": "rhea.Subheader",
+      "content": "Date & Time"
+    },
+    {
+      "kind": "Kit.Clock"
+    }
+  ]
+}

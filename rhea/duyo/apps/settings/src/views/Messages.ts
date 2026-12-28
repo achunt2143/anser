@@ -1,7 +1,7 @@
 import { answer, phone, settings, type Request } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { cardReady } from '../mobile.js';
+import { cardReady } from '#kit/mobile.js';
 import spec from './Messages.view.json';
 import type { CodeBehind } from './Messages.view.gen.js';
 

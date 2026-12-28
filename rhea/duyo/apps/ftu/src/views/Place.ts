@@ -1,0 +1,5 @@
+import { view } from '@duyojs/duyo';
+
+import spec from './Place.view.json';
+
+export default view(spec);

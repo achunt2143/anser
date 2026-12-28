@@ -1,0 +1,17 @@
+{
+  "name": "Setup.Wifi",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "components": [
+    {
+      "name": "networks",
+      "kind": "Kit.Networks"
+    },
+    {
+      "kind": "rhea.Item",
+      "content": "Join Hidden Network",
+      "chevron": true,
+      "ontap": "hiddenTapped"
+    }
+  ]
+}

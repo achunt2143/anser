@@ -7,8 +7,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "views": "duyo-views apps",
-    "typecheck": "duyo-views apps --check && tsc -p .",
+    "views": "duyo-views apps kit",
+    "typecheck": "duyo-views apps kit --check && tsc -p .",
     "test": "vitest run"
   },
   "dependencies": {

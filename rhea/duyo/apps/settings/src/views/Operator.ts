@@ -1,7 +1,7 @@
 import { answer, dataOf } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
-import { connection, type Network } from '../mobile.js';
+import { connection, type Network } from '#kit/mobile.js';
 import spec from './Operator.view.json';
 import type { CodeBehind } from './Operator.view.gen.js';
 

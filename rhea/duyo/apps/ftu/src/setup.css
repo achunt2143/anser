@@ -1,0 +1,19 @@
+/* First-time setup: a warm start. Most of it is the pack's; here is the hello, the way through, and the end. */
+.setup-progress { flex: none; height: 4px; background: var(--rh-line); }
+.setup-progress > * { height: 100%; background: var(--rh-accent); transition: width 0.3s; }
+
+.setup-step { animation: setup-in 0.25s ease-out; }
+@keyframes setup-in { from { opacity: 0; transform: translateX(24px); } }
+
+.setup-mark { width: 112px; height: 112px; background: url("../../../../skin/brand/mark.svg") center / 100% no-repeat; }
+.setup-hello { display: flex; flex-direction: column; align-items: center; padding: 28px var(--rh-gutter) 20px; text-align: center; }
+.setup-hello h2, .setup-done h2 { margin: 16px 0 0; font-size: 40px; font-weight: 300; font-style: italic; letter-spacing: -0.02em; }
+.setup-hello p { margin: 10px 0 0; color: var(--rh-text-2); line-height: 1.45; }
+
+.setup-trouble { color: var(--rh-danger-text); }
+
+/* The feathers are dark enough for white at any time of the day. */
+.setup-done { display: flex; flex-direction: column; background: linear-gradient(rgba(58, 6, 4, 0.55), rgba(58, 6, 4, 0.72)), url("../../../../skin/brand/feathers.svg") center / cover; color: #fff; }
+.setup-words { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 0 32px; text-align: center; }
+.setup-done h2 { margin-top: 28px; }
+.setup-done p { margin: 12px 0 0; font-size: 18px; line-height: 1.5; }

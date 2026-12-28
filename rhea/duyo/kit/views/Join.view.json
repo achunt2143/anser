@@ -1,5 +1,5 @@
 {
-  "name": "Settings.Join",
+  "name": "Kit.Join",
   "kind": "duyo.Control",
   "events": {
     "onDone": ""

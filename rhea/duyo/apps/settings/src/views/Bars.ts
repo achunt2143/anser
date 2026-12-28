@@ -1,7 +1,7 @@
 import { answer } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
-import { bar, BARS, connection, isBarred } from '../mobile.js';
+import { bar, BARS, connection, isBarred } from '#kit/mobile.js';
 import spec from './Bars.view.json';
 import type { CodeBehind } from './Bars.view.gen.js';
 

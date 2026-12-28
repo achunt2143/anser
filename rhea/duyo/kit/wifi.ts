@@ -1,4 +1,4 @@
-import { answer, phone, type Request } from '#kit';
+import { answer, phone, type Request } from './phone.js';
 
 export interface WifiNetwork {
   ssid: string;

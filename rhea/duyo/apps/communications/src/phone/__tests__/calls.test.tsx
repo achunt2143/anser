@@ -39,6 +39,14 @@ const button = (name: string | RegExp) => screen.queryByRole('button', { name })
 const says = () => texts('.line > span');
 
 describe('The window of the calls', () => {
+  test('has the picture of who calls behind it', async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:ada', revokeObjectURL: () => {} });
+    Object.assign(phone.contacts.get('1')!, { photo: [new Blob(['ada'], { type: 'image/png' })] });
+    phone.ring('+15550101');
+    await start();
+    expect(document.querySelector<HTMLElement>('.calls-photo-some')!.style.backgroundImage).toMatch(/blob:ada/);
+  });
+
   test('rings until it is answered, counts, and goes after the end', async () => {
     const call = phone.ring('+15550101');
     await start();

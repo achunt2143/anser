@@ -1,8 +1,8 @@
 import { dataOf } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
-import { forget, knownNetworks, securityText, STATES, stateOf, wifi, type WifiNetwork } from '../wifi.js';
-import './Join.js';
+import { forget, knownNetworks, securityText, STATES, stateOf, wifi, type WifiNetwork } from '#kit/wifi.js';
+import '#kit/views/Join.js';
 import spec from './Known.view.json';
 import type { CodeBehind } from './Known.view.gen.js';
 

@@ -46,7 +46,7 @@
     },
     {
       "name": "join",
-      "kind": "Settings.Join",
+      "kind": "Kit.Join",
       "onDone": "joinDone"
     },
     {

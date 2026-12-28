@@ -1,7 +1,7 @@
 import { settings } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { card } from '../mobile.js';
+import { card } from '#kit/mobile.js';
 import spec from './About.view.json';
 import type { CodeBehind } from './About.view.gen.js';
 

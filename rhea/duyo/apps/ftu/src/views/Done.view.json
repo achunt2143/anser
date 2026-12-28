@@ -1,0 +1,34 @@
+{
+  "name": "Setup.Done",
+  "kind": "duyo.Control",
+  "classes": "setup-step setup-done",
+  "components": [
+    {
+      "classes": "setup-words",
+      "components": [
+        {
+          "classes": "setup-mark",
+          "attributes": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "name": "title",
+          "tag": "h2",
+          "content": "You’re all set"
+        },
+        {
+          "name": "text",
+          "tag": "p",
+          "content": "You can change the language, date/time and Wi-Fi connection in settings."
+        }
+      ]
+    },
+    {
+      "kind": "rhea.Button",
+      "content": "Get started",
+      "tone": "primary",
+      "ontap": "beginTapped"
+    }
+  ]
+}

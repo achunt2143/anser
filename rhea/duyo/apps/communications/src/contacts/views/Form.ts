@@ -3,7 +3,7 @@ import { firstOf, labelOf, largePhoto, removeContact, saveContact, type Address,
 import { kind, view, type Component, type ComponentDefinition } from '@duyojs/duyo';
 
 import { replaceEmergencyContact } from '../ice.js';
-import { withSmallOne } from '../photo.js';
+import { withSmallOne } from '#kit/photo.js';
 import spec from './Form.view.json';
 import type { CodeBehind } from './Form.view.gen.js';
 

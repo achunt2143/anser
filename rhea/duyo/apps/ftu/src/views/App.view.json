@@ -1,0 +1,49 @@
+{
+  "name": "Setup.App",
+  "kind": "rhea.App",
+  "family": "plans",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "onAction": "backTapped"
+    },
+    {
+      "name": "progress",
+      "classes": "setup-progress",
+      "attributes": {
+        "role": "progressbar",
+        "aria-label": "First-time setup"
+      },
+      "components": [
+        {
+          "name": "done"
+        }
+      ]
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true
+    },
+    {
+      "name": "bar",
+      "kind": "rhea.ButtonBar",
+      "components": [
+        {
+          "name": "back",
+          "kind": "rhea.Button",
+          "content": "Back",
+          "ontap": "backTapped"
+        },
+        {
+          "name": "next",
+          "kind": "rhea.Button",
+          "content": "Next",
+          "tone": "primary",
+          "ontap": "nextTapped"
+        }
+      ]
+    }
+  ]
+}

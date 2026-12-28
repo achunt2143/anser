@@ -156,9 +156,11 @@ export default view(spec, {
     const contact = line.together ? undefined : whose(numberOf(line.calls[0]!))?.contact;
     if (contact === this.pictured) return;
     this.pictured = contact;
-    const source = contact ? largePhoto(contact) : null;
-    this.$.photo.set('style', source ? { backgroundImage: `url("${source}")` } : {});
-    this.$.photo.setClasses(source ? 'calls-photo calls-photo-some' : 'calls-photo');
+    const photo = contact ? largePhoto(contact) : null;
+    if (this.photo) URL.revokeObjectURL(this.photo);
+    this.photo = photo ? URL.createObjectURL(photo) : '';
+    this.$.photo.set('style', this.photo ? `background-image: url("${this.photo}")` : '');
+    this.$.photo.setClasses(photo ? 'calls-photo calls-photo-some' : 'calls-photo');
   },
   /** Until the next second of this call begins. */
   wait(line: Line) {

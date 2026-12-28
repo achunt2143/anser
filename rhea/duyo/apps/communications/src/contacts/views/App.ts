@@ -4,7 +4,7 @@ import { allContacts, getContact, labelOf, onContactsChange, type Contact, type 
 import { view, type Component, type ComponentDefinition } from '@duyojs/duyo';
 
 import { emergencyContacts } from '../ice.js';
-import { importAll } from '../importing.js';
+import { importAll } from '#kit/importing.js';
 import { missing, resultFor, valuesFor, type Value, type Wanted } from '../picking.js';
 import { readVcards } from '#kit/vcard.js';
 import './Details.js';

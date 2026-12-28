@@ -1,10 +1,10 @@
-import { activity, answer, files, storage, dataOf, type Stack } from '#kit';
+import { activity, answer, storage, dataOf, type Stack } from '#kit';
 import { nameOf, removeContact, type Contact } from '#kit/contacts.js';
 import { view, type Component } from '@duyojs/duyo';
 
 import { emergencyContacts, replaceEmergencyContact, setEmergencyContact } from '../ice.js';
-import { importAll } from '../importing.js';
-import { readVcards, writeVcards } from '#kit/vcard.js';
+import { importFromFiles } from '#kit/importing.js';
+import { writeVcards } from '#kit/vcard.js';
 import './Choose.js';
 import spec from './Settings.view.json';
 import type { CodeBehind } from './Settings.view.gen.js';
@@ -80,11 +80,10 @@ export default view(spec, {
 
   // ---- Import and export
   async importTapped() {
-    const found = (await files('sdcard')).filter(({ name }) => /\.vcf$/i.test(name));
-    if (!found.length) return this.tell('Import Contacts', 'There is no file with contacts (.vcf) on the memory card.');
-    const fields = (await Promise.all(found.map(async (file) => readVcards(await file.text())))).flat();
     this.$.toast.say('Importing contacts…');
-    const count = (await importAll(fields)).length;
+    const imported = await importFromFiles();
+    if (!imported) return this.tell('Import Contacts', 'There is no file with contacts (.vcf) on the memory card.');
+    const count = imported.length;
     this.$.toast.say(many(count, 'Imported one contact', count ? 'Imported {n} contacts' : 'No contacts imported'));
     this.doChanged({});
   },

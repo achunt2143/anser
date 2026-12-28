@@ -1,0 +1,50 @@
+{
+  "name": "Setup.Code",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "events": {
+    "onUnlocked": ""
+  },
+  "components": [
+    {
+      "name": "trouble",
+      "classes": "rhea-note setup-trouble",
+      "attributes": {
+        "role": "alert"
+      }
+    },
+    {
+      "name": "about",
+      "classes": "rhea-note"
+    },
+    {
+      "name": "code",
+      "kind": "rhea.Field",
+      "type": "password",
+      "maxLength": 16,
+      "oninput": "typed"
+    },
+    {
+      "name": "next",
+      "kind": "rhea.Field",
+      "label": "Create new PIN (4 to 8 digits)",
+      "type": "password",
+      "maxLength": 8,
+      "showing": false,
+      "oninput": "typed"
+    },
+    {
+      "name": "again",
+      "kind": "rhea.Field",
+      "label": "Confirm new PIN",
+      "type": "password",
+      "maxLength": 8,
+      "showing": false,
+      "oninput": "typed"
+    },
+    {
+      "name": "tries",
+      "classes": "rhea-note"
+    }
+  ]
+}

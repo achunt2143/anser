@@ -11,8 +11,8 @@ export type Named = {
   rows: Instance<"duyo.Control">;
   /** duyo.Control */
   none: Instance<"duyo.Control">;
-  /** Settings.Join */
-  join: Instance<"Settings.Join">;
+  /** Kit.Join */
+  join: Instance<"Kit.Join">;
   /** rhea.Dialog */
   ask: Instance<"rhea.Dialog">;
   /** rhea.Toast */

@@ -31,22 +31,8 @@
           "showing": false,
           "components": [
             {
-              "kind": "rhea.Subheader",
-              "content": "Available Networks"
-            },
-            {
-              "name": "searching",
-              "classes": "rhea-note",
-              "content": "Searching…"
-            },
-            {
-              "name": "rows"
-            },
-            {
-              "name": "search",
-              "kind": "rhea.Button",
-              "content": "Search Again",
-              "ontap": "searchTapped"
+              "name": "networks",
+              "kind": "Kit.Networks"
             },
             {
               "kind": "rhea.Subheader",
@@ -67,28 +53,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "join",
-      "kind": "Settings.Join",
-      "onDone": "joinDone"
-    },
-    {
-      "name": "state",
-      "kind": "rhea.Menu",
-      "options": [
-        {
-          "value": "forget",
-          "label": "Forget",
-          "danger": true
-        }
-      ],
-      "cancelLabel": "Close",
-      "onSelect": "forgetChosen"
-    },
-    {
-      "name": "toast",
-      "kind": "rhea.Toast"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { dataOf } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
-import { divert, divertedTo, DIVERTS } from '../mobile.js';
+import { divert, divertedTo, DIVERTS } from '#kit/mobile.js';
 import spec from './Diverts.view.json';
 import type { CodeBehind } from './Diverts.view.gen.js';
 

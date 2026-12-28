@@ -1,0 +1,31 @@
+{
+  "name": "Setup.Hello",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "components": [
+    {
+      "classes": "setup-hello",
+      "components": [
+        {
+          "classes": "setup-mark",
+          "attributes": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "h2",
+          "content": "Hello"
+        },
+        {
+          "tag": "p",
+          "content": "Welcome to Anser, a free and open source operating system built on the Web. It carries on the work of Firefox OS and Gaia."
+        }
+      ]
+    },
+    {
+      "name": "language",
+      "kind": "rhea.RadioGroup",
+      "onChange": "languageChosen"
+    }
+  ]
+}

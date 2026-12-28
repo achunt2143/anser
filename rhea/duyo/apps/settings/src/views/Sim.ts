@@ -1,7 +1,7 @@
 import { answer } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { card, followMobile, triesText, type PinTrouble } from '../mobile.js';
+import { card, followMobile, triesText, type PinTrouble } from '#kit/mobile.js';
 import spec from './Sim.view.json';
 import type { CodeBehind } from './Sim.view.gen.js';
 

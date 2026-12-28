@@ -50,6 +50,23 @@ export class PretendCard extends EventTarget {
   tries = 3;
   getCardLock = () => answered({ enabled: this.locked });
   getCardLockRetryCount = () => answered({ retryCount: this.tries });
+  /** The PUK is 12345678, and any other code to open the card with, too. */
+  unlockCardLock = ({ lockType, pin, puk, newPin }: { lockType: string; pin?: string; puk?: string; newPin?: string }) => {
+    if ((puk ?? pin) !== (lockType === 'pin' ? this.pin : '12345678')) {
+      const retryCount = --this.tries;
+      if (lockType === 'pin' && !retryCount) [this.tries, this.cardState] = [10, 'pukRequired'];
+      return failed(Object.assign(new Error('IncorrectPassword'), { retryCount }));
+    }
+    if (newPin) this.pin = newPin;
+    this.to('ready');
+    return answered(undefined);
+  };
+  to(state: string) {
+    this.cardState = state;
+    this.dispatchEvent(new Event('cardstatechange'));
+  }
+  contacts = [{ id: '11', name: ['Greta Greylag'], tel: [{ value: '5550123' }], email: [] }, { id: '12', name: ['Pond'], tel: [{ value: ' ' }, { value: '5550188' }], email: [] }];
+  readContacts = () => answered(this.contacts);
   setCardLock = ({ pin, newPin, enabled }: { pin: string; newPin?: string; enabled?: boolean }) => {
     if (pin !== this.pin) return failed(Object.assign(new Error('IncorrectPassword'), { retryCount: --this.tries }));
     this.tries = 3;
@@ -164,6 +181,7 @@ export function pretendSettings(more: Record<string, unknown> = {}) {
     mozTime: { set: (when: Date) => void set.activities.push({ name: 'time', data: when }) },
     getBattery: () => Promise.resolve(Object.assign(new EventTarget(), { level: 0.8, charging: true, chargingTime: 5400, dischargingTime: Infinity })),
     mozApps: {
+      ...(navigator as unknown as { mozApps: object }).mozApps,
       mgmt: {
         getAll: () => answered([
           app(KEYBOARD, { name: 'Built-in Keyboard', role: 'input', inputs: { en: input('English', ['text']), de: input('Deutsch', ['text']), number: input('Number', ['number']) } }),

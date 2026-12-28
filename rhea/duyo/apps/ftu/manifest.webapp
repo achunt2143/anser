@@ -1,0 +1,27 @@
+{
+  "name": "FTU",
+  "description": "Sets up a new phone",
+  "type": "certified",
+  "role": "system",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "locales": {
+    "en-US": {
+      "name": "FTU",
+      "description": "Sets up a new phone"
+    }
+  },
+  "default_locale": "en-US",
+  "orientation": "default",
+  "permissions": {
+    "contacts": { "access": "readwrite" },
+    "mobileconnection": {},
+    "settings": { "access": "readwrite" },
+    "wifi-manage": {},
+    "time": {},
+    "device-storage:sdcard": { "access": "readonly" }
+  }
+}

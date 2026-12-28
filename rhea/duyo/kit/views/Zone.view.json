@@ -1,0 +1,18 @@
+{
+  "name": "Kit.Zone",
+  "kind": "duyo.Control",
+  "components": [
+    {
+      "name": "region",
+      "kind": "rhea.Select",
+      "label": "Region",
+      "onChange": "regionChosen"
+    },
+    {
+      "name": "city",
+      "kind": "rhea.Select",
+      "label": "City",
+      "onChange": "cityChosen"
+    }
+  ]
+}

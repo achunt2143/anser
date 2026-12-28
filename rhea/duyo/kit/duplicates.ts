@@ -1,4 +1,4 @@
-import { plain, sameNumber, type Contact, type ContactFields, type Labelled } from '#kit/contacts.js';
+import { plain, sameNumber, type Contact, type ContactFields, type Labelled } from './contacts.js';
 
 /** Why two contacts may be the same person: the values they share. */
 export interface Double {

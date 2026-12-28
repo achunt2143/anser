@@ -1,7 +1,7 @@
 import { settings } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { cardReady, connection, currentApn, followMobile, operatorName } from '../mobile.js';
+import { cardReady, connection, currentApn, followMobile, operatorName } from '#kit/mobile.js';
 import spec from './Data.view.json';
 import type { CodeBehind } from './Data.view.gen.js';
 

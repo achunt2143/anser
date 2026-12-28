@@ -2,7 +2,7 @@ import { dataOf } from '#kit';
 import { initialsOf, nameOf, removeContact, saveContact, smallPhoto, type Contact } from '#kit/contacts.js';
 import { view, type Component } from '@duyojs/duyo';
 
-import { doublesOf, merged, type Double } from '../duplicates.js';
+import { doublesOf, merged, type Double } from '#kit/duplicates.js';
 import { replaceEmergencyContact } from '../ice.js';
 import spec from './Doubles.view.json';
 import type { CodeBehind } from './Doubles.view.gen.js';

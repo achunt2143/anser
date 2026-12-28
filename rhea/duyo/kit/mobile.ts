@@ -1,4 +1,4 @@
-import { answer, phone, settings, type Request } from '#kit';
+import { answer, phone, settings, type Request } from './phone.js';
 
 /** The parts of the SIM card's and the network's interfaces that Settings uses. */
 export interface Card extends EventTarget {
@@ -6,7 +6,10 @@ export interface Card extends EventTarget {
   cardState: string;
   getCardLock(type: 'pin'): Request<{ enabled: boolean }>;
   setCardLock(what: { lockType: 'pin'; pin: string; enabled?: boolean; newPin?: string }): Request<void>;
-  getCardLockRetryCount(type: 'pin'): Request<{ retryCount: number }>;
+  /** `type` as in `LOCKS`. */
+  getCardLockRetryCount(type: string): Request<{ retryCount: number }>;
+  unlockCardLock(what: { lockType: string; pin?: string; puk?: string; newPin?: string }): Request<void>;
+  readContacts(type: 'adn'): Request<Array<{ name: string[] | null; tel: Array<{ value: string }> | null }>>;
 }
 
 export interface Network {
@@ -20,7 +23,7 @@ export interface Network {
 export interface Connection extends EventTarget {
   iccId: string | null;
   radioState: string;
-  voice: { connected: boolean; state: string; roaming: boolean; network: { longName?: string; shortName?: string } | null };
+  voice: { connected: boolean; state: string; roaming: boolean; network: { longName?: string; shortName?: string; mcc?: string; mnc?: string } | null };
   data: { connected: boolean; type: string | null };
   networkSelectionMode: 'automatic' | 'manual';
   supportedNetworkTypes: string[];
@@ -53,6 +56,22 @@ export const card = (): Card | null => {
   const id = connection()?.iccId;
   return (id && phone<Mobile>().mozIccManager?.getIccById(id)) || null;
 };
+
+/** What a card can ask for before it works, by its state: the kind of code, and its name. */
+const LOCKS: Record<string, { type: string; name: string }> = {
+  pinRequired: { type: 'pin', name: 'PIN' },
+  pukRequired: { type: 'puk', name: 'PUK' },
+  networkLocked: { type: 'nck', name: 'NCK' },
+  corporateLocked: { type: 'cck', name: 'CCK' },
+  serviceProviderLocked: { type: 'spck', name: 'SPCK' },
+  network1Locked: { type: 'nck1', name: 'NCK1' },
+  network2Locked: { type: 'nck2', name: 'NCK2' },
+  hrpdNetworkLocked: { type: 'hnck', name: 'HNCK' },
+  ruimCorporateLocked: { type: 'rcck', name: 'RCCK' },
+  ruimServiceProviderLocked: { type: 'rspck', name: 'RSPCK' },
+};
+/** The code the card waits for. */
+export const cardLock = (): { type: string; name: string } | null => LOCKS[card()?.cardState ?? ''] ?? null;
 
 /** Calls, messages and data need a card that is not locked. */
 export const cardReady = (): boolean => card()?.cardState === 'ready';
@@ -107,7 +126,7 @@ const APNS = 'ril.data.apnSettings';
 /** Those the operator of this card is known for. */
 export async function knownApns(): Promise<Apn[]> {
   const { mcc = '', mnc = '' } = card()?.iccInfo ?? {};
-  const all = (await import('../../../../shared/resources/apn.json')).default as unknown as Record<string, Record<string, Array<Omit<Apn, 'types'> & { type?: string[] }>>>;
+  const all = (await import('../../shared/resources/apn.json')).default as unknown as Record<string, Record<string, Array<Omit<Apn, 'types'> & { type?: string[] }>>>;
   return (all[mcc]?.[mnc] ?? []).filter(({ type, apn }) => apn && type?.includes('default')).map(({ type, ...rest }) => ({ ...rest, types: type! }));
 }
 

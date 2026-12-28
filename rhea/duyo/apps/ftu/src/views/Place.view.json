@@ -1,0 +1,17 @@
+{
+  "name": "Setup.Place",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "components": [
+    {
+      "kind": "Kit.Toggle",
+      "setting": "geolocation.enabled",
+      "byDefault": true,
+      "content": "Enable Geolocation"
+    },
+    {
+      "classes": "rhea-note",
+      "content": "Apps ask before they use your location. You can change this at any time in Settings."
+    }
+  ]
+}

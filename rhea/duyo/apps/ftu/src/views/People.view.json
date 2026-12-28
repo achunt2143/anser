@@ -1,0 +1,21 @@
+{
+  "name": "Setup.People",
+  "kind": "duyo.Control",
+  "classes": "setup-step",
+  "components": [
+    {
+      "name": "sim",
+      "kind": "rhea.Item",
+      "content": "SIM card",
+      "icon": "sim",
+      "ontap": "simTapped"
+    },
+    {
+      "name": "files",
+      "kind": "rhea.Item",
+      "content": "Memory card",
+      "icon": "folder",
+      "ontap": "filesTapped"
+    }
+  ]
+}

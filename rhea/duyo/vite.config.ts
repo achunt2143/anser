@@ -53,5 +53,6 @@ export default defineConfig({
   },
   cacheDir: join(here, 'node_modules/.vite', app),
   optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'], exclude: ['@duyojs/duyo'] },
-  server: { port: 5194, host: '127.0.0.1' },
+  // Rhea's own pictures and Gaia's lists are next to this folder.
+  server: { port: 5194, host: '127.0.0.1', fs: { allow: [resolve(here, '..')] } },
 });

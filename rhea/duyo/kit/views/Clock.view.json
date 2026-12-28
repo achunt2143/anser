@@ -1,0 +1,21 @@
+{
+  "name": "Kit.Clock",
+  "kind": "duyo.Control",
+  "published": {
+    "fixed": false
+  },
+  "components": [
+    {
+      "name": "date",
+      "kind": "rhea.DateField",
+      "label": "Date",
+      "onChange": "dateChosen"
+    },
+    {
+      "name": "time",
+      "kind": "rhea.TimeField",
+      "label": "Time",
+      "onChange": "timeChosen"
+    }
+  ]
+}
