@@ -3,7 +3,7 @@
   "kind": "duyo.Control",
   "components": [
     { "name": "on", "kind": "rhea.Switch", "content": "Bluetooth", "onChange": "onChanged" },
-    { "name": "off", "classes": "rhea-note", "content": "Turn Bluetooth on to view devices in the area." },
+    { "name": "off", "kind": "rhea.Note", "content": "Turn Bluetooth on to view devices in the area." },
     {
       "name": "more",
       "components": [

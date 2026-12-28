@@ -23,8 +23,8 @@ export type Named = {
   toggle: Instance<"rhea.RoundButton">;
   /** Music.Arrow */
   next: Instance<"Music.Arrow">;
-  /** duyo.Control */
-  tools: Instance<"duyo.Control">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
   /** rhea.RoundButton */
   repeat: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */

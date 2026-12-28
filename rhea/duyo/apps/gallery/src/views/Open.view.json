@@ -17,6 +17,7 @@
         {
           "name": "header",
           "kind": "rhea.Header",
+          "over": true,
           "action": "close",
           "onAction": "closeTapped",
           "components": [

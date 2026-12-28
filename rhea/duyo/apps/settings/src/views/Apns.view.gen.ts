@@ -7,8 +7,8 @@ export type Named = {
   page: Instance<"rhea.Page">;
   /** rhea.RadioGroup */
   list: Instance<"rhea.RadioGroup">;
-  /** duyo.Control */
-  none: Instance<"duyo.Control">;
+  /** rhea.Note */
+  none: Instance<"rhea.Note">;
   /** rhea.Dialog */
   editor: Instance<"rhea.Dialog">;
   /** rhea.Field */

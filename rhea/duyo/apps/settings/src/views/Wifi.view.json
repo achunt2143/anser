@@ -23,7 +23,7 @@
         {
           "name": "off",
           "showing": false,
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Turn Wi-Fi on to view available networks."
         },
         {

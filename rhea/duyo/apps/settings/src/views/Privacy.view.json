@@ -15,11 +15,11 @@
           "detail": "Open all external links in new private windows."
         },
         { "kind": "rhea.Subheader", "content": "History" },
-        { "classes": "rhea-note", "content": "Clear your browsing history from this device." },
+        { "kind": "rhea.Note", "content": "Clear your browsing history from this device." },
         { "kind": "rhea.Button", "content": "Clear History", "ontap": "historyTapped" },
         { "kind": "rhea.Subheader", "content": "Cookies & Cache" },
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Delete stored data (such as cookies) from this device. Login information and preferences will no longer be remembered."
         },
         { "kind": "rhea.Button", "content": "Delete Cookies & Cache", "ontap": "cookiesTapped" }

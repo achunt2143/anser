@@ -9,11 +9,11 @@
       "fit": true,
       "components": [
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Anser and its interface Rhea come from Firefox OS and Gaia by Mozilla and their contributors. Most of it is under the Apache License, version 2.0; the engine and parts of the system are under the Mozilla Public License, version 2.0."
         },
-        { "classes": "rhea-note", "content": "Firefox and Mozilla are trademarks of the Mozilla Foundation. Anser is not made or supported by Mozilla." },
-        { "classes": "rhea-note", "content": "Anser itself sends nothing about you to anybody. Websites and services you use have rules of their own." }
+        { "kind": "rhea.Note", "content": "Firefox and Mozilla are trademarks of the Mozilla Foundation. Anser is not made or supported by Mozilla." },
+        { "kind": "rhea.Note", "content": "Anser itself sends nothing about you to anybody. Websites and services you use have rules of their own." }
       ]
     }
   ]

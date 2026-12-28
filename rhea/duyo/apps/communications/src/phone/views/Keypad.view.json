@@ -9,7 +9,7 @@
       "classes": "keypad-top",
       "components": [
         { "name": "shown", "kind": "Kit.Number", "onPlace": "placed" },
-        { "name": "back", "kind": "rhea.RoundButton", "icon": "backspace", "label": "Delete", "ontap": "backTapped", "oncontextmenu": "backHeld" }
+        { "name": "back", "kind": "rhea.RoundButton", "tone": "bare", "icon": "backspace", "label": "Delete", "ontap": "backTapped", "oncontextmenu": "backHeld" }
       ]
     },
     { "name": "found", "kind": "rhea.Item", "classes": "keypad-found", "ontap": "foundTapped" },
@@ -17,8 +17,8 @@
     {
       "classes": "keypad-bar",
       "components": [
-        { "name": "add", "kind": "rhea.Button", "icon": "add-person", "attributes": { "aria-label": "Add to contacts" }, "ontap": "addTapped" },
-        { "name": "call", "kind": "rhea.Button", "icon": "phone", "tone": "primary", "attributes": { "aria-label": "Call" }, "ontap": "callTapped" }
+        { "name": "add", "kind": "rhea.Button", "classes": "keypad-part keypad-first", "icon": "add-person", "attributes": { "aria-label": "Add to contacts" }, "ontap": "addTapped" },
+        { "name": "call", "kind": "rhea.Button", "classes": "keypad-part", "icon": "phone", "tone": "primary", "attributes": { "aria-label": "Call" }, "ontap": "callTapped" }
       ]
     },
     { "name": "matches", "kind": "rhea.Menu", "onSelect": "matchChosen" },

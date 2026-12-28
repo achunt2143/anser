@@ -9,7 +9,7 @@
       "kind": "rhea.Page",
       "fit": true,
       "components": [
-        { "name": "note", "classes": "rhea-note" },
+        { "name": "note", "kind": "rhea.Note" },
         { "name": "wishes", "kind": "Mail.Wishes" }
       ]
     },

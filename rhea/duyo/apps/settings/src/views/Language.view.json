@@ -9,7 +9,7 @@
       "fit": true,
       "components": [
         { "name": "language", "kind": "rhea.Select", "label": "Language", "onChange": "languageChosen" },
-        { "name": "note", "classes": "rhea-note", "content": "The apps speak English. The language changes how the system writes dates and names." },
+        { "name": "note", "kind": "rhea.Note", "content": "The apps speak English. The language changes how the system writes dates and names." },
         { "kind": "rhea.Subheader", "content": "Sample Format" },
         { "name": "sample", "kind": "rhea.Item", "content": "", "attributes": { "role": "listitem" } }
       ]

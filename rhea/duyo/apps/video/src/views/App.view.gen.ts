@@ -15,8 +15,8 @@ export type Named = {
   shelf: Instance<"Kit.Shelf">;
   /** rhea.Empty */
   empty: Instance<"rhea.Empty">;
-  /** duyo.Control */
-  tools: Instance<"duyo.Control">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
   /** rhea.RoundButton */
   about: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */

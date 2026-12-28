@@ -9,12 +9,12 @@ export type Named = {
   type: Instance<"rhea.Select">;
   /** rhea.Switch */
   auto: Instance<"rhea.Switch">;
-  /** duyo.Control */
-  hint: Instance<"duyo.Control">;
+  /** rhea.Note */
+  hint: Instance<"rhea.Note">;
   /** duyo.Control */
   manual: Instance<"duyo.Control">;
-  /** duyo.Control */
-  searching: Instance<"duyo.Control">;
+  /** rhea.Note */
+  searching: Instance<"rhea.Note">;
   /** duyo.Control */
   rows: Instance<"duyo.Control">;
   /** rhea.Button */

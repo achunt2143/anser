@@ -13,12 +13,11 @@
 .dialled > i { flex: none; margin-left: 2px; }
 /* The number above the keys, somebody it may be, and the strips below them. */
 .keypad-top { display: flex; flex: none; align-items: center; gap: 12px; height: 84px; padding: 0 12px 0 var(--rh-gutter); }
-.keypad-top > .rhea-round-button { border-color: transparent; }
 .keypad [data-off] { visibility: hidden; }
 .keypad-found { flex: none; min-height: 60px; border-top: 1px solid var(--rh-line); border-bottom: 1px solid var(--rh-line); }
 .keypad-found[data-off] { visibility: visible; border-color: transparent transparent var(--rh-line); }
 .keypad-found[data-off] > * { visibility: hidden; }
 .keypad-bar { display: flex; flex: none; height: 64px; }
-.keypad-bar > .rhea-button { flex: 1; width: auto; height: 64px; margin: 0; }
-.keypad-bar > .rhea-button:first-child { flex: 0 0 96px; }
-.keypad-bar > .rhea-button[data-off] { visibility: visible; pointer-events: none; opacity: 0.35; }
+.keypad-part { flex: 1; width: auto; height: 64px; }
+.keypad-first { flex: 0 0 96px; }
+.keypad-part[data-off] { visibility: visible; pointer-events: none; opacity: 0.35; }

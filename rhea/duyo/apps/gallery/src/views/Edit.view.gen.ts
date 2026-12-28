@@ -17,8 +17,8 @@ export type Named = {
   cropTool: Instance<"rhea.Segmented">;
   /** rhea.Segmented */
   effectsTool: Instance<"rhea.Segmented">;
-  /** duyo.Control */
-  tools: Instance<"duyo.Control">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
   /** rhea.RoundButton */
   exposureButton: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */

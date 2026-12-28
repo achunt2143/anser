@@ -10,7 +10,7 @@
       "content": "Enable Geolocation"
     },
     {
-      "classes": "rhea-note",
+      "kind": "rhea.Note",
       "content": "Apps ask before they use your location. You can change this at any time in Settings."
     }
   ]

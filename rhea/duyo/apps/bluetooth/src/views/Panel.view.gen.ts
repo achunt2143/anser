@@ -5,8 +5,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** rhea.Switch */
   on: Instance<"rhea.Switch">;
-  /** duyo.Control */
-  off: Instance<"duyo.Control">;
+  /** rhea.Note */
+  off: Instance<"rhea.Note">;
   /** duyo.Control */
   more: Instance<"duyo.Control">;
   /** rhea.Switch */

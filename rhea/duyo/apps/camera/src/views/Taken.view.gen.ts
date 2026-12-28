@@ -11,8 +11,8 @@ export type Named = {
   header: Instance<"rhea.Header">;
   /** duyo.Control */
   bottom: Instance<"duyo.Control">;
-  /** duyo.Control */
-  tools: Instance<"duyo.Control">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
   /** rhea.RoundButton */
   share: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */

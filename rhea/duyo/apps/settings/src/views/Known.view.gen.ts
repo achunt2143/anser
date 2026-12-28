@@ -9,8 +9,8 @@ export type Named = {
   mac: Instance<"rhea.Item">;
   /** duyo.Control */
   rows: Instance<"duyo.Control">;
-  /** duyo.Control */
-  none: Instance<"duyo.Control">;
+  /** rhea.Note */
+  none: Instance<"rhea.Note">;
   /** Kit.Join */
   join: Instance<"Kit.Join">;
   /** rhea.Dialog */

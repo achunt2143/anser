@@ -19,7 +19,7 @@
         {
           "name": "none",
           "showing": false,
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "If “Automatic” brings no connection, your operator can tell you its access point."
         },
         {

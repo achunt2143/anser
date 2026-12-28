@@ -92,7 +92,7 @@
                   "showing": false,
                   "components": [
                     {
-                      "classes": "rhea-note",
+                      "kind": "rhea.Note",
                       "content": "Touch the reader on the back of the phone, lift your finger, and repeat."
                     },
                     {
@@ -111,7 +111,7 @@
                   ]
                 },
                 {
-                  "classes": "rhea-note",
+                  "kind": "rhea.Note",
                   "content": "A finger on the reader unlocks the phone. With a passcode, the phone still asks for it after a restart and after too many unknown fingers."
                 }
               ]

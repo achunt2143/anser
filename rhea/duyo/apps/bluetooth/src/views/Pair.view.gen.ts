@@ -3,10 +3,10 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** duyo.Control */
-  text: Instance<"duyo.Control">;
-  /** duyo.Control */
-  passkey: Instance<"duyo.Control">;
+  /** rhea.Note */
+  text: Instance<"rhea.Note">;
+  /** rhea.Code */
+  passkey: Instance<"rhea.Code">;
   /** rhea.Field */
   pin: Instance<"rhea.Field">;
   /** rhea.Button */

@@ -73,12 +73,13 @@
         },
         {
           "name": "tools",
-          "classes": "kit-tools",
+          "kind": "rhea.Toolbar",
           "showing": false,
           "components": [
             {
               "name": "shareAll",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
               "icon": "share",
               "label": "Share",
               "ontap": "shareTapped"
@@ -86,6 +87,7 @@
             {
               "name": "deleteAll",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
               "icon": "trash",
               "label": "Delete",
               "ontap": "deleteTapped"

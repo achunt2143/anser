@@ -20,7 +20,7 @@
       "components": [
         {
           "name": "prompt",
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": ""
         },
         {
@@ -49,7 +49,7 @@
           "attributes": {
             "role": "alert"
           },
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": ""
         },
         {

@@ -5,8 +5,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** rhea.Dialog */
   dialog: Instance<"rhea.Dialog">;
-  /** duyo.Control */
-  hint: Instance<"duyo.Control">;
+  /** rhea.Note */
+  hint: Instance<"rhea.Note">;
   /** rhea.Field */
   ssid: Instance<"rhea.Field">;
   /** rhea.Select */

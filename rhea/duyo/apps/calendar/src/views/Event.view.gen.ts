@@ -25,8 +25,8 @@ export type Named = {
   notesTitle: Instance<"rhea.Subheader">;
   /** duyo.Control */
   notes: Instance<"duyo.Control">;
-  /** duyo.Control */
-  why: Instance<"duyo.Control">;
+  /** rhea.Note */
+  why: Instance<"rhea.Note">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

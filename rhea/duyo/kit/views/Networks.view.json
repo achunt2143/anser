@@ -8,7 +8,7 @@
     },
     {
       "name": "searching",
-      "classes": "rhea-note",
+      "kind": "rhea.Note",
       "content": "Searching…"
     },
     {

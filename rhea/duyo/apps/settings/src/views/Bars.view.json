@@ -13,7 +13,7 @@
       "components": [
         {
           "name": "asking",
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Requesting network info…"
         },
         {

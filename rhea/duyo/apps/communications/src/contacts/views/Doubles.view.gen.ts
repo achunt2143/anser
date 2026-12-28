@@ -7,8 +7,8 @@ export type Named = {
   merge: Instance<"rhea.HeaderButton">;
   /** rhea.Page */
   page: Instance<"rhea.Page">;
-  /** duyo.Control */
-  text: Instance<"duyo.Control">;
+  /** rhea.Note */
+  text: Instance<"rhea.Note">;
   /** duyo.Control */
   list: Instance<"duyo.Control">;
   /** rhea.Empty */

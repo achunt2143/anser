@@ -29,7 +29,7 @@
         {
           "name": "none",
           "showing": false,
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "No networks are known yet."
         },
         {

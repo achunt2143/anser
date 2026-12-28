@@ -65,11 +65,13 @@
     },
     {
       "name": "tools",
-      "classes": "kit-tools",
+      "kind": "rhea.Toolbar",
+      "classes": "gallery-tools",
       "components": [
         {
           "name": "exposureButton",
           "kind": "rhea.RoundButton",
+          "tone": "bare",
           "icon": "brightness",
           "label": "Exposure",
           "ontap": "exposureTapped"
@@ -77,6 +79,7 @@
         {
           "name": "cropButton",
           "kind": "rhea.RoundButton",
+          "tone": "bare",
           "icon": "crop",
           "label": "Crop",
           "ontap": "cropTapped"
@@ -84,6 +87,7 @@
         {
           "name": "effectsButton",
           "kind": "rhea.RoundButton",
+          "tone": "bare",
           "icon": "effects",
           "label": "Effects",
           "ontap": "effectsTapped"
@@ -91,6 +95,7 @@
         {
           "name": "enhance",
           "kind": "rhea.RoundButton",
+          "tone": "bare",
           "icon": "wand",
           "label": "Auto enhance",
           "ontap": "enhanceTapped"

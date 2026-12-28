@@ -22,7 +22,7 @@
         { "name": "name", "kind": "rhea.Field", "label": "Your name", "oninput": "typed" },
         { "name": "address", "kind": "rhea.Field", "label": "Mail address", "type": "email", "placeholder": "someone@example.com", "oninput": "typed" },
         { "name": "password", "kind": "rhea.Field", "label": "Password", "type": "password", "oninput": "typed" },
-        { "name": "hint", "classes": "rhea-note" },
+        { "name": "hint", "kind": "rhea.Note" },
         { "name": "manual", "kind": "rhea.Item", "icon": "settings", "content": "Set it up yourself", "disabled": true, "ontap": "manualTapped" }
       ]
     },

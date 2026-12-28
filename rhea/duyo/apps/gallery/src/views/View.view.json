@@ -29,6 +29,7 @@
         {
           "name": "header",
           "kind": "rhea.Header",
+          "over": true,
           "action": "back",
           "onAction": "backTapped",
           "components": [
@@ -49,10 +50,13 @@
       "classes": "kit-over gallery-bottom",
       "components": [
         {
-          "classes": "kit-tools",
+          "kind": "rhea.Toolbar",
+          "over": true,
           "components": [
             {
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "share",
               "label": "Share",
               "ontap": "shareTapped"
@@ -60,12 +64,16 @@
             {
               "name": "edit",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "edit",
               "label": "Edit",
               "ontap": "editTapped"
             },
             {
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "trash",
               "label": "Delete",
               "ontap": "deleteTapped"

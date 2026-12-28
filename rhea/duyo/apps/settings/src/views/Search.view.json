@@ -11,7 +11,7 @@
         { "name": "engine", "kind": "rhea.Select", "label": "Search Engine", "onChange": "engineChosen" },
         { "kind": "Kit.Toggle", "setting": "search.suggestions.enabled", "content": "Search Suggestions" },
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "The characters you type when entering a search are sent to multiple search providers and will be used to send back search suggestions."
         }
       ]

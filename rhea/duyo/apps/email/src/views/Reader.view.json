@@ -20,7 +20,7 @@
         { "name": "attached" },
         { "name": "pictures", "kind": "rhea.Item", "classes": "mail-pictures", "wrap": true, "icon": "image", "content": "Show pictures", "showing": false, "ontap": "picturesTapped" },
         { "name": "busy", "kind": "rhea.Progress", "label": "Loading…", "showing": false },
-        { "name": "missing", "classes": "rhea-note", "showing": false },
+        { "name": "missing", "kind": "rhea.Note", "showing": false },
         { "name": "large", "kind": "rhea.Item", "icon": "down", "content": "Load this mail", "showing": false, "ontap": "largeTapped" },
         { "name": "paper", "kind": "Mail.Paper", "onLink": "linkTapped" }
       ]

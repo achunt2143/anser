@@ -8,8 +8,8 @@
     {
       "kind": "rhea.Page",
       "components": [
-        { "name": "text", "classes": "rhea-note" },
-        { "name": "passkey", "classes": "rhea-code" },
+        { "name": "text", "kind": "rhea.Note" },
+        { "name": "passkey", "kind": "rhea.Code" },
         { "name": "pin", "kind": "rhea.Field", "label": "PIN", "maxLength": 16, "oninput": "pinChanged" }
       ]
     },

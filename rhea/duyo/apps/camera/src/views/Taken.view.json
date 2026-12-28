@@ -29,6 +29,7 @@
         {
           "name": "header",
           "kind": "rhea.Header",
+          "over": true,
           "action": "back",
           "onAction": "backTapped"
         }
@@ -40,11 +41,14 @@
       "components": [
         {
           "name": "tools",
-          "classes": "kit-tools",
+          "kind": "rhea.Toolbar",
+          "over": true,
           "components": [
             {
               "name": "share",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "share",
               "label": "Share",
               "ontap": "shareTapped"
@@ -52,6 +56,8 @@
             {
               "name": "gallery",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "image",
               "label": "Gallery",
               "ontap": "galleryTapped"
@@ -59,6 +65,8 @@
             {
               "name": "trash",
               "kind": "rhea.RoundButton",
+              "tone": "bare",
+              "over": true,
               "icon": "trash",
               "label": "Delete",
               "ontap": "deleteTapped"

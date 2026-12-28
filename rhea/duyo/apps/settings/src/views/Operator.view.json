@@ -41,7 +41,7 @@
         },
         {
           "name": "hint",
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Turn automatic selection off to view available operators."
         },
         {
@@ -54,7 +54,7 @@
             },
             {
               "name": "searching",
-              "classes": "rhea-note",
+              "kind": "rhea.Note",
               "content": "Searching… This can take a minute or two."
             },
             {

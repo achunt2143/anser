@@ -19,8 +19,8 @@ export type Named = {
   address: Instance<"rhea.Field">;
   /** rhea.Field */
   password: Instance<"rhea.Field">;
-  /** duyo.Control */
-  hint: Instance<"duyo.Control">;
+  /** rhea.Note */
+  hint: Instance<"rhea.Note">;
   /** rhea.Item */
   manual: Instance<"rhea.Item">;
   /** Kit.Stack */

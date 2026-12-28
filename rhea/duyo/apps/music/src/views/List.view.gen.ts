@@ -15,8 +15,8 @@ export type Named = {
   count: Instance<"duyo.Control">;
   /** Kit.Shelf */
   shelf: Instance<"Kit.Shelf">;
-  /** duyo.Control */
-  empty: Instance<"duyo.Control">;
+  /** rhea.Note */
+  empty: Instance<"rhea.Note">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

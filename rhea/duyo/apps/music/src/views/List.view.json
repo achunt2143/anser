@@ -62,7 +62,7 @@
         },
         {
           "name": "empty",
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "There is nothing in it yet.",
           "showing": false
         }

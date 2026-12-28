@@ -1,13 +1,8 @@
 /* The page around an app. Everything in it is the pack's. */
 html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 
-/* A few words between the rows, and a code to compare or type. */
-.rhea-note { padding: 16px var(--rh-gutter); color: var(--rh-text-2); line-height: 1.45; }
-.rhea-code { padding: 16px var(--rh-gutter); font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; text-align: center; }
-
 /* Pages that slide over the app (kit/stack.ts). They are as large as the app, not as the place they are written in. */
 .kit-stack { display: contents; }
-.rhea-panel > [data-duyo-id] { min-height: 0; }
 
 /* What the menu button in a header brings in from the side: a `rhea.Panel` with these classes in it. */
 .kit-drawer.rhea-panel { flex-direction: row; background: none; transform: none; }

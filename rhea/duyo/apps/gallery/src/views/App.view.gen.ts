@@ -19,8 +19,8 @@ export type Named = {
   empty: Instance<"rhea.Empty">;
   /** rhea.Button */
   toCamera: Instance<"rhea.Button">;
-  /** duyo.Control */
-  tools: Instance<"duyo.Control">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
   /** rhea.RoundButton */
   shareAll: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */

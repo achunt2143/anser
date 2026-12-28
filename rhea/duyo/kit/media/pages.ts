@@ -16,7 +16,7 @@ kind({
     {
       name: 'top',
       classes: 'kit-over',
-      components: [{ name: 'header', kind: 'rhea.Header', action: 'back', onAction: 'backTapped', components: [{ name: 'button', kind: 'rhea.HeaderButton', ontap: 'buttonTapped' }, { kind: 'rhea.HeaderButton', icon: 'turn', attributes: { 'aria-label': 'Turn the screen' }, ontap: 'turnTapped' }] }],
+      components: [{ name: 'header', kind: 'rhea.Header', over: true, action: 'back', onAction: 'backTapped', components: [{ name: 'button', kind: 'rhea.HeaderButton', ontap: 'buttonTapped' }, { kind: 'rhea.HeaderButton', icon: 'turn', attributes: { 'aria-label': 'Turn the screen' }, ontap: 'turnTapped' }] }],
     },
     { name: 'problem', kind: 'rhea.Empty', classes: 'kit-problem', appIcon: 'video', showing: false },
   ],

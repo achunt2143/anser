@@ -25,7 +25,7 @@
           ]
         },
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Turning on power save mode turns off the phone’s data, Bluetooth and Geolocation connections to extend battery life. You can still turn on these services manually."
         }
       ]

@@ -17,8 +17,8 @@ export type Named = {
   pictures: Instance<"rhea.Item">;
   /** rhea.Progress */
   busy: Instance<"rhea.Progress">;
-  /** duyo.Control */
-  missing: Instance<"duyo.Control">;
+  /** rhea.Note */
+  missing: Instance<"rhea.Note">;
   /** rhea.Item */
   large: Instance<"rhea.Item">;
   /** Mail.Paper */

@@ -8,14 +8,14 @@
   "components": [
     {
       "name": "trouble",
-      "classes": "rhea-note setup-trouble",
+      "kind": "rhea.Note", "classes": "setup-trouble",
       "attributes": {
         "role": "alert"
       }
     },
     {
       "name": "about",
-      "classes": "rhea-note"
+      "kind": "rhea.Note"
     },
     {
       "name": "code",
@@ -44,7 +44,7 @@
     },
     {
       "name": "tries",
-      "classes": "rhea-note"
+      "kind": "rhea.Note"
     }
   ]
 }

@@ -13,8 +13,8 @@ export type Named = {
   ssid: Instance<"rhea.Field">;
   /** rhea.Field */
   password: Instance<"rhea.Field">;
-  /** duyo.Control */
-  hint: Instance<"duyo.Control">;
+  /** rhea.Note */
+  hint: Instance<"rhea.Note">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

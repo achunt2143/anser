@@ -5,8 +5,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** rhea.Page */
   page: Instance<"rhea.Page">;
-  /** duyo.Control */
-  prompt: Instance<"duyo.Control">;
+  /** rhea.Note */
+  prompt: Instance<"rhea.Note">;
   /** duyo.Control */
   dots: Instance<"duyo.Control">;
   /** duyo.Control */
@@ -17,8 +17,8 @@ export type Named = {
   dot3: Instance<"duyo.Control">;
   /** duyo.Control */
   dot4: Instance<"duyo.Control">;
-  /** duyo.Control */
-  trouble: Instance<"duyo.Control">;
+  /** rhea.Note */
+  trouble: Instance<"rhea.Note">;
   /** duyo.Control */
   keys: Instance<"duyo.Control">;
 };

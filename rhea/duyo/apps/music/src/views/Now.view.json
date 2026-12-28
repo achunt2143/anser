@@ -93,7 +93,8 @@
     },
     {
       "name": "tools",
-      "classes": "kit-tools music-tools",
+      "kind": "rhea.Toolbar",
+      "classes": "music-tools",
       "components": [
         {
           "name": "repeat",

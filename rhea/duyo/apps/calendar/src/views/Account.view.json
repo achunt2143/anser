@@ -18,7 +18,7 @@
         { "name": "url", "kind": "rhea.Field", "label": "Server", "placeholder": "https://example.org", "type": "url", "oninput": "typed" },
         { "name": "user", "kind": "rhea.Field", "label": "User name", "oninput": "typed" },
         { "name": "password", "kind": "rhea.Field", "label": "Password", "type": "password", "oninput": "typed" },
-        { "name": "hint", "classes": "rhea-note" },
+        { "name": "hint", "kind": "rhea.Note" },
         { "name": "remove", "kind": "rhea.Button", "content": "Remove account", "tone": "danger", "ontap": "removeTapped" }
       ]
     },

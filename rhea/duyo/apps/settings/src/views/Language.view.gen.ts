@@ -7,8 +7,8 @@ export type Named = {
   page: Instance<"rhea.Page">;
   /** rhea.Select */
   language: Instance<"rhea.Select">;
-  /** duyo.Control */
-  note: Instance<"duyo.Control">;
+  /** rhea.Note */
+  note: Instance<"rhea.Note">;
   /** rhea.Item */
   sample: Instance<"rhea.Item">;
 };

@@ -22,7 +22,7 @@
           "onChange": "onChanged"
         },
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Share my Internet connection with Wi-Fi-connected devices."
         },
         {
@@ -56,7 +56,7 @@
         },
         {
           "name": "hint",
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "The password must have at least 8 characters."
         }
       ],

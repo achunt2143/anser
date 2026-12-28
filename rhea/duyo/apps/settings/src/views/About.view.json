@@ -49,7 +49,7 @@
           "content": "About Anser"
         },
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "Anser is a free and open source operating system built on the Web. It carries on the work of Firefox OS."
         },
         {

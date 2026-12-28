@@ -10,7 +10,7 @@
       "components": [
         { "name": "order", "kind": "rhea.Switch", "content": "Order by last name", "onChange": "orderChanged" },
         { "kind": "rhea.Subheader", "content": "ICE Contacts" },
-        { "classes": "rhea-note", "content": "Two contacts for “In Case of Emergency” calls. They can be called without unlocking the phone." },
+        { "kind": "rhea.Note", "content": "Two contacts for “In Case of Emergency” calls. They can be called without unlocking the phone." },
         { "name": "first", "kind": "Kit.Item", "content": "ICE Contact 1", "data": 0, "chevron": true, "ontap": "placeTapped" },
         { "name": "second", "kind": "Kit.Item", "content": "ICE Contact 2", "data": 1, "chevron": true, "ontap": "placeTapped" },
         { "kind": "rhea.Subheader", "content": "Transfer Contacts" },

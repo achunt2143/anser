@@ -98,11 +98,6 @@
 /* What stands over a picture: the header without its colour, and the buttons under it. */
 .kit-over { position: absolute; inset-inline: 0; z-index: 2; transition: opacity var(--rh-time) var(--rh-ease); }
 .kit-over[data-away] { opacity: 0; pointer-events: none; }
-.kit-over .rhea-header { background: rgba(20, 28, 34, 0.8); color: #fff; }
-.kit-over .rhea-header::before, .kit-over .rhea-header::after { display: none; }
-.kit-tools { display: flex; flex: none; align-items: center; justify-content: space-around; min-height: 64px; padding: 0 8px; background: var(--rh-strip); }
-.kit-over .kit-tools { background: rgba(20, 28, 34, 0.8); }
-.kit-tools .rhea-round-button { border-color: transparent; background: none; }
 .kit-player { position: absolute; inset: 0; background: #000; }
 .kit-player > .kit-over { inset-block-start: 0; }
 .kit-problem { position: absolute; inset: 68px 0 0; }

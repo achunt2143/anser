@@ -12,7 +12,7 @@
       "fit": true,
       "components": [
         {
-          "classes": "rhea-note",
+          "kind": "rhea.Note",
           "content": "A SIM PIN prevents access to the SIM card cellular data networks. When it’s enabled, any device containing the SIM card will request the PIN upon restart. It is not the same as the passcode used to unlock the device."
         },
         {

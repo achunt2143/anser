@@ -22,7 +22,7 @@
         { "name": "reminders" },
         { "name": "notesTitle", "kind": "rhea.Subheader", "content": "Notes" },
         { "name": "notes", "classes": "calendar-text" },
-        { "name": "why", "classes": "rhea-note" }
+        { "name": "why", "kind": "rhea.Note" }
       ]
     }
   ]

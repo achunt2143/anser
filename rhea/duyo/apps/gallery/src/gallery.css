@@ -17,4 +17,4 @@
 
 .gallery-tool { flex: none; padding: 8px 0 0; background: var(--rh-strip); }
 .gallery-choices { display: flex; height: 56px; padding: 0; overflow-x: auto; scrollbar-width: none; }
-.gallery-edit .kit-tools > [aria-pressed='true'] { background: var(--rh-fill); color: var(--rh-accent); }
+.gallery-edit .gallery-tools > [aria-pressed='true'] { background: var(--rh-fill); color: var(--rh-accent); }
