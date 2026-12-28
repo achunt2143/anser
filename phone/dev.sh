@@ -17,6 +17,7 @@ for a in "$@"; do [ "$a" = engine ] && { ENGINE=1; continue; }
 [ -z "$DUYO" ] || node "$R/duyo/build.mjs" $DUYO
 node "$R/build/pack.mjs" "$K/run/profile" > /dev/null
 grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
+sed -i "s|\"[^\"]*/prebuilts/http_root\"|\"$TO/run/daemon/http_root\"|" "$K/run/daemon.toml"
 cat "$H/phone/phone.js" >> "$K/run/profile/user.js"; cp "$H/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 # A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
 sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/' "$K/run/profile/rhea/settings-default.json"
