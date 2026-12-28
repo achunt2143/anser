@@ -25,11 +25,17 @@ kind({
     this['turned'] = false;
     this['releaseAwake'] = undefined as (() => void) | undefined;
     for (const name of ['src', 'label', 'from', 'captions', 'button']) this[`${name}Changed`]();
-    queueMicrotask(() => {
-      const video = document.querySelector<HTMLVideoElement>(`[data-duyo-id="${this.id}"] video`);
-      if (video) (video as unknown as { mozAudioChannelType: string }).mozAudioChannelType = 'content';
-    });
+    const markChannel = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLVideoElement)) return;
+      const host = document.querySelector(`[data-duyo-id="${this.id}"]`);
+      if (host?.contains(target)) (target as unknown as { mozAudioChannelType: string }).mozAudioChannelType = 'content';
+    };
+    document.addEventListener('loadstart', markChannel, true);
+    document.addEventListener('loadedmetadata', markChannel, true);
     this.onDestroy(() => {
+      document.removeEventListener('loadstart', markChannel, true);
+      document.removeEventListener('loadedmetadata', markChannel, true);
       (this['releaseAwake'] as (() => void) | undefined)?.();
       this['releaseAwake'] = undefined;
       if (this['turned']) turnable().mozUnlockOrientation?.();

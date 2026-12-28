@@ -50,6 +50,7 @@ it('plays one, and goes on where it was left', async () => {
   expect(document.querySelector('track')).not.toBeNull();
   Object.defineProperty(video(), 'duration', { value: 65, configurable: true });
   fireEvent.loadedMetadata(video());
+  expect((video() as unknown as { mozAudioChannelType?: string }).mozAudioChannelType).toBe('content');
   await settle(20);
   expect(video().paused).toBe(false);
   fireEvent.play(video());
@@ -66,6 +67,7 @@ it('plays one, and goes on where it was left', async () => {
   await vi.waitFor(() => expect(video()).not.toBeNull());
   Object.defineProperty(video(), 'duration', { value: 65, configurable: true });
   fireEvent.loadedMetadata(video());
+  expect((video() as unknown as { mozAudioChannelType?: string }).mozAudioChannelType).toBe('content');
   expect(video().currentTime).toBe(21);
   // Ten seconds on with a tap.
   const arrow = screen.getByRole('button', { name: 'Forward 10 seconds' });
