@@ -2,7 +2,7 @@
   "name": "Alerts.Alert",
   "kind": "rhea.App",
   "family": "quiet",
-  "classes": "alert-app",
+  "ground": "#7a160c",
   "attributes": { "role": "alertdialog" },
   "components": [
     {
@@ -13,6 +13,6 @@
         { "name": "body", "tag": "p" }
       ]
     },
-    { "kind": "rhea.ButtonBar", "components": [{ "kind": "rhea.Button", "content": "OK", "ontap": "okTapped" }] }
+    { "kind": "rhea.ButtonBar", "components": [{ "kind": "rhea.Button", "content": "OK", "size": "large", "over": true, "tone": "primary", "ontap": "okTapped" }] }
   ]
 }
