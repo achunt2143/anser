@@ -49,7 +49,8 @@ It would also free Anser from LuneOS's display server, which it needs on the Xpe
 
 1. One engine source, both programs built from it, and Rhea, Evo, Echo and Pyxis's apps
    working together on a computer. State: [pyxis.md](pyxis.md).
-2. The on-screen keyboard for programs outside Rhea's engine.
+2. The on-screen keyboard for programs outside Rhea's engine, and Rhea's notices above
+   them. Done on 27 December 2026.
 3. `anser://` addresses for Rhea's own apps, served by the same handler as `pyxis://`. They
    replace `http://*.localhost:8081`, so the apps no longer need a service that answers
    on a port. Stored data has to move along with the addresses.

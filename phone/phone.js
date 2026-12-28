@@ -7,8 +7,9 @@ user_pref("gfx.webrender.software", false);
 // There is no DRM device.
 user_pref("widget.dmabuf.enabled", false);
 user_pref("media.navigator.streams.fake", true);
-// 3 GB of memory, shared with LuneOS.
-user_pref("dom.ipc.processCount", 4);
+// Remote control (phone/dev.sh) would change some 80 settings for tests and leave
+// them in the profile, the marks for the memory guard among them.
+user_pref("remote.prefs.recommended", false);
 // The graphics driver says that every buffer is two frames old, but it has three
 // of them. Trusting that number left old pictures on the screen (the lock screen
 // over Home). So every new frame is drawn in full.

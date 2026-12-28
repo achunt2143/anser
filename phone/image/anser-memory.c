@@ -3,7 +3,7 @@
  * Without it the kernel moves memory to and fro for minutes and nothing answers.
  * The program sleeps until the kernel reports that something had to wait for memory
  * (/proc/pressure/memory). The engine marks its processes in oom_score_adj: 100 in
- * front, 133 when it plays something, 167 in the background, 233 for one that only
+ * front, 133 when it plays something, 167 and 200 in the background, 233 for one that only
  * waits to be used, 0 for itself. The less memory there is, the more of them may go;
  * the highest mark goes first and of equal ones the largest. Anser opens a closed app
  * again where it was, and systemd starts the engine again.
@@ -64,7 +64,7 @@ static int choose(int from, int *mark, long *mb, char *name) {
     if (get(path, t, sizeof t) < 0) continue;
     sscanf(t, "Name: %31[^\n]", this);
     /* Home and the keyboard are missed at once, so they go after other apps. */
-    if (m == 167 && (!strcmp(this, "homescreen") || !strcmp(this, "keyboard"))) m = 133;
+    if ((m == 167 || m == 200) && (!strcmp(this, "homescreen") || !strcmp(this, "keyboard"))) m = 133;
     if (m < from || m < *mark) continue;
     size = (number(t, "VmRSS:") + number(t, "VmSwap:")) / 1024;
     if (m > *mark || size > *mb) { best = pid; *mark = m; *mb = size; strcpy(name, this); }

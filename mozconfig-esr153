@@ -1,9 +1,10 @@
 # Anser engine: Firefox ESR 153 for Linux on a computer. The tools are the ones
 # that Vela, the engine of Pyxis, is built with.
 # ENGINE_APP=vela builds Pyxis's Vela, from a source that has both (branch "shared").
+# ENGINE_ARCH=arm64 builds for a phone.
 APP=${ENGINE_APP:-anser}
-mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-$APP
-mk_add_options MOZ_MAKE_FLAGS="-j8 -k"
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-$APP${ENGINE_ARCH:+-$ENGINE_ARCH}
+mk_add_options MOZ_MAKE_FLAGS="-j${JOBS:-8} -k"
 mk_add_options AUTOCLOBBER=1
 
 if [ "$APP" = vela ]; then
@@ -36,9 +37,16 @@ export CXX=$M/clang/bin/clang++
 ac_add_options --with-clang-path=$M/clang/bin/clang
 ac_add_options --with-libclang-path=$M/clang/lib
 ac_add_options --with-wasi-sysroot=$M/sysroot-wasm32-wasi
-ac_add_options --with-sysroot=$M/sysroot-trixie-x86_64
+if [ "$ENGINE_ARCH" = arm64 ]; then
+  ac_add_options --target=aarch64-unknown-linux-gnu
+  ac_add_options --with-sysroot=$M/sysroot-trixie-aarch64
+  ac_add_options --with-host-sysroot=$M/sysroot-trixie-x86_64
+  ac_add_options --disable-debug-symbols
+else
+  ac_add_options --with-sysroot=$M/sysroot-trixie-x86_64
+  export NASM=$M/nasm/nasm
+fi
 export CBINDGEN=$M/cbindgen-esr153/bin/cbindgen
-export NASM=$M/nasm/nasm
 export NODEJS=/usr/bin/node
 export RUSTC=$(rustup which --toolchain stable rustc)
 export CARGO=$(rustup which --toolchain stable cargo)

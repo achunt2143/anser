@@ -152,7 +152,12 @@
     if (!veil.parentNode && win.document.body) {
       win.document.body.appendChild(veil);
     }
-    veil.style.opacity = !screenOn ? 1 : light ? 0 : (1 - brightness) * 0.7;
+    const level = !screenOn ? 1 : light ? 0 : (1 - brightness) * 0.7;
+    // As the shell of a display server, Rhea has its veil drawn over the other
+    // programs, too (rhea_device.js).
+    const isMine = win.dispatchEvent(new win.CustomEvent('rhea-veil',
+      { cancelable: true, detail: { level } }));
+    veil.style.opacity = isMine ? level : 0;
     veil.style.pointerEvents = screenOn ? 'none' : 'auto';
   };
   defineGetter(win.navigator.mozPower, 'screenBrightness', () => brightness,
@@ -334,7 +339,7 @@
       cancel: () => asked.unblock({ ok: false })
     };
   }
-  const FRAME_EVENTS = ['close', 'contextmenu', 'documentfirstpaint', 'error',
+  const FRAME_EVENTS = ['caretstatechanged', 'close', 'contextmenu', 'documentfirstpaint', 'error',
     'firstpicture',
     'iconchange', 'loadend', 'loadstart', 'locationchange', 'manifestchange',
     'metachange', 'opensearch', 'resize', 'scroll', 'scrollareachanged',
@@ -679,8 +684,42 @@
       case 'restart':
         call('quit', { restart: true });
         break;
+      case 'copypaste-do-command': {
+        const command = SELECTION_COMMANDS[detail.cmd];
+        if (command && win.docShell.isCommandEnabled(command)) {
+          win.docShell.doCommand(command);
+        }
+        break;
+      }
     }
   });
+
+  // ---- Text that is selected in the system app itself, as in the search -----
+
+  // The engine draws the handles, app_text_selection_dialog.js has the menu.
+  // Apps tell about theirs by AnserPageChild, in the engine.
+  const SELECTION_COMMANDS = {
+    selectall: 'cmd_selectAll', cut: 'cmd_cut', copy: 'cmd_copy',
+    paste: 'cmd_paste'
+  };
+
+  win.addEventListener('mozcaretstatechanged', e => {
+    const can = name => win.docShell.isCommandEnabled(SELECTION_COMMANDS[name]);
+    chromeEvent({ type: 'caretstatechanged', detail: {
+      rect: e.boundingClientRect || new win.DOMRect(),
+      zoomFactor: 1,
+      commands: {
+        canSelectAll: can('selectall'), canCut: can('cut'),
+        canCopy: can('copy'), canPaste: can('paste')
+      },
+      reason: e.reason,
+      collapsed: e.collapsed,
+      caretVisible: e.caretVisible,
+      selectionVisible: e.selectionVisible,
+      selectionEditable: e.selectionEditable,
+      selectedTextContent: e.selectedTextContent
+    } });
+  }, { mozSystemGroup: true });
 
   // ---- A phone's buttons, and the keys that stand in for them -------------
 

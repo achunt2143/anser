@@ -130,7 +130,7 @@
     this.config = configuration;
 
     if (this.manifest) {
-      this.name = new ManifestHelper(this.manifest).displayName;
+      this.name = this._nameInManifest();
     } else if (this.config.url) {
       this.name = new URL(this.config.url).hostname;
     }
@@ -990,11 +990,20 @@
       }
     };
 
+  // Rhea: Phone and Contacts are one app with two entries. Each has its name.
+  AppWindow.prototype._nameInManifest = function aw__nameInManifest() {
+    const path = this.config.url && new URL(this.config.url).pathname;
+    const entry = Object.values(this.manifest.entry_points || {}).find(
+      ({ launch_path }) => launch_path && launch_path.split(/[?#]/)[0] === path);
+    return new ManifestHelper(entry || this.manifest).displayName ||
+      new ManifestHelper(this.manifest).displayName;
+  };
+
   AppWindow.prototype._handle__localized = function aw__handle__localized() {
     if (!this.manifest) {
       return;
     }
-    this.name = new ManifestHelper(this.manifest).displayName;
+    this.name = this._nameInManifest();
 
     if (this.identificationTitle) {
       this.identificationTitle.textContent = this.name;

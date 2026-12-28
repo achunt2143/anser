@@ -33,6 +33,13 @@ exports.register = function(name, props) {
 
   // Pull out CSS that needs to be in the light-dom
   if (template) {
+    // An animation is only found in the same
+    // tree as the rule that names it
+    if (/@keyframes/.test(props.globalCss)) {
+      template += '<style>' + props.globalCss + '</style>';
+      props.template = props.template && template;
+    }
+
     // Stores the string to be reprocessed when
     // a new component extends this one
     if (extensible && props.template) {

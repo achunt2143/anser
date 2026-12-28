@@ -34,12 +34,17 @@ The two kinds run side by side, and nothing shows which is which. The converted 
 came to about 16,000 lines and 3,600 they share, in place of about 190,000 of Gaia's; a
 part of the difference is what was left out, below.
 
-Tried on the Xperia XA2, on Gecko 123, with a pretend network in place of a SIM card
+Tried on the Xperia XA2, on its first engine, with a pretend network in place of a SIM card
 (`phone/tests/fake_modem.py`): alarms and the timer; calls in and out, a second caller, a
 conference; texts; an emergency alert; saving and removing a bookmark; choosing a ringtone
 and a wallpaper; and every page of Settings, with the passcode set, wanted by the lock
 screen, changed and taken away. On Firefox ESR 153, on a computer: every page of Settings,
 the four media apps, and the first pages of the others.
+
+On the phone with Firefox ESR 153: every app opens; a call that comes in over the lock
+screen while music plays, which pauses and goes on; the names of the open apps; a photo and
+a video in each size. Next to Pyxis's programs, on a computer: going to a program and back,
+the volume buttons with a program and with Camera in front, typing and the copy menu.
 
 The media apps, on the same phone: a photo of 12 megapixels that lies on its side, seen
 upright, made sepia and saved; a film played, also with the screen turned; songs with

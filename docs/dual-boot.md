@@ -52,7 +52,15 @@ The phone restarts into Anser, about 45 seconds to the lock screen. The next res
 
 ## After a change
 
-`phone/make-kit.sh` and `phone/push.sh` for Anser itself, `phone/image/build-image.py` and `phone/image/push-image.sh` for its system. Both want the phone in LuneOS. Then `anser.sh own`, and `phone/tests/parts.py` to check the parts.
+- **The engine:** `phone/build-engine.sh` builds Firefox ESR 153 for the phone (about half an hour the first time).
+- **Anser itself:** `phone/make-kit.sh`, then `phone/push.sh`, from LuneOS or while Anser runs. The new kit is checked before it takes the old one's place. `phone/push.sh keep` keeps the old engine as `engine-old` and a copy of the profile as `run/profile-old`.
+- **Its system:** `phone/image/build-image.py`, then `phone/image/push-image.sh`, only from LuneOS.
+
+Then `anser.sh own`, and `phone/tests/parts.py` to check the parts. While working on it, `phone/dev.sh [app…] [engine]` sends only what changed to a phone that runs Anser, and starts it with remote control.
+
+`ANSER_RHEA=<folder>` packs the apps from another copy of `rhea/`. Whatever is packed replaces the apps on the phone.
+
+To go back to the kept engine, as root on the phone: stop `anser-screen` and `anser`, move `engine` and `run/profile` in `/userdata/anser` aside, give `engine-old` and `run/profile-old` their names, and start both again. What was changed on the phone since then is in the profile moved aside.
 
 ## What Anser's system adds to LuneOS's base
 

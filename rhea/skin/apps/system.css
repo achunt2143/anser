@@ -30,6 +30,11 @@ html body #lockscreen-charging, html body #lockscreen-conn-states {
 /* Notifications: dark strips from edge to edge, right above the feathers. */
 html body #notifications-lockscreen-container { top: calc(50% - 13rem); height: 30.4rem; }
 html body #notifications-lockscreen-container.collapsed { top: calc(50% - 15rem); height: 22.8rem; }
+/* On a short screen the date and the charge end further down than that. */
+@media (max-height: 760px) {
+  html body #notifications-lockscreen-container { top: 26.8rem; height: 26rem; }
+  html body #notifications-lockscreen-container.collapsed { top: 26.8rem; height: 18.4rem; }
+}
 
 html body #notifications-lockscreen-container .notification {
   box-sizing: border-box;

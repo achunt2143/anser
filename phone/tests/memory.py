@@ -16,7 +16,7 @@ def marked():
     found = {}
     for f in glob.glob('/proc/[0-9]*/oom_score_adj'):
         mark, pid = one(f), f.split('/')[2]
-        if mark in ('100', '133', '167', '233'): found[pid] = (mark, one(f'/proc/{pid}/comm'))
+        if mark in ('100', '133', '167', '200', '233'): found[pid] = (mark, one(f'/proc/{pid}/comm'))
     return found
 
 def free():

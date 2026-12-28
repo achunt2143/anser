@@ -30,6 +30,8 @@
 
 #keyboard .keyboard-candidate-panel { border: 0; background: #eef2f4; }
 #keyboard .keyboard-candidate-panel .candidate-row span { background: none; color: #14232b; font-size: 1.8rem; }
+#keyboard .keyboard-candidate-panel.latin span { color: #14232b; }
+#keyboard .keyboard-candidate-panel.latin .autocorrect span { color: #006f8c; }
 
 /* ---- Dark mode ---- */
 html.rh-dark #keyboard .keyboard-row, html.rh-dark #keyboard .rows-5 > .keyboard-row { background-color: #1a2126; }
@@ -51,6 +53,8 @@ html.rh-dark #keyboard :is(.popup, #keyboard-accent-char-menu) { background-colo
 html.rh-dark #keyboard #keyboard-accent-char-menu .keyboard-key > .visual-wrapper > .key-element { background: none; color: #14232b; }
 html.rh-dark #keyboard .keyboard-candidate-panel { background: #26313a; }
 html.rh-dark #keyboard .keyboard-candidate-panel .candidate-row span { color: #f3f6f7; }
+html.rh-dark #keyboard .keyboard-candidate-panel.latin span { color: #f3f6f7; }
+html.rh-dark #keyboard .keyboard-candidate-panel.latin .autocorrect span { color: #00caf2; }
 /* Number keys: the digit above, its letters below, both inside the key. */
 #keyboard .keyboard-key.big-key:not([data-keycode="8"]):not(.highlighted) > .visual-wrapper > .key-element { font-size: 2.4rem; font-weight: 300; background-color: #fff; padding-bottom: 1.2rem; box-sizing: border-box; line-height: 3.6rem; }
 #keyboard .keyboard-key.bottom-symbol > .visual-wrapper:after { bottom: 0.6rem; margin: 0; font: 400 1.1rem/1.4rem "Fira Sans", sans-serif; letter-spacing: 0.1rem; color: #0c6a6a; }
