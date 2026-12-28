@@ -7,6 +7,8 @@ import type { CodeBehind } from './Apns.view.gen.js';
 
 /** The access points somebody has typed in. */
 const OWN = 'rhea.apns';
+/** The one that fits the card: the phone knows it. */
+const AUTOMATIC = 'automatic';
 const same = (a: Apn, b: Apn) => a.apn === b.apn && (a.user ?? '') === (b.user ?? '') && (a.password ?? '') === (b.password ?? '');
 
 export default view(spec, {
@@ -21,11 +23,11 @@ export default view(spec, {
     const all = [...known, ...own, ...(now ? [now] : [])].filter((one, at, every) => every.findIndex((other) => same(one, other)) === at);
     this.all = all;
     this.$.none.setShowing(!all.length);
-    this.$.list.setOptions(all.map(({ apn, carrier }, at) => ({ value: String(at), label: carrier ? `${carrier} (${apn})` : apn })));
-    this.$.list.setValue(now ? String(all.findIndex((one) => same(one, now))) : '');
+    this.$.list.setOptions([{ value: AUTOMATIC, label: 'Automatic' }, ...all.map(({ apn, carrier }, at) => ({ value: String(at), label: carrier ? `${carrier} (${apn})` : apn }))]);
+    this.$.list.setValue(now ? String(all.findIndex((one) => same(one, now))) : AUTOMATIC);
   },
   chosen() {
-    void useApn((this.all as Apn[])[Number(this.$.list.value)]!);
+    void useApn(this.$.list.value === AUTOMATIC ? null : (this.all as Apn[])[Number(this.$.list.value)]!);
     return true;
   },
   addTapped() {

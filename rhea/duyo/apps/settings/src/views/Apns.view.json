@@ -20,7 +20,7 @@
           "name": "none",
           "showing": false,
           "classes": "rhea-note",
-          "content": "Nothing is known for this SIM card. Your operator can tell you its access point."
+          "content": "If “Automatic” brings no connection, your operator can tell you its access point."
         },
         {
           "kind": "rhea.Button",

@@ -53,7 +53,49 @@
           true);
 
       // Listen for changes in MCC/MNC values.
-      this._operatorVariantHelper.listen();
+      this.dropGuessedApn().catch(console.error).then(() => {
+        this._operatorVariantHelper.listen();
+      });
+    },
+
+    /**
+     * The access point for mobile data is the modem service's to know: its list
+     * is kept up to date, apn.json is not (it sent AT&T cards to the one from
+     * before LTE). "ril.data.apnSettings" has one of type "default" only if
+     * somebody chose it in Settings.
+     */
+    withoutDataApn: function ovh_withoutDataApn(apns) {
+      return apns.map((apn) => Object.assign({}, apn, {
+        types: apn.types.filter((type) => type !== 'default')
+      })).filter((apn) => apn.types.length);
+    },
+
+    /**
+     * Until December 2026 the first one of apn.json was set for data. It is
+     * still the same in the copy of the defaults, unless somebody chose another.
+     */
+    dropGuessedApn: function ovh_dropGuessedApn() {
+      var CHOSEN = 'ril.data.apnSettings', GUESSED = 'ril.data.default.apnSettings';
+      var index = this._iccCardIndex;
+      var lock = window.navigator.mozSettings.createLock();
+      return Promise.all([lock.get(CHOSEN), lock.get(GUESSED)]).then((got) => {
+        var chosen = got[0][CHOSEN], guessed = got[1][GUESSED];
+        var isData = (apn) => apn.carrier !== '_custom_' && apn.types &&
+          apn.types.indexOf('default') !== -1;
+        var guess = guessed && guessed[index] && guessed[index].find(isData);
+        if (!guess) {
+          return;
+        }
+        var set = {};
+        guessed[index] = this.withoutDataApn(guessed[index]);
+        set[GUESSED] = guessed;
+        var now = chosen && chosen[index] && chosen[index].find(isData);
+        if (now && now.apn === guess.apn && now.carrier === guess.carrier) {
+          chosen[index] = this.withoutDataApn(chosen[index]);
+          set[CHOSEN] = chosen;
+        }
+        return window.navigator.mozSettings.createLock().set(set);
+      });
     },
 
     /**
@@ -578,7 +620,7 @@
         }
       }
 
-      apnSettings = this.convertApnSettings(tmpApnSettings);
+      apnSettings = this.withoutDataApn(this.convertApnSettings(tmpApnSettings));
 
       var settings = window.navigator.mozSettings;
 

@@ -59,7 +59,9 @@ class Modem(dbus.service.Object):
             'CallBarring': {'VoiceIncoming': 'disabled', 'VoiceOutgoing': 'disabled'},
             'RadioSettings': {'TechnologyPreference': 'any', 'AvailableTechnologies': ['gsm', 'umts', 'lte']},
             'ConnectionManager': {'Attached': True, 'Bearer': 'lte', 'Powered': False, 'RoamingAllowed': False}, 'Phonebook': {}}
-        self.faces()
+        self.provision(); self.faces()
+
+    def provision(self): self.point = {'Name': 'Internet', 'Type': 'internet', 'Active': False, 'AccessPointName': 'goose.lte', 'Username': '', 'Password': '', 'Protocol': 'dual'}
 
     def faces(self):
         always = ['VoiceCallManager', 'SimManager']; ready = self.p['SimManager']['Present'] and self.p['SimManager']['PinRequired'] == 'none'
@@ -146,7 +148,11 @@ class Modem(dbus.service.Object):
     @dbus.service.method(O + 'Phonebook', out_signature='s')
     def Import(self): return 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Gray Goose\r\nTEL;TYPE=CELL:5550123\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nFN:Snow Goose\r\nTEL;TYPE=CELL:5550124\r\nEND:VCARD\r\n'
     @dbus.service.method(O + 'ConnectionManager', out_signature='a(oa{sv})')
-    def GetContexts(self): return dbus.Array([], signature='(oa{sv})')
+    def GetContexts(self): return dbus.Array([(dbus.ObjectPath('/fake/context1'), boxed(self.point))], signature='(oa{sv})')
+    @dbus.service.method(O + 'ConnectionManager')
+    def ResetContexts(self):
+        if self.p['ConnectionManager']['Powered']: raise error('NotAllowed')
+        self.provision(); say('access point as provisioned')
     @dbus.service.method('org.ofono.ConnectionManager', in_signature='s', out_signature='o')
     def AddContext(self, kind): say('context for', kind); raise error('NotSupported')
 
@@ -193,6 +199,9 @@ class Manager(dbus.service.Object):
 # dbus-python goes by the name of a function, and these are the same in all
 # interfaces; so the raw messages are answered here.
 def answer(bus, message):
+    if message.get_path() == '/fake/context1' and message.get_member() == 'SetProperty':
+        key, value = message.get_args_list()[:2]; modem.point[str(key)] = value; say('access point', key, value)
+        bus.send_message(dbus.lowlevel.MethodReturnMessage(message)); return dbus.lowlevel.HANDLER_RESULT_HANDLED
     if message.get_path() != '/fake' or message.get_type() != 1: return dbus.lowlevel.HANDLER_RESULT_NOT_YET_HANDLED
     face, name = (message.get_interface() or '').removeprefix(O), message.get_member()
     if name not in ('GetProperties', 'SetProperty') or face not in modem.p: return dbus.lowlevel.HANDLER_RESULT_NOT_YET_HANDLED

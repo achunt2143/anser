@@ -234,13 +234,16 @@ describe('data', () => {
     await page('Cellular & Data');
     await touch('APN Settings');
     await settle(200);
-    await vi.waitFor(() => expect(document.querySelectorAll('[role=radio]').length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(screen.getByRole('radio', { name: 'Automatic' }).getAttribute('aria-checked')).toBe('true'));
     await tap('Add New APN');
     await type('APN', 'goose.net');
     await tap('OK');
     await settle(200);
     expect(set.phone.settings['ril.data.apnSettings']).toEqual([[{ apn: 'goose.net', types: ['default'] }]]);
     expect(screen.getByRole('radio', { name: 'goose.net' }).getAttribute('aria-checked')).toBe('true');
+    await act(async () => void fireEvent.click(screen.getByRole('radio', { name: 'Automatic' })));
+    await settle(100);
+    expect(set.phone.settings['ril.data.apnSettings']).toEqual([[]]);
   });
 
   it('looks for operators by hand', async () => {
