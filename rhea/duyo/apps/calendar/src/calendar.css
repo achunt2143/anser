@@ -1,7 +1,7 @@
 /* Only what is the Calendar's own; everything else is the pack's. */
 
 .calendar-bar { flex: none; border-top: 1px solid var(--rh-line); background: var(--rh-bg); }
-.calendar-bar .rhea-tabs { flex: 1; }
+.calendar-tabs { flex: 1; }
 .calendar-today { position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 64px; height: var(--rh-tabs); margin: 0; padding: 0; border: 0; background: none; color: var(--rh-text-2); font: inherit; }
 .calendar-today:active { background: var(--rh-strip); }
 .calendar-today > span { position: absolute; top: calc(50% - 4px); left: 0; width: 100%; font-size: 12px; font-weight: 500; line-height: 16px; text-align: center; }
@@ -93,6 +93,5 @@
 
 /* A day and a time next to each other: the arrows go, so that the longest month fits. */
 .calendar-pair { flex: none; }
-.calendar-pair .rhea-field { min-width: 0; }
-.calendar-pair .rhea-field + .rhea-field { flex: none; width: 132px; }
-.calendar-pair .rhea-field-box > svg { display: none; }
+.calendar-part { min-width: 0; }
+.calendar-time { flex: none; width: 132px; }

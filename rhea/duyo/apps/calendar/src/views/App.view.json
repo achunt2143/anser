@@ -27,7 +27,7 @@
       "classes": "calendar-bar",
       "components": [
         { "kind": "Calendar.Today", "onPick": "todayTapped" },
-        { "name": "tabs", "kind": "rhea.Tabs", "fit": true, "tabs": ["Month", "Week", "Day"], "onChange": "tabChosen" }
+        { "name": "tabs", "kind": "rhea.Tabs", "classes": "calendar-tabs", "fit": true, "tabs": ["Month", "Week", "Day"], "onChange": "tabChosen" }
       ]
     },
     {

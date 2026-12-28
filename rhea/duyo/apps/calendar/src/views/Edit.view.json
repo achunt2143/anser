@@ -22,16 +22,16 @@
           "kind": "duyo.FittableColumns",
           "classes": "calendar-pair",
           "components": [
-            { "name": "startDate", "kind": "rhea.DateField", "fit": true, "label": "Starts", "from": 1970, "to": 2100, "onChange": "startChanged" },
-            { "name": "startTime", "kind": "rhea.TimeField", "label": "Time", "onChange": "startChanged" }
+            { "name": "startDate", "kind": "rhea.DateField", "classes": "calendar-part", "fit": true, "label": "Starts", "from": 1970, "to": 2100, "arrow": false, "onChange": "startChanged" },
+            { "name": "startTime", "kind": "rhea.TimeField", "classes": "calendar-part calendar-time", "label": "Time", "arrow": false, "onChange": "startChanged" }
           ]
         },
         {
           "kind": "duyo.FittableColumns",
           "classes": "calendar-pair",
           "components": [
-            { "name": "endDate", "kind": "rhea.DateField", "fit": true, "label": "Ends", "from": 1970, "to": 2101, "onChange": "endChanged" },
-            { "name": "endTime", "kind": "rhea.TimeField", "label": "Time", "onChange": "endChanged" }
+            { "name": "endDate", "kind": "rhea.DateField", "classes": "calendar-part", "fit": true, "label": "Ends", "from": 1970, "to": 2101, "arrow": false, "onChange": "endChanged" },
+            { "name": "endTime", "kind": "rhea.TimeField", "classes": "calendar-part calendar-time", "label": "Time", "arrow": false, "onChange": "endChanged" }
           ]
         },
         { "name": "reminders", "kind": "rhea.Select", "label": "Reminders", "multiple": true, "onChange": "remindersChosen" },
