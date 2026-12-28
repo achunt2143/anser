@@ -41,7 +41,7 @@ kind({
     this.createComponents(
       [
         { components: [...(group === 'note' ? [] : [{ name: 'kind', kind: 'rhea.Select', label: 'Label', value: type, onChange: 'kindChanged' }]), ...inputs[group]] },
-        { kind: 'rhea.RoundButton', icon: 'close', label: `Remove ${NAMES[group].toLowerCase()}`, ontap: 'removeTapped' },
+        { kind: 'rhea.RoundButton', size: 'small', tone: 'bare', classes: 'form-remove', icon: 'close', label: `Remove ${NAMES[group].toLowerCase()}`, ontap: 'removeTapped' },
       ],
       { owner: this },
     );

@@ -23,11 +23,12 @@
               "name": "photo",
               "kind": "rhea.Picture",
               "shape": "round",
+              "size": 84,
               "attributes": { "role": "button", "tabindex": 0, "aria-label": "Picture" },
               "ontap": "photoTapped",
               "components": [{ "kind": "rhea.Icon", "icon": "camera", "size": 32 }]
             },
-            { "name": "photoText", "kind": "rhea.Button", "content": "Add Picture", "fit": true, "ontap": "photoTapped" }
+            { "name": "photoText", "kind": "rhea.Button", "content": "Add Picture", "classes": "form-picture", "fit": true, "ontap": "photoTapped" }
           ]
         },
         { "name": "given", "kind": "rhea.Field", "label": "Name", "oninput": "changed" },
