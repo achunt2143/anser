@@ -172,7 +172,7 @@ export default view(spec, {
     this.$.empty.setShowing(!lines.length);
     this.$.empty.setContent(busy ? 'Loading…' : 'No mail in this folder');
     this.$.more.setShowing(slice.atBottom && slice.userCanGrowDownwards && !busy && !chosen);
-    this.$.refresh.set('classes', busy || this.sendingNow ? 'mail-busy' : '');
+    this.$.refresh.setBusy(busy || !!this.sendingNow);
     this.$.refresh.setDisabled(busy || !!this.sendingNow);
     this.$.choose.setShowing(lines.length > 0);
     this.$.foot.setShowing(!chosen);
@@ -276,8 +276,8 @@ export default view(spec, {
     const starred = picked.length > 0 && picked.every(({ isStarred }: Header) => isStarred);
     const read = picked.length > 0 && picked.every(({ isRead }: Header) => isRead);
     this.$.star.setIcon(starred ? 'star-on' : 'star');
-    this.$.star.set('attributes', { 'aria-label': starred ? 'Remove star' : 'Add star' });
-    this.$.read.set('attributes', { 'aria-label': read ? 'Mark as unread' : 'Mark as read' });
+    this.$.star.setLabel(starred ? 'Remove star' : 'Add star');
+    this.$.read.setLabel(read ? 'Mark as unread' : 'Mark as read');
     this.$.read.setIcon(read ? 'mail' : 'tick');
     for (const tool of [this.$.star, this.$.read, this.$.move]) {
       tool.setShowing(!own);

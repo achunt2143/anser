@@ -18,7 +18,7 @@
       "components": [
         { "name": "top", "kind": "Mail.Top", "onPerson": "personTapped" },
         { "name": "attached" },
-        { "name": "pictures", "kind": "rhea.Item", "classes": "mail-pictures", "icon": "image", "content": "Show pictures", "showing": false, "ontap": "picturesTapped" },
+        { "name": "pictures", "kind": "rhea.Item", "classes": "mail-pictures", "wrap": true, "icon": "image", "content": "Show pictures", "showing": false, "ontap": "picturesTapped" },
         { "name": "busy", "kind": "rhea.Progress", "label": "Loading…", "showing": false },
         { "name": "missing", "classes": "rhea-note", "showing": false },
         { "name": "large", "kind": "rhea.Item", "icon": "down", "content": "Load this mail", "showing": false, "ontap": "largeTapped" },
@@ -26,14 +26,14 @@
       ]
     },
     {
-      "kind": "duyo.FittableColumns",
+      "kind": "rhea.Toolbar",
       "classes": "mail-bar mail-even",
       "components": [
-        { "kind": "rhea.HeaderButton", "icon": "trash", "attributes": { "aria-label": "Delete" }, "ontap": "deleteTapped" },
-        { "name": "star", "kind": "rhea.HeaderButton", "icon": "star", "ontap": "starTapped" },
-        { "name": "read", "kind": "rhea.HeaderButton", "icon": "mail", "ontap": "readTapped" },
-        { "name": "move", "kind": "rhea.HeaderButton", "icon": "folder", "attributes": { "aria-label": "Move" }, "ontap": "moveTapped" },
-        { "name": "reply", "kind": "rhea.HeaderButton", "icon": "reply", "attributes": { "aria-label": "Reply or forward" }, "ontap": "replyTapped" }
+        { "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "trash", "label": "Delete", "ontap": "deleteTapped" },
+        { "name": "star", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "star", "ontap": "starTapped" },
+        { "name": "read", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "mail", "ontap": "readTapped" },
+        { "name": "move", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "folder", "label": "Move", "ontap": "moveTapped" },
+        { "name": "reply", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "reply", "label": "Reply or forward", "ontap": "replyTapped" }
       ]
     },
     { "name": "pages", "kind": "Kit.Stack" },

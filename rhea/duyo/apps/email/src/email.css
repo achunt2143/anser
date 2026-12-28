@@ -24,17 +24,10 @@
 /* The strip at the foot: what can be done with the folder, or with what is chosen. */
 .mail-bar { display: flex; flex: none; align-items: center; height: var(--rh-tabs); border-top: 1px solid var(--rh-line); background: var(--rh-strip); color: var(--rh-text-2); font-size: 15px; }
 .mail-bar > .mail-said { flex: 1; align-self: center; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.mail-bar > .rhea-header-button { min-width: 64px; height: 100%; color: var(--rh-accent); }
-.mail-bar[data-even] > .rhea-header-button, .mail-even > .rhea-header-button { flex: 1; }
-.mail-busy .rhea-icon svg, .mail-busy > svg { animation: mail-turn 1.2s linear infinite; }
-@keyframes mail-turn { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { .mail-busy .rhea-icon svg, .mail-busy > svg { animation: none; opacity: 0.45; } }
 .mail-news { position: absolute; z-index: 2; top: calc(var(--rh-top) + 12px); left: 50%; width: auto; min-height: 44px; padding: 0 22px; transform: translateX(-50%); }
 
 /* Folders */
-.mail-folder .rhea-item { padding-inline-start: calc(var(--rh-gutter) + var(--deep, 0) * 20px); }
 .mail-folder[aria-current='true'], .mail-folder.mail-here { background: color-mix(in srgb, var(--rh-tint) 24%, var(--rh-bg)); }
-.mail-folder { padding-inline-start: calc(var(--rh-gutter) + var(--deep, 0) * 20px); }
 
 /* A message */
 .mail-top { padding: 14px var(--rh-gutter) 12px; border-bottom: 1px solid var(--rh-line); }
@@ -58,9 +51,6 @@
 .mail-page { margin: 0; padding: 0; overflow: auto hidden; background: #fff; }
 .mail-page > iframe { display: block; border: 0; transform-origin: 0 0; }
 [dir='rtl'] .mail-page > iframe { transform-origin: 100% 0; }
-
-/* A reason is read in full. */
-.mail-pictures .rhea-item-detail { white-space: normal; }
 
 /* Writing */
 .mail-text { flex: 1 0 auto; min-height: 160px; width: 100%; margin: 0; padding: 16px var(--rh-gutter); border: 0; outline: 0; background: none; color: var(--rh-text); font: 400 18px/1.45 var(--rh-font); resize: none; }

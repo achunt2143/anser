@@ -208,9 +208,9 @@ export default view(spec, {
   // ---- What can be done with it
   drawTools() {
     this.$.star.setIcon(this.starred ? 'star-on' : 'star');
-    this.$.star.set('attributes', { 'aria-label': this.starred ? 'Remove star' : 'Add star' });
+    this.$.star.setLabel(this.starred ? 'Remove star' : 'Add star');
     this.$.read.setIcon(this.read ? 'mail' : 'tick');
-    this.$.read.set('attributes', { 'aria-label': this.read ? 'Mark as unread' : 'Mark as read' });
+    this.$.read.setLabel(this.read ? 'Mark as unread' : 'Mark as read');
   },
   starTapped() {
     this.starred = !this.starred;

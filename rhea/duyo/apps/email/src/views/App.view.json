@@ -28,24 +28,24 @@
     { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "email", "content": "Loading…" },
     {
       "name": "foot",
-      "kind": "duyo.FittableColumns",
+      "kind": "rhea.Toolbar",
       "classes": "mail-bar",
       "components": [
-        { "name": "refresh", "kind": "rhea.HeaderButton", "icon": "refresh", "attributes": { "aria-label": "Check for mail" }, "ontap": "refreshTapped" },
+        { "name": "refresh", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "refresh", "label": "Check for mail", "ontap": "refreshTapped" },
         { "name": "said", "fit": true, "classes": "mail-said" },
-        { "name": "choose", "kind": "rhea.HeaderButton", "icon": "edit", "attributes": { "aria-label": "Select messages" }, "ontap": "chooseTapped" }
+        { "name": "choose", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "edit", "label": "Select messages", "ontap": "chooseTapped" }
       ]
     },
     {
       "name": "tools",
-      "kind": "duyo.FittableColumns",
+      "kind": "rhea.Toolbar",
       "classes": "mail-bar mail-even",
       "showing": false,
       "components": [
-        { "name": "delete", "kind": "rhea.HeaderButton", "icon": "trash", "attributes": { "aria-label": "Delete" }, "ontap": "deleteTapped" },
-        { "name": "star", "kind": "rhea.HeaderButton", "icon": "star", "ontap": "starTapped" },
-        { "name": "read", "kind": "rhea.HeaderButton", "icon": "mail", "ontap": "readTapped" },
-        { "name": "move", "kind": "rhea.HeaderButton", "icon": "folder", "attributes": { "aria-label": "Move" }, "ontap": "moveTapped" }
+        { "name": "delete", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "trash", "label": "Delete", "ontap": "deleteTapped" },
+        { "name": "star", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "star", "ontap": "starTapped" },
+        { "name": "read", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "mail", "ontap": "readTapped" },
+        { "name": "move", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "folder", "label": "Move", "ontap": "moveTapped" }
       ]
     },
     {

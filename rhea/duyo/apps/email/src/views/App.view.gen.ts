@@ -19,24 +19,24 @@ export type Named = {
   more: Instance<"rhea.Button">;
   /** rhea.Empty */
   empty: Instance<"rhea.Empty">;
-  /** duyo.FittableColumns */
-  foot: Instance<"duyo.FittableColumns">;
-  /** rhea.HeaderButton */
-  refresh: Instance<"rhea.HeaderButton">;
+  /** rhea.Toolbar */
+  foot: Instance<"rhea.Toolbar">;
+  /** rhea.RoundButton */
+  refresh: Instance<"rhea.RoundButton">;
   /** duyo.Control */
   said: Instance<"duyo.Control">;
-  /** rhea.HeaderButton */
-  choose: Instance<"rhea.HeaderButton">;
-  /** duyo.FittableColumns */
-  tools: Instance<"duyo.FittableColumns">;
-  /** rhea.HeaderButton */
-  delete: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  star: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  read: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  move: Instance<"rhea.HeaderButton">;
+  /** rhea.RoundButton */
+  choose: Instance<"rhea.RoundButton">;
+  /** rhea.Toolbar */
+  tools: Instance<"rhea.Toolbar">;
+  /** rhea.RoundButton */
+  delete: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  star: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  read: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  move: Instance<"rhea.RoundButton">;
   /** rhea.Panel */
   drawer: Instance<"rhea.Panel">;
   /** Kit.Stack */

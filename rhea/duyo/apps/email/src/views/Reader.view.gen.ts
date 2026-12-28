@@ -23,14 +23,14 @@ export type Named = {
   large: Instance<"rhea.Item">;
   /** Mail.Paper */
   paper: Instance<"Mail.Paper">;
-  /** rhea.HeaderButton */
-  star: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  read: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  move: Instance<"rhea.HeaderButton">;
-  /** rhea.HeaderButton */
-  reply: Instance<"rhea.HeaderButton">;
+  /** rhea.RoundButton */
+  star: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  read: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  move: Instance<"rhea.RoundButton">;
+  /** rhea.RoundButton */
+  reply: Instance<"rhea.RoundButton">;
   /** Kit.Stack */
   pages: Instance<"Kit.Stack">;
   /** rhea.Menu */

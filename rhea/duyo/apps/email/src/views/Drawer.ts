@@ -13,7 +13,7 @@ export const folderRows = (folders: Folder[], ontap: string): ComponentDefinitio
   folders.map((folder) => ({
     kind: 'Kit.Item',
     classes: 'mail-folder',
-    style: `--deep: ${folder.depth}`,
+    level: folder.depth,
     icon: ICONS[folder.type] ?? 'folder',
     content: folder.name,
     value: folder.unread ? String(folder.unread) : '',
@@ -42,7 +42,7 @@ export default view(spec, {
         : []),
       ...folderRows(allFolders(), 'folderTapped'),
     ];
-    const text = rows.map(({ kind, content, value, style, detail, disabled }) => [kind, content, value, style, detail, disabled].join('|')).join('\n') + (now?.id ?? '');
+    const text = rows.map(({ kind, content, value, level, detail, disabled }) => [kind, content, value, level, detail, disabled].join('|')).join('\n') + (now?.id ?? '');
     // Only when something in it is another: a finger may be on it.
     if (text === this.drawn) return;
     this.drawn = text;
