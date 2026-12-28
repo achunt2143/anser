@@ -1,5 +1,5 @@
 import { open, settle, tap, text, texts } from '#kit/test/open.js';
-import { keysPack } from '#kit/calls/keys.js';
+import { rheaPhonePack } from '@duyojs/rhea/phone';
 import { headsetAsks } from '#kit/calls/running.js';
 import { pretendCall, pretendPhone, type PretendPhone } from '#kit/pretend.js';
 import { act, fireEvent, screen } from '@testing-library/react';
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 const start = async () => {
-  const app = open({ kind: 'Phone.Calls' }, keysPack, callsPack);
+  const app = open({ kind: 'Phone.Calls' }, rheaPhonePack, callsPack);
   await settle(120);
   return app;
 };

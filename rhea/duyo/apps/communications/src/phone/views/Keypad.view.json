@@ -8,12 +8,12 @@
     {
       "classes": "keypad-top",
       "components": [
-        { "name": "shown", "kind": "Kit.Number", "onPlace": "placed" },
+        { "name": "shown", "kind": "rhea.DialledNumber", "onPlace": "placed" },
         { "name": "back", "kind": "rhea.RoundButton", "tone": "bare", "icon": "backspace", "label": "Delete", "ontap": "backTapped", "oncontextmenu": "backHeld" }
       ]
     },
     { "name": "found", "kind": "rhea.Item", "classes": "keypad-found", "ontap": "foundTapped" },
-    { "name": "keys", "kind": "Kit.Keys", "fit": true, "voicemail": true, "onPress": "pressed", "onHold": "held", "onRelease": "released" },
+    { "name": "keys", "kind": "rhea.Keypad", "fit": true, "voicemail": true, "onPress": "pressed", "onHold": "held", "onRelease": "released" },
     {
       "classes": "keypad-bar",
       "components": [

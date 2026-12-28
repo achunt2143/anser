@@ -1,5 +1,5 @@
 import { open, settle, tap, text, texts } from '#kit/test/open.js';
-import { keysPack } from '#kit/calls/keys.js';
+import { rheaPhonePack } from '@duyojs/rhea/phone';
 import { pretendActivity, pretendPhone, type PretendPhone } from '#kit/pretend.js';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -43,7 +43,7 @@ beforeEach(async () => {
 afterEach(() => void vi.unstubAllGlobals());
 
 const start = async () => {
-  const app = open({ kind: 'Phone.App' }, keysPack);
+  const app = open({ kind: 'Phone.App' }, rheaPhonePack);
   await settle(120);
   return app;
 };
@@ -91,7 +91,7 @@ describe('Phone', () => {
     await dial('49');
     await hold('star');
     expect(number()).toBe('+49,');
-    await act(async () => void fireEvent.click(screen.getByText('4', { selector: '.dialled span' })));
+    await act(async () => void fireEvent.click(screen.getByText('4', { selector: '.rhea-dialled span' })));
     await dial('1');
     expect(number()).toBe('+149,');
     await act(async () => void fireEvent.contextMenu(screen.getByRole('button', { name: 'Delete' })));

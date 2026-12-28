@@ -1,5 +1,5 @@
 import { open, settle, tap, text } from '#kit/test/open.js';
-import { keysPack } from '#kit/calls/keys.js';
+import { rheaPhonePack } from '@duyojs/rhea/phone';
 import { pretendPhone, type PretendPhone } from '#kit/pretend.js';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from 'vitest';
@@ -11,7 +11,7 @@ beforeEach(() => {
   phone = pretendPhone();
 });
 const start = async () => {
-  open({ kind: 'Emergency.App' }, keysPack);
+  open({ kind: 'Emergency.App' }, rheaPhonePack);
   await settle(60);
 };
 
@@ -26,12 +26,12 @@ describe('Emergency call', () => {
     expect(screen.getByRole('dialog', { name: 'Emergency calls only' }).textContent).toContain('1129 is not an emergency number.');
     await tap('OK');
     await tap('Delete');
-    expect(text('.dialled')).toBe('112');
+    expect(text('.rhea-dialled')).toBe('112');
     phone.answerCall = () => new EventTarget();
     await tap('Call');
     await settle(20);
     expect(phone.dialled).toEqual(['1129', '112']);
-    expect(text('.dialled')).toBe('');
+    expect(text('.rhea-dialled')).toBe('');
   });
 
   test('offers the people for an emergency', async () => {

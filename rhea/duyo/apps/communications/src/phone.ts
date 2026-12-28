@@ -1,5 +1,6 @@
 import { start, volumeButtonsFor } from '#kit';
-import { keysPack } from '#kit/calls/keys.js';
+import '@duyojs/rhea/phone/css';
+import { rheaPhonePack } from '@duyojs/rhea/phone';
 import '#kit/calls/keys.css';
 import './contacts/contacts.css';
 import './phone/phone.css';
@@ -8,4 +9,4 @@ import './phone/views/App.js';
 
 if (import.meta.env.DEV) (await import('./phone/pretend.js')).pretendCalls();
 volumeButtonsFor('notification');
-start({ kind: 'Phone.App' }, keysPack);
+start({ kind: 'Phone.App' }, rheaPhonePack);

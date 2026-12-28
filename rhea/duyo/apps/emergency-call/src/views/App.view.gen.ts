@@ -3,8 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** Kit.Number */
-  shown: Instance<"Kit.Number">;
+  /** rhea.DialledNumber */
+  shown: Instance<"rhea.DialledNumber">;
   /** rhea.RoundButton */
   back: Instance<"rhea.RoundButton">;
   /** rhea.Item */

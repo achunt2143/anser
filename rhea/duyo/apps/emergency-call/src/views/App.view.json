@@ -8,12 +8,12 @@
     {
       "classes": "keypad-top",
       "components": [
-        { "name": "shown", "kind": "Kit.Number", "onPlace": "placed" },
+        { "name": "shown", "kind": "rhea.DialledNumber", "onPlace": "placed" },
         { "name": "back", "kind": "rhea.RoundButton", "tone": "bare", "icon": "backspace", "label": "Delete", "attributes": { "data-off": "" }, "ontap": "backTapped", "oncontextmenu": "backHeld" }
       ]
     },
     { "name": "people", "kind": "rhea.Item", "content": "ICE Contacts", "detail": "In case of emergency", "icon": "people", "chevron": true, "showing": false, "ontap": "peopleTapped" },
-    { "kind": "Kit.Keys", "fit": true, "onPress": "pressed", "onHold": "held", "onRelease": "released" },
+    { "kind": "rhea.Keypad", "fit": true, "onPress": "pressed", "onHold": "held", "onRelease": "released" },
     { "kind": "rhea.Button", "icon": "phone", "content": "Call", "tone": "primary", "ontap": "callTapped" },
     { "name": "choose", "kind": "rhea.Menu", "title": "ICE Contacts", "onSelect": "personChosen" },
     { "name": "trouble", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "troubleSeen" }

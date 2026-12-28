@@ -13,7 +13,7 @@
       "showing": false,
       "components": [
         { "name": "typed", "classes": "calls-typed" },
-        { "kind": "Kit.Keys", "fit": true, "onPress": "keyPressed", "onRelease": "keyReleased" }
+        { "kind": "rhea.Keypad", "fit": true, "onPress": "keyPressed", "onRelease": "keyReleased" }
       ]
     },
     {
