@@ -58,7 +58,7 @@ describe('Messages', () => {
   test('lists conversations with names, the unread one marked', async () => {
     await start();
     expect(rows()).toEqual(['Ada Lovelace', 'Bank']);
-    expect(texts('.thread-new .rhea-item-title')).toEqual(['Bank']);
+    expect(texts('[data-unread] .rhea-item-title')).toEqual(['Bank']);
     expect(document.querySelector('.rhea-subheader')!.textContent).toBe('Today');
   });
 

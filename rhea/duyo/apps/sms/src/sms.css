@@ -1,10 +1,4 @@
 /* The list: a dot for what is not read yet. */
-.thread .rhea-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.thread .rhea-item-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.thread .rhea-item { position: relative; padding-left: 28px; }
-.thread-new .rhea-item-title { font-weight: 500; }
-.thread-new .rhea-item-detail { color: var(--rh-text); }
-.thread-new .rhea-item::before { content: ''; position: absolute; top: calc(50% - 6px); left: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--rh-accent); }
 .thread { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 
 /* A conversation */

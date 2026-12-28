@@ -46,7 +46,8 @@ kind({
     const $ = this.$ as Record<string, Component>;
     if (heading !== undefined) return void $['heading']!.setContent(heading);
     const contact = people.length === 1 ? whose(people[0]!)?.contact : undefined;
-    this.set('classes', unread ? 'thread thread-new' : 'thread');
+    this.set('classes', 'thread');
+    $['thread']!.set('unread', !!unread);
     $['thread']!.setContent(peopleText(people));
     $['thread']!.set('detail', draft ? `Draft: ${text}` : text);
     $['thread']!.set('value', timeText(new Date(time)));
