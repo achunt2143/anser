@@ -27,7 +27,7 @@ Each folder in `apps/` is one app. Why they are here: [docs/duyo.md](../../docs/
 | `vite.plugin.mjs` | only where an app needs more from the build: E-Mail's bundles its engine |
 
 A page's own rules are few. Where a rule would help other apps, it belongs in the pack
-(`packages/rhea` in Duyo).
+(`packages/rhea` in duyo-packs).
 
 ## The kit
 
