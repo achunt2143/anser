@@ -3,8 +3,9 @@
 [Pyxis](https://github.com/achunt2143/pyxis) is a desktop system with an engine of the
 same base, Vela, and a display server of its own, Evo. Anser stays a system of its own.
 This is what the two can share, as tried on a computer on 27 December 2026.
+Where it may lead: [one-system.md](one-system.md).
 
-![Typing in Rhea, its Home, and a Vela window above it, all in Evo](progress/2026-12-27-rhea-in-evo.png)
+![Pyxis's apps on Rhea's Home, Notes in Vela, GNOME's calculator, and the task view](progress/2026-12-27-rhea-and-pyxis.png)
 
 ## Tried
 
@@ -14,16 +15,19 @@ This is what the two can share, as tried on a computer on 27 December 2026.
   the apps work.
 - **Other programs are apps in Rhea.** GNOME's calculator or a text editor opens between
   Rhea's bars without a title bar, has its picture in the task view, and closes from its
-  card or by itself. Home, the tray and the task view work over it. A tapped card brings
+  card or by itself. Home, the tray, the task view and the lock screen work over it. A tapped card brings
   the real window back in 0.3 seconds.
 - **Pyxis's apps are on Rhea's Home,** with their names and icons, as Pyxis's app host lists
   them. They run in Rhea's own engine from their `pyxis://` addresses. Tasks opened in 0.4
   seconds, took a task typed with Rhea's keyboard, and Echo wrote it into the app's folder.
   Notes, Contacts and Files open, too; Files only with its sample files, because the test
-  has no signed-in user. Nothing in the apps was changed.
+  has no signed-in user. Each takes about 29 MB there. Nothing in the apps was changed.
 - **One source for both engines works.** Vela's 59 changed files and 24 new ones and
   Anser's patches go onto the same Firefox 153.8.0esr without a conflict. Anser's program
-  is built from both, and all of the above was tried with it.
+  and Vela are both built from it, and all of this was tried with them.
+- **Vela runs next to Rhea.** Pyxis's Notes, started in a Vela of its own as Pyxis does it,
+  is a card in Rhea with its name and icon. A note written there was there as well when
+  Notes was opened in Rhea's engine: both ask the same Echo.
 - **Rhea's apps should stay in one engine.** Five apps (Clock, Calendar, Messages, Music,
   Settings), memory with shared parts counted once:
 
@@ -74,6 +78,7 @@ Changes on Pyxis's side, on its branch `anser-shared`:
   Rhea is needed.
 - Rhea's short notices and its volume display are behind another program's window.
 - Programs that are not Pyxis's have a plain gear as their icon.
+- Vela as a browser is at least 500 pixels wide, wider than a phone's screen.
 - A program that goes fullscreen covers Rhea's Home button.
 - Rhea starts Pyxis's web apps itself. Pyxis's native programs are not on Home yet.
 - Echo ran in a closed box with one user for all apps. With a user for each app, as on a

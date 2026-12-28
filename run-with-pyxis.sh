@@ -78,6 +78,7 @@ case "$WAYLAND_DISPLAY" in "" | /*) HOST="$WAYLAND_DISPLAY" ;; *) HOST="$XDG_RUN
 rm -f "$RUN"/run/wayland-*
 setsid env HOME="$RUN/home" XDG_CONFIG_HOME="$RUN/home/.config" XDG_DATA_HOME="$RUN/home/.local/share" \
   XDG_RUNTIME_DIR="$RUN/run" WAYLAND_DISPLAY="$HOST" EVO_WINDOW_SIZE="$SIZE" EVO_ANIMATIONS=off \
+  PYXIS_FIRST_PAINT_FILE="$RUN/run/first-paint" \
   "$PYXIS_BIN/evo" --winit > "$A/logs/evo.log" 2>&1 &
 EVO=$!; STARTED+=($EVO)
 for _ in $(seq 200); do

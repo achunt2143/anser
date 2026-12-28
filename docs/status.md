@@ -26,6 +26,9 @@ apps and Home coming back after a crash. All pages run in the sandbox.
 
 Not tried there: a camera, a microphone, a real position, the phone.
 
+Known fault: Phone shows its start picture for 2 seconds. The engine does not report when
+that one page draws for the first time.
+
 New with it, on both engines: the keyboard takes touches only where its keys are, by
 Rhea's own means; the Home button can be seen in fullscreen; a history suggestion no
 longer covers its text with the site's picture. Only on the new one: Rhea hears of
