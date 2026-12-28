@@ -11,8 +11,8 @@ export type Named = {
   progress: Instance<"rhea.Progress">;
   /** rhea.Page */
   page: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  shelf: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  shelf: Instance<"rhea.Shelf">;
   /** rhea.Empty */
   empty: Instance<"rhea.Empty">;
   /** rhea.Toolbar */

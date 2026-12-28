@@ -11,28 +11,28 @@ export type Named = {
   progress: Instance<"rhea.Progress">;
   /** rhea.Page */
   homePage: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  home: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  home: Instance<"rhea.Shelf">;
   /** rhea.Page */
   playlistsPage: Instance<"rhea.Page">;
   /** rhea.List */
   playlists: Instance<"rhea.List">;
   /** rhea.Page */
   artistsPage: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  artists: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  artists: Instance<"rhea.Shelf">;
   /** rhea.Page */
   albumsPage: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  albums: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  albums: Instance<"rhea.Shelf">;
   /** rhea.Page */
   songsPage: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  songs: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  songs: Instance<"rhea.Shelf">;
   /** rhea.Page */
   foundPage: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  found: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  found: Instance<"rhea.Shelf">;
   /** rhea.Empty */
   nothing: Instance<"rhea.Empty">;
   /** rhea.Empty */

@@ -16,7 +16,7 @@
   "components": [
     {
       "name": "frames",
-      "kind": "Kit.Frames",
+      "kind": "rhea.Pager",
       "onChange": "frameChanged",
       "onTap": "photoTapped",
       "onPlay": "playTapped",

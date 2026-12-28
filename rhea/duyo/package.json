@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node build.mjs",
     "views": "duyo-views apps kit",
-    "typecheck": "duyo-views apps kit --check && tsc -p . && node ../../src/duyo-packs/packages/rhea/bin/rhea-check.mjs --allow 5 apps kit",
+    "typecheck": "duyo-views apps kit --check && tsc -p . && node ../../src/duyo-packs/packages/rhea/bin/rhea-check.mjs --allow 0 apps kit",
     "test": "vitest run"
   },
   "dependencies": {

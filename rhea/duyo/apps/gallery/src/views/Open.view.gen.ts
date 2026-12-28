@@ -3,8 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** Kit.Frames */
-  frames: Instance<"Kit.Frames">;
+  /** rhea.Pager */
+  frames: Instance<"rhea.Pager">;
   /** duyo.Control */
   top: Instance<"duyo.Control">;
   /** rhea.Header */

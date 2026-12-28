@@ -39,7 +39,7 @@ afterEach(() => {
 });
 const start = async (more = {}) => {
   const app = (running = show({ kind: 'Gallery.App', ...more }, mediaPack, galleryPack));
-  await vi.waitFor(() => expect(document.querySelectorAll('.kit-entry').length).toBeGreaterThan(0));
+  await vi.waitFor(() => expect(document.querySelectorAll('.rhea-shelf-entry').length).toBeGreaterThan(0));
   await settle(300);
   return app;
 };
@@ -49,9 +49,9 @@ const ask = (activity: ReturnType<typeof pretendActivity>) => act(async () => ph
 describe('Gallery', () => {
   it('shows photos and the videos of the camera by month', async () => {
     await start();
-    expect(texts('.kit-shelf-title')).toEqual(['December 2026', 'November 2026']);
-    expect([...document.querySelectorAll('.kit-entry')].map((one) => one.getAttribute('data-id'))).toEqual(['DCIM/100MZLLA/VID_0003.webm', 'DCIM/100MZLLA/IMG_0002.jpg', 'DCIM/100MZLLA/IMG_0001.jpg']);
-    expect(document.querySelectorAll('.kit-entry-mark').length).toBe(1);
+    expect(texts('.rhea-shelf-title')).toEqual(['December 2026', 'November 2026']);
+    expect([...document.querySelectorAll('.rhea-shelf-entry')].map((one) => one.getAttribute('data-id'))).toEqual(['DCIM/100MZLLA/VID_0003.webm', 'DCIM/100MZLLA/IMG_0002.jpg', 'DCIM/100MZLLA/IMG_0001.jpg']);
+    expect(document.querySelectorAll('.rhea-shelf-mark').length).toBe(1);
   });
 
   it('says where photos come from when there are none, and opens the camera', async () => {
@@ -66,7 +66,7 @@ describe('Gallery', () => {
   it('shows one, tells about it, and deletes it', async () => {
     await start();
     await photo('IMG_0002.jpg');
-    expect(document.querySelectorAll('.kit-frame').length).toBe(3);
+    expect(document.querySelectorAll('.rhea-pager-frame').length).toBe(3);
     await tap('Information');
     await settle(50);
     const facts = texts('.kit-facts, .rhea-item-title').join();
@@ -79,8 +79,8 @@ describe('Gallery', () => {
     await vi.waitFor(() => expect([...phone.files.keys()]).not.toContain('DCIM/100MZLLA/IMG_0002.jpg'));
     await settle(50);
     // The next one is there instead.
-    expect(document.querySelector('.kit-frame[aria-hidden=false] img')!.getAttribute('src')).toBe('blob:it');
-    expect(document.querySelectorAll('.kit-frame').length).toBe(2);
+    expect(document.querySelector('.rhea-pager-frame[aria-hidden=false] img')!.getAttribute('src')).toBe('blob:it');
+    expect(document.querySelectorAll('.rhea-pager-frame').length).toBe(2);
   });
 
   it('shares and deletes several', async () => {
@@ -108,7 +108,7 @@ describe('Gallery', () => {
     const activity = pretendActivity('pick', { type: ['image/*', 'video/*'], nocrop: true });
     await ask(activity);
     expect(text('.rhea-header-title')).toBe('Select photo');
-    expect(document.querySelectorAll('.kit-entry').length).toBe(2);
+    expect(document.querySelectorAll('.rhea-shelf-entry').length).toBe(2);
     await photo('IMG_0001.jpg');
     await vi.waitFor(() => expect(activity.answered).toMatchObject({ type: 'image/jpeg', name: 'DCIM/100MZLLA/IMG_0001.jpg' }));
   });

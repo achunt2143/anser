@@ -27,7 +27,7 @@ afterEach(() => {
 });
 const start = async (more = {}) => {
   running = show({ kind: 'Video.App', ...more }, mediaPack);
-  await vi.waitFor(() => expect(document.querySelectorAll('.kit-entry').length).toBe(2));
+  await vi.waitFor(() => expect(document.querySelectorAll('.rhea-shelf-entry').length).toBe(2));
   await settle(20);
 };
 const film = (name: string) => act(async () => void fireEvent.click(document.querySelector(`[data-id$='${name}']`)!));
@@ -35,11 +35,11 @@ const video = () => document.querySelector('video')!;
 
 it('lists videos by month, and marks those that were not seen', async () => {
   await start();
-  expect(texts('.kit-shelf-title')).toEqual(['December 2026']);
-  expect(texts('.kit-entry .rhea-item-title')).toEqual(['VID_0001', 'Regatta']);
-  expect(text('.kit-entry .rhea-item-detail')).toBe('1:05 · 32 B');
+  expect(texts('.rhea-shelf-title')).toEqual(['December 2026']);
+  expect(texts('.rhea-shelf-entry .rhea-item-title')).toEqual(['VID_0001', 'Regatta']);
+  expect(text('.rhea-shelf-entry .rhea-item-detail')).toBe('1:05 · 32 B');
   // The user filmed the other one.
-  expect(document.querySelector('.kit-entry-fresh')!.closest('.kit-entry')!.textContent).toContain('Regatta');
+  expect(document.querySelector('.rhea-shelf-fresh')!.closest('.rhea-shelf-entry')!.textContent).toContain('Regatta');
 });
 
 it('plays one, and goes on where it was left', async () => {
@@ -61,7 +61,7 @@ it('plays one, and goes on where it was left', async () => {
   await tap('Back');
   await settle(350);
   expect(document.querySelector('video')).toBeNull();
-  expect(document.querySelector('.kit-entry-fresh')).toBeNull();
+  expect(document.querySelector('.rhea-shelf-fresh')).toBeNull();
   await film('Regatta.webm');
   await vi.waitFor(() => expect(video()).not.toBeNull());
   Object.defineProperty(video(), 'duration', { value: 65, configurable: true });

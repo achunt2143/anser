@@ -1,6 +1,6 @@
 import { kind, type Component } from '@duyojs/duyo';
 
-import { activity, answer, storage, type FileKind } from '../phone.js';
+import { activity, answer, stayAwake, storage, type FileKind } from '../phone.js';
 
 const turnable = (): { mozLockOrientation?(way: string): boolean; mozUnlockOrientation?(): void } => window.screen as never;
 
@@ -12,7 +12,7 @@ kind({
   published: { src: null, label: '', from: 0, captions: null, button: '' },
   events: { onClosed: '', onButton: '', onLeft: '', onEnded: '', onFailed: '' },
   components: [
-    { name: 'film', kind: 'Kit.Film', onChrome: 'chromeChanged', onFailed: 'filmFailed' },
+    { name: 'film', kind: 'rhea.Player', onChrome: 'chromeChanged', onPlaying: 'playingChanged', onFailed: 'filmFailed' },
     {
       name: 'top',
       classes: 'kit-over',
@@ -23,8 +23,17 @@ kind({
   create() {
     this.inherited();
     this['turned'] = false;
+    this['releaseAwake'] = undefined as (() => void) | undefined;
     for (const name of ['src', 'label', 'from', 'captions', 'button']) this[`${name}Changed`]();
-    this.onDestroy(() => this['turned'] && turnable().mozUnlockOrientation?.());
+    queueMicrotask(() => {
+      const video = document.querySelector<HTMLVideoElement>(`[data-duyo-id="${this.id}"] video`);
+      if (video) (video as unknown as { mozAudioChannelType: string }).mozAudioChannelType = 'content';
+    });
+    this.onDestroy(() => {
+      (this['releaseAwake'] as (() => void) | undefined)?.();
+      this['releaseAwake'] = undefined;
+      if (this['turned']) turnable().mozUnlockOrientation?.();
+    });
   },
   srcChanged() {
     this.$['film']!.set('src', this['src']);
@@ -50,6 +59,11 @@ kind({
   },
   chromeChanged(_sender: Component, { value }: Record<string, unknown>) {
     this.$['top']!.setAttributes({ 'data-away': value ? undefined : '' } as never);
+    return true;
+  },
+  playingChanged(_sender: Component, { value }: Record<string, unknown>) {
+    (this['releaseAwake'] as (() => void) | undefined)?.();
+    this['releaseAwake'] = value ? stayAwake('screen') : undefined;
     return true;
   },
   /** A film is wider than it is high, and so is the screen when it is turned. */

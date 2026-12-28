@@ -6,7 +6,7 @@
   "components": [
     {
       "name": "frames",
-      "kind": "Kit.Frames",
+      "kind": "rhea.Pager",
       "onTap": "photoTapped",
       "onFailed": "photoFailed"
     },

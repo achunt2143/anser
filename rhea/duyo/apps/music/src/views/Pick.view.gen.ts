@@ -11,8 +11,8 @@ export type Named = {
   words: Instance<"rhea.Field">;
   /** rhea.Page */
   page: Instance<"rhea.Page">;
-  /** Kit.Shelf */
-  songs: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  songs: Instance<"rhea.Shelf">;
   /** rhea.Empty */
   empty: Instance<"rhea.Empty">;
   /** rhea.Toast */

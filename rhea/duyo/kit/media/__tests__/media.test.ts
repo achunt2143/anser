@@ -6,9 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { byMonth, lengthText, library, plainName, type Library } from '../library.js';
 import { exif, jpegSize } from '../pictures.js';
 import { remote, type Wish } from '../remote.js';
-import { lines } from '../shelf.js';
+import { around, fit, inside, lines } from '@duyojs/rhea/media';
 import { tagsOf } from '../tags.js';
-import { around, fit, inside } from '../zoom.js';
 
 const text = (letters: string) => [...letters].map((letter) => letter.charCodeAt(0));
 const big = (value: number, bytes = 4) => Array.from({ length: bytes }, (_, at) => (value >>> (8 * (bytes - 1 - at))) & 255);

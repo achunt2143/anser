@@ -47,11 +47,11 @@ afterEach(async () => {
 });
 const start = async (kind = 'Music.App') => {
   running = show({ kind }, mediaPack, musicPack);
-  await vi.waitFor(() => expect(document.querySelectorAll('.kit-entry').length).toBeGreaterThan(1));
+  await vi.waitFor(() => expect(document.querySelectorAll('.rhea-shelf-entry').length).toBeGreaterThan(1));
   await settle(300);
 };
 const tab = (name: string) => act(async () => void fireEvent.click(screen.getByRole('tab', { name })));
-const row = (title: string) => act(async () => void fireEvent.click([...document.querySelectorAll('.kit-entry')].reverse().find((one) => one.querySelector('.rhea-item-title')?.textContent === title && !one.closest('[style*="display: none"]'))!));
+const row = (title: string) => act(async () => void fireEvent.click([...document.querySelectorAll('.rhea-shelf-entry')].reverse().find((one) => one.querySelector('.rhea-item-title')?.textContent === title && !one.closest('[style*="display: none"]'))!));
 const sound = () => [...playing][0] as HTMLAudioElement | undefined;
 const visible = (selector: string) => [...document.querySelectorAll(selector)].filter((one) => !one.closest('[style*="display: none"]')).map((one) => one.textContent);
 
@@ -59,19 +59,19 @@ describe('Music', () => {
   it('has albums, artists and songs in order, without ringtones and what cannot be played', async () => {
     await start();
     // The newest album is first at home.
-    expect(visible('.kit-entry .rhea-item-title')).toEqual(['Rooms', 'Long Way North', 'Unknown album']);
+    expect(visible('.rhea-shelf-entry .rhea-item-title')).toEqual(['Rooms', 'Long Way North', 'Unknown album']);
     await tab('Artists');
-    expect(visible('.kit-shelf-title')).toEqual(['E', 'T', 'U']);
-    expect(visible('.kit-entry .rhea-item-detail')).toEqual(['1 song', '2 songs', '1 song']);
+    expect(visible('.rhea-shelf-title')).toEqual(['E', 'T', 'U']);
+    expect(visible('.rhea-shelf-entry .rhea-item-detail')).toEqual(['1 song', '2 songs', '1 song']);
     await tab('Songs');
-    expect(visible('.kit-entry .rhea-item-title')).toEqual(['Attic', 'Geese', 'Low Tide', 'unknown name']);
+    expect(visible('.rhea-shelf-entry .rhea-item-title')).toEqual(['Attic', 'Geese', 'Low Tide', 'unknown name']);
   });
 
   it('plays an album from the song that was chosen, and goes on', async () => {
     await start();
     await row('Long Way North');
     await settle(50);
-    expect(visible('.rhea-panel .kit-entry .rhea-item-title')).toEqual(['Low Tide', 'Geese']);
+    expect(visible('.rhea-panel .rhea-shelf-entry .rhea-item-title')).toEqual(['Low Tide', 'Geese']);
     await row('Low Tide');
     await settle(50);
     expect(sound()!.src).toContain('north/1.mp3');
@@ -116,12 +116,12 @@ describe('Music', () => {
     await tab('Playlists');
     await act(async () => void fireEvent.click(screen.getByText('Highest rated')));
     await settle(50);
-    expect(visible('.rhea-panel .kit-entry')).toEqual(['GeeseThe Skeins4 ★']);
+    expect(visible('.rhea-panel .rhea-shelf-entry')).toEqual(['GeeseThe Skeins4 ★']);
     await tap('Back');
     await settle(350);
     await act(async () => void fireEvent.click(screen.getByText('Most played')));
     await settle(50);
-    expect(visible('.rhea-panel .kit-entry')).toEqual(['GeeseThe Skeins1×']);
+    expect(visible('.rhea-panel .rhea-shelf-entry')).toEqual(['GeeseThe Skeins1×']);
   });
 
   it('finds artists, albums and songs, however they are written', async () => {
@@ -132,7 +132,7 @@ describe('Music', () => {
       await settle();
     };
     await find('emile');
-    expect(visible('.kit-shelf-title')).toEqual(['Artists', 'Songs']);
+    expect(visible('.rhea-shelf-title')).toEqual(['Artists', 'Songs']);
     await find('nothing of this');
     expect(visible('.rhea-empty-title')).toEqual(['No music found']);
     await find('tide');
@@ -181,7 +181,7 @@ describe('Music', () => {
     await tab('Playlists');
     await act(async () => void fireEvent.click(screen.getByText('Highest rated')));
     await settle(50);
-    expect(visible('.rhea-panel .kit-entry')).toEqual(['AtticÉmile Voss5 ★']);
+    expect(visible('.rhea-panel .rhea-shelf-entry')).toEqual(['AtticÉmile Voss5 ★']);
   });
 
   it('says what to do when there are no songs', async () => {

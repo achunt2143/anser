@@ -37,7 +37,7 @@
           "components": [
             {
               "name": "home",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "columns": 2,
               "onChoose": "albumTapped"
             }
@@ -63,7 +63,7 @@
           "components": [
             {
               "name": "artists",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "shape": "round",
               "onChoose": "artistTapped"
             }
@@ -77,7 +77,7 @@
           "components": [
             {
               "name": "albums",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "onChoose": "albumTapped"
             }
           ]
@@ -90,7 +90,7 @@
           "components": [
             {
               "name": "songs",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "onChoose": "songTapped"
             }
           ]
@@ -103,7 +103,7 @@
           "components": [
             {
               "name": "found",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "onChoose": "foundTapped"
             }
           ]

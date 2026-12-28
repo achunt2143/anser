@@ -37,7 +37,7 @@
           "components": [
             {
               "name": "songs",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "onChoose": "songTapped"
             }
           ]

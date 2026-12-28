@@ -13,8 +13,8 @@ export type Named = {
   by: Instance<"duyo.Control">;
   /** duyo.Control */
   count: Instance<"duyo.Control">;
-  /** Kit.Shelf */
-  shelf: Instance<"Kit.Shelf">;
+  /** rhea.Shelf */
+  shelf: Instance<"rhea.Shelf">;
   /** rhea.Note */
   empty: Instance<"rhea.Note">;
 };

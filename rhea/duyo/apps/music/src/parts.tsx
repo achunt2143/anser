@@ -1,7 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-import { lengthText } from '#kit/media/library.js';
-import { Arrow } from '#kit/media/film.js';
-import { Small } from '#kit/media/shelf.js';
+import { HoldButton, lengthText, Small } from '@duyojs/rhea/media';
 import { adapt, createPack } from '@duyojs/duyo/react';
 import { Glyph } from '@duyojs/rhea';
 import { useRef, useState, type PointerEvent } from 'react';
@@ -105,7 +103,7 @@ export const musicPack = createPack('music', [
   }),
   adapt({
     name: 'Music.Arrow',
-    component: Arrow,
+    component: HoldButton,
     published: { icon: '', label: '', tone: '', way: 1, player: null },
     props: (node) => ({
       icon: node.icon,

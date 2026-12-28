@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-import { fit, type Size } from '#kit/media/zoom.js';
+import { fit, type Size } from '@duyojs/rhea/media';
 import { adapt, createPack } from '@duyojs/duyo/react';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 

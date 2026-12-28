@@ -49,7 +49,7 @@
           "components": [
             {
               "name": "shelf",
-              "kind": "Kit.Shelf",
+              "kind": "rhea.Shelf",
               "columns": 3,
               "onChoose": "photoTapped",
               "onHold": "photoHeld"
