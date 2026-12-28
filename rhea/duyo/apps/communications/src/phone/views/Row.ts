@@ -47,7 +47,7 @@ kind({
                 oncontextmenu: 'callHeld',
                 components: [
                   { name: 'tick', kind: 'rhea.Icon', icon: 'tick' },
-                  { name: 'info', kind: 'rhea.RoundButton', icon: 'info', ontap: 'infoTapped' },
+                  { name: 'info', kind: 'rhea.RoundButton', size: 'small', tone: 'bare', icon: 'info', ontap: 'infoTapped' },
                 ],
               }
             : { name: 'heading', kind: 'rhea.Subheader' },
@@ -63,7 +63,7 @@ kind({
     $['call']!.setContent(group.retryCount > 1 ? `${caller} (${group.retryCount})` : caller);
     $['call']!.set('detail', `${timeText(new Date(group.lastEntryDate))}, ${match ? labelOf(match.number.type?.[0] || 'other') : text}`);
     $['call']!.set('icon', icon);
-    $['call']!.set('classes', missed(group) ? 'call-missed' : '');
+    $['call']!.setTone(missed(group) ? 'danger' : 'plain');
     $['call']!.set('attributes', marked === undefined ? { 'aria-label': `${caller}, ${text}` } : { role: 'checkbox', 'aria-checked': String(marked) });
     $['tick']!.setShowing(!!marked);
     $['info']!.set('label', `About the call with ${caller}`);

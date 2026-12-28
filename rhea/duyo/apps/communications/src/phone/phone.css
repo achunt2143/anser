@@ -1,6 +1,3 @@
-.call-missed .rhea-item-title, .call-missed > .rhea-icon { color: var(--rh-danger-text); }
-.call-row .rhea-item .rhea-round-button { width: 44px; height: 44px; border-color: transparent; color: var(--rh-text-2); }
-
 .calls { position: relative; }
 .calls-photo { position: absolute; inset: 0; background: var(--rh-tint) center / cover; }
 .calls-photo::before, .calls-photo::after { content: ''; position: absolute; right: -60px; width: 340px; height: 130px; border-radius: 100% 0 100% 0; background: var(--rh-blade); transform: rotate(-24deg); }
@@ -8,9 +5,7 @@
 .calls-photo::after { top: 130px; right: -130px; }
 .calls-photo-some::before { inset: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(rgba(20, 28, 34, 0.75), rgba(20, 28, 34, 0.25) 45%, rgba(20, 28, 34, 0.85)); transform: none; }
 .calls-photo-some::after { display: none; }
-.calls > :is(.calls-lines, .calls-keys, .calls-tools, .calls-second, .rhea-button-bar, [data-duyo-kind='Phone.Slide']) { position: relative; }
-/* On the bold colour the button of that colour would not be seen. */
-.calls .rhea-button[data-tone='primary'] { background: var(--rh-bg); color: var(--rh-accent); }
+.calls > :is(.calls-lines, .calls-keys, .calls-tools, .calls-second, .phone-answers, [data-duyo-kind='Phone.Slide']) { position: relative; }
 .calls-lines { display: flex; flex: 1; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 0; padding-top: 36px; overflow: hidden; color: var(--rh-on-tint); }
 .calls-photo-some ~ .calls-lines { color: #ffffff; }
 .calls-lines-small { flex: none; padding-top: 12px; }
@@ -31,7 +26,6 @@
 .calls-keys { flex: 1; min-height: 0; background: var(--rh-bg); }
 .calls-typed { flex: none; height: 48px; padding: 0 var(--rh-gutter); font-size: 28px; font-weight: 300; line-height: 48px; text-align: right; }
 .calls-second { flex: none; }
-.calls-second > .rhea-button { width: 100%; }
 [data-duyo-kind='Phone.Slide'] { flex: none; }
 .slide { position: relative; display: flex; align-items: center; justify-content: space-between; height: 104px; margin: 0 16px; touch-action: none; user-select: none; }
 .slide::before { content: ''; position: absolute; left: 32px; right: 32px; height: 2px; background: currentColor; color: var(--rh-on-tint); opacity: 0.35; }

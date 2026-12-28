@@ -31,6 +31,7 @@
     {
       "name": "bottom",
       "kind": "rhea.ButtonBar",
+      "classes": "phone-answers",
       "components": [
         { "name": "hide", "kind": "rhea.Button", "content": "Hide keypad", "showing": false, "ontap": "hideTapped" },
         { "name": "end", "kind": "rhea.Button", "icon": "end-call", "content": "End call", "tone": "danger", "ontap": "endTapped" }
@@ -39,10 +40,11 @@
     {
       "name": "incoming",
       "kind": "rhea.ButtonBar",
+      "classes": "phone-answers",
       "showing": false,
       "components": [
         { "kind": "rhea.Button", "icon": "end-call", "content": "Decline", "tone": "danger", "ontap": "endTapped" },
-        { "kind": "rhea.Button", "icon": "phone", "content": "Answer", "tone": "primary", "ontap": "answerTapped" }
+        { "kind": "rhea.Button", "icon": "phone", "content": "Answer", "tone": "accent", "ontap": "answerTapped" }
       ]
     },
     { "name": "slide", "kind": "Phone.Slide", "showing": false, "onAnswer": "answerTapped", "onDecline": "endTapped" },
@@ -51,7 +53,7 @@
       "classes": "calls-second",
       "showing": false,
       "components": [
-        { "kind": "rhea.Button", "content": "Hold and answer", "tone": "primary", "ontap": "holdAnswerTapped" },
+        { "kind": "rhea.Button", "content": "Hold and answer", "tone": "accent", "ontap": "holdAnswerTapped" },
         { "kind": "rhea.Button", "content": "End and answer", "ontap": "endAnswerTapped" },
         { "kind": "rhea.Button", "content": "Ignore call", "ontap": "ignoreTapped" }
       ]
