@@ -158,7 +158,7 @@
     },
     {
       "name": "stack",
-      "kind": "Kit.Stack"
+      "kind": "rhea.Stack"
     },
     {
       "name": "toast",

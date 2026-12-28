@@ -31,8 +31,8 @@ export type Named = {
   move: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */
   reply: Instance<"rhea.RoundButton">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Menu */
   answers: Instance<"rhea.Menu">;
   /** rhea.Menu */

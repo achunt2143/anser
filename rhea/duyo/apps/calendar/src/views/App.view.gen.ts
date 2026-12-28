@@ -19,8 +19,8 @@ export type Named = {
   tabs: Instance<"rhea.Tabs">;
   /** rhea.Panel */
   drawer: Instance<"rhea.Panel">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Toast */
   toast: Instance<"rhea.Toast">;
 };

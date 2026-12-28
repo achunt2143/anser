@@ -5,8 +5,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 export type Named = {
   /** duyo.Control */
   accounts: Instance<"duyo.Control">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

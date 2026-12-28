@@ -23,8 +23,8 @@ export type Named = {
   talk: Instance<"Messages.Talk">;
   /** Messages.Composer */
   composer: Instance<"Messages.Composer">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Menu */
   actions: Instance<"rhea.Menu">;
   /** rhea.Menu */

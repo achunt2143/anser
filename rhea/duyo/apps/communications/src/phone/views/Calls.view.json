@@ -58,7 +58,7 @@
         { "kind": "rhea.Button", "content": "Ignore call", "ontap": "ignoreTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "toast", "kind": "rhea.Toast" }
   ]
 }

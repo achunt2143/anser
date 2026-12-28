@@ -39,8 +39,8 @@ export type Named = {
   move: Instance<"rhea.RoundButton">;
   /** rhea.Panel */
   drawer: Instance<"rhea.Panel">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Dialog */
   ask: Instance<"rhea.Dialog">;
   /** rhea.Toast */

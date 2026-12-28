@@ -225,7 +225,7 @@
     },
     {
       "name": "pages",
-      "kind": "Kit.Stack"
+      "kind": "rhea.Stack"
     }
   ]
 }

@@ -36,7 +36,7 @@
         { "name": "reply", "kind": "rhea.RoundButton", "size": "small", "tone": "accent", "icon": "reply", "label": "Reply or forward", "ontap": "replyTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "answers", "kind": "rhea.Menu", "title": "Answer", "onSelect": "answerChosen" },
     { "name": "person", "kind": "rhea.Menu", "onSelect": "personChosen" },
     { "name": "ask", "kind": "rhea.Dialog", "title": "Delete mail", "content": "Delete this mail?", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },

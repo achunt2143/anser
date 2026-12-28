@@ -31,7 +31,7 @@
         { "name": "bring", "kind": "rhea.Button", "content": "Import Contacts", "ontap": "settingsTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "values", "kind": "rhea.Menu", "title": "Choose one", "onSelect": "valueChosen" },
     { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "sayClosed" },
     { "name": "toast", "kind": "rhea.Toast" }

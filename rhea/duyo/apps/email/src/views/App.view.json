@@ -57,7 +57,7 @@
         { "classes": "kit-drawer-rest", "ontap": "drawerLeft" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "ask", "kind": "rhea.Dialog", "title": "Delete mail", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
     { "name": "toast", "kind": "rhea.Toast" }
   ]

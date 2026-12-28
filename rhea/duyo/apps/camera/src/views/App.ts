@@ -175,7 +175,7 @@ export default view(spec, {
     const again = Date.now() - (this.key as number) < KEY_MS;
     this.key = Date.now();
     // Over the viewfinder there may be a page, on which nobody expects a photo.
-    if (!again && !(this.$.stack as Stack & { pages: unknown[] }).pages.length) this.pressed();
+    if (!again && !(this.$.stack as Stack).depth()) this.pressed();
   },
   count(left: number) {
     this.left = left;

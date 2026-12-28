@@ -25,8 +25,8 @@ export type Named = {
   shareAll: Instance<"rhea.RoundButton">;
   /** rhea.RoundButton */
   deleteAll: Instance<"rhea.RoundButton">;
-  /** Kit.Stack */
-  stack: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  stack: Instance<"rhea.Stack">;
   /** rhea.Dialog */
   sure: Instance<"rhea.Dialog">;
   /** rhea.Toast */

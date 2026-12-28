@@ -11,8 +11,8 @@ export type Named = {
   keypad: Instance<"Phone.Keypad">;
   /** rhea.Tabs */
   tabs: Instance<"rhea.Tabs">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** Phone.Network */
   network: Instance<"Phone.Network">;
   /** rhea.Dialog */

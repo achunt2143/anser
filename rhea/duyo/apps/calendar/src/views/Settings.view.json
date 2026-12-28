@@ -27,6 +27,6 @@
       ],
       "onSelect": "whichChosen"
     },
-    { "name": "pages", "kind": "Kit.Stack" }
+    { "name": "pages", "kind": "rhea.Stack" }
   ]
 }

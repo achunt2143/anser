@@ -31,8 +31,8 @@ export type Named = {
   battery: Instance<"Kit.Item">;
   /** Kit.Item */
   developer: Instance<"Kit.Item">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

@@ -22,6 +22,6 @@
       ]
     },
     { "name": "ask", "kind": "rhea.Dialog", "title": "Delete account", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "removeConfirmed" },
-    { "name": "pages", "kind": "Kit.Stack" }
+    { "name": "pages", "kind": "rhea.Stack" }
   ]
 }

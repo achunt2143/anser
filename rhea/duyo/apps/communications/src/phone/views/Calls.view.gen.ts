@@ -37,8 +37,8 @@ export type Named = {
   slide: Instance<"Phone.Slide">;
   /** duyo.Control */
   second: Instance<"duyo.Control">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Toast */
   toast: Instance<"rhea.Toast">;
 };

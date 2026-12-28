@@ -25,8 +25,8 @@ export type Named = {
   remove: Instance<"rhea.Button">;
   /** rhea.Dialog */
   ask: Instance<"rhea.Dialog">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

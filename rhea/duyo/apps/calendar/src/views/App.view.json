@@ -39,7 +39,7 @@
         { "classes": "kit-drawer-rest", "ontap": "drawerLeft" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "toast", "kind": "rhea.Toast" }
   ]
 }

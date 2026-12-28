@@ -23,8 +23,8 @@ export type Named = {
   hint: Instance<"rhea.Note">;
   /** rhea.Item */
   manual: Instance<"rhea.Item">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

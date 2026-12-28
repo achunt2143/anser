@@ -13,8 +13,8 @@ export type Named = {
   wholeDay: Instance<"rhea.Select">;
   /** rhea.Menu */
   which: Instance<"rhea.Menu">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

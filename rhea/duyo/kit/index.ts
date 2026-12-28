@@ -1,6 +1,5 @@
 export * from './phone.js';
 export { start } from './start.js';
 import './setting.js';
-import './stack.js';
-export type { Stack } from './stack.js';
+export type { Stack } from '@duyojs/rhea';
 export { dataOf } from './carrying.js';

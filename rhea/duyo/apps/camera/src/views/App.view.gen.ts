@@ -37,8 +37,8 @@ export type Named = {
   shutter: Instance<"Camera.Shutter">;
   /** rhea.RoundButton */
   other: Instance<"rhea.RoundButton">;
-  /** Kit.Stack */
-  stack: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  stack: Instance<"rhea.Stack">;
   /** rhea.Toast */
   toast: Instance<"rhea.Toast">;
 };

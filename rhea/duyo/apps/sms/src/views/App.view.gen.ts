@@ -23,8 +23,8 @@ export type Named = {
   rows: Instance<"rhea.List">;
   /** rhea.Empty */
   empty: Instance<"rhea.Empty">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Menu */
   actions: Instance<"rhea.Menu">;
   /** rhea.Menu */

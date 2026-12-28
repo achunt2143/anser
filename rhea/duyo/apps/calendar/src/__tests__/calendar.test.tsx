@@ -58,7 +58,7 @@ describe('the calendar', () => {
   it('keeps how long an event is, and does not let it end before it begins', async () => {
     await start();
     await tap('New event');
-    const form = document.querySelector('.kit-stack .rhea-panel, .rhea-panel[data-open]')!;
+    const form = document.querySelector('.rhea-stack .rhea-panel, .rhea-panel[data-open]')!;
     expect(form).toBeTruthy();
     const edit = (app!['$'] as Record<string, Component>)['pages']!['pages'] as Component[];
     const page = edit[0]!.children[0] as Component & { $: Record<string, Component>; details(): { start: number; end: number; allDay: boolean; reminders: number[] } };

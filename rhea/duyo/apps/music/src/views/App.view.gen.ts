@@ -43,8 +43,8 @@ export type Named = {
   toggle: Instance<"rhea.RoundButton">;
   /** rhea.Tabs */
   tabs: Instance<"rhea.Tabs">;
-  /** Kit.Stack */
-  stack: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  stack: Instance<"rhea.Stack">;
   /** rhea.Toast */
   toast: Instance<"rhea.Toast">;
 };

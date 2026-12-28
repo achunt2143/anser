@@ -13,6 +13,6 @@
         { "kind": "rhea.Item", "icon": "plus", "content": "Add account", "ontap": "addTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" }
+    { "name": "pages", "kind": "rhea.Stack" }
   ]
 }

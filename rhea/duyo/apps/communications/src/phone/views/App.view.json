@@ -7,7 +7,7 @@
     { "name": "people", "kind": "duyo.FittableRows", "classes": "phone-people", "fit": true, "showing": false },
     { "name": "keypad", "kind": "Phone.Keypad", "fit": true, "onCall": "callWanted", "onVoicemail": "voicemailWanted", "onEmpty": "lastWanted" },
     { "name": "tabs", "kind": "rhea.Tabs", "tabs": ["Call log", "Contacts", "Keypad"], "selected": 2, "onChange": "tabChosen" },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "network", "kind": "Phone.Network" },
     { "name": "trouble", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "troubleSeen" }
   ]

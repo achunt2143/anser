@@ -1,9 +1,6 @@
 /* The page around an app. Everything in it is the pack's. */
 html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 
-/* Pages that slide over the app (kit/stack.ts). They are as large as the app, not as the place they are written in. */
-.kit-stack { display: contents; }
-
 /* What the menu button in a header brings in from the side: a `rhea.Panel` with these classes in it. */
 .kit-drawer.rhea-panel { flex-direction: row; background: none; transform: none; }
 .kit-drawer-page { flex: none; width: min(86%, 340px); background: var(--rh-bg); transform: translateX(-100%); transition: transform var(--rh-time) var(--rh-ease); }

@@ -36,7 +36,7 @@ kind({
   },
 });
 
-/** The header of a page on a `Kit.Stack`. Its arrow closes the page, which needs no code of its own for that. */
+/** The header of a page on a `rhea.Stack`. Its arrow closes the page, which needs no code of its own for that. */
 kind({
   name: 'Kit.Back',
   kind: 'rhea.Header',

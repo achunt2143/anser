@@ -27,7 +27,7 @@
     { "name": "whose", "classes": "whose" },
     { "name": "talk", "kind": "Messages.Talk", "fit": true, "onLink": "linkTapped", "onOptions": "messageHeld", "onPick": "messagePicked" },
     { "name": "composer", "kind": "Messages.Composer", "onType": "typed", "onSend": "sendTapped" },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "actions", "kind": "rhea.Menu", "onSelect": "actionChosen" },
     { "name": "options", "kind": "rhea.Menu", "title": "Message options", "onSelect": "optionChosen" },
     { "name": "links", "kind": "rhea.Menu", "onSelect": "linkChosen" },

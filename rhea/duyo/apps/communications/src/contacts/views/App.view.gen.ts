@@ -19,8 +19,8 @@ export type Named = {
   firstOne: Instance<"rhea.Button">;
   /** rhea.Button */
   bring: Instance<"rhea.Button">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Menu */
   values: Instance<"rhea.Menu">;
   /** rhea.Dialog */

@@ -26,6 +26,6 @@
         { "name": "manual", "kind": "rhea.Item", "icon": "settings", "content": "Set it up yourself", "disabled": true, "ontap": "manualTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" }
+    { "name": "pages", "kind": "rhea.Stack" }
   ]
 }

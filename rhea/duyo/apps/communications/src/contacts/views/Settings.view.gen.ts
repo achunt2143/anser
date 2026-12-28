@@ -13,8 +13,8 @@ export type Named = {
   export: Instance<"rhea.Item">;
   /** rhea.Item */
   delete: Instance<"rhea.Item">;
-  /** Kit.Stack */
-  pages: Instance<"Kit.Stack">;
+  /** rhea.Stack */
+  pages: Instance<"rhea.Stack">;
   /** rhea.Menu */
   iceMenu: Instance<"rhea.Menu">;
   /** rhea.Menu */

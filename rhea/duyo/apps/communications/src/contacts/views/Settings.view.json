@@ -20,7 +20,7 @@
         { "name": "delete", "kind": "rhea.Item", "content": "Delete Contacts", "icon": "trash", "ontap": "deleteTapped" }
       ]
     },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "iceMenu", "kind": "rhea.Menu", "options": [{ "value": "change", "label": "Select another contact" }, { "value": "remove", "label": "Remove", "danger": true }], "onSelect": "iceChosen" },
     { "name": "where", "kind": "rhea.Menu", "title": "Export", "options": [{ "value": "card", "label": "Memory card" }, { "value": "share", "label": "Bluetooth or another app" }], "onSelect": "whereChosen" },
     { "name": "ask", "kind": "rhea.Dialog", "title": "Delete", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },

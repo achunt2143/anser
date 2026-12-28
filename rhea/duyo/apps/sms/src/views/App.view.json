@@ -25,7 +25,7 @@
     },
     { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "rows", "kind": "rhea.List", "itemKind": "Messages.Row", "itemProps": { "onPicked": "picked", "onHeld": "held" } }] },
     { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "sms", "content": "No messages", "detail": "Start a conversation now", "showing": false, "components": [{ "kind": "rhea.Button", "content": "New message", "tone": "primary", "ontap": "writeTapped" }] },
-    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "pages", "kind": "rhea.Stack" },
     { "name": "actions", "kind": "rhea.Menu", "title": "Messages", "options": [{ "value": "select", "label": "Select" }, { "value": "settings", "label": "Settings" }], "onSelect": "actionChosen" },
     { "name": "options", "kind": "rhea.Menu", "onSelect": "optionChosen" },
     { "name": "ask", "kind": "rhea.Dialog", "title": "Delete messages", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
