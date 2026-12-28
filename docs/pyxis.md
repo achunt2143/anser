@@ -2,7 +2,7 @@
 
 [Pyxis](https://github.com/achunt2143/pyxis) is a desktop system with an engine of the
 same base, Vela, and a display server of its own, Evo. Anser stays a system of its own.
-This is what the two can share, as tried on a computer on 27 December 2026.
+This is what the two can share, as tried on a computer on 27 and 28 December 2026.
 Where it may lead: [one-system.md](one-system.md).
 
 ![Pyxis's apps on Rhea's Home, Notes in Vela, GNOME's calculator, and the task view](progress/2026-12-27-rhea-and-pyxis.png)
@@ -27,6 +27,21 @@ Where it may lead: [one-system.md](one-system.md).
   The power button's menu and Rhea's questions put the program away until they are answered.
 
   ![Rhea's keyboard in Notes and in a terminal, a notification above GNOME's calculator](progress/2026-12-27-keyboard-and-notices.png)
+
+- **Copying works between all of them:** Rhea's apps, GTK programs, X11 programs and
+  Pyxis's Notes in Vela, each tried in both directions. A long press on a word brings
+  Rhea's menu with select all, cut, copy and paste, in the search field at the top, too.
+- **The buttons belong to Rhea.** The volume keys change the volume and show it above the
+  program. A short press of the power key turns the screen off, a long one brings the menu.
+  The program gets none of them.
+- **A fullscreen program leaves the Home bar free.** It has all of the screen but that, and
+  the keyboard when it is up.
+- **The whole screen dims,** other programs with it, and goes off when nobody is there. It
+  stays on while a program is used.
+- **It works with a finger:** tapping, typing, long presses, scrolling, the tray and the
+  task view. The finger was a simulated one, in a window; a real touch screen was not tried.
+
+  ![A message selected in Rhea, pasted into GNOME's text editor under Rhea's volume display, and the editor in fullscreen above the Home bar](progress/2026-12-28-copy-keys-fullscreen.png)
 
 - **Pyxis's apps are on Rhea's Home,** with their names and icons, as Pyxis's app host lists
   them. They run in Rhea's own engine from their `pyxis://` addresses. Tasks opened in 0.4
@@ -69,6 +84,8 @@ so nothing on the computer changes. The engine needs Pyxis's changes as well:
 | `rhea/apps/system/js/rhea_windows.js` | makes an app of every program with a window: asks Evo over Echo to show it, put it away, close it, and for its picture |
 | the same file | tells Evo where a notice of Rhea's is, so that it is drawn above the program |
 | `rhea/apps/system/js/rhea_keyboard.js` | gives Rhea's keyboard the text field of another program, and sends Evo what is typed |
+| `rhea/apps/system/js/rhea_device.js` | takes the volume, power and Home keys from Evo, sets the volume through Echo, and tells Evo how dark the screen is |
+| `AnserPageChild` in the engine | tells Rhea's menu what is selected in a page, and does what is chosen there |
 | `RheaBus.sys.mjs` in the engine | puts the apps of Pyxis's app host on Home |
 | `PyxisBridge` in the engine | from Pyxis, unchanged: `window.pyxis` for `pyxis://` pages, with Pyxis's own list of what each app may do |
 
@@ -90,18 +107,23 @@ Changes on Pyxis's side, on its branch `anser-shared`:
   call these and hear the signal; apps are refused by Echo.
 - **Evo, for notices:** `SetShellRegion` names the parts of the shell's window that are above
   the apps for now.
+- **Evo, for the device:** `SetDeviceKeys` gives the shell the volume, power and Home keys as
+  the signal `DeviceKey`. As long as it has them, `UserActive` tells it at most once a
+  second that somebody is there. `SetDim` puts a dark veil over everything. All three end
+  when the shell does.
+- **Evo in a window takes touch.** Before, it ignored a finger there. A program that asks
+  for fullscreen leaves the shell's bottom bar when the shell fills the screen.
 - **Evo no longer ends** when a program says something unknown about its text field. Before,
   any program could end the whole display server that way.
 
 ## Missing
 
-- Copying and pasting between Rhea and other programs was not tried.
-- The keyboard and the notices were tried with a mouse in a window, not yet with a finger
-  on a touch screen.
-- Volume and power keys go to the program in front, not to Rhea.
+- A real touch screen, and a phone.
+- A video in another program does not keep the screen on. Evo does not know the Wayland
+  protocol for that yet.
+- Setting the volume was tried up to Echo. In its closed box Echo has no sound to change.
 - Programs that are not Pyxis's have a plain gear as their icon.
 - Vela as a browser is at least 500 pixels wide, wider than a phone's screen.
-- A program that goes fullscreen covers Rhea's Home button.
 - Rhea starts Pyxis's web apps itself. Pyxis's native programs are not on Home yet.
 - Echo ran in a closed box with one user for all apps. With a user for each app, as on a
   real Pyxis, it was not tried.

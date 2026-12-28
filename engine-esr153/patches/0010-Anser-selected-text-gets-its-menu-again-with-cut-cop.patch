@@ -1,0 +1,167 @@
+From 85967c83737827690a6f8aa4203e56c47f930eb1 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 03:29:27 -0500
+Subject: [PATCH] Anser: selected text gets its menu again, with cut, copy and
+ paste
+
+The engine draws the handles of a selection. Tell the system app where it is
+and what can be done with it (mozbrowsercaretstatechanged, as on b2g), and do
+what is chosen there. A long press where nothing stands shows the handle, too,
+to paste something there.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/app/anser.js                            |  2 +
+ anser/chrome/content/embedding/web-view.js    |  1 +
+ anser/components/AnserStartup.sys.mjs         |  1 +
+ .../components/actors/AnserPageChild.sys.mjs  | 61 +++++++++++++++++++
+ .../components/actors/AnserPageParent.sys.mjs |  3 +
+ 5 files changed, 68 insertions(+)
+
+diff --git a/anser/app/anser.js b/anser/app/anser.js
+index 4234919..310e9ab 100644
+--- a/anser/app/anser.js
++++ b/anser/app/anser.js
+@@ -24,6 +24,8 @@ pref("dom.meta-viewport.enabled", true);
+ pref("dom.w3c_touch_events.enabled", 1);
+ pref("dom.w3c_touch_events.legacy_apis.enabled", true);
+ pref("ui.click_hold_context_menus", true);
++// A long press where nothing stands: that is where something is pasted.
++pref("layout.accessiblecaret.caret_shown_when_long_tapping_on_empty_content", true);
+ pref("ui.useOverlayScrollbars", 1);
+ pref("widget.gtk.overlay-scrollbars.enabled", true);
+ pref("widget.non-native-theme.use-theme-accent", false);
+diff --git a/anser/chrome/content/embedding/web-view.js b/anser/chrome/content/embedding/web-view.js
+index f7e07b0..f217bd2 100644
+--- a/anser/chrome/content/embedding/web-view.js
++++ b/anser/chrome/content/embedding/web-view.js
+@@ -60,6 +60,7 @@
+ 
+   // Told by the page's half (AnserPageChild) and passed on under their names.
+   const PAGE_EVENTS = [
++    "caretstatechanged",
+     "contextmenu",
+     "documentfirstpaint",
+     "iconchange",
+diff --git a/anser/components/AnserStartup.sys.mjs b/anser/components/AnserStartup.sys.mjs
+index a2767bb..2955fbf 100644
+--- a/anser/components/AnserStartup.sys.mjs
++++ b/anser/components/AnserStartup.sys.mjs
+@@ -46,6 +46,7 @@ const WINDOW_ACTORS = {
+         "MozDOMFullscreen:Request": {},
+         "MozDOMFullscreen:Exit": {},
+         contextmenu: { mozSystemGroup: true },
++        mozcaretstatechanged: { mozSystemGroup: true },
+         pageshow: { mozSystemGroup: true },
+         scroll: { mozSystemGroup: true, capture: true },
+       },
+diff --git a/anser/components/actors/AnserPageChild.sys.mjs b/anser/components/actors/AnserPageChild.sys.mjs
+index d69cb94..3f221bf 100644
+--- a/anser/components/actors/AnserPageChild.sys.mjs
++++ b/anser/components/actors/AnserPageChild.sys.mjs
+@@ -5,6 +5,14 @@
+ const TEXT_LIMIT = 128;
+ const META = ["viewmode", "theme-color", "theme-group", "application-name"];
+ 
++// What the menu of a selection offers, and the engine's name for it.
++const SELECTION_COMMANDS = {
++  selectall: "cmd_selectAll",
++  cut: "cmd_cut",
++  copy: "cmd_copy",
++  paste: "cmd_paste",
++};
++
+ const copy = (from, names) =>
+   Object.fromEntries(
+     names.filter(n => from.getAttribute(n)).map(n => [n, from.getAttribute(n)])
+@@ -28,6 +36,10 @@ export class AnserPageChild extends JSWindowActorChild {
+       this.sendAsyncMessage("fullscreen", type.endsWith("Request"));
+       return;
+     }
++    if (type === "mozcaretstatechanged") {
++      this.onSelection(event);
++      return;
++    }
+     // The rest is about the page itself, not about frames in it.
+     if (!this.contentWindow || this.contentWindow !== this.contentWindow.top) {
+       return;
+@@ -106,6 +118,50 @@ export class AnserPageChild extends JSWindowActorChild {
+     }
+   }
+ 
++  // ---- The menu of a selection ----
++
++  // The engine has the two handles, Rhea the menu above them.
++  onSelection(event) {
++    const { contentWindow, docShell } = this;
++    if (!contentWindow || !docShell) {
++      return;
++    }
++    const { left, top, width, height } =
++      event.boundingClientRect ?? new contentWindow.DOMRect();
++    let x = left;
++    let y = top;
++    for (
++      let context = this.browsingContext;
++      context.parent;
++      context = context.parent
++    ) {
++      const frame = context.embedderElement?.getBoundingClientRect();
++      if (!frame) {
++        break; // it belongs to another process
++      }
++      x += frame.left;
++      y += frame.top;
++    }
++    const can = name => docShell.isCommandEnabled(SELECTION_COMMANDS[name]);
++    this.tell("caretstatechanged", {
++      rect: { left: x, top: y, right: x + width, bottom: y + height, width, height },
++      zoomFactor:
++        this.browsingContext.top.fullZoom * contentWindow.visualViewport.scale,
++      commands: {
++        canSelectAll: can("selectall"),
++        canCut: can("cut"),
++        canCopy: can("copy"),
++        canPaste: can("paste"),
++      },
++      reason: event.reason,
++      collapsed: event.collapsed,
++      caretVisible: event.caretVisible,
++      selectionVisible: event.selectionVisible,
++      selectionEditable: event.selectionEditable,
++      selectedTextContent: event.selectedTextContent,
++    });
++  }
++
+   // ---- The menu of a long press ----
+ 
+   openMenu(event) {
+@@ -183,6 +239,11 @@ export class AnserPageChild extends JSWindowActorChild {
+         docShell.doCommand(command);
+       }
+       this.menuTarget = null;
++    } else if (name === "selection-command") {
++      const command = SELECTION_COMMANDS[data];
++      if (command && docShell.isCommandEnabled(command)) {
++        docShell.doCommand(command);
++      }
+     } else if (name === "fullscreen") {
+       const { windowUtils, document } = this.contentWindow;
+       if (!data) {
+diff --git a/anser/components/actors/AnserPageParent.sys.mjs b/anser/components/actors/AnserPageParent.sys.mjs
+index 97136b9..0863cd2 100644
+--- a/anser/components/actors/AnserPageParent.sys.mjs
++++ b/anser/components/actors/AnserPageParent.sys.mjs
+@@ -18,6 +18,9 @@ export class AnserPageParent extends JSWindowActorParent {
+       if (data.name === "contextmenu") {
+         detail.contextMenuItemSelected = id =>
+           this.sendAsyncMessage("menu-choice", id);
++      } else if (data.name === "caretstatechanged") {
++        detail.sendDoCommandMsg = command =>
++          this.sendAsyncMessage("selection-command", command);
+       }
+       browser.dispatchEvent(
+         new win.CustomEvent(data.name, { detail, cancelable: true })
+-- 
+2.53.0
+

@@ -13,7 +13,8 @@
  * Rhea draws a picture of the program where its window belongs. The real
  * window lies on top of that picture whenever nothing of Rhea's is in front:
  * no tray, no task view, no lock screen. Evo is asked for all of it over
- * Pyxis's message bus, Echo.
+ * Pyxis's message bus, Echo. The keyboard for it is in rhea_keyboard.js, the
+ * device's buttons and screen are in rhea_device.js.
  *
  * Only when Rhea is started as the shell (RHEA_IS_SHELL=1). In a window on
  * somebody's desktop it must leave the other windows alone.
@@ -165,6 +166,21 @@ window.addEventListener('load', function() {
     }
   }
 
+  /** Evo tells everybody that a window is back, Rhea too: see below. */
+  function restore(program, id) {
+    program.restoring.add(id);
+    quietly(evo('RestoreWindow', { window_id: id })).then(() =>
+      setTimeout(() => program.restoring.delete(id), 500));
+  }
+
+  function putAway(program, ids) {
+    takePicture(program).then(() => {
+      if (!program.shown) {
+        ids.forEach(id => quietly(evo('MinimizeWindow', { window_id: id })));
+      }
+    });
+  }
+
   function update() {
     programs.forEach(program => {
       const shown = belongsInFront(program);
@@ -173,15 +189,9 @@ window.addEventListener('load', function() {
       }
       program.shown = shown;
       if (shown) {
-        program.ids.forEach(id =>
-          quietly(evo('RestoreWindow', { window_id: id })));
+        program.ids.forEach(id => restore(program, id));
       } else {
-        takePicture(program).then(() => {
-          if (!program.shown) {
-            program.ids.forEach(id =>
-              quietly(evo('MinimizeWindow', { window_id: id })));
-          }
-        });
+        putAway(program, program.ids);
       }
     });
     announce();
@@ -214,11 +224,27 @@ window.addEventListener('load', function() {
     const known = programs.get(key);
     if (known) {
       known.ids.add(info.window_id);
+      if (known.shown || info.minimized) {
+        return;
+      }
+      if (open && !known.app.isActive() && !covers.has('welcome')) {
+        // The program was put away and shows something new, a link for example.
+        // Its other windows come along: one of them is next when this closes.
+        known.shown = true;
+        known.ids.forEach(id => restore(known, id));
+        announce();
+        known.app.requestOpen();
+      } else {
+        // Something of Rhea's is in front. It comes with the others.
+        putAway(known, [info.window_id]);
+      }
       return;
     }
     const program = {
       key,
       ids: new Set([info.window_id]),
+      // Windows that Rhea itself is bringing back.
+      restoring: new Set(),
       shown: !info.minimized,
       app: null,
       ...describe(info)
@@ -303,8 +329,9 @@ window.addEventListener('load', function() {
           program.shown = false;
           announce();
           program.app.requestClose();
-        } else if (!body.minimized && !program.shown) {
-          // Someone called it back.
+        } else if (!body.minimized && !program.shown &&
+                   !program.restoring.has(body.window_id)) {
+          // Someone else called it back.
           program.shown = true;
           announce();
           program.app.requestOpen();
@@ -340,6 +367,12 @@ window.addEventListener('load', function() {
   cover('tray', ['utilitytraywillshow'], ['utilitytrayhide']);
   cover('cards', ['cardviewbeforeshow'],
     ['cardviewclosed', 'appopened', 'homescreenopened']);
+
+  // The screen is off: nobody sees the program, and nobody should touch it.
+  window.addEventListener('screenchange', ({ detail }) => {
+    covers[detail.screenEnabled ? 'delete' : 'add']('dark');
+    soon();
+  });
 
   // The first start: nothing goes over the welcome screens.
   if (!Service.query('FtuLauncher.isFinished')) {

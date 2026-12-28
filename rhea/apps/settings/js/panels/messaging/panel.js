@@ -113,7 +113,15 @@ define(function(require) {
         // cleanup first
         elements.smsc.innerHTML = '';
 
-        SIMSlotManager.get(cardIndex).getSmsc(function(result) {
+        // Rhea: a device without a SIM reader has no slot. This threw, and the
+        // page's back arrow did nothing.
+        var slot = SIMSlotManager.get(cardIndex);
+        if (!slot) {
+          elements.smsc.setAttribute('data-l10n-id', 'unknown-SMSC');
+          return;
+        }
+
+        slot.getSmsc(function(result) {
           if (result) {
             var bdi = document.createElement('bdi');
             bdi.textContent = result;

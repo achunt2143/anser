@@ -455,7 +455,10 @@
 
       this.setScreenBrightness(0.1, false);
       this._inTransition = true;
-      setTimeout(function noticeTimeout() {
+      // Rhea: only the newest of these counts. Dimmed, touched and dimmed again,
+      // the screen went off by the first one, too early.
+      clearTimeout(this._noticeTimeout);
+      this._noticeTimeout = setTimeout(function noticeTimeout() {
         if (!self._inTransition) {
           return;
         }
@@ -468,6 +471,7 @@
 
     turnScreenOn: function scm_turnScreenOn(instant) {
       clearTimeout(this._screenOffTimeout);
+      clearTimeout(this._noticeTimeout);
       if (this.screenEnabled) {
         if (this._inTransition) {
           // Cancel the dim out
@@ -592,12 +596,13 @@
         instant = true;
       }
 
-      if (instant) {
+      // Rhea: right after the start the transition is not loaded yet. Without
+      // it the screen stayed at the brightness it had started with.
+      if (instant || !this._screenBrightnessTransition) {
         power.screenBrightness = brightness;
         return;
       }
 
-      this._screenBrightnessTransition &&
       this._screenBrightnessTransition.transitionTo(this._targetBrightness);
     },
 
