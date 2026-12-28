@@ -46,7 +46,7 @@ exports.Pop3FolderSyncer = Pop3FolderSyncer;
  */
 function lazyWithConnection(getNew, cbIndex, whyLabel, fn) {
   return function pop3LazyWithConnection() {
-    var args = Array.slice(arguments);
+    var args = Array.from(arguments);
     require([], function () {
       var next = function() {
         // Only the inbox actually needs a connection. Using the

@@ -35,11 +35,15 @@ function gaiaFiles(): Plugin {
   };
 }
 
+/** What only this app's build does. */
+const own = join(root, 'vite.plugin.mjs');
+const ownPlugins: Plugin[] = existsSync(own) ? [((await import(own)) as { default(): Plugin }).default()] : [];
+
 export default defineConfig({
   root,
   base: '/',
   esbuild: { jsx: 'automatic' },
-  plugins: [duyoViews({ dir: root }), gaiaFiles()],
+  plugins: [duyoViews({ dir: root }), gaiaFiles(), ...ownPlugins],
   resolve: { alias: { '#kit': join(here, 'kit') }, dedupe: ['react', 'react-dom'] },
   build: {
     // The phone's engine is Gecko 123.

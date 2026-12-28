@@ -1,0 +1,27 @@
+{
+  "name": "Mail.Account",
+  "kind": "duyo.FittableRows",
+  "published": { "account": null },
+  "events": { "onClosed": "" },
+  "components": [
+    { "name": "head", "kind": "Kit.Back" },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "name", "kind": "rhea.Field", "label": "Your name", "onchange": "nameChanged" },
+        { "name": "default", "kind": "rhea.Switch", "content": "Use for new mail", "onChange": "defaultChanged" },
+        { "name": "wishes", "kind": "Mail.Wishes" },
+        { "name": "range", "kind": "rhea.Select", "label": "Mail to keep on the phone", "onChange": "rangeChosen" },
+        { "name": "signs", "kind": "rhea.Switch", "content": "Signature under each mail", "onChange": "signsChanged" },
+        { "name": "signature", "kind": "rhea.Field", "label": "Signature", "multiline": true, "onchange": "signatureChanged" },
+        { "kind": "rhea.Subheader", "content": "Server" },
+        { "name": "password", "kind": "rhea.Item", "icon": "lock", "content": "Password", "ontap": "passwordTapped" },
+        { "name": "servers" },
+        { "name": "remove", "kind": "rhea.Button", "content": "Delete account", "tone": "danger", "ontap": "removeTapped" }
+      ]
+    },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete account", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "removeConfirmed" },
+    { "name": "pages", "kind": "Kit.Stack" }
+  ]
+}

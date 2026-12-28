@@ -37,7 +37,7 @@ function Pop3Account(universe, compositeAccount, accountId, credentials,
                                        accountType: 'pop3' });
 
   CompositeIncomingAccount.apply(
-      this, [pop3sync.Pop3FolderSyncer].concat(Array.slice(arguments)));
+      this, [pop3sync.Pop3FolderSyncer].concat(Array.from(arguments)));
 
   // Set up connection information. We can't make much use of
   // connection pooling since the POP3 protocol only allows one client
@@ -148,7 +148,8 @@ var properties = {
       var conn = this._conn = new pop3.Pop3Client(opts, function(err) {
         if (err) {
           // Failed to get the connection:
-          console.error('Connect error:', err.name, 'formal:', err, 'on',
+          // Not the error itself: it holds the request, and that the password.
+          console.error('Connect error:', err.name, err.message, 'on',
                         this._connInfo.hostname, this._connInfo.port);
 
           err = pop3probe.normalizePop3Error(err);

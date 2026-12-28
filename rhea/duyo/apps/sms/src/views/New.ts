@@ -53,7 +53,7 @@ export default view(spec, {
     this.showPeople();
   },
   showPeople() {
-    this.$.to.setPeople((this.numbers as string[]).map((number) => ({ number, name: whose(number) ? nameOf(whose(number)!.contact) : number })));
+    this.$.to.setPeople((this.numbers as string[]).map((number) => ({ id: number, name: whose(number) ? nameOf(whose(number)!.contact) : number })));
     this.typed();
   },
   add(number: string) {

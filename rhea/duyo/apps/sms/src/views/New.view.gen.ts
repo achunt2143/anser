@@ -3,8 +3,8 @@ import type { Component, ComponentEvent, Instance, ViewComponent } from '@duyojs
 
 /** `this.$` in the code-behind: every named component in the spec. */
 export type Named = {
-  /** Messages.To */
-  to: Instance<"Messages.To">;
+  /** Kit.To */
+  to: Instance<"Kit.To">;
   /** rhea.Page */
   page: Instance<"rhea.Page">;
   /** rhea.List */

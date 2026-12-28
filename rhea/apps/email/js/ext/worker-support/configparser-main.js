@@ -52,7 +52,7 @@ define(function() {
         outgoing: {},
         oauth2Settings: oauth2Settings
       };
-      for (var iter in Iterator(incoming.children)) {
+      for (var iter of Object.entries(incoming.children)) {
         var child = iter[1];
         config.incoming[child.tagName] = child.textContent;
       }
@@ -63,7 +63,7 @@ define(function() {
         var isImap = incoming.getAttribute('type') === 'imap';
 
         config.type = isImap ? 'imap+smtp' : 'pop3+smtp';
-        for (var iter in Iterator(outgoing.children)) {
+        for (var iter of Object.entries(outgoing.children)) {
           var child = iter[1];
           config.outgoing[child.tagName] = child.textContent;
         }
@@ -164,7 +164,7 @@ define(function() {
     }
 
     // Try to find a MobileSync server from Autodiscovery.
-    for (var iter in Iterator(config.servers)) {
+    for (var iter of Object.entries(config.servers)) {
       var server = iter[1];
       if (server.type === 'MobileSync') {
         config.mobileSyncServer = server;

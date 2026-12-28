@@ -29,7 +29,7 @@ var latchedWithRejections = allback.latchedWithRejections;
 var AUTOCONFIG_TIMEOUT_MS = 30 * 1000;
 
 var ISPDB_AUTOCONFIG_ROOT =
-  'https://live.mozillamessaging.com/autoconfig/v1.1/';
+  'https://autoconfig.thunderbird.net/v1.1/';
 
 function requireConfigurator(type, fn) {
   if (type === 'activesync') {
@@ -151,7 +151,7 @@ var autoconfigByDomain = exports._autoconfigByDomain = {
  */
 function recreateIdentities(universe, accountId, oldIdentities) {
   var identities = [];
-  for (var iter in Iterator(oldIdentities)) {
+  for (var iter of Object.entries(oldIdentities)) {
     var oldIdentity = iter[1];
     identities.push({
       id: accountId + '/' + $a64.encodeInt(universe.config.nextIdentityNum++),
@@ -228,7 +228,7 @@ exports.fillConfigPlaceholders = fillConfigPlaceholders;
  *       - `https://autoconfig.<domain>/mail/config-v1.1.xml` and
  *       - `https://<domain>/.well-known/autoconfig/mail/config-v1.1.xml`,
  *     - Check the Mozilla ISPDB for the domain:
- *       - `https://live.mozillamessaging.com/autoconfig/v1.1/<domain>`
+ *       - `https://autoconfig.thunderbird.net/v1.1/<domain>`
  *     - Having the Mozilla ISPDB do an MX lookup.
  *  5) If we didn't reach a conclusion in step 4, check the MX lookup result.
  *     If it differed from the domain, then re-lookup the locally stored XML
@@ -534,7 +534,7 @@ Autoconfigurator.prototype = {
       var scope = logic.subscope(this, { domain: domain });
       logic(scope, 'mxLookup:begin');
       var xhr = new XMLHttpRequest({mozSystem: true});
-      xhr.open('GET', 'https://live.mozillamessaging.com/dns/mx/' +
+      xhr.open('GET', 'https://mx.thunderbird.net/dns/mx/' +
                encodeURIComponent(domain), true);
       xhr.timeout = this.timeout;
 

@@ -1,0 +1,13 @@
+{
+  "name": "Mail.Search",
+  "kind": "duyo.FittableRows",
+  "published": { "folder": null },
+  "events": { "onClosed": "", "onOpen": "" },
+  "components": [
+    { "name": "head", "kind": "Kit.Back" },
+    { "name": "words", "kind": "rhea.Field", "type": "search", "placeholder": "Search mail", "oninput": "typed" },
+    { "name": "where", "kind": "rhea.Tabs", "tabs": ["All", "From", "To", "Subject", "Text"], "onChange": "whereChosen" },
+    { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "list", "kind": "Mail.List", "onOpen": "lineTapped", "onSight": "inSight" }] },
+    { "name": "empty", "kind": "rhea.Empty", "fit": true, "showing": false }
+  ]
+}

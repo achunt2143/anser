@@ -1,0 +1,45 @@
+{
+  "name": "Mail.Reader",
+  "kind": "duyo.FittableRows",
+  "published": { "header": null, "folder": null, "beside": null },
+  "events": { "onClosed": "", "onCompose": "", "onSaid": "" },
+  "components": [
+    {
+      "name": "head",
+      "kind": "Kit.Back",
+      "components": [
+        { "name": "newer", "kind": "rhea.HeaderButton", "icon": "up", "attributes": { "aria-label": "Newer mail" }, "ontap": "newerTapped" },
+        { "name": "older", "kind": "rhea.HeaderButton", "icon": "down", "attributes": { "aria-label": "Older mail" }, "ontap": "olderTapped" }
+      ]
+    },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "top", "kind": "Mail.Top", "onPerson": "personTapped" },
+        { "name": "attached" },
+        { "name": "pictures", "kind": "rhea.Item", "classes": "mail-pictures", "icon": "image", "content": "Show pictures", "showing": false, "ontap": "picturesTapped" },
+        { "name": "busy", "kind": "rhea.Progress", "label": "Loading…", "showing": false },
+        { "name": "missing", "classes": "rhea-note", "showing": false },
+        { "name": "large", "kind": "rhea.Item", "icon": "down", "content": "Load this mail", "showing": false, "ontap": "largeTapped" },
+        { "name": "paper", "kind": "Mail.Paper", "onLink": "linkTapped" }
+      ]
+    },
+    {
+      "kind": "duyo.FittableColumns",
+      "classes": "mail-bar mail-even",
+      "components": [
+        { "kind": "rhea.HeaderButton", "icon": "trash", "attributes": { "aria-label": "Delete" }, "ontap": "deleteTapped" },
+        { "name": "star", "kind": "rhea.HeaderButton", "icon": "star", "ontap": "starTapped" },
+        { "name": "read", "kind": "rhea.HeaderButton", "icon": "mail", "ontap": "readTapped" },
+        { "name": "move", "kind": "rhea.HeaderButton", "icon": "folder", "attributes": { "aria-label": "Move" }, "ontap": "moveTapped" },
+        { "name": "reply", "kind": "rhea.HeaderButton", "icon": "reply", "attributes": { "aria-label": "Reply or forward" }, "ontap": "replyTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "answers", "kind": "rhea.Menu", "title": "Answer", "onSelect": "answerChosen" },
+    { "name": "person", "kind": "rhea.Menu", "onSelect": "personChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete mail", "content": "Delete this mail?", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "browse", "kind": "rhea.Dialog", "title": "Open this page?", "confirmLabel": "Open", "onConfirm": "browseConfirmed" }
+  ]
+}

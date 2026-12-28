@@ -1,0 +1,18 @@
+{
+  "name": "Mail.Settings",
+  "kind": "duyo.FittableRows",
+  "events": { "onAdd": "" },
+  "components": [
+    { "kind": "Kit.Back", "content": "Mail settings" },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "rhea.Subheader", "content": "Accounts" },
+        { "name": "accounts" },
+        { "kind": "rhea.Item", "icon": "plus", "content": "Add account", "ontap": "addTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" }
+  ]
+}

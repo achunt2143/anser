@@ -1,0 +1,10 @@
+{
+  "name": "Mail.Drawer",
+  "kind": "duyo.FittableRows",
+  "events": { "onFolder": "", "onAccount": "", "onSettings": "" },
+  "components": [
+    { "name": "header", "kind": "rhea.Header", "content": "Folders" },
+    { "kind": "rhea.Page", "fit": true, "components": [{ "name": "list" }] },
+    { "kind": "rhea.Item", "icon": "settings", "content": "Settings", "ontap": "settingsTapped" }
+  ]
+}

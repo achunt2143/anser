@@ -60,10 +60,9 @@ define(function(require, exports) {
                          credentials.oauth2.accessToken : null
             },
             id: {
-              vendor: 'Mozilla',
-              name: 'GaiaMail',
-              version: '0.2',
-              'support-url': 'http://mzl.la/file-gaia-email-bug'
+              vendor: 'Anser',
+              name: 'Anser',
+              version: '0.2'
             },
             useSecureTransport: (connInfo.crypto === 'ssl' ||
                                  connInfo.crypto === true),

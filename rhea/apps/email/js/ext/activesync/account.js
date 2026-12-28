@@ -66,7 +66,7 @@ exports.makeUniqueDeviceId = function() {
  */
 function lazyConnection(cbIndex, fn, failString) {
   return function lazyRun() {
-    var args = Array.slice(arguments),
+    var args = Array.from(arguments),
         errback = args[cbIndex],
         self = this;
 
@@ -428,7 +428,7 @@ ActiveSyncAccount.prototype = {
       e.addEventListener([fh.FolderSync, fh.Changes, [fh.Add, fh.Delete]],
                          function(node) {
         var folder = {};
-        for (var iter in Iterator(node.children)) {
+        for (var iter of Object.entries(node.children)) {
           var child = iter[1];
           folder[child.localTagName] = child.children[0].textContent;
         }
@@ -458,7 +458,7 @@ ActiveSyncAccount.prototype = {
       // done.
       while (deferredAddedFolders.length) {
         var moreDeferredAddedFolders = [];
-        for (var iter in Iterator(deferredAddedFolders)) {
+        for (var iter of Object.entries(deferredAddedFolders)) {
           var folder = iter[1];
           if (!account._addedFolder(folder.ServerId, folder.ParentId,
                                     folder.DisplayName, folder.Type))
@@ -688,7 +688,7 @@ ActiveSyncAccount.prototype = {
       var newStorage =
         new $mailslice.FolderStorage(self, folderId, folderInfo, self._db,
                                      $asfolder.ActiveSyncFolderSyncer);
-      for (var iter in Iterator(self._folderStorages[folderId]._slices)) {
+      for (var iter of Object.entries(self._folderStorages[folderId]._slices)) {
         var slice = iter[1];
         slice._storage = newStorage;
         slice.reset();

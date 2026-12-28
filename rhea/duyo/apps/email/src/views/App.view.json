@@ -1,0 +1,64 @@
+{
+  "name": "Mail.App",
+  "kind": "rhea.App",
+  "family": "plans",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "menu",
+      "actionLabel": "Folders",
+      "content": "E-Mail",
+      "onAction": "headerTapped",
+      "components": [
+        { "name": "search", "kind": "rhea.HeaderButton", "icon": "search", "attributes": { "aria-label": "Search" }, "ontap": "searchTapped" },
+        { "name": "write", "kind": "rhea.HeaderButton", "icon": "compose", "attributes": { "aria-label": "New mail" }, "ontap": "writeTapped" }
+      ]
+    },
+    { "name": "news", "kind": "rhea.Button", "shape": "round", "tone": "primary", "classes": "mail-news", "showing": false, "ontap": "newsTapped" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "list", "kind": "Mail.List", "onOpen": "lineTapped", "onHold": "lineHeld", "onSight": "inSight" },
+        { "name": "more", "kind": "rhea.Button", "content": "Load older mail", "showing": false, "ontap": "moreTapped" }
+      ]
+    },
+    { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "email", "content": "Loading…" },
+    {
+      "name": "foot",
+      "kind": "duyo.FittableColumns",
+      "classes": "mail-bar",
+      "components": [
+        { "name": "refresh", "kind": "rhea.HeaderButton", "icon": "refresh", "attributes": { "aria-label": "Check for mail" }, "ontap": "refreshTapped" },
+        { "name": "said", "fit": true, "classes": "mail-said" },
+        { "name": "choose", "kind": "rhea.HeaderButton", "icon": "edit", "attributes": { "aria-label": "Select messages" }, "ontap": "chooseTapped" }
+      ]
+    },
+    {
+      "name": "tools",
+      "kind": "duyo.FittableColumns",
+      "classes": "mail-bar mail-even",
+      "showing": false,
+      "components": [
+        { "name": "delete", "kind": "rhea.HeaderButton", "icon": "trash", "attributes": { "aria-label": "Delete" }, "ontap": "deleteTapped" },
+        { "name": "star", "kind": "rhea.HeaderButton", "icon": "star", "ontap": "starTapped" },
+        { "name": "read", "kind": "rhea.HeaderButton", "icon": "mail", "ontap": "readTapped" },
+        { "name": "move", "kind": "rhea.HeaderButton", "icon": "folder", "attributes": { "aria-label": "Move" }, "ontap": "moveTapped" }
+      ]
+    },
+    {
+      "name": "drawer",
+      "kind": "rhea.Panel",
+      "classes": "kit-drawer",
+      "components": [
+        { "kind": "Mail.Drawer", "classes": "kit-drawer-page", "onFolder": "folderChosen", "onAccount": "accountChosen", "onSettings": "settingsTapped" },
+        { "classes": "kit-drawer-rest", "ontap": "drawerLeft" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete mail", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

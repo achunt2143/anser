@@ -1,0 +1,56 @@
+{
+  "name": "Mail.Manual",
+  "kind": "duyo.FittableRows",
+  "published": { "address": "", "password": "", "attempt": null },
+  "events": { "onClosed": "" },
+  "components": [
+    { "kind": "Kit.Back", "content": "Mail servers", "components": [{ "name": "next", "kind": "rhea.HeaderButton", "content": "Next", "ontap": "nextTapped" }] },
+    { "name": "wrong", "classes": "mail-wrong", "attributes": { "role": "alert" }, "showing": false },
+    { "name": "busy", "kind": "rhea.Progress", "label": "Setting up the account…", "showing": false },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "type",
+          "kind": "rhea.Select",
+          "label": "Account type",
+          "value": "imap+smtp",
+          "options": [
+            { "value": "imap+smtp", "label": "IMAP and SMTP" },
+            { "value": "pop3+smtp", "label": "POP3 and SMTP" },
+            { "value": "activesync", "label": "ActiveSync" }
+          ],
+          "onChange": "typeChosen"
+        },
+        { "kind": "rhea.Subheader", "content": "Mail that comes" },
+        { "name": "inHost", "kind": "rhea.Field", "label": "Server", "type": "url", "placeholder": "imap.example.com", "oninput": "typed" },
+        { "name": "inUser", "kind": "rhea.Field", "label": "User name", "oninput": "typed" },
+        { "name": "inPassword", "kind": "rhea.Field", "label": "Password", "type": "password", "oninput": "typed" },
+        { "name": "inSafety", "kind": "rhea.Select", "label": "Encryption", "onChange": "inSafetyChosen" },
+        { "name": "inPort", "kind": "rhea.Field", "label": "Port", "type": "number", "oninput": "typed" },
+        {
+          "name": "sending",
+          "components": [
+            { "kind": "rhea.Subheader", "content": "Mail you send" },
+            { "name": "outHost", "kind": "rhea.Field", "label": "SMTP server", "type": "url", "placeholder": "smtp.example.com", "oninput": "typed" },
+            { "name": "outUser", "kind": "rhea.Field", "label": "SMTP user name", "oninput": "typed" },
+            { "name": "outPassword", "kind": "rhea.Field", "label": "SMTP password", "type": "password", "oninput": "typed" },
+            { "name": "outSafety", "kind": "rhea.Select", "label": "SMTP encryption", "onChange": "outSafetyChosen" },
+            { "name": "outPort", "kind": "rhea.Field", "label": "SMTP port", "type": "number", "oninput": "typed" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unsafe",
+      "kind": "rhea.Dialog",
+      "title": "Not encrypted",
+      "content": "Everybody in the same network can then read your password and your mail, and use your account. Choose this only for a server at home, or for a test.",
+      "confirmLabel": "Use it anyway",
+      "tone": "danger",
+      "onConfirm": "unsafeConfirmed",
+      "onCancel": "unsafeCancelled"
+    }
+  ]
+}

@@ -235,7 +235,7 @@ CompositeIncomingAccount.prototype = {
       var newStorage =
         new $mailslice.FolderStorage(self, folderId, folderInfo, self._db,
                                      self.FolderSyncer);
-      for (var iter in Iterator(self._folderStorages[folderId]._slices)) {
+      for (var iter of Object.entries(self._folderStorages[folderId]._slices)) {
         var slice = iter[1];
         slice._storage = newStorage;
         slice.reset();

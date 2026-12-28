@@ -1,0 +1,31 @@
+{
+  "name": "Mail.SetUp",
+  "kind": "duyo.FittableRows",
+  "published": { "first": false },
+  "events": { "onClosed": "", "onDone": "" },
+  "components": [
+    {
+      "name": "head",
+      "kind": "rhea.Header",
+      "action": "back",
+      "content": "New account",
+      "onAction": "closeTapped",
+      "components": [{ "name": "next", "kind": "rhea.HeaderButton", "content": "Next", "disabled": true, "ontap": "nextTapped" }]
+    },
+    { "name": "wrong", "classes": "mail-wrong", "attributes": { "role": "alert" }, "showing": false },
+    { "name": "busy", "kind": "rhea.Progress", "label": "Setting up the account…", "showing": false },
+    {
+      "name": "form",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "name", "kind": "rhea.Field", "label": "Your name", "oninput": "typed" },
+        { "name": "address", "kind": "rhea.Field", "label": "Mail address", "type": "email", "placeholder": "someone@example.com", "oninput": "typed" },
+        { "name": "password", "kind": "rhea.Field", "label": "Password", "type": "password", "oninput": "typed" },
+        { "name": "hint", "classes": "rhea-note" },
+        { "name": "manual", "kind": "rhea.Item", "icon": "settings", "content": "Set it up yourself", "disabled": true, "ontap": "manualTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" }
+  ]
+}

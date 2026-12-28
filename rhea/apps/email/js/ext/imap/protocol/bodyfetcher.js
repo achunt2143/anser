@@ -60,7 +60,8 @@ BodyFetcher.prototype = {
           }
 
           if (!body) {
-            this.resolve('no body', request);
+            // Gone from the server since we last looked, or without a body.
+            this._resolve('no body', request, null);
           } else {
             parser.parse(body);
             this._resolve(null, request, parser.complete());

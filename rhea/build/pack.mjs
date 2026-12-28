@@ -73,6 +73,7 @@ const COMPAT = [
   ['compat-bluetooth.js', (asks, app) => asks.bluetooth],
   ['compat-camera.js', (asks, app) => asks.camera && app !== 'system'],
   ['compat-radio.js', asks => asks.fmradio],
+  ['compat-socket.js', asks => asks['tcp-socket']],
   ['compat-nfc.js', (asks, app) => app === 'system' || app === 'settings'],
   ['compat-finger.js', (asks, app) => asks.fingerprint || app === 'system'],
   ['compat-phone.js', (asks, app) => app === 'system' || ['telephony', 'sms',

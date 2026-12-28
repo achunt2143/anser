@@ -5,7 +5,7 @@
   "events": { "onClosed": "", "onSent": "", "onSaid": "" },
   "components": [
     { "kind": "rhea.Header", "action": "close", "content": "New message", "onAction": "closeTapped" },
-    { "name": "to", "kind": "Messages.To", "onWords": "wordsTyped", "onAdd": "added", "onRemove": "removed", "onContacts": "contactsTapped" },
+    { "name": "to", "kind": "Kit.To", "label": "To", "placeholder": "To: name or number", "inputMode": "tel", "onWords": "wordsTyped", "onAdd": "added", "onRemove": "removed", "onContacts": "contactsTapped" },
     { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "found", "kind": "rhea.List", "itemKind": "Messages.Person", "itemProps": { "onChosen": "personChosen" } }] },
     { "name": "composer", "kind": "Messages.Composer", "onType": "typed", "onSend": "sendTapped" },
     { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "" }

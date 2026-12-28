@@ -1,0 +1,46 @@
+{
+  "name": "Mail.Compose",
+  "kind": "duyo.FittableRows",
+  "published": { "begin": null },
+  "events": { "onClosed": "", "onSent": "", "onSaid": "" },
+  "components": [
+    {
+      "name": "head",
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "New mail",
+      "onAction": "closeTapped",
+      "components": [
+        { "name": "attach", "kind": "rhea.HeaderButton", "icon": "attach", "disabled": true, "attributes": { "aria-label": "Attach a file" }, "ontap": "attachTapped" },
+        { "name": "send", "kind": "rhea.HeaderButton", "icon": "send", "disabled": true, "attributes": { "aria-label": "Send" }, "ontap": "sendTapped" }
+      ]
+    },
+    { "name": "wrong", "classes": "mail-wrong", "attributes": { "role": "alert" }, "showing": false },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "to", "kind": "Kit.To", "label": "To", "onWords": "wordsTyped", "onAdd": "added", "onRemove": "removed", "onContacts": "contactsTapped" },
+        { "name": "found" },
+        { "name": "others", "kind": "rhea.Button", "content": "Cc and Bcc", "classes": "mail-more", "shape": "round", "tone": "plain", "ontap": "othersTapped" },
+        { "name": "cc", "kind": "Kit.To", "label": "Cc", "showing": false, "onWords": "wordsTyped", "onAdd": "added", "onRemove": "removed", "onContacts": "contactsTapped" },
+        { "name": "bcc", "kind": "Kit.To", "label": "Bcc", "showing": false, "onWords": "wordsTyped", "onAdd": "added", "onRemove": "removed", "onContacts": "contactsTapped" },
+        { "name": "subject", "kind": "rhea.Field", "placeholder": "Subject", "oninput": "touched" },
+        { "name": "attached" },
+        { "name": "text", "kind": "Mail.Text", "onType": "touched" },
+        { "name": "quoted", "kind": "Mail.Quoted" }
+      ]
+    },
+    {
+      "name": "leave",
+      "kind": "rhea.Menu",
+      "title": "This mail is not sent",
+      "options": [
+        { "value": "keep", "label": "Keep as draft" },
+        { "value": "delete", "label": "Delete" }
+      ],
+      "onSelect": "leaveChosen"
+    },
+    { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "sayClosed" }
+  ]
+}

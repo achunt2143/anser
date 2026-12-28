@@ -89,7 +89,7 @@ var $wbxml, parseAddresses, $mailchew;
 
 function lazyConnection(cbIndex, fn, failString) {
   return function lazyRun() {
-    var args = Array.slice(arguments),
+    var args = Array.from(arguments),
         errback = args[cbIndex],
         self = this;
 
@@ -508,7 +508,7 @@ ActiveSyncFolderConn.prototype = {
                          function(node) {
         var id, guid, msg;
 
-        for (var iter in Iterator(node.children)) {
+        for (var iter of Object.entries(node.children)) {
           var child = iter[1];
           switch (child.tag) {
           case as.ServerId:
@@ -538,7 +538,7 @@ ActiveSyncFolderConn.prototype = {
                          function(node) {
         var guid;
 
-        for (var iter in Iterator(node.children)) {
+        for (var iter of Object.entries(node.children)) {
           var child = iter[1];
           switch (child.tag) {
           case as.ServerId:
@@ -646,7 +646,7 @@ ActiveSyncFolderConn.prototype = {
         flags: [],
         mergeInto: function(o) {
           // Merge flags
-          for (var iter in Iterator(this.flags)) {
+          for (var iter of Object.entries(this.flags)) {
             var flagstate = iter[1];
             if (flagstate[1]) {
               o.flags.push(flagstate[0]);
@@ -660,7 +660,7 @@ ActiveSyncFolderConn.prototype = {
 
           // Merge everything else
           var skip = ['mergeInto', 'suid', 'srvid', 'guid', 'id', 'flags'];
-          for (var iter in Iterator(this)) {
+          for (var iter of Object.entries(this)) {
             var key = iter[0], value = iter[1];
             if (skip.indexOf(key) !== -1)
               continue;
@@ -672,7 +672,7 @@ ActiveSyncFolderConn.prototype = {
 
       body = {
         mergeInto: function(o) {
-          for (var iter in Iterator(this)) {
+          for (var iter of Object.entries(this)) {
             var key = iter[0], value = iter[1];
             if (key === 'mergeInto') continue;
             o[key] = value;
@@ -687,7 +687,7 @@ ActiveSyncFolderConn.prototype = {
 
     var bodyType, bodySize;
 
-    for (var iter in Iterator(node.children)) {
+    for (var iter of Object.entries(node.children)) {
       var child = iter[1];
       var childText = child.children.length ? child.children[0].textContent :
                                               null;
@@ -1125,7 +1125,7 @@ ActiveSyncFolderConn.prototype = {
       }
 
       var latch = allback.latch();
-      for (var iter in Iterator(added)) {
+      for (var iter of Object.entries(added)) {
         var message = iter[1];
         // If we already have this message, it's probably because we moved it as
         // part of a local op, so let's assume that the data we already have is
@@ -1138,7 +1138,7 @@ ActiveSyncFolderConn.prototype = {
         addedMessages++;
       }
 
-      for (var iter in Iterator(changed)) {
+      for (var iter of Object.entries(changed)) {
         var message = iter[1];
         // If we don't know about this message, just bail out.
         if (!storage.hasMessageWithServerId(message.header.srvid))
@@ -1165,7 +1165,7 @@ ActiveSyncFolderConn.prototype = {
         // XXX: update bodies
       }
 
-      for (var iter in Iterator(deleted)) {
+      for (var iter of Object.entries(deleted)) {
         var messageGuid = iter[1];
         // If we don't know about this message, it's probably because we already
         // deleted it.
@@ -1294,7 +1294,7 @@ ActiveSyncFolderConn.prototype = {
 
     var w = new $wbxml.Writer('1.3', 1, 'UTF-8');
     w.stag(io.ItemOperations);
-    for (var iter in Iterator(partInfos)) {
+    for (var iter of Object.entries(partInfos)) {
       var part = iter[1];
       w.stag(io.Fetch)
          .tag(io.Store, 'Mailbox')
@@ -1322,7 +1322,7 @@ ActiveSyncFolderConn.prototype = {
                          function(node) {
         var part = null, attachment = {};
 
-        for (var iter in Iterator(node.children)) {
+        for (var iter of Object.entries(node.children)) {
           var child = iter[1];
           switch (child.tag) {
           case io.Status:
@@ -1361,7 +1361,7 @@ ActiveSyncFolderConn.prototype = {
 
       var error = globalStatus !== ioStatus.Success ? 'unknown' : null;
       var bodies = [];
-      for (var iter in Iterator(partInfos)) {
+      for (var iter of Object.entries(partInfos)) {
         var part = iter[1];
         if (attachments.hasOwnProperty(part.part) &&
             attachments[part.part].status === ioStatus.Success) {

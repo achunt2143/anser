@@ -5,6 +5,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { allDrafts } from '../drafts.js';
+import { toPack } from '#kit/to.js';
 import { talkPack } from '../talk.js';
 import '../views/App.js';
 
@@ -44,7 +45,7 @@ declare global {
 }
 
 const start = async () => {
-  open({ kind: 'Messages.App' }, talkPack);
+  open({ kind: 'Messages.App' }, talkPack, toPack);
   await settle(120);
 };
 const rows = () => texts('.thread .rhea-item-title');

@@ -29,7 +29,7 @@ var $wbxml;
 
 function lazyConnection(cbIndex, fn, failString) {
   return function lazyRun() {
-    var args = Array.slice(arguments),
+    var args = Array.from(arguments),
         errback = args[cbIndex],
         self = this;
 

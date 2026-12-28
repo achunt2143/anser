@@ -92,7 +92,8 @@ function Composer(newRecords, account, identity) {
   // Snapshot data we create for consistency.
   // We're copying nodemailer here; we might want to include some more.
   this.messageId =
-    '<' + Date.now() + Math.random().toString(16).substr(1) + '@mozgaia>';
+    '<' + Date.now() + Math.random().toString(16).substr(1) + '@' +
+    (identity.address.split('@')[1] || 'anser.invalid') + '>';
 
   var messageNode;
 
@@ -136,7 +137,7 @@ function Composer(newRecords, account, identity) {
     root.setHeader('Bcc', formatAddresses(header.bcc));
   }
 
-  root.setHeader('User-Agent', 'GaiaMail/0.2');
+  root.setHeader('User-Agent', 'Anser');
   root.setHeader('Date', this.sentDate.toUTCString());
   root.setHeader('Message-Id', this.messageId);
   if (body.references) {

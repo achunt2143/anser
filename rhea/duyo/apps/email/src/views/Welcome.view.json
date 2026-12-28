@@ -1,0 +1,18 @@
+{
+  "name": "Mail.Welcome",
+  "kind": "duyo.FittableRows",
+  "published": { "account": null },
+  "events": { "onDone": "" },
+  "components": [
+    { "kind": "rhea.Header", "content": "All done" },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "note", "classes": "rhea-note" },
+        { "name": "wishes", "kind": "Mail.Wishes" }
+      ]
+    },
+    { "kind": "rhea.Button", "content": "Go to your mail", "tone": "primary", "ontap": "goTapped" }
+  ]
+}

@@ -1,0 +1,178 @@
+From 43377ddc802692b625715499009728ad051662c6 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 12:40:18 -0500
+Subject: [PATCH] Anser: connections of their own for apps that may have them
+ (E-Mail)
+
+navigator.mozTCPSocket is gone from the engine. An app whose manifest asks for
+"tcp-socket" gets its connections over the bus instead, plain or with TLS, and
+can go over to TLS on an open one (STARTTLS). They end with the page.
+
+An app may also declare one activity in several ways, each with its filters.
+Such a list was taken as one without filters, so that Contacts was offered for
+every kind of file.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/components/RheaBus.sys.mjs     | 27 +++++++++-
+ anser/components/RheaSockets.sys.mjs | 76 ++++++++++++++++++++++++++++
+ anser/components/moz.build           |  1 +
+ 3 files changed, 102 insertions(+), 2 deletions(-)
+ create mode 100644 anser/components/RheaSockets.sys.mjs
+
+diff --git a/anser/components/RheaBus.sys.mjs b/anser/components/RheaBus.sys.mjs
+index 98d657a..b5fd350 100644
+--- a/anser/components/RheaBus.sys.mjs
++++ b/anser/components/RheaBus.sys.mjs
+@@ -24,6 +24,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   PyxisEcho: "resource://gre/actors/PyxisBridgeParent.sys.mjs",
+   RheaDevices: "resource://gre/modules/RheaDevices.sys.mjs",
+   RheaGeolocation: "resource://gre/modules/RheaGeolocation.sys.mjs",
++  RheaSockets: "resource://gre/modules/RheaSockets.sys.mjs",
+   mayUse: "resource://gre/modules/RheaDevices.sys.mjs",
+   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
+   setTimeout: "resource://gre/modules/Timer.sys.mjs",
+@@ -625,6 +626,7 @@ export const RheaBus = {
+ 
+   forget(actor) {
+     this._actors.delete(actor);
++    lazy.RheaSockets.forget(actor);
+     if (actor.rheaSounds?.length) {
+       this._onSound();
+     }
+@@ -725,8 +727,11 @@ export const RheaBus = {
+   _activityHandlers(name, data) {
+     const found = [];
+     for (const app of this._apps.values()) {
+-      const declared = app.manifest.activities?.[name];
+-      if (declared && matchesFilters(declared.filters, data)) {
++      // An app may handle one activity in several ways, each with its filters.
++      const declared = [app.manifest.activities?.[name] ?? []]
++        .flat()
++        .find(one => matchesFilters(one.filters, data));
++      if (declared) {
+         found.push({ app, declared });
+       }
+     }
+@@ -1034,6 +1039,24 @@ export const RheaBus = {
+       );
+     },
+ 
++    // Network sockets, for mail.
++    "socket.open"(actor, app, wanted) {
++      this._requirePermission(actor, app, "tcp-socket");
++      const system = [...this._actors].find(a => a.rheaIsSystem);
++      const win = system.browsingContext.window;
++      const tell = message => this._send(actor, message);
++      return lazy.RheaSockets.open(actor, win, tell, wanted);
++    },
++    "socket.send"(actor, app, what) {
++      return lazy.RheaSockets.send(actor, what);
++    },
++    "socket.secure"(actor, app, what) {
++      lazy.RheaSockets.secure(actor, what);
++    },
++    "socket.close"(actor, app, what) {
++      lazy.RheaSockets.close(actor, what);
++    },
++
+     "settings.get"(actor, app, { name }) {
+       this._requirePermission(actor, app, "settings");
+       const all = { ...this._defaults, ...this._settings };
+diff --git a/anser/components/RheaSockets.sys.mjs b/anser/components/RheaSockets.sys.mjs
+new file mode 100644
+index 0000000..db08966
+--- /dev/null
++++ b/anser/components/RheaSockets.sys.mjs
+@@ -0,0 +1,76 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++/**
++ * Network sockets for the apps that may have them ("tcp-socket" in the
++ * manifest): navigator.mozTCPSocket, by way of rhea/compat/compat-socket.js.
++ *
++ * The engine still has its own TCPSocket, with TLS and all it checks about
++ * certificates, but only for the system's windows. So a socket is opened from
++ * the system app's window here, and what comes and goes is passed on.
++ */
++const sockets = new Map(); // id -> { socket, actor }
++let nextId = 1;
++
++function mine(actor, id) {
++  const entry = sockets.get(id);
++  return entry?.actor === actor ? entry.socket : null;
++}
++
++function end(id) {
++  const entry = sockets.get(id);
++  if (entry) {
++    sockets.delete(id);
++    const { socket } = entry;
++    socket.onopen = socket.ondata = socket.ondrain = null;
++    socket.onerror = socket.onclose = null;
++    socket.close();
++  }
++}
++
++export const RheaSockets = {
++  open(actor, win, tell, { host, port, secure }) {
++    const socket = new win.TCPSocket(String(host), Number(port), {
++      useSecureTransport: !!secure,
++      binaryType: "arraybuffer",
++    });
++    const id = nextId++;
++    sockets.set(id, { socket, actor });
++    const say = (what, more) => tell({ type: "socket", id, what, ...more });
++    socket.onopen = () => say("open");
++    socket.ondata = ({ data }) => say("data", { data });
++    socket.ondrain = () => say("drain");
++    socket.onerror = ({ name, message }) => say("error", { name, message });
++    socket.onclose = () => {
++      sockets.delete(id);
++      say("close");
++    };
++    return id;
++  },
++
++  /** Answers whether the page should wait for "drain" before it sends more. */
++  send(actor, { id, data }) {
++    const socket = mine(actor, id);
++    return socket?.readyState === "open" ? !socket.send(data) : false;
++  },
++
++  /** STARTTLS: from here on, encrypted. */
++  secure(actor, { id }) {
++    mine(actor, id)?.upgradeToSecure();
++  },
++
++  /** What was sent before still goes out. */
++  close(actor, { id }) {
++    mine(actor, id)?.close();
++  },
++
++  /** The page is gone. */
++  forget(actor) {
++    for (const [id, entry] of sockets) {
++      if (entry.actor === actor) {
++        end(id);
++      }
++    }
++  },
++};
+diff --git a/anser/components/moz.build b/anser/components/moz.build
+index 97e8d5b..cc9b7a0 100644
+--- a/anser/components/moz.build
++++ b/anser/components/moz.build
+@@ -16,6 +16,7 @@ EXTRA_JS_MODULES += [
+     "RheaBus.sys.mjs",
+     "RheaDevices.sys.mjs",
+     "RheaGeolocation.sys.mjs",
++    "RheaSockets.sys.mjs",
+ ]
+ 
+ XPCOM_MANIFESTS += ["components.conf"]
+-- 
+2.53.0
+

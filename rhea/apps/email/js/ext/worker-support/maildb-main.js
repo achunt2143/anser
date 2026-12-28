@@ -431,7 +431,7 @@ MailDB.prototype = {
     var operationQueue = [];
 
     function addToQueue() {
-      var args = Array.slice(arguments);
+      var args = Array.from(arguments);
       var store = args.shift();
       var type = args.shift();
 

@@ -1,0 +1,10 @@
+{
+  "name": "Mail.Wishes",
+  "kind": "duyo.Control",
+  "published": { "account": null },
+  "components": [
+    { "name": "every", "kind": "rhea.Select", "label": "Check for new mail", "onChange": "everyChosen" },
+    { "name": "notify", "kind": "rhea.Switch", "content": "Tell me about new mail", "onChange": "notifyChanged" },
+    { "name": "sound", "kind": "rhea.Switch", "content": "Sound after sending", "onChange": "soundChanged" }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "name": "E-Mail",
+  "description": "Your mail",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "messages": [
+    {
+      "alarm": "/index.html"
+    },
+    {
+      "notification": "/index.html"
+    }
+  ],
+  "permissions": {
+    "alarms": {},
+    "audio-channel-notification": {},
+    "contacts": {
+      "access": "readcreate"
+    },
+    "desktop-notification": {},
+    "device-storage:sdcard": {
+      "access": "readcreate"
+    },
+    "downloads": {},
+    "settings": {
+      "access": "readonly"
+    },
+    "systemXHR": {},
+    "tcp-socket": {}
+  },
+  "activities": {
+    "new": {
+      "filters": {
+        "type": "mail"
+      },
+      "disposition": "window",
+      "href": "/index.html",
+      "returnValue": true
+    },
+    "share": {
+      "filters": {
+        "type": [
+          "audio/*",
+          "image/*",
+          "url",
+          "application/vnd.moz-systemlog",
+          "video/*",
+          "application/*",
+          "text/*",
+          "text/vcard"
+        ]
+      },
+      "disposition": "window",
+      "href": "/index.html",
+      "returnValue": true
+    },
+    "view": {
+      "filters": {
+        "type": "url",
+        "url": {
+          "required": true,
+          "pattern": "mailto:.{1,16384}"
+        }
+      },
+      "disposition": "window",
+      "href": "/index.html",
+      "returnValue": true
+    }
+  },
+  "orientation": "default",
+  "locales": {
+    "en-US": {
+      "name": "E-Mail",
+      "description": "Your mail"
+    }
+  },
+  "default_locale": "en-US",
+  "icons": {
+    "284": "/rhea/skin/icons/email.svg"
+  }
+}

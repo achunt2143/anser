@@ -143,49 +143,6 @@ function Composer({ value, counter, ready, onType, onSend }: ComposerProps) {
   );
 }
 
-interface ToProps {
-  people: Array<{ number: string; name: string }>;
-  words: string;
-  onWords: (value: string) => void;
-  onAdd: () => void;
-  onRemove: (number: string) => void;
-  onContacts: () => void;
-}
-
-/** Whom a new message is for: names and numbers, one after the other. */
-function To({ people, words, onWords, onAdd, onRemove, onContacts }: ToProps) {
-  return (
-    <div className="to">
-      <div>
-        {people.map(({ number, name }) => (
-          <button key={number} type="button" className="to-person" aria-label={`Remove ${name}`} onClick={() => onRemove(number)}>
-            {name}
-            <Glyph name="close" size={14} />
-          </button>
-        ))}
-        <input
-          type="text"
-          inputMode="tel"
-          aria-label="To"
-          placeholder={people.length ? 'Somebody else' : 'To: name or number'}
-          value={words}
-          onChange={(event) => onWords(event.target.value)}
-          onBlur={onAdd}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ',' || event.key === ';') {
-              event.preventDefault();
-              onAdd();
-            } else if (event.key === 'Backspace' && !words && people.length) onRemove(people[people.length - 1]!.number);
-          }}
-        />
-      </div>
-      <button type="button" className="to-contacts" aria-label="Contacts" onMouseDown={(event) => event.preventDefault()} onClick={onContacts}>
-        <Glyph name="people" size={24} />
-      </button>
-    </div>
-  );
-}
-
 export const talkPack = createPack('messages', [
   adapt({
     name: 'Messages.Talk',
@@ -207,19 +164,5 @@ export const talkPack = createPack('messages', [
     published: { value: '', counter: '', ready: false },
     events: { onType: '', onSend: '' },
     props: (node) => ({ value: node.value, counter: node.counter, ready: node.ready, onType: (value: string) => (node.setValue(value), node.doType({ value })), onSend: () => node.doSend({}) }),
-  }),
-  adapt({
-    name: 'Messages.To',
-    component: To,
-    published: { people: [], words: '' },
-    events: { onWords: '', onAdd: '', onRemove: '', onContacts: '' },
-    props: (node) => ({
-      people: node.people,
-      words: node.words,
-      onWords: (value: string) => (node.setWords(value), node.doWords({ value })),
-      onAdd: () => node.doAdd({}),
-      onRemove: (value: string) => node.doRemove({ value }),
-      onContacts: () => node.doContacts({}),
-    }),
   }),
 ]);
