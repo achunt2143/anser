@@ -1,6 +1,5 @@
-import { settings } from '#kit';
+import { installedApps, settings, type InstalledApp } from '#kit';
 
-import { installedApps, type InstalledApp } from './device.js';
 
 const ENABLED = 'keyboard.enabled-layouts';
 /** What a page must be able to rely on: letters, and digits. */

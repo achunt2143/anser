@@ -1,0 +1,57 @@
+{
+  "name": "Browser",
+  "description": "Finds apps, pages and answers, and starts the browser",
+  "type": "certified",
+  "role": "search",
+  "launch_path": "/newtab.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "locales": {
+    "en-US": {
+      "name": "Browser",
+      "description": "Finds apps, pages and answers, and starts the browser"
+    }
+  },
+  "default_locale": "en-US",
+  "permissions": {
+    "webapps-manage": {},
+    "open-remote-window": {},
+    "settings": { "access": "readwrite" },
+    "systemXHR": {}
+  },
+  "connections": {
+    "search": {
+      "handler_path": "index.html",
+      "description": "What is typed in the system's address bar.",
+      "rules": {}
+    }
+  },
+  "datastores-access": {
+    "places": {
+      "access": "readonly",
+      "description": "Pages that were visited"
+    },
+    "bookmarks_store": {
+      "access": "readonly",
+      "description": "Sites on Home"
+    }
+  },
+  "icons": {
+    "284": "/rhea/skin/icons/search.svg"
+  },
+  "chrome": {
+    "navigation": true
+  },
+  "activities": {
+    "search": {
+      "filters": {
+        "type": "text/plain",
+        "keyword": { "required": true }
+      },
+      "disposition": "window",
+      "href": "/index.html"
+    }
+  }
+}

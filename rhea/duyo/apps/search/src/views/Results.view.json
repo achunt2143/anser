@@ -1,0 +1,47 @@
+{
+  "name": "Search.Results",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    { "name": "offline", "kind": "rhea.Item", "icon": "wifi", "content": "No internet connection", "chevron": true, "showing": false, "ontap": "offlineTapped" },
+    {
+      "name": "found",
+      "kind": "rhea.Page",
+      "fit": true,
+      "showing": false,
+      "components": [
+        { "name": "thingsTitle", "kind": "rhea.Subheader", "content": "Apps" },
+        { "name": "things", "kind": "rhea.List", "classes": "search-things", "itemKind": "Search.Thing", "itemProps": { "onOpened": "thingOpened" } },
+        { "name": "placesTitle", "kind": "rhea.Subheader", "content": "History" },
+        { "name": "places", "kind": "rhea.List", "keyField": "url", "itemKind": "Search.Place", "itemProps": { "ontap": "placeTapped" } },
+        {
+          "name": "engine",
+          "kind": "rhea.Subheader",
+          "classes": "search-engine",
+          "attributes": { "role": "button", "tabindex": 0, "aria-haspopup": "dialog" },
+          "ontap": "engineTapped",
+          "components": [{ "name": "engineName", "tag": "span" }, { "kind": "rhea.Icon", "icon": "down", "size": 16 }]
+        },
+        {
+          "name": "notice",
+          "classes": "search-notice",
+          "showing": false,
+          "components": [
+            {
+              "content": "Search suggestions are on: what you type here is sent to the search engine. You can turn them off in Settings."
+            },
+            {
+              "classes": "search-notice-answers",
+              "components": [
+                { "kind": "rhea.Button", "shape": "round", "tone": "primary", "content": "OK", "ontap": "noticeRead" },
+                { "kind": "rhea.Button", "shape": "round", "content": "Settings", "ontap": "settingsTapped" }
+              ]
+            }
+          ]
+        },
+        { "name": "words", "kind": "rhea.List", "itemKind": "Search.Words", "itemProps": { "ontap": "wordsTapped" } }
+      ]
+    },
+    { "name": "engines", "kind": "rhea.Menu", "title": "Search with", "onSelect": "engineChosen" }
+  ]
+}

@@ -236,6 +236,7 @@ export function pretendPhone(settings: Record<string, unknown> = {}): PretendPho
   const waiting = new Map<string, unknown[]>();
   const observers = new Map<string, Set<Handler>>();
   const storages = new Map<string, ReturnType<typeof pretendStorage>>();
+  const dataStores = new Map<string, EventTarget>();
   let lastAlarm = 0;
   let lastContact = 0;
   const tellContact = (contactID: string, reason: string) =>
@@ -344,22 +345,35 @@ export function pretendPhone(settings: Record<string, unknown> = {}): PretendPho
     mozHasPendingMessage: (name: string) => (waiting.get(name)?.length ?? 0) > 0,
     mozApps: { getSelf: () => request(Promise.resolve({ launch: () => {}, connect: (name: string) => Promise.resolve([(pretend.ports[name] ??= pretendPort())]) })) },
     getDataStores: (name: string) => {
-      const kept = pretend.stores.get(name) ?? new Map<number | string, unknown>();
-      pretend.stores.set(name, kept);
+      const known = dataStores.get(name);
+      if (known) return Promise.resolve([known]);
+      const kept = () => pretend.stores.get(name) ?? pretend.stores.set(name, new Map()).get(name)!;
+      const tell = (operation: string, id: number | string | null) => void store.dispatchEvent(Object.assign(new Event('change'), { id, operation }));
+      const put = (value: unknown, id: number | string = kept().size + 1) => {
+        const operation = kept().has(id) ? 'updated' : 'added';
+        kept().set(id, value);
+        tell(operation, id);
+        return Promise.resolve(id);
+      };
       const store = Object.assign(new EventTarget(), {
         name,
         owner: 'pretend',
-        get: (id: number | string) => Promise.resolve(kept.get(id)),
-        put: (value: unknown, id: number | string = kept.size + 1) => (kept.set(id, value), Promise.resolve(id)),
-        add: (value: unknown, id: number | string = kept.size + 1) => (kept.set(id, value), Promise.resolve(id)),
-        remove: (id: number | string) => Promise.resolve(kept.delete(id)),
-        clear: () => (kept.clear(), Promise.resolve()),
-        getLength: () => Promise.resolve(kept.size),
+        get: (id: number | string) => Promise.resolve(kept().get(id)),
+        put,
+        add: put,
+        remove: (id: number | string) => {
+          const there = kept().delete(id);
+          if (there) tell('removed', id);
+          return Promise.resolve(there);
+        },
+        clear: () => (kept().clear(), tell('cleared', null), Promise.resolve()),
+        getLength: () => Promise.resolve(kept().size),
         sync: () => {
-          const rows = [...kept].map(([id, data]) => ({ operation: 'add', id, data }));
+          const rows = [...kept()].map(([id, data]) => ({ operation: 'add', id, data }));
           return { next: () => Promise.resolve(rows.shift() ?? { operation: 'done' }) };
         },
       });
+      dataStores.set(name, store);
       return Promise.resolve([store]);
     },
     getDeviceStorage: (kind: string) => {

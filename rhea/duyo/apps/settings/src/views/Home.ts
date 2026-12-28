@@ -1,7 +1,6 @@
-import { activity, dataStore, settings, type DataStore } from '#kit';
+import { activity, dataStore, installedApps, settings, type DataStore } from '#kit';
 import { view } from '@duyojs/duyo';
 
-import { installedApps } from '../device.js';
 import spec from './Home.view.json';
 import type { CodeBehind } from './Home.view.gen.js';
 

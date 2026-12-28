@@ -1,0 +1,41 @@
+{
+  "name": "Search.Start",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "note",
+          "classes": "search-private",
+          "showing": false,
+          "components": [
+            { "tag": "h1", "content": "You’re browsing privately" },
+            {
+              "tag": "p",
+              "content": "In private windows, Anser keeps no history, no cookies and no temporary files. What you download and the sites you put on Home are kept."
+            },
+            {
+              "tag": "p",
+              "content": "Nothing on this phone tells which pages you visited, but your internet provider can still follow them."
+            },
+            { "name": "enough", "kind": "rhea.Checkbox", "content": "Don’t tell me again" },
+            {
+              "classes": "search-private-answers",
+              "components": [
+                { "kind": "rhea.Button", "shape": "round", "tone": "primary", "content": "OK", "ontap": "noteRead" },
+                { "kind": "rhea.Button", "shape": "round", "content": "Learn more", "ontap": "moreTapped" }
+              ]
+            }
+          ]
+        },
+        { "name": "sitesTitle", "kind": "rhea.Subheader", "content": "Top sites", "showing": false },
+        { "name": "sites", "kind": "rhea.List", "classes": "search-sites", "keyField": "url", "itemKind": "Search.Site", "itemProps": { "onOpened": "opened" } },
+        { "name": "visits", "kind": "rhea.List", "itemKind": "Search.Visit", "itemProps": { "onOpened": "opened" } },
+        { "name": "empty", "kind": "rhea.Empty", "appIcon": "browser", "content": "No pages yet", "detail": "The pages you visit are shown here.", "showing": false }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
-import { dataOf } from '#kit';
+import { dataOf, type InstalledApp } from '#kit';
 import { view, type Component } from '@duyojs/duyo';
 
-import type { InstalledApp } from '../device.js';
 import { followLayouts, layouts } from '../keyboards.js';
 import spec from './Keyboards.view.json';
 import type { CodeBehind } from './Keyboards.view.gen.js';

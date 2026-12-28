@@ -187,6 +187,76 @@ export async function everythingIn<T>(store: DataStore): Promise<Map<number | st
   }
 }
 
+/**
+ * A store with all that is in it, kept in step with what other apps change there. `changed` is called after each change,
+ * not for what was there at first.
+ */
+export async function followStore<T>(name: string, changed: () => void = () => {}): Promise<Map<number | string, T>> {
+  const store = await dataStore(name);
+  if (!store) return new Map();
+  const news: Event[] = [];
+  let all: Map<number | string, T> | null = null;
+  const follow = async (event: Event) => {
+    const { id, operation } = event as Event & { id: number | string; operation: string };
+    if (operation === 'cleared') all!.clear();
+    else {
+      const value = operation === 'removed' ? undefined : await store.get(id);
+      if (value === undefined) all!.delete(id);
+      else all!.set(id, value as T);
+    }
+    changed();
+  };
+  store.addEventListener('change', (event) => (all ? void follow(event) : news.push(event)));
+  all = await everythingIn<T>(store);
+  for (const event of news) void follow(event);
+  return all;
+}
+
+// ---- The apps there are ----------------------------------------------------------------------------------------------
+
+export interface AppManifest {
+  name: string;
+  short_name?: string;
+  role?: string;
+  type?: string;
+  launch_path?: string;
+  icons?: Record<string, string>;
+  locales?: Record<string, { name?: string }>;
+  /** An app that is several to the user, as Phone and Contacts are one. */
+  entry_points?: Record<string, AppManifest>;
+  inputs?: Record<string, { name: string; types?: string[]; locales?: Record<string, { name?: string }> }>;
+}
+
+export interface InstalledApp {
+  manifestURL: string;
+  origin: string;
+  manifest: AppManifest;
+  launch(entry?: string): void;
+}
+
+interface Apps extends EventTarget {
+  getAll(): PromiseLike<InstalledApp[]>;
+  getIcon(app: InstalledApp, size: number, entry?: string): Promise<Blob>;
+}
+
+export const apps = (): Apps => phone<{ mozApps: { mgmt: Apps } }>().mozApps.mgmt;
+
+export const installedApps = async (): Promise<InstalledApp[]> => [...(await apps().getAll())];
+
+// ---- The web ---------------------------------------------------------------------------------------------------------
+
+/** What a server answers, whichever site it belongs to. It gets no cookies. For apps that may do so (`systemXHR`). */
+export const fetchJson = <T>(url: string, most = 10_000): Promise<T> =>
+  new Promise((resolve, reject) => {
+    const request = new (XMLHttpRequest as unknown as new (options: object) => XMLHttpRequest)({ mozSystem: true, mozAnon: true });
+    request.open('GET', url);
+    request.responseType = 'json';
+    request.timeout = most;
+    request.onload = () => (request.response === null ? reject(new Error(`${request.status}: no answer`)) : resolve(request.response as T));
+    request.onerror = request.ontimeout = () => reject(new Error('The server cannot be reached'));
+    request.send();
+  });
+
 // ---- Files -----------------------------------------------------------------------------------------------------------
 
 export interface DeviceStorage extends EventTarget {
