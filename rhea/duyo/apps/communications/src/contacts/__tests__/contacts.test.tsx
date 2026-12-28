@@ -4,7 +4,6 @@ import { pretendActivity, pretendPhone, type PretendPhone } from '#kit/pretend.j
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { lettersPack } from '../letters.js';
 import '../views/App.js';
 
 let phone: PretendPhone;
@@ -21,7 +20,7 @@ beforeEach(async () => {
 });
 
 const start = async () => {
-  const app = open({ kind: 'Contacts.App' }, lettersPack);
+  const app = open({ kind: 'Contacts.App' });
   await settle(120);
   return app;
 };

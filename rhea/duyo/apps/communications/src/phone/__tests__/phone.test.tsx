@@ -4,7 +4,6 @@ import { pretendActivity, pretendPhone, type PretendPhone } from '#kit/pretend.j
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { lettersPack } from '../../contacts/letters.js';
 import { addCall, allGroups, deleteGroups, lastDialled, missed } from '../log.js';
 import '../views/App.js';
 
@@ -44,7 +43,7 @@ beforeEach(async () => {
 afterEach(() => void vi.unstubAllGlobals());
 
 const start = async () => {
-  const app = open({ kind: 'Phone.App' }, keysPack, lettersPack);
+  const app = open({ kind: 'Phone.App' }, keysPack);
   await settle(120);
   return app;
 };

@@ -79,7 +79,7 @@ kind({
   events: { onPicked: '' },
   components: [
     { name: 'rows', kind: 'rhea.List', itemKind: 'Contacts.Row' },
-    { name: 'letters', kind: 'Contacts.Letters', onJump: 'jumped', showing: false },
+    { name: 'letters', kind: 'rhea.LetterIndex', onJump: 'jumped', showing: false },
   ],
   show({ people, byLast = false, words = '', marked, emergency = [] }: Shown) {
     const { key, compare } = byName(byLast);
