@@ -41,7 +41,7 @@ export function Seek({ at, length, onSeek }: { at: number; length: number; onSee
 }
 
 /** A tap jumps, holding it down goes on until it is let go. */
-export function Arrow({ icon, label, onJump, onHold }: { icon: string; label: string; onJump: () => void; onHold: () => () => void }) {
+export function Arrow({ icon, label, tone, onJump, onHold }: { icon: string; label: string; tone?: string; onJump: () => void; onHold: () => () => void }) {
   const held = useRef<{ timer?: ReturnType<typeof setTimeout>; stop?: () => void }>({});
   const let_ = (jump: boolean) => {
     const { timer, stop } = held.current;
@@ -55,6 +55,7 @@ export function Arrow({ icon, label, onJump, onHold }: { icon: string; label: st
     <button
       type="button"
       className="rhea-round-button"
+      data-tone={tone || undefined}
       aria-label={label}
       onPointerDown={() => (held.current = { timer: setTimeout(() => (held.current.stop = onHold()), 500) })}
       onPointerUp={() => let_(true)}

@@ -134,6 +134,8 @@
             {
               "name": "toggle",
               "kind": "rhea.RoundButton",
+              "size": "small",
+              "classes": "music-small",
               "icon": "play",
               "label": "Play",
               "ontap": "toggleTapped"

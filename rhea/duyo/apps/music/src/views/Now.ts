@@ -47,8 +47,8 @@ export default view(spec, {
     this.$.toggle.set('label', player.playing ? 'Pause' : 'Play');
     this.$.repeat.set('icon', player.repeat === 'song' ? 'repeat-one' : 'repeat');
     this.$.repeat.set('label', SAID[player.repeat]);
-    this.$.repeat.setAttributes({ 'aria-pressed': String(player.repeat !== 'off') } as never);
-    this.$.shuffle.setAttributes({ 'aria-pressed': String(player.shuffle) } as never);
+    this.$.repeat.setPressed(player.repeat !== 'off');
+    this.$.shuffle.setPressed(player.shuffle);
     this.$.stars.set('value', song?.info.rated ?? 0);
   },
   /** The small cover is there at once; the one in the song is as large as it was made. */

@@ -16,6 +16,7 @@
     {
       "name": "header",
       "kind": "rhea.Header",
+      "classes": "music-head",
       "action": "back",
       "content": "Now playing",
       "onAction": "backTapped",
@@ -66,6 +67,7 @@
         {
           "name": "previous",
           "kind": "Music.Arrow",
+          "tone": "bare",
           "icon": "previous-track",
           "label": "Previous",
           "way": -1
@@ -74,6 +76,7 @@
           "name": "toggle",
           "kind": "rhea.RoundButton",
           "classes": "music-play",
+          "tone": "bare",
           "icon": "play",
           "label": "Play",
           "ontap": "toggleTapped"
@@ -81,6 +84,7 @@
         {
           "name": "next",
           "kind": "Music.Arrow",
+          "tone": "bare",
           "icon": "next-track",
           "label": "Next",
           "way": 1
@@ -94,6 +98,9 @@
         {
           "name": "repeat",
           "kind": "rhea.RoundButton",
+          "size": "small",
+          "tone": "bare",
+          "toggle": true,
           "icon": "repeat",
           "label": "Repeat",
           "ontap": "repeatTapped"
@@ -101,6 +108,9 @@
         {
           "name": "shuffle",
           "kind": "rhea.RoundButton",
+          "size": "small",
+          "tone": "bare",
+          "toggle": true,
           "icon": "shuffle",
           "label": "Shuffle",
           "ontap": "shuffleTapped"
@@ -112,6 +122,8 @@
         },
         {
           "kind": "rhea.RoundButton",
+          "size": "small",
+          "tone": "bare",
           "icon": "share",
           "label": "Share",
           "ontap": "shareTapped"

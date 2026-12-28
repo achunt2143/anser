@@ -106,10 +106,11 @@ export const musicPack = createPack('music', [
   adapt({
     name: 'Music.Arrow',
     component: Arrow,
-    published: { icon: '', label: '', way: 1, player: null },
+    published: { icon: '', label: '', tone: '', way: 1, player: null },
     props: (node) => ({
       icon: node.icon,
       label: node.label,
+      tone: node.tone,
       onJump: () => (node.way > 0 ? node.player?.next() : node.player?.previous()),
       onHold: () => node.player?.run(node.way) ?? (() => {}),
     }),
