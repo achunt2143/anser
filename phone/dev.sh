@@ -7,27 +7,32 @@ export LC_ALL=C
 # into the image with build-image.py. DEV= starts without remote control.
 set -e; shopt -s nullglob
 A="$(readlink -f "$HOME/anser")"; K="$A/out/phone/anser"; TO=/userdata/anser; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-B="$A/src/gecko-b2g/obj-anser-arm64/dist/bin"; G="$A/src/gecko-b2g/b2g/components"
+R="$(readlink -f "${ANSER_RHEA:-$A/rhea}")"  # another folder with Rhea and its apps
+B="$A/src/gecko-esr153/obj-anser-arm64/dist/bin"
 for a in "$@"; do [ "$a" = engine ] && { ENGINE=1; continue; }
-  (cd "$A/rhea" && node build/rhea.js "$a") > "$A/logs/rhea-build.log" 2>&1 || { tail -20 "$A/logs/rhea-build.log"; exit 1; }; done
-node "$A/rhea/build/pack.mjs" "$K/run/profile" > /dev/null
+  (cd "$R" && node build/rhea.js "$a") > "$A/logs/rhea-build.log" 2>&1 || { tail -20 "$A/logs/rhea-build.log"; exit 1; }; done
+node "$R/build/pack.mjs" "$K/run/profile" > /dev/null
 grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
 cat "$A/phone/phone.js" >> "$K/run/profile/user.js"; cp "$A/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 # A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
-sed -i 's/"screen.timeout":0/"screen.timeout":60/' "$K/run/profile/rhea/settings-default.json"
-for f in "$G"/Rhea*.sys.mjs; do cp "$f" "$K/engine/modules/"; done; for f in "$G"/actors/RheaBus*.sys.mjs; do cp "$f" "$K/engine/actors/"; done
-cp "$A/src/gecko-b2g/b2g/chrome/content/shell.js" "$K/engine/chrome/chrome/content/"
+sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/' "$K/run/profile/rhea/settings-default.json"
+# Anser's own scripts in the engine: its build only links to them.
+(cd "$B"; find . -type l -lname '*/gecko-esr153/anser/*' -print0 | tar -chf - --null -T -) | tar -xf - -C "$K/engine"
 [ -z "$ENGINE" ] || "$HOME/.mozbuild/clang/bin/llvm-strip" -o "$K/engine/libxul.so" "$B/libxul.so"
-WHAT="run/profile/webapps run/profile/user.js run/profile/rhea/registry.json run/profile/rhea/settings-default.json anser.sh engine/modules engine/actors engine/chrome/chrome/content/shell.js ${ENGINE:+engine/libxul.so}"
+WHAT="run/profile/webapps run/profile/user.js run/profile/rhea/registry.json run/profile/rhea/settings-default.json anser.sh engine/modules engine/actors engine/chrome/chrome/content/b2g engine/defaults/pref/anser.js ${ENGINE:+engine/libxul.so}"
 (cd "$K"; find $WHAT -type f ! -name '.*' -print0 | xargs -0 sha256sum | sort -k2) > "$T/here"
 adb shell "cd $TO; find $WHAT -type f -print0 | xargs -0 sha256sum" | tr -d '\r' | sort -k2 > "$T/there"
 comm -23 <(sort "$T/here") <(sort "$T/there") | cut -c67- > "$T/changed"
+# What an app no longer has.
+comm -13 <(cut -c67- "$T/here" | sort) <(cut -c67- "$T/there" | sort) | grep '^run/profile/webapps/' > "$T/gone" || true
 echo "$(wc -l < "$T/changed") files for Anser: $(head -5 "$T/changed" | tr '\n' ' ')"
 adb shell 'systemctl stop anser-screen'  # takes Anser along
 if [ -s "$T/changed" ]; then
   tar -C "$K" --owner=0 --group=0 -czf "$T/a.tgz" -T "$T/changed"; adb push "$T/a.tgz" $TO/a.tgz > /dev/null
   adb shell "cd $TO && tar xzf a.tgz && rm a.tgz && rm -rf run/profile/startupCache"
 fi
+if [ -s "$T/gone" ]; then adb push "$T/gone" /run/gone > /dev/null
+  adb shell "cd $TO && while IFS= read -r f; do rm -f \"./\$f\"; done < /run/gone; rm /run/gone; find run/profile/webapps -mindepth 1 -type d | sort -r | xargs rmdir 2>/dev/null; true"; fi
 # The system's part: an overlay in memory over the read-only image.
 cp -r "$A/phone/image/root" "$T/root"; cp "$A"/phone/image/work/anser-{sensors,memory} "$T/root/usr/libexec/"
 tar -C "$T/root" --owner=0 --group=0 -czf "$T/r.tgz" .; adb push "$T/r.tgz" /run/r.tgz > /dev/null

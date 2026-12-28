@@ -1,6 +1,6 @@
 # Status
 
-As of 27 December 2026. Everything under "Works" was tried on the running
+As of 28 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
 ![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
@@ -12,19 +12,31 @@ The first modern look, of 24 December, is in
 
 ## The new engine
 
-Rhea runs on **Firefox ESR 153** since 27 December, on a computer:
-`ANSER_ENGINE=esr153 ./run.sh`. The phone still has Gecko 123.
+Rhea runs on **Firefox ESR 153**: since 27 December on a computer
+(`ANSER_ENGINE=esr153 ./run.sh`), since 28 December on the phone.
 
 ![Home, Phone, a website, the open apps and Messages](progress/2026-12-27-firefox-esr-153.png)
 
-Tried there, by simulated touch: first-time setup, lock screen, Home (also moving an
+Tried on the computer, by simulated touch: first-time setup, lock screen, Home (also moving an
 icon), tray, task view, every app; typing with corrections, lists, dates, `confirm`,
 permission questions, notifications; choosing a picture from the Gallery for a website;
 downloads with their notification and the list in Settings; saving a link; new windows,
 fullscreen and back by the Home button; video and music, with the player in the tray;
 apps and Home coming back after a crash. All pages run in the sandbox.
 
-Not tried there: a camera, a microphone, a real position, the phone.
+Tried on the phone, partly with a made-up finger on the real touch panel: unlocking, tray,
+opening apps, typing, search, scrolling, a website, both cameras, photos, recording a
+video, playing H.264 and VP9, sound, turning the picture, an incoming call from the
+stand-in modem, and everything in `phone/tests`.
+
+What the phone needed:
+
+- **The sandbox is on**, but its kernel was built without System V IPC. The engine leaves out
+  that one part of the sandbox on such a kernel, and only there.
+- **Drawing without the graphics chip** at first: the new engine used up the room that the C
+  library keeps for the drivers' thread memory. `phone/anser.sh` makes it larger.
+- **Each app has a process of its own.** The engine's remote control had saved test settings
+  into the profile, some of which weakened protections. They are gone and no longer come.
 
 Known fault: Phone shows its start picture for 2 seconds. The engine does not report when
 that one page draws for the first time.
@@ -92,7 +104,7 @@ Anser is a system of its own there, in the phone's second start-up slot, next to
 LuneOS: [dual boot](dual-boot.md). It also runs as an app inside LuneOS
 (`anser.sh start`), without the phone's parts below.
 
-| Part | State on 27 December 2026 |
+| Part | State on 28 December 2026 |
 | --- | --- |
 | Display, touch, buttons, brightness | work; automatic brightness too |
 | Graphics chip | draws everything; see "Speed" |
@@ -122,7 +134,7 @@ answers.
 **Speed.** Measured on the display itself, not by the engine's own count
 (`phone/tests/shown.c`, with a made-up finger from `finger.c`):
 
-| | First start | Now |
+| Gecko 123 | First start | On 27 December |
 | --- | --- | --- |
 | First picture after a touch | 60-106 ms | 28-68 ms |
 | Longest pause, first opening of the tray | 532 ms | 116 ms |
@@ -136,6 +148,17 @@ service came 40 ms late (`service/patches/0001`); opening the tray restyled
 everything on the screen; the processor slowed down between touches. What is
 left: closing the tray with the round button pauses for about 0.1 s, and each app
 start spends about 0.3 s in the compatibility layer and in measuring titles.
+
+The new engine is about as fast, measured with the same apps on 28 December. The time is
+from the touch on, in milliseconds: the app has opened / it is opened again.
+
+| | Gecko 123 | ESR 153 |
+| --- | --- | --- |
+| Settings | 1142 / 443 | 1091 / 412 |
+| Clock | 1201 / 471 | 1173 / 373 |
+| Messages | 858 / 476 | 983 / 388 |
+| Calendar | 1224 / 452 | 1362 / 399 |
+| Music | 1014 / 497 | 975 / 385 |
 
 **Old pictures on the screen** (the lock screen's clock over Home, dark squares):
 the display driver's bridge, libhybris, always says that a buffer is two frames
@@ -159,8 +182,12 @@ task view they stay and start again. With 1.7 GB taken by a test program the pho
 answered within 0.12 s; with 1.9 GB, which nothing can make up for, Anser itself was
 started again (`phone/tests/memory.py`).
 
-**After a crash** each service is back within 0.3 to 5 s, sound in up to 10 s, and
-what was on is on again (`phone/tests/crashes.py`). Before, Wi-Fi stayed switched off
+The new engine takes about 70 MB more for itself, and still leaves as much memory free. Its
+main process grows while apps are changed quickly and shrinks again at rest.
+
+**After a crash** each service is back within 0.3 to 5 s, sound in up to 11 s, and
+what was on is on again (`phone/tests/crashes.py`). Bluetooth stays off if it was off:
+until 28 December it came on. Before, Wi-Fi stayed switched off
 for good, Bluetooth was blocked, and Home came back only once.
 
 **USB:** the connection to the computer dropped twice within five seconds on 27
@@ -187,9 +214,8 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 
 **Do not use this for everyday browsing or for real accounts.**
 
-- On the phone the engine is Gecko 123, from early 2024, without the security fixes made
-  since, and built with `--disable-sandbox`, so a hostile page has less in its way. The
-  new engine has both, the fixes and the sandbox.
+- The new engine has today's security fixes and the sandbox. The phone's kernel and drivers
+  are old and get none. Gecko 123, which `./run.sh` still starts on a computer, has neither.
 - Mozilla's remote settings updates are off (`services.settings.server` is a
   dummy), so block lists do not refresh.
 - Bundled apps get the permissions in their manifests without asking, and may
@@ -212,6 +238,9 @@ What is new: after a drop the phone plugs itself in again when it came back too 
   groups.
 - Changing quickly between apps holds about 7 MB more each time, which comes back
   after a few seconds of rest.
+- The phone records videos with only about 12 pictures a second in 1080p, though the camera
+  sends nearly 30: the engine compresses them on the processor, with the same settings as
+  the old engine. In 720p it is 25 a second, but the camera app always records 1080p.
 - When Home starts anew, the calendar and the clock come a moment after the others.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
   "Failed to retrieve icon". No visible effect has been found.
@@ -221,7 +250,7 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 
 ## Next
 
-1. The new engine on the phone: build it for 64-bit ARM and carry over the rest.
+1. The new engine for `./run.sh`, too, and Gecko 123 goes.
 2. One source for this engine and Pyxis's: [pyxis.md](pyxis.md).
 3. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
    picture messages. The Pixel 6a can follow.

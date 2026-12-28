@@ -57,16 +57,19 @@ run-daemon)
 run-engine)
   front
   cd $A/engine || exit 1
-  [ "$2" = dev ] && DEV=--marionette
+  [ "$2" = dev ] && DEV="--marionette --remote-allow-system-access"
   # The cameras need Anser's own system. Inside LuneOS there is a test picture.
   [ -d /run/anser ] && fake=false || fake=true
   sed -i "s/\(media.navigator.streams.fake\", \)[a-z]*/\1$fake/" "${ANSER_PROFILE:-$A/run/profile}/user.js"
   export XDG_CACHE_HOME=$A/home/.cache XDG_CONFIG_HOME=$A/home/.config XDG_DATA_HOME=$A/home/.local/share
   export XDG_RUNTIME_DIR="${ANSER_XDG:-/tmp/xdg}" WAYLAND_DISPLAY=wayland-0 MOZ_ENABLE_WAYLAND=1 GDK_BACKEND=wayland NO_AT_BRIDGE=1
   export PULSE_SERVER=unix:/run/pulse/native
-  # For Android's graphics driver (libhybris).
-  export EGL_PLATFORM=wayland GLIBC_TUNABLES=glibc.rtld.optional_static_tls=8192
+  # For Android's graphics driver (libhybris): it wants thread memory of the
+  # reserved kind, of which the engine alone takes 6 KB. Too little, and the
+  # engine draws without the graphics chip.
+  export EGL_PLATFORM=wayland GLIBC_TUNABLES=glibc.rtld.optional_static_tls=32768
   export GSETTINGS_SCHEMA_DIR=$A/share/glib-2.0/schemas GSETTINGS_BACKEND=memory LD_LIBRARY_PATH=$A/engine:$A/lib
-  as $A/engine/b2g --no-remote --profile "${ANSER_PROFILE:-$A/run/profile}" --type=session $DEV ;;
+  engine=$A/engine/anser; [ -x $engine ] || engine=$A/engine/b2g  # b2g: Gecko 123, until December 2026
+  as $engine --no-remote --profile "${ANSER_PROFILE:-$A/run/profile}" --type=session $DEV ;;
 *) echo "usage: anser.sh start [dev] | stop | log | own" ;;
 esac

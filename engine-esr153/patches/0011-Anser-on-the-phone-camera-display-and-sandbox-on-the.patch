@@ -1,0 +1,710 @@
+From 3161e4ae4d6efc0177d39753cb457c45f1101c27 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 07:19:17 -0500
+Subject: [PATCH] Anser on the phone: camera, display and sandbox on the Xperia
+ XA2
+
+- The keyboard and the window work under LuneOS's display server, and the
+  graphics driver keeps what it has prepared.
+- Pictures come from Anser's camera service. A page may open the camera once
+  Anser's own question was answered. Upright pictures keep their shape:
+  width and height were mixed up.
+- The sandbox starts on a kernel that was built without System V IPC. Only
+  that one part is left out, and only there.
+- Each app has a process of its own, named after the app.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/app/anser.js                            |   2 +
+ .../actors/AnserMediaParent.sys.mjs           |  28 +-
+ dom/ipc/BrowserChild.cpp                      |  11 +
+ .../webrtc/MediaEngineRemoteVideoSource.cpp   |   2 +-
+ gfx/webrender_bindings/RendererOGL.cpp        |  16 +-
+ .../sandbox/linux/launch/SandboxLaunch.cpp    |  15 ++
+ .../video_capture/linux/device_info_linux.cc  |   7 +
+ .../linux/video_capture_anser.cc              | 244 ++++++++++++++++++
+ .../video_capture/linux/video_capture_anser.h |  71 +++++
+ .../linux/video_capture_linux.cc              |  17 ++
+ .../video_capture_internal_impl_gn/moz.build  |   1 +
+ widget/gtk/nsWaylandDisplay.cpp               |  20 +-
+ widget/gtk/nsWaylandDisplay.h                 |   4 +
+ widget/gtk/nsWindow.cpp                       |   2 +-
+ 14 files changed, 427 insertions(+), 13 deletions(-)
+ create mode 100644 third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.cc
+ create mode 100644 third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.h
+
+diff --git a/anser/app/anser.js b/anser/app/anser.js
+index 310e9ab..87e7b1d 100644
+--- a/anser/app/anser.js
++++ b/anser/app/anser.js
+@@ -38,6 +38,8 @@ pref("dom.screenwakelock.enabled", true);
+ pref("fission.autostart", true);
+ pref("dom.ipc.processPrelaunch.enabled", true);
+ pref("dom.ipc.keepProcessesAlive.web", 0);
++// More than anyone opens: from this number on, apps would share a process.
++pref("dom.ipc.processCount", 100);
+ pref("dom.ipc.processPriorityManager.enabled", true);
+ pref("dom.min_background_timeout_value", 100);
+ 
+diff --git a/anser/components/actors/AnserMediaParent.sys.mjs b/anser/components/actors/AnserMediaParent.sys.mjs
+index 2f9e35a..7baa9f3 100644
+--- a/anser/components/actors/AnserMediaParent.sys.mjs
++++ b/anser/components/actors/AnserMediaParent.sys.mjs
+@@ -5,13 +5,25 @@
+ import { askPermission } from "resource://gre/modules/ContentPermissionPrompt.sys.mjs";
+ 
+ export class AnserMediaParent extends JSProcessActorParent {
+-  receiveMessage({ name, data: { context, types } }) {
+-    return name === "ask"
+-      ? askPermission(
+-          context.top.embedderElement,
+-          context.currentWindowGlobal.documentPrincipal,
+-          types
+-        )
+-      : undefined;
++  async receiveMessage({ name, data: { context, types } }) {
++    if (name !== "ask") {
++      return undefined;
++    }
++    const allowed = await askPermission(
++      context.top.embedderElement,
++      context.currentWindowGlobal.documentPrincipal,
++      types
++    );
++    // The engine opens a camera only with this permit, which it takes back at
++    // its first use (CamerasParent.cpp, HasCameraPermission).
++    if (allowed && types.includes("video-capture")) {
++      Services.perms.addFromPrincipal(
++        context.top.currentWindowGlobal.documentPrincipal,
++        "MediaManagerVideo",
++        Services.perms.ALLOW_ACTION,
++        Services.perms.EXPIRE_SESSION
++      );
++    }
++    return allowed;
+   }
+ }
+diff --git a/dom/ipc/BrowserChild.cpp b/dom/ipc/BrowserChild.cpp
+index 5e4f470..0a8c9dc 100644
+--- a/dom/ipc/BrowserChild.cpp
++++ b/dom/ipc/BrowserChild.cpp
+@@ -66,6 +66,7 @@
+ #include "mozilla/ipc/BackgroundChild.h"
+ #include "mozilla/ipc/BackgroundUtils.h"
+ #include "mozilla/ipc/PBackgroundChild.h"
++#include "mozilla/ipc/ProcessUtils.h"
+ #include "mozilla/layers/APZCCallbackHelper.h"
+ #include "mozilla/layers/APZCTreeManagerChild.h"
+ #include "mozilla/layers/APZChild.h"
+@@ -3991,6 +3992,16 @@ NS_IMETHODIMP BrowserChild::OnLocationChange(nsIWebProgress* aWebProgress,
+     return NS_OK;
+   }
+ 
++  // Anser: each app has a process of its own, named after it. The phone's
++  // memory guard (phone/image/anser-memory.c) knows Home and the keyboard by it.
++  nsAutoCString host;
++  if (browsingContext->IsTopContent() && aLocation &&
++      NS_SUCCEEDED(aLocation->GetHost(host)) &&
++      StringEndsWith(host, ".localhost"_ns)) {
++    host.Truncate(host.Length() - ".localhost"_ns.Length());
++    mozilla::ipc::SetThisProcessName(host.get());
++  }
++
+   WebProgressData webProgressData;
+   RequestData requestData;
+ 
+diff --git a/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp b/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
+index c842188..4eb2d51 100644
+--- a/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
++++ b/dom/media/webrtc/MediaEngineRemoteVideoSource.cpp
+@@ -105,7 +105,7 @@ static gfx::IntSize CalculateDesiredSize(DesiredSizeInput aInput) {
+     // This frame is rotated, so what was negotiated as width is now height,
+     // and vice versa.
+     std::swap(aInput.mConstraints.mWidth, aInput.mConstraints.mHeight);
+-    std::swap(aInput.mCapabilityWidth, aInput.mCapabilityWidth);
++    std::swap(aInput.mCapabilityWidth, aInput.mCapabilityHeight);
+   }
+ 
+   // Account for a shared camera giving us higher resolution than we asked for.
+diff --git a/gfx/webrender_bindings/RendererOGL.cpp b/gfx/webrender_bindings/RendererOGL.cpp
+index ba8cd92..2aaebc1 100644
+--- a/gfx/webrender_bindings/RendererOGL.cpp
++++ b/gfx/webrender_bindings/RendererOGL.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "RendererOGL.h"
+ 
++#include "prenv.h"
++
+ #include "base/task.h"
+ #include "GLContext.h"
+ #include "mozilla/gfx/Logging.h"
+@@ -292,6 +294,14 @@ RenderedFrameId RendererOGL::UpdateAndRender(
+     // the contents of the back buffer before any calls to SwapBuffers which
+     // might invalidate it.
+     MaybeRecordFrame(mLastPipelineInfo);
++    if (mCompositionRecorder && PR_GetEnv("ANSER_DEV")) {
++      printf_stderr("frame: buffer age %d, %zu changed", bufferAge,
++                    dirtyRects.Length());
++      for (const auto& r : dirtyRects) {
++        printf_stderr(" %d,%d-%d,%d", r.min.x, r.min.y, r.max.x, r.max.y);
++      }
++      printf_stderr("\n");
++    }
+     frameId = mCompositor->EndFrame(dirtyRects);
+     MOZ_ASSERT(needPostRenderCall);
+     mCompositor->GetWidget()->PostRender(&widgetContext);
+@@ -397,7 +407,11 @@ void RendererOGL::MaybeRecordFrame(const WebRenderPipelineInfo* aPipelineInfo) {
+     return;
+   }
+ 
+-  if (!mRenderer || !aPipelineInfo || !DidPaintContent(aPipelineInfo)) {
++  // For tests of Anser every frame counts, also those of an animation, which
++  // have no new content.
++  static const bool sEveryFrame = PR_GetEnv("ANSER_DEV");
++  if (!mRenderer || !aPipelineInfo ||
++      (!DidPaintContent(aPipelineInfo) && !sEveryFrame)) {
+     return;
+   }
+ 
+diff --git a/security/sandbox/linux/launch/SandboxLaunch.cpp b/security/sandbox/linux/launch/SandboxLaunch.cpp
+index 7365cd6..110ab6e 100644
+--- a/security/sandbox/linux/launch/SandboxLaunch.cpp
++++ b/security/sandbox/linux/launch/SandboxLaunch.cpp
+@@ -199,6 +199,17 @@ static bool ContentNeedsSysVIPC() {
+   return false;
+ }
+ 
++// Anser: the kernels of Android phones leave out SysV IPC and POSIX message
++// queues, and with them the IPC namespace. Asking for one fails with EINVAL and
++// no child process would start; there also is nothing to keep apart. A kernel
++// that has SysV IPC but no namespace for it still fails.
++static bool KernelHasNoIPC() {
++  static const bool none = access("/proc/self/ns/ipc", F_OK) != 0 &&
++                           access("/proc/sysvipc", F_OK) != 0 &&
++                           access("/proc/self/ns/user", F_OK) == 0;
++  return none;
++}
++
+ static void PreloadSandboxLib(base::environment_map* aEnv) {
+   // Preload libmozsandbox.so so that sandbox-related interpositions
+   // can be defined there instead of in the executable.
+@@ -393,6 +404,10 @@ bool SandboxLaunch::Configure(GeckoProcessType aType, SandboxingKind aKind,
+     return false;
+   }
+ 
++  if (KernelHasNoIPC()) {
++    flags &= ~CLONE_NEWIPC;
++  }
++
+   if (canChroot || flags != 0) {
+     flags |= CLONE_NEWUSER;
+   }
+diff --git a/third_party/libwebrtc/modules/video_capture/linux/device_info_linux.cc b/third_party/libwebrtc/modules/video_capture/linux/device_info_linux.cc
+index c6ebc0d..0c69100 100644
+--- a/third_party/libwebrtc/modules/video_capture/linux/device_info_linux.cc
++++ b/third_party/libwebrtc/modules/video_capture/linux/device_info_linux.cc
+@@ -11,6 +11,7 @@
+ #include <cstdlib>
+ 
+ #include "modules/video_capture/linux/device_info_v4l2.h"
++#include "modules/video_capture/linux/video_capture_anser.h"
+ #include "modules/video_capture/video_capture.h"
+ #include "modules/video_capture/video_capture_impl.h"
+ #include "modules/video_capture/video_capture_options.h"
+@@ -22,11 +23,17 @@
+ namespace webrtc {
+ namespace videocapturemodule {
+ VideoCaptureModule::DeviceInfo* VideoCaptureImpl::CreateDeviceInfo() {
++  if (DeviceInfoAnser::Present()) {
++    return new videocapturemodule::DeviceInfoAnser();
++  }
+   return new videocapturemodule::DeviceInfoV4l2();
+ }
+ 
+ VideoCaptureModule::DeviceInfo* VideoCaptureImpl::CreateDeviceInfo(
+     VideoCaptureOptions* options) {
++  if (DeviceInfoAnser::Present()) {
++    return new videocapturemodule::DeviceInfoAnser();
++  }
+ #if defined(WEBRTC_USE_PIPEWIRE)
+   if (options->allow_pipewire()) {
+     return new videocapturemodule::DeviceInfoPipeWire(options);
+diff --git a/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.cc b/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.cc
+new file mode 100644
+index 0000000..d1a3d5f
+--- /dev/null
++++ b/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.cc
+@@ -0,0 +1,244 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#include "modules/video_capture/linux/video_capture_anser.h"
++
++#include <errno.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++
++#include <algorithm>
++#include <fstream>
++#include <sstream>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "rtc_base/logging.h"
++
++namespace webrtc {
++namespace videocapturemodule {
++namespace {
++
++constexpr char kFolder[] = "/run/anser";
++constexpr char kList[] = "/run/anser/cameras";
++constexpr char kSocket[] = "/run/anser/camera.sock";
++constexpr char kPrefix[] = "anser:";
++
++struct Camera {
++  int number = 0;
++  std::string facing;
++  int orientation = 0;
++  std::vector<std::pair<int, int>> sizes;
++
++  std::string Id() const { return kPrefix + std::to_string(number); }
++};
++
++std::vector<Camera> ReadCameras() {
++  std::vector<Camera> cameras;
++  std::ifstream file(kList);
++  for (std::string line; std::getline(file, line);) {
++    std::istringstream words(line);
++    Camera camera;
++    if (!(words >> camera.number >> camera.facing >> camera.orientation)) {
++      continue;
++    }
++    for (std::string size; words >> size;) {
++      int width, height;
++      if (sscanf(size.c_str(), "%dx%d", &width, &height) == 2 && width > 0 &&
++          height > 0 && width <= 8192 && height <= 8192) {
++        camera.sizes.emplace_back(width, height);
++      }
++    }
++    if (!camera.sizes.empty()) {
++      cameras.push_back(std::move(camera));
++    }
++  }
++  return cameras;
++}
++
++bool Copy(const std::string& from, char* to, uint32_t length) {
++  if (!to || length <= from.size()) {
++    return false;
++  }
++  memcpy(to, from.c_str(), from.size() + 1);
++  return true;
++}
++
++}  // namespace
++
++bool DeviceInfoAnser::Present() {
++  return access(kFolder, F_OK) == 0;
++}
++
++uint32_t DeviceInfoAnser::NumberOfDevices() {
++  return ReadCameras().size();
++}
++
++int32_t DeviceInfoAnser::GetDeviceName(uint32_t deviceNumber,
++                                       char* deviceNameUTF8,
++                                       uint32_t deviceNameLength,
++                                       char* deviceUniqueIdUTF8,
++                                       uint32_t deviceUniqueIdUTF8Length,
++                                       char* productUniqueIdUTF8,
++                                       uint32_t productUniqueIdUTF8Length,
++                                       pid_t* pid,
++                                       bool* deviceIsPlaceholder) {
++  const std::vector<Camera> cameras = ReadCameras();
++  if (deviceNumber >= cameras.size()) {
++    return -1;
++  }
++  const Camera& camera = cameras[deviceNumber];
++  // As on Android: MediaEngineRemoteVideoSource looks for "Facing".
++  const std::string name = "Camera " + std::to_string(camera.number) +
++                           ", Facing " + camera.facing + ", Orientation " +
++                           std::to_string(camera.orientation);
++  if (productUniqueIdUTF8 && productUniqueIdUTF8Length) {
++    productUniqueIdUTF8[0] = 0;
++  }
++  return Copy(name, deviceNameUTF8, deviceNameLength) &&
++                 Copy(camera.Id(), deviceUniqueIdUTF8, deviceUniqueIdUTF8Length)
++             ? 0
++             : -1;
++}
++
++int32_t DeviceInfoAnser::CreateCapabilityMap(const char* deviceUniqueIdUTF8) {
++  _captureCapabilities.clear();
++  for (const Camera& camera : ReadCameras()) {
++    if (camera.Id() != deviceUniqueIdUTF8) {
++      continue;
++    }
++    for (const auto& [width, height] : camera.sizes) {
++      VideoCaptureCapability capability;
++      capability.width = width;
++      capability.height = height;
++      capability.maxFPS = 30;
++      capability.videoType = VideoType::kNV21;
++      _captureCapabilities.push_back(capability);
++    }
++  }
++  // The base class compares the name with this one before it asks again.
++  _lastUsedDeviceNameLength = strlen(deviceUniqueIdUTF8);
++  _lastUsedDeviceName = static_cast<char*>(
++      realloc(_lastUsedDeviceName, _lastUsedDeviceNameLength + 1));
++  memcpy(_lastUsedDeviceName, deviceUniqueIdUTF8,
++         _lastUsedDeviceNameLength + 1);
++  return _captureCapabilities.size();
++}
++
++VideoCaptureModuleAnser::~VideoCaptureModuleAnser() {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  StopCapture();
++}
++
++int32_t VideoCaptureModuleAnser::Init(const char* deviceUniqueId) {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  for (const Camera& camera : ReadCameras()) {
++    if (camera.Id() != deviceUniqueId) {
++      continue;
++    }
++    camera_ = camera.number;
++    _deviceUniqueId = new char[strlen(deviceUniqueId) + 1];
++    memcpy(_deviceUniqueId, deviceUniqueId, strlen(deviceUniqueId) + 1);
++    // The sensor lies on its side; what leaves here stands upright.
++    VideoRotation rotation;
++    if (RotationFromDegrees(camera.orientation, &rotation) == 0) {
++      SetCaptureRotation(rotation);
++      SetApplyRotation(true);
++    }
++    return 0;
++  }
++  return -1;
++}
++
++int32_t VideoCaptureModuleAnser::StartCapture(
++    const VideoCaptureCapability& capability) {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  if (fd_ >= 0) {
++    if (capability == _requestedCapability) {
++      return 0;
++    }
++    StopCapture();
++  }
++
++  int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
++  if (fd < 0) {
++    return -1;
++  }
++  sockaddr_un address = {};
++  address.sun_family = AF_UNIX;
++  strncpy(address.sun_path, kSocket, sizeof(address.sun_path) - 1);
++  const int fps = capability.maxFPS > 0 ? std::min(capability.maxFPS, 30) : 30;
++  char wish[64];
++  const int length = snprintf(wish, sizeof(wish), "%d %d %d %d\n", camera_,
++                              capability.width, capability.height, fps);
++  if (connect(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)) ||
++      send(fd, wish, length, MSG_NOSIGNAL) != length) {
++    RTC_LOG(LS_ERROR) << "Anser's camera service: errno " << errno;
++    close(fd);
++    return -1;
++  }
++
++  VideoCaptureCapability format = capability;
++  format.videoType = VideoType::kNV21;
++  _requestedCapability = capability;
++  fd_ = fd;
++  thread_ = PlatformThread::SpawnJoinable(
++      [self = scoped_refptr<VideoCaptureModuleAnser>(this), fd, format] {
++        self->Receive(fd, format);
++      },
++      "CaptureThread",
++      ThreadAttributes().SetPriority(ThreadPriority::kHigh));
++  return 0;
++}
++
++void VideoCaptureModuleAnser::Receive(int fd, VideoCaptureCapability format) {
++  std::vector<uint8_t> picture(static_cast<size_t>(format.width) *
++                               format.height * 3 / 2);
++  for (size_t have = 0;;) {
++    ssize_t got = recv(fd, picture.data() + have, picture.size() - have, 0);
++    if (got < 0 && errno == EINTR) {
++      continue;
++    }
++    if (got <= 0) {
++      return;  // stopped, or the service ended
++    }
++    have += got;
++    if (have == picture.size()) {
++      IncomingFrame(picture.data(), picture.size(), format);
++      have = 0;
++    }
++  }
++}
++
++int32_t VideoCaptureModuleAnser::StopCapture() {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  if (fd_ >= 0) {
++    shutdown(fd_, SHUT_RDWR);
++    thread_.Finalize();
++    close(fd_);
++    fd_ = -1;
++    _requestedCapability = VideoCaptureCapability();
++  }
++  return 0;
++}
++
++bool VideoCaptureModuleAnser::CaptureStarted() {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  return fd_ >= 0;
++}
++
++int32_t VideoCaptureModuleAnser::CaptureSettings(
++    VideoCaptureCapability& settings) {
++  RTC_DCHECK_RUN_ON(&api_checker_);
++  settings = _requestedCapability;
++  return 0;
++}
++
++}  // namespace videocapturemodule
++}  // namespace webrtc
+diff --git a/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.h b/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.h
+new file mode 100644
+index 0000000..4ef010c
+--- /dev/null
++++ b/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.h
+@@ -0,0 +1,71 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// The cameras of a phone that runs Anser. Android's camera service only talks
++// to programs that load Android's libraries, so a service of the system does
++// that and hands the pictures over a local socket:
++//   /run/anser/cameras      a line for each camera, "0 back 90 1920x1080 …"
++//   /run/anser/camera.sock  takes "0 1920 1080 30\n", then sends NV21 pictures
++//                           until the connection is closed
++
++#ifndef MODULES_VIDEO_CAPTURE_LINUX_VIDEO_CAPTURE_ANSER_H_
++#define MODULES_VIDEO_CAPTURE_LINUX_VIDEO_CAPTURE_ANSER_H_
++
++#include "modules/video_capture/device_info_impl.h"
++#include "modules/video_capture/video_capture_impl.h"
++#include "rtc_base/platform_thread.h"
++
++namespace webrtc {
++namespace videocapturemodule {
++
++class DeviceInfoAnser : public DeviceInfoImpl {
++ public:
++  // Whether this is a phone with that service.
++  static bool Present();
++
++  uint32_t NumberOfDevices() override;
++  int32_t GetDeviceName(uint32_t deviceNumber,
++                        char* deviceNameUTF8,
++                        uint32_t deviceNameLength,
++                        char* deviceUniqueIdUTF8,
++                        uint32_t deviceUniqueIdUTF8Length,
++                        char* productUniqueIdUTF8 = 0,
++                        uint32_t productUniqueIdUTF8Length = 0,
++                        pid_t* pid = 0,
++                        bool* deviceIsPlaceholder = 0) override;
++  int32_t CreateCapabilityMap(const char* deviceUniqueIdUTF8) override
++      RTC_EXCLUSIVE_LOCKS_REQUIRED(_apiLock);
++  int32_t DisplayCaptureSettingsDialogBox(const char*,
++                                          const char*,
++                                          void*,
++                                          uint32_t,
++                                          uint32_t) override {
++    return -1;
++  }
++  int32_t Init() override { return 0; }
++};
++
++class VideoCaptureModuleAnser : public VideoCaptureImpl {
++ public:
++  explicit VideoCaptureModuleAnser(Clock* clock) : VideoCaptureImpl(clock) {}
++  ~VideoCaptureModuleAnser() override;
++  // Fails for a name that is not one of these cameras.
++  int32_t Init(const char* deviceUniqueId);
++  int32_t StartCapture(const VideoCaptureCapability& capability) override;
++  int32_t StopCapture() override;
++  bool CaptureStarted() override;
++  int32_t CaptureSettings(VideoCaptureCapability& settings) override;
++
++ private:
++  void Receive(int fd, VideoCaptureCapability format);
++
++  PlatformThread thread_ RTC_GUARDED_BY(api_checker_);
++  int camera_ RTC_GUARDED_BY(api_checker_) = -1;
++  int fd_ RTC_GUARDED_BY(api_checker_) = -1;
++};
++
++}  // namespace videocapturemodule
++}  // namespace webrtc
++
++#endif  // MODULES_VIDEO_CAPTURE_LINUX_VIDEO_CAPTURE_ANSER_H_
+diff --git a/third_party/libwebrtc/modules/video_capture/linux/video_capture_linux.cc b/third_party/libwebrtc/modules/video_capture/linux/video_capture_linux.cc
+index c4b645c..eb856c6 100644
+--- a/third_party/libwebrtc/modules/video_capture/linux/video_capture_linux.cc
++++ b/third_party/libwebrtc/modules/video_capture/linux/video_capture_linux.cc
+@@ -10,6 +10,7 @@
+ 
+ #include "api/make_ref_counted.h"
+ #include "api/scoped_refptr.h"
++#include "modules/video_capture/linux/video_capture_anser.h"
+ #include "modules/video_capture/linux/video_capture_v4l2.h"
+ #include "modules/video_capture/video_capture.h"
+ #include "modules/video_capture/video_capture_impl.h"
+@@ -22,9 +23,22 @@
+ 
+ namespace webrtc {
+ namespace videocapturemodule {
++static scoped_refptr<VideoCaptureModule> CreateAnser(
++    Clock* clock,
++    const char* deviceUniqueId) {
++  auto implementation = make_ref_counted<VideoCaptureModuleAnser>(clock);
++  if (implementation->Init(deviceUniqueId) != 0) {
++    return nullptr;
++  }
++  return implementation;
++}
++
+ scoped_refptr<VideoCaptureModule> VideoCaptureImpl::Create(
+     Clock* clock,
+     const char* deviceUniqueId) {
++  if (DeviceInfoAnser::Present()) {
++    return CreateAnser(clock, deviceUniqueId);
++  }
+   auto implementation = make_ref_counted<VideoCaptureModuleV4L2>(clock);
+ 
+   if (implementation->Init(deviceUniqueId) != 0)
+@@ -37,6 +51,9 @@ scoped_refptr<VideoCaptureModule> VideoCaptureImpl::Create(
+     Clock* clock,
+     VideoCaptureOptions* options,
+     const char* deviceUniqueId) {
++  if (DeviceInfoAnser::Present()) {
++    return CreateAnser(clock, deviceUniqueId);
++  }
+ #if defined(WEBRTC_USE_PIPEWIRE)
+   if (options->allow_pipewire()) {
+     auto implementation =
+diff --git a/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build b/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
+index aba5cf5..12020ee 100644
+--- a/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
++++ b/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
+@@ -95,6 +95,7 @@ if CONFIG["OS_TARGET"] == "Linux":
+     UNIFIED_SOURCES += [
+         "/third_party/libwebrtc/modules/video_capture/linux/device_info_linux.cc",
+         "/third_party/libwebrtc/modules/video_capture/linux/device_info_v4l2.cc",
++        "/third_party/libwebrtc/modules/video_capture/linux/video_capture_anser.cc",
+         "/third_party/libwebrtc/modules/video_capture/linux/video_capture_linux.cc",
+         "/third_party/libwebrtc/modules/video_capture/linux/video_capture_v4l2.cc"
+     ]
+diff --git a/widget/gtk/nsWaylandDisplay.cpp b/widget/gtk/nsWaylandDisplay.cpp
+index 2e90d2f..c1fea38 100644
+--- a/widget/gtk/nsWaylandDisplay.cpp
++++ b/widget/gtk/nsWaylandDisplay.cpp
+@@ -314,7 +314,14 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
+     return;
+   }
+ 
+-  if ((caps & WL_SEAT_CAPABILITY_POINTER) && !display->GetPointer()) {
++  // Some displays (webOS's) know only one pointer, keyboard and touch screen per
++  // client, the last one made. They would tell ours about everything, and GTK's
++  // nothing. Ours are for details only, so without xdg-activation, which needs
++  // them, GTK keeps its own. The keyboard is given back once its map is read.
++  const bool leaveToGtk = !display->GetXdgActivation();
++
++  if ((caps & WL_SEAT_CAPABILITY_POINTER) && !display->GetPointer() &&
++      !leaveToGtk) {
+     display->SetPointer(wl_seat_get_pointer(seat));
+   } else if (!(caps & WL_SEAT_CAPABILITY_POINTER) && display->GetPointer()) {
+     display->RemovePointer();
+@@ -328,7 +335,8 @@ static void seat_handle_capabilities(void* data, struct wl_seat* seat,
+   }
+ 
+   wl_touch* touch = display->GetTouch();
+-  if ((caps & WL_SEAT_CAPABILITY_TOUCH) && !touch) {
++  display->SetHasTouch(caps & WL_SEAT_CAPABILITY_TOUCH);
++  if ((caps & WL_SEAT_CAPABILITY_TOUCH) && !touch && !leaveToGtk) {
+     display->SetTouch(wl_seat_get_touch(seat));
+   } else if (!(caps & WL_SEAT_CAPABILITY_TOUCH) && touch) {
+     display->ClearTouch();
+@@ -363,6 +371,10 @@ void nsWaylandDisplay::RemoveSeat(int aSeatId) {
+ static void keyboard_handle_keymap(void* data, struct wl_keyboard* wl_keyboard,
+                                    uint32_t format, int fd, uint32_t size) {
+   KeymapWrapper::HandleKeymap(format, fd, size);
++  auto* display = WaylandDisplayGet();
++  if (!display->GetXdgActivation()) {
++    display->LeaveKeyboardToGtk();
++  }
+ }
+ 
+ static void keyboard_handle_enter(void* data, struct wl_keyboard* keyboard,
+@@ -407,6 +419,10 @@ void nsWaylandDisplay::SetKeyboard(wl_keyboard* aKeyboard) {
+   wl_keyboard_add_listener(mKeyboard, &keyboard_listener, nullptr);
+ }
+ 
++void nsWaylandDisplay::LeaveKeyboardToGtk() {
++  MozClearPointer(mKeyboard, wl_keyboard_release);
++}
++
+ void nsWaylandDisplay::ClearKeyboard() {
+   if (mKeyboard) {
+     wl_keyboard_release(mKeyboard);
+diff --git a/widget/gtk/nsWaylandDisplay.h b/widget/gtk/nsWaylandDisplay.h
+index 714f247..2435aef 100644
+--- a/widget/gtk/nsWaylandDisplay.h
++++ b/widget/gtk/nsWaylandDisplay.h
+@@ -98,10 +98,13 @@ class nsWaylandDisplay {
+   void SetKeyboard(wl_keyboard* aKeyboard);
+   wl_keyboard* GetKeyboard() { return mKeyboard; }
+   void ClearKeyboard();
++  void LeaveKeyboardToGtk();
+ 
+   wl_touch* GetTouch() { return mTouch; }
+   void SetTouch(wl_touch* aTouch);
+   void ClearTouch();
++  bool HasTouch() { return mHasTouch; }
++  void SetHasTouch(bool aHasTouch) { mHasTouch = aHasTouch; }
+ 
+   void SetSeat(wl_seat* aSeat, int aSeatId);
+   wl_seat* GetSeat() { return mSeat; }
+@@ -209,6 +212,7 @@ class nsWaylandDisplay {
+   wl_keyboard* mKeyboard = nullptr;
+   wl_pointer* mPointer = nullptr;
+   wl_touch* mTouch = nullptr;
++  bool mHasTouch = false;
+   gtk_primary_selection_device_manager* mPrimarySelectionDeviceManagerGtk =
+       nullptr;
+   zwp_primary_selection_device_manager_v1* mPrimarySelectionDeviceManagerZwpV1 =
+diff --git a/widget/gtk/nsWindow.cpp b/widget/gtk/nsWindow.cpp
+index 0f8ed78..d43c33e 100644
+--- a/widget/gtk/nsWindow.cpp
++++ b/widget/gtk/nsWindow.cpp
+@@ -7734,7 +7734,7 @@ uint32_t nsWindow::GetMaxTouchPoints() const {
+   // fixed value if touch device is present for now.
+   if (GdkIsWaylandDisplay()) {
+     static constexpr uint32_t sMaxTouchPoints = 5;
+-    return WaylandDisplayGet()->GetTouch() ? sMaxTouchPoints : 0;
++    return WaylandDisplayGet()->HasTouch() ? sMaxTouchPoints : 0;
+   }
+ #endif
+   return 0;
+-- 
+2.53.0
+

@@ -4,7 +4,7 @@
 # start-up image, also without writing a slot; the next restart is LuneOS.
 set -e; cd "$(dirname "$(readlink -f "$0")")/../../out/phone"
 [ "$(adb shell '. /run/luneos-device/device.env; echo $LUNEOS_DEVICE_CODENAME' | tr -d '\r')" = pioneer ] || { echo "no Xperia XA2 with LuneOS on USB"; exit 1; }
-adb shell '[ -x /userdata/anser/engine/b2g ]' || { echo "run phone/push.sh first"; exit 1; }
+adb shell '[ -x /userdata/anser/engine/anser ]' || { echo "run phone/push.sh first"; exit 1; }
 S=$(sha256sum < anser.img | cut -c1-64)
 if [ "$(adb shell 'sha256sum < /userdata/anser.img 2>/dev/null' | cut -c1-64)" != "$S" ]; then
   [ "$(adb shell 'df -m /userdata | tail -n 1' | awk '{print $4}')" -gt 2500 ] || { echo "too little room on the phone"; exit 1; }

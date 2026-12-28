@@ -14,8 +14,7 @@ experiment, but one that should last. Written 24 December 2026, brought up to da
 | Layer | Used | Instead of |
 | --- | --- | --- |
 | Interface | Gaia 2.6 (July 2016) | 2.5; or the last `master`, which had lost most of the apps |
-| Engine on the phone | gecko-b2g 123 | Gecko 48 of 2016, which belonged to Gaia 2.6 |
-| Engine, new | Firefox ESR 153, with what Anser needs on top | staying on 123 |
+| Engine | Firefox ESR 153, with what Anser needs on top | gecko-b2g 123, the first one, still what `./run.sh` starts |
 | Service | `api-daemon`, for apps and settings | the device interfaces that Gecko dropped |
 | Phone | the drivers and base system of LuneOS (Halium) | building Android with Gonk |
 
@@ -23,7 +22,7 @@ experiment, but one that should last. Written 24 December 2026, brought up to da
 today's sites do not work in it, and on phones it was built into Android versions of
 that time.
 
-**Why gecko-b2g 123?** Mozilla took the Firefox OS part out of Gecko after 2016. KaiOS
+**Why gecko-b2g 123 first?** Mozilla took the Firefox OS part out of Gecko after 2016. KaiOS
 carried it on up to 123, and Capyloon built on that. It was the newest engine found
 that can still run one system app that holds all others, which is how Gaia works. It
 showed that Gaia can live on a modern engine. Nobody has worked on it since August
@@ -62,8 +61,8 @@ Where that may lead: [one-system.md](one-system.md).
 
 gecko-b2g is **not** rebased from 123 to 153. Its front end was not carried over either:
 what Rhea needs of it fits into an application of its own, `anser/`, of about 4,600
-lines, next to `browser/` in a clean ESR 153. Eight patches make the difference, in
-`engine-esr153/patches`; outside `anser/` they change ten files.
+lines, next to `browser/` in a clean ESR 153. The patches in `engine-esr153/patches` make
+the difference; outside `anser/` they change little.
 
 1. **It starts.** Done on 27 December 2026.
 2. **Apps open,** each in a process of its own. Done.
@@ -71,12 +70,12 @@ lines, next to `browser/` in a clean ESR 153. Eight patches make the difference,
    notifications, files, downloads, fullscreen, the picture for the task view. Done, and
    tried on a computer.
 4. **The sandbox is on.** Done, as strict as Firefox has it on Linux.
-5. **The phone.** Not begun. It needs a build for 64-bit ARM and the last of the old
-   changes: the keyboard under LuneOS's display server, the camera, touch. The measure is
-   `docs/status.md`: as fast as now, and `phone/tests` pass.
-6. **gecko-b2g 123 goes.**
+5. **The phone.** Done on 28 December 2026: about as fast as before, and `phone/tests` pass
+   (`docs/status.md`).
+6. **gecko-b2g 123 goes.** Next: on a computer it is still what `./run.sh` starts without
+   `ANSER_ENGINE=esr153`, and what `build-engine.sh` builds.
 
-Until then, the phone stays on 123, which gets repairs only. A copy of it as it was when
+It gets no more changes. A copy of it as it was when
 Anser began is at [achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g);
 nothing is developed there.
 
@@ -87,8 +86,7 @@ version. `get-sources.sh` puts the two together.
 
 ## Risks
 
-- **Security:** Gecko 123, still on the phone, is from early 2024 and runs without its
-  sandbox. It is for development, not for everyday accounts.
-- **The phone's drivers:** the new engine has not run on them yet.
+- **Security:** the new engine has today's fixes and its sandbox, but every new ESR version
+  has to be merged and built here. The phone's kernel and drivers are old and get no fixes.
 - **Calls and texts** have only been tried against a stand-in.
 - **Names:** trademarks and domains for Anser and Rhea have not been checked.

@@ -38,10 +38,10 @@ the engine. All data is kept in `run/profile`, for the new engine in
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
-| `engine-esr153/patches/` | The new engine: a small application of Anser's own on Firefox 153.8.0esr | MPL-2.0 |
+| `engine-esr153/patches/` | The new engine, on the phone, too: a small application of Anser's own on Firefox 153.8.0esr | MPL-2.0 |
 | `service/patches/` | Anser's changes to the background service, on top of `258e11daf` | Apache-2.0 |
 | `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
-| `src/gecko-b2g/` | The engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
+| `src/gecko-b2g/` | The first engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
 | `src/api-daemon/` | Device services and app server, in Rust (not in this repository) | Apache-2.0 |
 
 ## Build it

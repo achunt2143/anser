@@ -5,7 +5,7 @@
 #   phone/tests/stress.sh [rounds]
 cd "$(readlink -f "$HOME/anser")"; export MARIONETTE_PORT=${MARIONETTE_PORT:-2829}; A="node rhea/tools/anser.mjs"
 APPS="settings sms clock calendar contacts email search gallery music video fm costcontrol dialer camera"
-state() { adb shell 'echo "$(awk "/MemAvailable/{print int(\$2/1024)}" /proc/meminfo) MB free, $(cat /proc/[0-9]*/oom_score_adj 2>/dev/null | grep -c "^[12][0-9][0-9]$") pages, engine $(awk "/VmRSS/{print int(\$2/1024)}" /proc/$(pidof b2g | tr " " "\n" | sort -n | head -n 1)/status) MB, files $(ls /proc/$(pidof b2g | tr " " "\n" | sort -n | head -n 1)/fd | wc -l), restarts $(systemctl show anser -p NRestarts --value)"'; }
+state() { adb shell 'echo "$(awk "/MemAvailable/{print int(\$2/1024)}" /proc/meminfo) MB free, $(cat /proc/[0-9]*/oom_score_adj 2>/dev/null | grep -c "^[12][0-9][0-9]$") pages, engine $(awk "/VmRSS/{print int(\$2/1024)}" /proc/$(pidof anser | tr " " "\n" | sort -n | head -n 1)/status) MB, files $(ls /proc/$(pidof anser | tr " " "\n" | sort -n | head -n 1)/fd | wc -l), restarts $(systemctl show anser -p NRestarts --value)"'; }
 began="$(adb shell date +%H:%M:%S)"; echo "start: $(state)"
 for r in $(seq "${1:-3}"); do
   for a in $APPS; do
