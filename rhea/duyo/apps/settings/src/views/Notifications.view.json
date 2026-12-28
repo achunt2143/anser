@@ -1,0 +1,16 @@
+{
+  "name": "Settings.Notifications",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Notifications" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "Kit.Toggle", "setting": "lockscreen.notifications-preview.enabled", "byDefault": true, "content": "Show on Lock Screen" },
+        { "kind": "Kit.Toggle", "setting": "notifications.resend", "byDefault": true, "content": "Show After Reboot" }
+      ]
+    }
+  ]
+}

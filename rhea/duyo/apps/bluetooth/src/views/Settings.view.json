@@ -1,0 +1,9 @@
+{
+  "name": "Bluetooth.Settings",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    { "kind": "rhea.Header", "action": "back", "content": "Bluetooth", "onAction": "closed" },
+    { "name": "page", "kind": "rhea.Page", "components": [{ "name": "panel", "kind": "Bluetooth.Panel" }] }
+  ]
+}

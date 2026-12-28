@@ -1,0 +1,31 @@
+{
+  "name": "Ringtones.Create",
+  "kind": "duyo.FittableRows",
+  "fit": true,
+  "published": { "song": null },
+  "events": { "onCreated": "", "onClosed": "" },
+  "components": [
+    {
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "New Ringtone",
+      "onAction": "closeTapped",
+      "components": [{ "name": "save", "kind": "rhea.HeaderButton", "content": "Save", "disabled": true, "ontap": "saveTapped" }]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "classes": "song",
+          "components": [
+            { "name": "cover", "kind": "rhea.Picture", "size": 72, "components": [{ "kind": "rhea.AppIcon", "icon": "music", "size": 72 }] },
+            { "classes": "song-text", "components": [{ "name": "title", "classes": "song-title" }, { "name": "artist", "classes": "song-artist" }] },
+            { "name": "play", "kind": "rhea.RoundButton", "icon": "play", "label": "Play", "ontap": "playTapped" }
+          ]
+        },
+        { "name": "standard", "kind": "rhea.Switch", "content": "Use as default ringtone" }
+      ]
+    },
+    { "name": "trouble", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "closeTapped" }
+  ]
+}

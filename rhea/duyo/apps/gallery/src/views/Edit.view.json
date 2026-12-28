@@ -1,0 +1,97 @@
+{
+  "name": "Gallery.Edit",
+  "kind": "duyo.FittableRows",
+  "classes": "gallery-edit",
+  "published": {
+    "file": null
+  },
+  "events": {
+    "onClosed": "",
+    "onSaved": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "Edit photo",
+      "onAction": "closeTapped",
+      "components": [
+        {
+          "name": "save",
+          "kind": "rhea.HeaderButton",
+          "content": "Save",
+          "disabled": true,
+          "ontap": "saveTapped"
+        }
+      ]
+    },
+    {
+      "name": "crop",
+      "kind": "Gallery.Crop",
+      "fit": true,
+      "onReady": "pictureReady",
+      "onCrop": "cropChanged"
+    },
+    {
+      "name": "exposureTool",
+      "classes": "gallery-tool",
+      "components": [
+        {
+          "name": "exposure",
+          "kind": "rhea.Slider",
+          "label": "Exposure",
+          "min": -3,
+          "max": 3,
+          "step": 0.25,
+          "onChanging": "exposureMoved",
+          "onChange": "exposureMoved"
+        }
+      ]
+    },
+    {
+      "name": "cropTool",
+      "classes": "gallery-tool gallery-choices",
+      "showing": false
+    },
+    {
+      "name": "effectsTool",
+      "classes": "gallery-tool gallery-choices",
+      "showing": false
+    },
+    {
+      "name": "tools",
+      "classes": "kit-tools",
+      "components": [
+        {
+          "name": "exposureButton",
+          "kind": "rhea.RoundButton",
+          "icon": "brightness",
+          "label": "Exposure",
+          "ontap": "exposureTapped"
+        },
+        {
+          "name": "cropButton",
+          "kind": "rhea.RoundButton",
+          "icon": "crop",
+          "label": "Crop",
+          "ontap": "cropTapped"
+        },
+        {
+          "name": "effectsButton",
+          "kind": "rhea.RoundButton",
+          "icon": "effects",
+          "label": "Effects",
+          "ontap": "effectsTapped"
+        },
+        {
+          "name": "enhance",
+          "kind": "rhea.RoundButton",
+          "icon": "wand",
+          "label": "Auto enhance",
+          "ontap": "enhanceTapped"
+        }
+      ]
+    }
+  ]
+}

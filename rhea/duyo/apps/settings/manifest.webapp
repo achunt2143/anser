@@ -1,0 +1,93 @@
+{
+  "name": "Settings",
+  "description": "What the phone does, and how",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "mobileconnection": {},
+    "voicemail": {},
+    "bluetooth": {},
+    "device-storage:pictures": {
+      "access": "readonly"
+    },
+    "device-storage:music": {
+      "access": "readonly"
+    },
+    "device-storage:videos": {
+      "access": "readonly"
+    },
+    "device-storage:sdcard": {
+      "access": "readwrite"
+    },
+    "device-storage:apps": {
+      "access": "readonly"
+    },
+    "webapps-manage": {},
+    "permissions": {},
+    "fingerprint": {},
+    "systemXHR": {},
+    "settings": {
+      "access": "readwrite"
+    },
+    "wifi-manage": {},
+    "time": {},
+    "desktop-notification": {},
+    "power": {},
+    "idle": {},
+    "telephony": {},
+    "audio-channel-notification": {},
+    "audio-channel-alarm": {},
+    "downloads": {},
+    "nfc": {},
+    "sms": {}
+  },
+  "activities": {
+    "configure": {
+      "filters": {
+        "target": "device"
+      },
+      "href": "index.html",
+      "disposition": "inline",
+      "returnValue": true
+    },
+    "moz_configure_window": {
+      "filters": {
+        "target": "device"
+      },
+      "href": "index.html",
+      "disposition": "window"
+    }
+  },
+  "locales": {
+    "en-US": {
+      "name": "Settings",
+      "description": "What the phone does, and how"
+    }
+  },
+  "datastores-owned": {
+    "homescreen_settings": {
+      "access": "readwrite",
+      "description": "Stores home screen settings"
+    }
+  },
+  "datastores-access": {
+    "download_store": {
+      "readonly": false,
+      "description": "Stores download finished"
+    },
+    "vertical_preferences_store": {
+      "readonly": false,
+      "description": "Vertical homescreen preferences"
+    }
+  },
+  "default_locale": "en-US",
+  "icons": {
+    "284": "/rhea/skin/icons/settings.svg"
+  },
+  "orientation": "default",
+  "version": "2.5"
+}

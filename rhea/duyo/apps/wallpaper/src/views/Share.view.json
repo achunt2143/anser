@@ -1,0 +1,16 @@
+{
+  "name": "Wallpaper.Share",
+  "kind": "rhea.App",
+  "family": "media",
+  "classes": "wallpaper-share",
+  "components": [
+    { "name": "frame", "kind": "Wallpaper.Frame", "onReady": "pictureReady" },
+    {
+      "kind": "rhea.ButtonBar",
+      "components": [
+        { "kind": "rhea.Button", "content": "Cancel", "ontap": "cancelTapped" },
+        { "name": "use", "kind": "rhea.Button", "content": "Set", "tone": "primary", "disabled": true, "ontap": "setTapped" }
+      ]
+    }
+  ]
+}

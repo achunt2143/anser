@@ -1,0 +1,35 @@
+From e7021d59c3724d2a1d5a85f809a7df0e6be91a4f Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 00:10:00 -0500
+Subject: [PATCH] Anser: a window that an app opens as "attention" says so
+
+The engine keeps window.open()'s third argument to itself. A page says it over
+the bus just before it opens the window, and the system app takes it from
+there: the ringing alarm and the calls are shown over the lock screen.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/components/RheaBus.sys.mjs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/anser/components/RheaBus.sys.mjs b/anser/components/RheaBus.sys.mjs
+index 18a96d2..98d657a 100644
+--- a/anser/components/RheaBus.sys.mjs
++++ b/anser/components/RheaBus.sys.mjs
+@@ -1011,6 +1011,13 @@ export const RheaBus = {
+       return { manifestURL: app.manifestURL };
+     },
+ 
++    // window.open(url, name, "attention"): the engine keeps the third argument
++    // to itself, so the page says it just before. The system app takes it from
++    // here when the window comes.
++    "frame.window"(actor, app, { kind }) {
++      actor.rheaWindow = kind;
++    },
++
+     // window.resizeTo(): the page tells the system app how big it wants to be.
+     "frame.resize"(actor, app, { width, height }) {
+       const browser = actor.browsingContext.top.embedderElement;
+-- 
+2.53.0
+

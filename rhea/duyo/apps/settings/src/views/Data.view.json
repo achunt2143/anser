@@ -1,0 +1,82 @@
+{
+  "name": "Settings.Data",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Cellular & Data"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "operator",
+          "kind": "rhea.Item",
+          "content": "Operator",
+          "attributes": {
+            "role": "listitem"
+          }
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Data"
+        },
+        {
+          "name": "on",
+          "kind": "rhea.Switch",
+          "content": "Data Connection",
+          "detail": "Automatically fetch mobile network data.",
+          "onChange": "onChanged"
+        },
+        {
+          "name": "roaming",
+          "kind": "rhea.Switch",
+          "content": "Data Roaming",
+          "detail": "Fetch data when roaming.",
+          "onChange": "roamingChanged"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Advanced Settings"
+        },
+        {
+          "name": "choose",
+          "kind": "rhea.Item",
+          "content": "Operator",
+          "chevron": true,
+          "ontap": "operatorTapped"
+        },
+        {
+          "name": "apn",
+          "kind": "rhea.Item",
+          "content": "APN Settings",
+          "chevron": true,
+          "ontap": "apnTapped"
+        }
+      ]
+    },
+    {
+      "name": "askOn",
+      "kind": "rhea.Dialog",
+      "title": "Turn ON data connection?",
+      "confirmLabel": "Turn ON",
+      "content": "Applications will automatically fetch data via data connection when required. Additional data charges may apply.",
+      "onCancel": "refused",
+      "onConfirm": "dataConfirmed"
+    },
+    {
+      "name": "askRoaming",
+      "kind": "rhea.Dialog",
+      "title": "Turn ON data roaming?",
+      "confirmLabel": "Turn ON",
+      "content": "Depending on your service agreement, extra charges may apply for data when you are in a roaming area.",
+      "onCancel": "refused",
+      "onConfirm": "roamingConfirmed"
+    }
+  ]
+}

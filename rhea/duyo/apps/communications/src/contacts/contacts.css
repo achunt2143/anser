@@ -1,0 +1,20 @@
+.people-page { position: relative; }
+/* Only what is near the screen is laid out: a phone may know a thousand people. */
+.people-row { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+[data-duyo-kind='Contacts.Letters'] { position: absolute; z-index: 2; top: 8px; bottom: 8px; right: 0; display: flex; align-items: center; pointer-events: none; }
+.letters { display: flex; flex-direction: column; justify-content: center; max-height: 100%; padding: 4px 0; color: var(--rh-text-2); font-size: 11px; line-height: 1; touch-action: none; pointer-events: auto; }
+.letters > span { display: flex; flex: 0 1 20px; align-items: center; justify-content: center; width: 28px; min-height: 0; }
+.letters > span[data-here] { color: var(--rh-accent); font-weight: 700; }
+.letters-now { position: fixed; top: 40%; left: calc(50% - 44px); display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; background: var(--rh-primary); color: var(--rh-on-tint); font: italic 300 44px/1 var(--rh-font); }
+.with-letters .rhea-item { padding-right: 32px; }
+.cover { width: 100%; height: 220px; }
+.person-company { padding: 16px var(--rh-gutter); font-size: 18px; }
+.person-text { padding: 14px var(--rh-gutter); line-height: 1.4; white-space: pre-wrap; user-select: text; }
+.person .rhea-item .rhea-round-button { width: 44px; height: 44px; border-color: transparent; color: var(--rh-accent); }
+.form-top { display: flex; align-items: center; gap: 16px; padding: 20px var(--rh-gutter) 4px; }
+.form-top > .rhea-picture { flex: none; width: 84px; height: 84px; }
+.form-top > .rhea-button { flex: 1; width: auto; min-width: 0; }
+.form-group { display: flex; align-items: flex-start; }
+.form-group > :first-child { flex: 1; min-width: 0; }
+.form-group > .rhea-round-button { flex: none; width: 44px; height: 44px; margin: 28px 8px 0 0; border-color: transparent; }
+.form-note { margin-top: 24px; }

@@ -1,0 +1,35 @@
+{
+  "name": "Settings.Developer",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Developer" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "rhea.Subheader", "content": "Developer Tools" },
+        {
+          "kind": "Kit.Choice",
+          "setting": "debugger.remote-mode",
+          "byDefault": "disabled",
+          "label": "Debugging via USB",
+          "options": [{ "value": "disabled", "label": "Disabled" }, { "value": "adb-only", "label": "ADB only" }, { "value": "adb-devtools", "label": "ADB and DevTools" }]
+        },
+        { "kind": "Kit.Toggle", "setting": "devtools.overlay.system", "content": "Developer HUD" },
+        { "kind": "Kit.Toggle", "setting": "debug.gaia.enabled", "content": "Gaia Debug Traces" },
+        { "kind": "Kit.Toggle", "setting": "nfc.debugging.enabled", "content": "NFC Output in ADB" },
+        { "kind": "rhea.Subheader", "content": "Window Management" },
+        { "kind": "Kit.Toggle", "setting": "software-button.enabled", "content": "Software Home Button" },
+        { "kind": "Kit.Toggle", "setting": "homegesture.enabled", "content": "Home Gesture" },
+        { "kind": "Kit.Toggle", "setting": "continuous-transition.enabled", "content": "Continuous Transition" },
+        { "kind": "Kit.Toggle", "setting": "app-transition.enabled", "byDefault": true, "content": "App Transition" },
+        { "kind": "Kit.Toggle", "setting": "app-suspending.enabled", "content": "App Suspending" },
+        { "kind": "Kit.Toggle", "setting": "app.cards_view.screenshots.enabled", "content": "Cards View: Screenshots" },
+        { "kind": "Kit.Toggle", "setting": "copypaste.enabled", "byDefault": true, "content": "Copy/Paste" },
+        { "kind": "Kit.Toggle", "setting": "dev.gaia.pinning_the_web", "content": "Pinning the Web" },
+        { "kind": "Kit.Toggle", "setting": "dev.gaia.view_source", "content": "View Source Gesture" }
+      ]
+    }
+  ]
+}

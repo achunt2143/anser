@@ -6,15 +6,17 @@ export LC_ALL=C
 # The system's part (phone/image/root) lasts until the next restart; it gets
 # into the image with build-image.py. DEV= starts without remote control.
 set -e; shopt -s nullglob
-A="$(readlink -f "$HOME/anser")"; K="$A/out/phone/anser"; TO=/userdata/anser; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+A="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; K="$A/out/phone/anser"; TO=/userdata/anser; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 B="$A/src/gecko-b2g/obj-anser-arm64/dist/bin"; G="$A/src/gecko-b2g/b2g/components"
 for a in "$@"; do [ "$a" = engine ] && { ENGINE=1; continue; }
+  [ -d "$A/rhea/duyo/apps/$a" ] && { DUYO="$DUYO $a"; continue; }  # written with Duyo
   (cd "$A/rhea" && node build/rhea.js "$a") > "$A/logs/rhea-build.log" 2>&1 || { tail -20 "$A/logs/rhea-build.log"; exit 1; }; done
+[ -z "$DUYO" ] || node "$A/rhea/duyo/build.mjs" $DUYO
 node "$A/rhea/build/pack.mjs" "$K/run/profile" > /dev/null
 grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' | xargs -r sed -i "s|$K|$TO|g"
 cat "$A/phone/phone.js" >> "$K/run/profile/user.js"; cp "$A/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 # A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
-sed -i 's/"screen.timeout":0/"screen.timeout":60/' "$K/run/profile/rhea/settings-default.json"
+sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/' "$K/run/profile/rhea/settings-default.json"
 for f in "$G"/Rhea*.sys.mjs; do cp "$f" "$K/engine/modules/"; done; for f in "$G"/actors/RheaBus*.sys.mjs; do cp "$f" "$K/engine/actors/"; done
 cp "$A/src/gecko-b2g/b2g/chrome/content/shell.js" "$K/engine/chrome/chrome/content/"
 [ -z "$ENGINE" ] || "$HOME/.mozbuild/clang/bin/llvm-strip" -o "$K/engine/libxul.so" "$B/libxul.so"

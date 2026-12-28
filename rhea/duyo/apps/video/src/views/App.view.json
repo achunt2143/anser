@@ -1,0 +1,105 @@
+{
+  "name": "Video.App",
+  "kind": "rhea.App",
+  "family": "media",
+  "published": {
+    "picking": false
+  },
+  "components": [
+    {
+      "kind": "duyo.FittableRows",
+      "classes": "video-main",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "content": "Video",
+          "onAction": "headerTapped",
+          "components": [
+            {
+              "name": "select",
+              "kind": "rhea.HeaderButton",
+              "icon": "tick",
+              "attributes": {
+                "aria-label": "Select"
+              },
+              "ontap": "selectTapped"
+            }
+          ]
+        },
+        {
+          "name": "progress",
+          "kind": "rhea.Progress",
+          "label": "Looking for videos",
+          "showing": false
+        },
+        {
+          "name": "page",
+          "kind": "rhea.Page",
+          "fit": true,
+          "components": [
+            {
+              "name": "shelf",
+              "kind": "Kit.Shelf",
+              "shape": "wide",
+              "onChoose": "videoTapped",
+              "onHold": "videoHeld"
+            }
+          ]
+        },
+        {
+          "name": "empty",
+          "kind": "rhea.Empty",
+          "fit": true,
+          "appIcon": "video",
+          "content": "Add videos to get started",
+          "detail": "Load videos on to the memory card.",
+          "showing": false
+        },
+        {
+          "name": "tools",
+          "classes": "kit-tools",
+          "showing": false,
+          "components": [
+            {
+              "name": "about",
+              "kind": "rhea.RoundButton",
+              "icon": "info",
+              "label": "Information",
+              "ontap": "aboutTapped"
+            },
+            {
+              "name": "shareAll",
+              "kind": "rhea.RoundButton",
+              "icon": "share",
+              "label": "Share",
+              "ontap": "shareTapped"
+            },
+            {
+              "name": "deleteAll",
+              "kind": "rhea.RoundButton",
+              "icon": "trash",
+              "label": "Delete",
+              "ontap": "deleteTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "kind": "Kit.Stack"
+    },
+    {
+      "name": "sure",
+      "kind": "rhea.Dialog",
+      "tone": "danger",
+      "confirmLabel": "Delete",
+      "onConfirm": "deleteConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

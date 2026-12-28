@@ -1,0 +1,2 @@
+.bookmark-site { display: flex; align-items: center; gap: 16px; padding: 20px var(--rh-gutter); }
+.bookmark-address { overflow: hidden; color: var(--rh-text-2); text-overflow: ellipsis; direction: ltr; }

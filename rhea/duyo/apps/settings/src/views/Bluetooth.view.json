@@ -1,0 +1,19 @@
+{
+  "name": "Settings.Bluetooth",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Bluetooth"
+    },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "Bluetooth.Panel"
+        }
+      ]
+    }
+  ]
+}

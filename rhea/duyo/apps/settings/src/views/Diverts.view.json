@@ -1,0 +1,50 @@
+{
+  "name": "Settings.Diverts",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Call Forwarding"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "asking",
+          "classes": "rhea-note",
+          "content": "Requesting network info…"
+        },
+        {
+          "name": "rows"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "kind": "rhea.Dialog",
+      "title": "Call Forwarding",
+      "confirmLabel": "OK",
+      "components": [
+        {
+          "name": "forward",
+          "kind": "rhea.Switch",
+          "content": "Forward",
+          "onChange": "forwardChanged"
+        },
+        {
+          "name": "number",
+          "kind": "rhea.Field",
+          "label": "",
+          "type": "tel"
+        }
+      ],
+      "onConfirm": "confirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

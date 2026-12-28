@@ -18,7 +18,7 @@ const rhea = path.resolve(new URL('..', import.meta.url).pathname);
 const anser = path.dirname(rhea);
 const profile = path.resolve(process.argv[2] || path.join(anser, 'run/profile'));
 const run = path.dirname(profile);
-const stage = path.join(rhea, 'build_stage');
+const stage = process.env.RHEA_STAGE || path.join(rhea, 'build_stage');
 const port = process.env.RHEA_PORT || '8081';
 
 const originOf = name => `http://${name}.localhost:${port}`;
@@ -26,8 +26,17 @@ const CHROME = 'chrome://system/content';
 const TEXT = new Set(['.html', '.js', '.css', '.webapp', '.json']);
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-const apps = fs.readdirSync(stage).filter(name =>
-  fs.existsSync(path.join(stage, name, 'manifest.webapp')));
+const appsIn = folder => !fs.existsSync(folder) ? [] :
+  fs.readdirSync(folder).filter(name =>
+    fs.existsSync(path.join(folder, name, 'manifest.webapp')));
+
+// Apps written with Duyo (rhea/duyo) take the place of Gaia's. They bring
+// Rhea's look themselves. GAIA_APPS="clock fm" packs Gaia's of these instead.
+const duyoOut = path.join(rhea, 'duyo/out');
+const gaiaOnly = new Set((process.env.GAIA_APPS || '').split(/\s+/));
+const duyoApps = new Set(appsIn(duyoOut).filter(name => !gaiaOnly.has(name)));
+const apps = [...new Set([...appsIn(stage), ...duyoApps])].sort();
+const folderOf = name => path.join(duyoApps.has(name) ? duyoOut : stage, name);
 
 // app://clock.gaiamobile.org and http://clock.localhost -> this build's port
 function addresses(text) {
@@ -76,7 +85,7 @@ function inject(html, app) {
   const isSystem = app === 'system';
   const base = isSystem ? `${CHROME}/rhea/` : '/rhea/';
   if (!compatOf.has(app)) {
-    const file = path.join(stage, app, 'manifest.webapp');
+    const file = path.join(folderOf(app), 'manifest.webapp');
     const asks = fs.existsSync(file) &&
       JSON.parse(fs.readFileSync(file, 'utf8')).permissions || {};
     compatOf.set(app, COMPAT.filter(([, needs]) => needs(asks, app)));
@@ -89,6 +98,9 @@ function inject(html, app) {
   }
   if (/<head(?=[\s>])[^>]*>/i.test(html)) {
     html = html.replace(/<head(?=[\s>])[^>]*>/i, head => head + tags);
+    if (duyoApps.has(app)) {
+      return html;
+    }
     // The skin comes last, so that it wins over the app's own styles.
     const styles = ['skin.css', `apps/${app}.css`]
       .filter(name => fs.existsSync(path.join(rhea, 'skin', name)))
@@ -200,6 +212,10 @@ function keepTo(tag, css) {
 function transform(text, file, app) {
   const extension = path.extname(file);
   const isSystem = app === 'system';
+  if (duyoApps.has(app)) {
+    return extension === '.html' ? inject(text, app) :
+      extension === '.css' ? text : addresses(text);
+  }
   text = addresses(text);
   if (extension === '.css') {
     text = recolour(text);
@@ -260,11 +276,11 @@ fs.rmSync(webapps, { recursive: true, force: true });
 const registry = [];
 for (const name of apps) {
   const target = path.join(webapps, name);
-  pack(path.join(stage, name), target, name);
+  pack(folderOf(name), target, name);
   fs.cpSync(path.join(rhea, 'compat'), path.join(target, 'rhea'),
     { recursive: true });
-  for (const part of ['skin.css', `apps/${name}.css`, 'icons', 'brand',
-    `images/${name}`]) {
+  for (const part of duyoApps.has(name) ? ['icons'] : ['skin.css',
+    `apps/${name}.css`, 'icons', 'brand', `images/${name}`]) {
     const from = path.join(rhea, 'skin', part);
     if (fs.existsSync(from)) {
       const to = path.join(target, 'rhea/skin', part);
@@ -296,7 +312,8 @@ fs.writeFileSync(path.join(data, 'registry.json'),
   JSON.stringify({ apps: registry }));
 
 const settings = JSON.parse(addresses(fs.readFileSync(
-  path.join(anser, 'out/gaia-profile/settings.json'), 'utf8')));
+  path.join(process.env.RHEA_OUT || path.join(anser, 'out'),
+    'gaia-profile/settings.json'), 'utf8')));
 Object.assign(settings, json(path.join(rhea, 'build/config/rhea-settings.json')));
 settings['wallpaper.image'] = 'data:image/jpeg;base64,' +
   fs.readFileSync(path.join(rhea, 'skin/wallpaper.jpg')).toString('base64');

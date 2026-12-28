@@ -1,0 +1,54 @@
+{
+  "name": "Contacts.Form",
+  "kind": "duyo.FittableRows",
+  "published": { "contact": null },
+  "events": { "onClosed": "", "onSaved": "", "onDeleted": "" },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "Add contact",
+      "onAction": "closeTapped",
+      "components": [{ "name": "done", "kind": "rhea.HeaderButton", "content": "Done", "ontap": "doneTapped" }]
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "classes": "form-top",
+          "components": [
+            {
+              "name": "photo",
+              "kind": "rhea.Picture",
+              "shape": "round",
+              "attributes": { "role": "button", "tabindex": 0, "aria-label": "Picture" },
+              "ontap": "photoTapped",
+              "components": [{ "kind": "rhea.Icon", "icon": "camera", "size": 32 }]
+            },
+            { "name": "photoText", "kind": "rhea.Button", "content": "Add Picture", "fit": true, "ontap": "photoTapped" }
+          ]
+        },
+        { "name": "given", "kind": "rhea.Field", "label": "Name", "oninput": "changed" },
+        { "name": "family", "kind": "rhea.Field", "label": "Last name", "oninput": "changed" },
+        { "name": "org", "kind": "rhea.Field", "label": "Company", "oninput": "changed" },
+        { "name": "tel" },
+        { "kind": "Kit.Button", "icon": "plus", "content": "Add Phone", "data": "tel", "ontap": "addTapped" },
+        { "name": "email" },
+        { "kind": "Kit.Button", "icon": "plus", "content": "Add Email", "data": "email", "ontap": "addTapped" },
+        { "name": "adr" },
+        { "kind": "Kit.Button", "icon": "plus", "content": "Add Address", "data": "adr", "ontap": "addTapped" },
+        { "name": "date" },
+        { "name": "addDate", "kind": "Kit.Button", "icon": "plus", "content": "Add Date", "data": "date", "ontap": "addTapped" },
+        { "name": "note" },
+        { "kind": "Kit.Button", "icon": "plus", "content": "Add Comment", "data": "note", "ontap": "addTapped" },
+        { "name": "remove", "kind": "rhea.Button", "content": "Delete contact", "tone": "danger", "classes": "form-note", "ontap": "deleteTapped" }
+      ]
+    },
+    { "name": "photoMenu", "kind": "rhea.Menu", "title": "Photo options", "options": [{ "value": "change", "label": "Change photo" }, { "value": "remove", "label": "Remove photo", "danger": true }], "onSelect": "photoChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete contact?", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "custom", "kind": "rhea.Dialog", "title": "Own label", "confirmLabel": "OK", "onConfirm": "labelled", "onCancel": "labelCancelled", "components": [{ "name": "label", "kind": "rhea.Field", "label": "Label" }] },
+    { "name": "trouble", "kind": "rhea.Dialog", "title": "Contact not saved", "confirmLabel": "OK", "cancelLabel": "" }
+  ]
+}

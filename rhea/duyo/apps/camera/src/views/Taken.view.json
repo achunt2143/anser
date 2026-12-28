@@ -1,0 +1,95 @@
+{
+  "name": "Camera.Taken",
+  "kind": "duyo.Control",
+  "classes": "camera-taken",
+  "published": {
+    "items": [],
+    "asked": false,
+    "secure": false
+  },
+  "events": {
+    "onClosed": "",
+    "onPlay": "",
+    "onDelete": "",
+    "onChosen": "",
+    "onGallery": ""
+  },
+  "components": [
+    {
+      "name": "frames",
+      "kind": "Kit.Frames",
+      "onTap": "photoTapped",
+      "onPlay": "playTapped",
+      "onChange": "frameChanged"
+    },
+    {
+      "name": "top",
+      "classes": "kit-over camera-taken-top",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "action": "back",
+          "onAction": "backTapped"
+        }
+      ]
+    },
+    {
+      "name": "bottom",
+      "classes": "kit-over camera-taken-bottom",
+      "components": [
+        {
+          "name": "tools",
+          "classes": "kit-tools",
+          "components": [
+            {
+              "name": "share",
+              "kind": "rhea.RoundButton",
+              "icon": "share",
+              "label": "Share",
+              "ontap": "shareTapped"
+            },
+            {
+              "name": "gallery",
+              "kind": "rhea.RoundButton",
+              "icon": "image",
+              "label": "Gallery",
+              "ontap": "galleryTapped"
+            },
+            {
+              "name": "trash",
+              "kind": "rhea.RoundButton",
+              "icon": "trash",
+              "label": "Delete",
+              "ontap": "deleteTapped"
+            }
+          ]
+        },
+        {
+          "name": "choice",
+          "kind": "rhea.ButtonBar",
+          "components": [
+            {
+              "kind": "rhea.Button",
+              "content": "Retake",
+              "ontap": "backTapped"
+            },
+            {
+              "kind": "rhea.Button",
+              "tone": "primary",
+              "content": "Select",
+              "ontap": "selectTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sure",
+      "kind": "rhea.Dialog",
+      "tone": "danger",
+      "confirmLabel": "Delete",
+      "onConfirm": "deleteConfirmed"
+    }
+  ]
+}

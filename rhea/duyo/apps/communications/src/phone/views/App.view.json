@@ -1,0 +1,14 @@
+{
+  "name": "Phone.App",
+  "kind": "rhea.App",
+  "family": "people",
+  "components": [
+    { "name": "log", "kind": "Phone.Log", "fit": true, "showing": false, "onCall": "callWanted", "onInfo": "infoWanted", "onKeys": "keysWanted" },
+    { "name": "people", "kind": "duyo.FittableRows", "classes": "phone-people", "fit": true, "showing": false },
+    { "name": "keypad", "kind": "Phone.Keypad", "fit": true, "onCall": "callWanted", "onVoicemail": "voicemailWanted", "onEmpty": "lastWanted" },
+    { "name": "tabs", "kind": "rhea.Tabs", "tabs": ["Call log", "Contacts", "Keypad"], "selected": 2, "onChange": "tabChosen" },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "network", "kind": "Phone.Network" },
+    { "name": "trouble", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "troubleSeen" }
+  ]
+}

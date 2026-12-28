@@ -1,0 +1,16 @@
+{
+  "name": "Contacts.Details",
+  "kind": "duyo.FittableRows",
+  "published": { "contact": null, "action": { "default": "back", "allowed": ["back", "close"] } },
+  "events": { "onClosed": "", "onEdit": "", "onDoubles": "" },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "onAction": "closeTapped",
+      "components": [{ "name": "edit", "kind": "rhea.HeaderButton", "icon": "edit", "attributes": { "aria-label": "Edit" }, "ontap": "editTapped" }]
+    },
+    { "name": "body", "kind": "rhea.Page", "classes": "person" },
+    { "name": "trouble", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "" }
+  ]
+}

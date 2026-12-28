@@ -13,7 +13,7 @@ experiment, but one that should last. Written 24 December 2026, brought up to da
 
 | Layer | Used | Instead of |
 | --- | --- | --- |
-| Interface | Gaia 2.6 (July 2016) | 2.5; or the last `master`, which had lost most of the apps |
+| Interface | Gaia 2.6 (July 2016), its apps moving to Duyo | 2.5; or the last `master`, which had lost most of the apps |
 | Engine on the phone | gecko-b2g 123 | Gecko 48 of 2016, which belonged to Gaia 2.6 |
 | Engine, new | Firefox ESR 153, with what Anser needs on top | staying on 123 |
 | Service | `api-daemon`, for apps and settings | the device interfaces that Gecko dropped |
@@ -49,6 +49,17 @@ So one compatibility script, loaded before each app, can cover most of this with
 - `<iframe mozbrowser>` (about 210 references, mostly in the system app) becomes gecko-b2g's `<web-view>`.
 - `document.registerElement`, `createShadowRoot` and `<content>` (about 125 uses) need converting to current web components.
 - `MozActivity` (87 uses) becomes `WebActivity`.
+
+## Rhea joins Duyo
+
+Decided on 27 December 2026: Rhea's look becomes a pack of Duyo's design system, and all
+of its apps are written anew with Duyo. The everyday ones are done, among them Phone,
+Contacts, Messages and Settings, and so are Camera, Gallery, Music and Video. Calendar and
+mail are next. Later, Duyo Designer learns to draw Rhea's apps. How far it is and what was
+left out: [duyo.md](duyo.md).
+
+This also settles most of the table above: what an app needs from the phone it asks for
+through a small kit, and the compatibility layer shrinks with every app that moves.
 
 ## The way to a modern engine
 

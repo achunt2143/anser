@@ -1,0 +1,133 @@
+{
+  "name": "Settings.Code",
+  "kind": "duyo.FittableRows",
+  "published": {
+    "purpose": "check"
+  },
+  "events": {
+    "onClosed": "",
+    "onDone": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Passcode"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "prompt",
+          "classes": "rhea-note",
+          "content": ""
+        },
+        {
+          "name": "dots",
+          "classes": "settings-dots",
+          "attributes": {
+            "aria-hidden": "true"
+          },
+          "components": [
+            {
+              "name": "dot1"
+            },
+            {
+              "name": "dot2"
+            },
+            {
+              "name": "dot3"
+            },
+            {
+              "name": "dot4"
+            }
+          ]
+        },
+        {
+          "name": "trouble",
+          "attributes": {
+            "role": "alert"
+          },
+          "classes": "rhea-note",
+          "content": ""
+        },
+        {
+          "name": "keys",
+          "classes": "settings-keys",
+          "components": [
+            {
+              "kind": "Kit.Button",
+              "content": "1",
+              "data": "1",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "2",
+              "data": "2",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "3",
+              "data": "3",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "4",
+              "data": "4",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "5",
+              "data": "5",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "6",
+              "data": "6",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "7",
+              "data": "7",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "8",
+              "data": "8",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "9",
+              "data": "9",
+              "ontap": "digitTapped"
+            },
+            {
+              "classes": "settings-gap"
+            },
+            {
+              "kind": "Kit.Button",
+              "content": "0",
+              "data": "0",
+              "ontap": "digitTapped"
+            },
+            {
+              "kind": "rhea.RoundButton",
+              "icon": "backspace",
+              "label": "Delete",
+              "ontap": "backTapped"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "name": "Settings.Operator",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Operator"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "type",
+          "kind": "rhea.Select",
+          "label": "Network Type",
+          "disabled": true,
+          "options": [
+            {
+              "value": "any",
+              "label": "Automatic"
+            },
+            {
+              "value": "umts",
+              "label": "3G preferred"
+            },
+            {
+              "value": "gsm",
+              "label": "2G only"
+            }
+          ],
+          "onChange": "typeChosen"
+        },
+        {
+          "name": "auto",
+          "kind": "rhea.Switch",
+          "content": "Automatic Selection",
+          "disabled": true,
+          "onChange": "autoChanged"
+        },
+        {
+          "name": "hint",
+          "classes": "rhea-note",
+          "content": "Turn automatic selection off to view available operators."
+        },
+        {
+          "name": "manual",
+          "showing": false,
+          "components": [
+            {
+              "kind": "rhea.Subheader",
+              "content": "Available Operators"
+            },
+            {
+              "name": "searching",
+              "classes": "rhea-note",
+              "content": "Searching… This can take a minute or two."
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "search",
+              "kind": "rhea.Button",
+              "content": "Search Again",
+              "ontap": "searchTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

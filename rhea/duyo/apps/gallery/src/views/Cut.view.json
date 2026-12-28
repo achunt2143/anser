@@ -1,0 +1,38 @@
+{
+  "name": "Gallery.Cut",
+  "kind": "duyo.FittableRows",
+  "classes": "gallery-edit",
+  "published": {
+    "file": null,
+    "wanted": null
+  },
+  "events": {
+    "onClosed": "",
+    "onDone": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "back",
+      "content": "Crop photo",
+      "onAction": "backTapped",
+      "components": [
+        {
+          "name": "done",
+          "kind": "rhea.HeaderButton",
+          "content": "Done",
+          "disabled": true,
+          "ontap": "doneTapped"
+        }
+      ]
+    },
+    {
+      "name": "crop",
+      "kind": "Gallery.Crop",
+      "fit": true,
+      "onReady": "pictureReady",
+      "onCrop": "cropChanged"
+    }
+  ]
+}

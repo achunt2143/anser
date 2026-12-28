@@ -1,0 +1,113 @@
+{
+  "name": "Gallery.App",
+  "kind": "rhea.App",
+  "family": "media",
+  "published": {
+    "picking": false
+  },
+  "components": [
+    {
+      "kind": "duyo.FittableRows",
+      "classes": "gallery-main",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "content": "Gallery",
+          "onAction": "headerTapped",
+          "components": [
+            {
+              "name": "select",
+              "kind": "rhea.HeaderButton",
+              "icon": "tick",
+              "ontap": "selectTapped",
+              "attributes": {
+                "aria-label": "Select"
+              }
+            },
+            {
+              "name": "camera",
+              "kind": "rhea.HeaderButton",
+              "icon": "camera",
+              "ontap": "cameraTapped",
+              "attributes": {
+                "aria-label": "Camera"
+              }
+            }
+          ]
+        },
+        {
+          "name": "progress",
+          "kind": "rhea.Progress",
+          "label": "Looking for photos and videos",
+          "showing": false
+        },
+        {
+          "name": "page",
+          "kind": "rhea.Page",
+          "fit": true,
+          "components": [
+            {
+              "name": "shelf",
+              "kind": "Kit.Shelf",
+              "columns": 3,
+              "onChoose": "photoTapped",
+              "onHold": "photoHeld"
+            }
+          ]
+        },
+        {
+          "name": "empty",
+          "kind": "rhea.Empty",
+          "fit": true,
+          "appIcon": "gallery",
+          "showing": false,
+          "components": [
+            {
+              "name": "toCamera",
+              "kind": "rhea.Button",
+              "content": "Go to Camera",
+              "ontap": "cameraTapped"
+            }
+          ]
+        },
+        {
+          "name": "tools",
+          "classes": "kit-tools",
+          "showing": false,
+          "components": [
+            {
+              "name": "shareAll",
+              "kind": "rhea.RoundButton",
+              "icon": "share",
+              "label": "Share",
+              "ontap": "shareTapped"
+            },
+            {
+              "name": "deleteAll",
+              "kind": "rhea.RoundButton",
+              "icon": "trash",
+              "label": "Delete",
+              "ontap": "deleteTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "kind": "Kit.Stack"
+    },
+    {
+      "name": "sure",
+      "kind": "rhea.Dialog",
+      "tone": "danger",
+      "confirmLabel": "Delete",
+      "onConfirm": "deleteConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "name": "Settings.Wifi",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Wi-Fi"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "on",
+          "kind": "rhea.Switch",
+          "content": "Wi-Fi",
+          "onChange": "onChanged"
+        },
+        {
+          "name": "off",
+          "showing": false,
+          "classes": "rhea-note",
+          "content": "Turn Wi-Fi on to view available networks."
+        },
+        {
+          "name": "more",
+          "showing": false,
+          "components": [
+            {
+              "kind": "rhea.Subheader",
+              "content": "Available Networks"
+            },
+            {
+              "name": "searching",
+              "classes": "rhea-note",
+              "content": "Searching…"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "search",
+              "kind": "rhea.Button",
+              "content": "Search Again",
+              "ontap": "searchTapped"
+            },
+            {
+              "kind": "rhea.Subheader",
+              "content": "Advanced Settings"
+            },
+            {
+              "kind": "Kit.Toggle",
+              "setting": "wifi.sleepMode",
+              "content": "Wi-Fi Sleep",
+              "detail": "Turn off Wi-Fi during sleep to save battery power."
+            },
+            {
+              "kind": "rhea.Item",
+              "content": "Manage Networks",
+              "chevron": true,
+              "ontap": "manageTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "kind": "Settings.Join",
+      "onDone": "joinDone"
+    },
+    {
+      "name": "state",
+      "kind": "rhea.Menu",
+      "options": [
+        {
+          "value": "forget",
+          "label": "Forget",
+          "danger": true
+        }
+      ],
+      "cancelLabel": "Close",
+      "onSelect": "forgetChosen"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

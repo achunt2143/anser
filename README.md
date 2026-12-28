@@ -1,7 +1,8 @@
 # Anser
 
 A revival of Firefox OS: Gaia 2.6, the last and best-looking version, on a
-modern Gecko. **Anser** is the system, **Rhea** is its interface.
+modern Gecko. **Anser** is the system, **Rhea** is its interface. Rhea is becoming part of the design
+system of Duyo, and its apps are being written anew with it: [docs/duyo.md](docs/duyo.md).
 
 It runs in a phone-sized window on Linux, and on one phone, the Sony Xperia XA2,
 as a system of its own next to LuneOS ([docs/dual-boot.md](docs/dual-boot.md)).
@@ -35,6 +36,7 @@ the engine. All data is kept in `run/profile`, for the new engine in
 | Folder | What it is | Licence |
 | --- | --- | --- |
 | `rhea/` | The interface: Gaia 2.6 with a compatibility layer and a new look | Apache-2.0 |
+| `rhea/duyo/` | Rhea's apps written anew with Duyo, one after the other: [docs/duyo.md](docs/duyo.md) | Apache-2.0 |
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |

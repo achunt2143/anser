@@ -1,0 +1,30 @@
+{
+  "name": "Contacts.Settings",
+  "kind": "duyo.FittableRows",
+  "published": { "people": [], "byLast": false },
+  "events": { "onClosed": "", "onOrder": "", "onChanged": "" },
+  "components": [
+    { "kind": "rhea.Header", "action": "back", "content": "Settings", "onAction": "closeTapped" },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        { "name": "order", "kind": "rhea.Switch", "content": "Order by last name", "onChange": "orderChanged" },
+        { "kind": "rhea.Subheader", "content": "ICE Contacts" },
+        { "classes": "rhea-note", "content": "Two contacts for “In Case of Emergency” calls. They can be called without unlocking the phone." },
+        { "name": "first", "kind": "Kit.Item", "content": "ICE Contact 1", "data": 0, "chevron": true, "ontap": "placeTapped" },
+        { "name": "second", "kind": "Kit.Item", "content": "ICE Contact 2", "data": 1, "chevron": true, "ontap": "placeTapped" },
+        { "kind": "rhea.Subheader", "content": "Transfer Contacts" },
+        { "kind": "rhea.Item", "content": "Import Contacts", "detail": "From the memory card", "icon": "import", "ontap": "importTapped" },
+        { "name": "export", "kind": "rhea.Item", "content": "Export Contacts", "icon": "export", "ontap": "exportTapped" },
+        { "kind": "rhea.Subheader", "content": "Contacts Management" },
+        { "name": "delete", "kind": "rhea.Item", "content": "Delete Contacts", "icon": "trash", "ontap": "deleteTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "iceMenu", "kind": "rhea.Menu", "options": [{ "value": "change", "label": "Select another contact" }, { "value": "remove", "label": "Remove", "danger": true }], "onSelect": "iceChosen" },
+    { "name": "where", "kind": "rhea.Menu", "title": "Export", "options": [{ "value": "card", "label": "Memory card" }, { "value": "share", "label": "Bluetooth or another app" }], "onSelect": "whereChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Bluetooth.Pair",
+  "kind": "rhea.App",
+  "family": "system",
+  "appearance": "dark",
+  "components": [
+    { "kind": "rhea.Header", "content": "Pair a device" },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        { "name": "text", "classes": "rhea-note" },
+        { "name": "passkey", "classes": "rhea-code" },
+        { "name": "pin", "kind": "rhea.Field", "label": "PIN", "maxLength": 16, "oninput": "pinChanged" }
+      ]
+    },
+    {
+      "kind": "rhea.ButtonBar",
+      "components": [
+        { "name": "cancel", "kind": "rhea.Button", "content": "Cancel", "ontap": "cancelTapped" },
+        { "name": "pair", "kind": "rhea.Button", "content": "Pair", "tone": "primary", "ontap": "pairTapped" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "Fm.App",
+  "kind": "rhea.App",
+  "family": "quiet",
+  "classes": "fm-app",
+  "components": [
+    {
+      "name": "radio",
+      "classes": "fm-radio",
+      "fit": true,
+      "components": [
+        {
+          "classes": "fm-top",
+          "components": [
+            { "name": "speaker", "kind": "rhea.RoundButton", "icon": "sound", "label": "Speaker", "ontap": "speakerTapped" },
+            {
+              "classes": "fm-figures",
+              "attributes": { "role": "status" },
+              "components": [{ "name": "figures", "tag": "span" }, { "tag": "small", "content": "MHz" }]
+            },
+            { "name": "favourite", "kind": "rhea.RoundButton", "icon": "star", "label": "Favorite", "ontap": "favouriteTapped" }
+          ]
+        },
+        { "name": "scale", "kind": "Fm.Scale", "onTuning": "scaleMoved", "onTune": "scaleLetGo" },
+        {
+          "name": "stations",
+          "kind": "rhea.List",
+          "classes": "fm-stations",
+          "attributes": { "aria-label": "Favorited stations" },
+          "itemKind": "Fm.Station",
+          "itemProps": { "ontap": "stationTapped", "onRemove": "stationRemoved" }
+        },
+        {
+          "classes": "fm-actions",
+          "components": [
+            { "kind": "rhea.RoundButton", "icon": "previous-track", "label": "Seek down", "ontap": "seekDownTapped" },
+            { "name": "power", "kind": "rhea.RoundButton", "classes": "fm-power", "icon": "play", "label": "On", "ontap": "powerTapped" },
+            { "kind": "rhea.RoundButton", "icon": "next-track", "label": "Seek up", "ontap": "seekUpTapped" }
+          ]
+        }
+      ]
+    },
+    { "name": "warning", "kind": "rhea.Empty", "appIcon": "fm", "fit": true, "showing": false }
+  ]
+}

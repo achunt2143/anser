@@ -1,0 +1,21 @@
+{
+  "name": "Ringtones.Pick",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "Select Sound",
+      "onAction": "closed",
+      "components": [{ "name": "use", "kind": "rhea.HeaderButton", "content": "Set", "disabled": true, "ontap": "setTapped" }]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        { "name": "list", "kind": "rhea.List", "attributes": { "role": "radiogroup", "aria-label": "Sounds" }, "itemKind": "Ringtones.Row", "itemProps": { "onChoose": "chosen" } }
+      ]
+    },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "Messages",
+  "description": "Text messages",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "themeable": {},
+    "sms": {},
+    "mobileconnection": {},
+    "alarms": {},
+    "contacts": {
+      "access": "readonly"
+    },
+    "settings": {
+      "access": "readwrite"
+    },
+    "audio-channel-notification": {},
+    "desktop-notification": {},
+    "phonenumberservice": {},
+    "moz-extremely-unstable-and-will-change-webcomponents": {}
+  },
+  "icons": {
+    "284": "/rhea/skin/icons/sms.svg"
+  },
+  "orientation": "default",
+  "activities": {
+    "new": {
+      "href": "/index.html",
+      "filters": {
+        "type": "websms/sms",
+        "number": {
+          "pattern": "[\\w\\s+#*().-]{0,50}"
+        }
+      },
+      "disposition": "inline",
+      "returnValue": true
+    },
+    "share": {
+      "href": "/index.html",
+      "filters": {
+        "type": [
+          "url",
+          "text/vcard"
+        ],
+        "number": {
+          "max": 1
+        }
+      },
+      "disposition": "inline",
+      "returnValue": true
+    }
+  },
+  "messages": [
+    {
+      "sms-received": "/index.html"
+    },
+    {
+      "notification": "/index.html"
+    }
+  ],
+  "connections": {
+    "costcontrolSmsQuery": {
+      "description": "Communicate between Usage and Sms",
+      "rules": {
+        "manifestURLs": [
+          "app://costcontrol.gaiamobile.org/manifest.webapp"
+        ]
+      }
+    }
+  }
+}

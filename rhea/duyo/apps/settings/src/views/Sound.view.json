@@ -1,0 +1,36 @@
+{
+  "name": "Settings.Sound",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Sound" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "Kit.Toggle", "setting": "vibration.enabled", "byDefault": true, "content": "Vibrate" },
+        { "kind": "rhea.Subheader", "content": "Volume" },
+        { "name": "content", "kind": "rhea.Slider", "label": "Media", "max": 15, "onChanging": "volumeMoved", "onChange": "volumeMoved" },
+        {
+          "name": "notification",
+          "kind": "rhea.Slider",
+          "label": "Ringtones & Notifications",
+          "max": 15,
+          "onChanging": "volumeMoved",
+          "onChange": "volumeMoved"
+        },
+        { "name": "alarm", "kind": "rhea.Slider", "label": "Alarm", "max": 15, "onChanging": "volumeMoved", "onChange": "volumeMoved" },
+        { "kind": "rhea.Subheader", "content": "Tones" },
+        { "name": "ringtone", "kind": "rhea.Item", "content": "Ringtones", "chevron": true, "ontap": "ringtoneTapped" },
+        { "name": "alert", "kind": "rhea.Item", "content": "Alerts", "chevron": true, "ontap": "alertTapped" },
+        { "kind": "rhea.Item", "content": "Manage Tones", "chevron": true, "ontap": "manageTapped" },
+        { "kind": "rhea.Subheader", "content": "Other Sounds" },
+        { "kind": "Kit.Toggle", "setting": "phone.ring.keypad", "byDefault": true, "content": "Dial Pad" },
+        { "kind": "Kit.Toggle", "setting": "camera.sound.enabled", "byDefault": true, "content": "Camera" },
+        { "kind": "Kit.Toggle", "setting": "message.sent-sound.enabled", "content": "Sent Message" },
+        { "kind": "Kit.Toggle", "setting": "lockscreen.unlock-sound.enabled", "content": "Unlock screen" }
+      ]
+    },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

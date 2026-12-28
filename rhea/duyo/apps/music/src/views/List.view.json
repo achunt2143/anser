@@ -1,0 +1,72 @@
+{
+  "name": "Music.List",
+  "kind": "duyo.FittableRows",
+  "published": {
+    "library": null,
+    "player": null,
+    "of": null
+  },
+  "events": {
+    "onPlay": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back"
+    },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "top",
+          "classes": "music-top",
+          "components": [
+            {
+              "name": "cover",
+              "kind": "rhea.Picture",
+              "size": 96
+            },
+            {
+              "classes": "music-top-words",
+              "components": [
+                {
+                  "name": "by",
+                  "classes": "music-top-by"
+                },
+                {
+                  "name": "count",
+                  "classes": "music-top-count"
+                }
+              ]
+            },
+            {
+              "kind": "rhea.RoundButton",
+              "icon": "shuffle",
+              "label": "Shuffle",
+              "ontap": "shuffleTapped"
+            },
+            {
+              "kind": "rhea.RoundButton",
+              "icon": "play",
+              "label": "Play all",
+              "tone": "primary",
+              "ontap": "playTapped"
+            }
+          ]
+        },
+        {
+          "name": "shelf",
+          "kind": "Kit.Shelf",
+          "onChoose": "songTapped"
+        },
+        {
+          "name": "empty",
+          "classes": "rhea-note",
+          "content": "There is nothing in it yet.",
+          "showing": false
+        }
+      ]
+    }
+  ]
+}

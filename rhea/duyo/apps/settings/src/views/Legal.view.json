@@ -1,0 +1,20 @@
+{
+  "name": "Settings.Legal",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Legal Information" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "classes": "rhea-note",
+          "content": "Anser and its interface Rhea come from Firefox OS and Gaia by Mozilla and their contributors. Most of it is under the Apache License, version 2.0; the engine and parts of the system are under the Mozilla Public License, version 2.0."
+        },
+        { "classes": "rhea-note", "content": "Firefox and Mozilla are trademarks of the Mozilla Foundation. Anser is not made or supported by Mozilla." },
+        { "classes": "rhea-note", "content": "Anser itself sends nothing about you to anybody. Websites and services you use have rules of their own." }
+      ]
+    }
+  ]
+}

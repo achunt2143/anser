@@ -1,0 +1,48 @@
+{
+  "name": "Settings.Privacy",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Browsing Privacy" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "Kit.Toggle",
+          "setting": "browser.private.default",
+          "content": "Private Browsing",
+          "detail": "Open all external links in new private windows."
+        },
+        { "kind": "rhea.Subheader", "content": "History" },
+        { "classes": "rhea-note", "content": "Clear your browsing history from this device." },
+        { "kind": "rhea.Button", "content": "Clear History", "ontap": "historyTapped" },
+        { "kind": "rhea.Subheader", "content": "Cookies & Cache" },
+        {
+          "classes": "rhea-note",
+          "content": "Delete stored data (such as cookies) from this device. Login information and preferences will no longer be remembered."
+        },
+        { "kind": "rhea.Button", "content": "Delete Cookies & Cache", "ontap": "cookiesTapped" }
+      ]
+    },
+    {
+      "name": "history",
+      "kind": "rhea.Dialog",
+      "title": "Clear Browsing History?",
+      "content": "Your browsing history will be removed from this device.",
+      "confirmLabel": "Clear",
+      "tone": "danger",
+      "onConfirm": "historyConfirmed"
+    },
+    {
+      "name": "cookies",
+      "kind": "rhea.Dialog",
+      "title": "Delete Cookies and Cache?",
+      "content": "Stored data will be removed, and you may have to sign in to websites again.",
+      "confirmLabel": "Delete",
+      "tone": "danger",
+      "onConfirm": "cookiesConfirmed"
+    },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

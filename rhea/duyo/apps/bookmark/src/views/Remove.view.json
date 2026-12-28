@@ -1,0 +1,8 @@
+{
+  "name": "Bookmark.Remove",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    { "name": "ask", "kind": "rhea.Dialog", "confirmLabel": "Remove", "tone": "danger", "onConfirm": "confirmed", "onCancel": "cancelled" }
+  ]
+}

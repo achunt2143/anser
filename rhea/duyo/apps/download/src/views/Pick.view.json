@@ -1,0 +1,15 @@
+{
+  "name": "Download.Pick",
+  "kind": "rhea.App",
+  "family": "media",
+  "components": [
+    { "kind": "rhea.Header", "action": "close", "content": "Select download", "onAction": "closed" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "components": [{ "name": "list", "kind": "rhea.List", "itemKind": "Download.Row", "itemProps": { "ontap": "rowTapped" } }]
+    },
+    { "name": "none", "kind": "rhea.Empty", "fit": true, "content": "No downloads", "showing": false },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

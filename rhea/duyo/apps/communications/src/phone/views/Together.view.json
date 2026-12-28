@@ -1,0 +1,10 @@
+{
+  "name": "Phone.Together",
+  "kind": "duyo.FittableRows",
+  "published": { "calls": { "default": [] } },
+  "events": { "onClosed": "", "onTrouble": "" },
+  "components": [
+    { "name": "header", "kind": "rhea.Header", "action": "back", "onAction": "closeTapped" },
+    { "kind": "rhea.Page", "fit": true, "components": [{ "name": "body" }] }
+  ]
+}

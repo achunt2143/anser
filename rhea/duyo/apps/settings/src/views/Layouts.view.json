@@ -1,0 +1,9 @@
+{
+  "name": "Settings.Layouts",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Select Keyboards" },
+    { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "rows" }] },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

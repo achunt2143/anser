@@ -1,0 +1,13 @@
+{
+  "name": "Clock.App",
+  "kind": "rhea.App",
+  "family": "quiet",
+  "components": [
+    { "name": "alarms", "kind": "Clock.Alarms", "fit": true, "onNew": "newAlarm", "onEdit": "editAlarm", "onSwitch": "switchAlarm" },
+    { "name": "timer", "kind": "Clock.Timer", "fit": true, "showing": false },
+    { "name": "stopwatch", "kind": "Clock.Stopwatch", "fit": true, "showing": false },
+    { "name": "tabs", "kind": "rhea.Tabs", "tabs": ["Alarm", "Timer", "Stopwatch"], "onChange": "tabChosen" },
+    { "name": "editor", "kind": "Clock.Editor", "onSave": "saveAlarm", "onDelete": "deleteAlarm" },
+    { "name": "toast", "kind": "rhea.Toast", "classes": "clock-toast" }
+  ]
+}

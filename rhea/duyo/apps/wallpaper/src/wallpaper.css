@@ -1,0 +1,7 @@
+.wallpaper-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.wallpaper-list > .rhea-picture { width: 100%; height: auto; aspect-ratio: 9 / 14; }
+.wallpaper-share { background: #000; }
+.wallpaper-share > [data-duyo-kind='Wallpaper.Frame'] { position: absolute; inset: 0; }
+.wallpaper-frame { height: 100%; overflow: hidden; touch-action: none; }
+.wallpaper-frame img { display: block; max-width: none; user-select: none; }
+.wallpaper-share > .rhea-button-bar { position: absolute; inset: auto 0 0; }

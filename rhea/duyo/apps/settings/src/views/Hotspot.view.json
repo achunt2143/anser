@@ -1,0 +1,66 @@
+{
+  "name": "Settings.Hotspot",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Internet Sharing"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "Wi-Fi"
+        },
+        {
+          "name": "on",
+          "kind": "rhea.Switch",
+          "content": "Wi-Fi Hotspot",
+          "onChange": "onChanged"
+        },
+        {
+          "classes": "rhea-note",
+          "content": "Share my Internet connection with Wi-Fi-connected devices."
+        },
+        {
+          "kind": "rhea.Item",
+          "content": "Hotspot Settings",
+          "chevron": true,
+          "ontap": "setupTapped"
+        }
+      ]
+    },
+    {
+      "name": "setup",
+      "kind": "rhea.Dialog",
+      "title": "Hotspot Settings",
+      "confirmLabel": "OK",
+      "onConfirm": "setupConfirmed",
+      "components": [
+        {
+          "name": "ssid",
+          "kind": "rhea.Field",
+          "label": "SSID Network Name",
+          "maxLength": 32,
+          "oninput": "typed"
+        },
+        {
+          "name": "password",
+          "kind": "rhea.Field",
+          "label": "Password",
+          "maxLength": 63,
+          "oninput": "typed"
+        },
+        {
+          "name": "hint",
+          "classes": "rhea-note",
+          "content": "The password must have at least 8 characters."
+        }
+      ],
+      "content": "Protected with WPA2"
+    }
+  ]
+}

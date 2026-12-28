@@ -1,0 +1,32 @@
+{
+  "name": "Settings.Home",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Home Screens" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "rhea.Subheader", "content": "Wallpaper" },
+        { "name": "wallpaper", "kind": "rhea.Picture", "classes": "settings-wallpaper", "attributes": { "role": "img", "aria-label": "Wallpaper" } },
+        { "kind": "rhea.Button", "content": "Change Wallpaper", "ontap": "wallpaperTapped" },
+        { "kind": "rhea.Subheader", "content": "Layout" },
+        {
+          "name": "columns",
+          "kind": "rhea.Select",
+          "label": "Icon Layout",
+          "options": [{ "value": 3, "label": "Three Columns" }, { "value": 4, "label": "Four Columns" }],
+          "onChange": "columnsChosen"
+        },
+        {
+          "name": "homes",
+          "components": [
+            { "kind": "rhea.Subheader", "content": "Replaceable Home Screen" },
+            { "name": "home", "kind": "rhea.Select", "label": "Change Home Screen", "onChange": "homeChosen" }
+          ]
+        }
+      ]
+    }
+  ]
+}

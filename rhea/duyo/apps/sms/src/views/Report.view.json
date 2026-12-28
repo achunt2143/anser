@@ -1,0 +1,10 @@
+{
+  "name": "Messages.Report",
+  "kind": "duyo.FittableRows",
+  "published": { "message": null },
+  "events": { "onClosed": "" },
+  "components": [
+    { "kind": "rhea.Header", "action": "back", "content": "Message report", "onAction": "closeTapped" },
+    { "name": "page", "kind": "rhea.Page" }
+  ]
+}

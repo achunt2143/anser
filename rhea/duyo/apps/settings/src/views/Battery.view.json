@@ -1,0 +1,34 @@
+{
+  "name": "Settings.Battery",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Battery" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "level", "kind": "rhea.Item", "content": "Current Level", "attributes": { "role": "listitem" } },
+        { "name": "bar", "kind": "rhea.Progress", "attributes": { "aria-label": "Battery" } },
+        { "kind": "rhea.Subheader", "content": "Power Save Mode" },
+        { "kind": "Kit.Toggle", "setting": "powersave.enabled", "content": "Power Save Mode" },
+        {
+          "kind": "Kit.Choice",
+          "setting": "powersave.threshold",
+          "byDefault": -1,
+          "label": "Turn On Automatically",
+          "options": [
+            { "value": 0.05, "label": "When less than 5% battery left" },
+            { "value": 0.15, "label": "When less than 15% battery left" },
+            { "value": 0.25, "label": "When less than 25% battery left" },
+            { "value": -1, "label": "Never" }
+          ]
+        },
+        {
+          "classes": "rhea-note",
+          "content": "Turning on power save mode turns off the phone’s data, Bluetooth and Geolocation connections to extend battery life. You can still turn on these services manually."
+        }
+      ]
+    }
+  ]
+}

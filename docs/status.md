@@ -1,6 +1,6 @@
 # Status
 
-As of 27 December 2026. Everything under "Works" was tried on the running
+As of 28 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
 ![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
@@ -39,6 +39,22 @@ downloads, and a long press on a link can save it.
 Rhea also runs as the shell of [Pyxis](pyxis.md), on a computer in a window:
 `./run-with-pyxis.sh`. Pyxis's apps are on Home, and ordinary Linux programs are in the
 task view. A first proof, not for daily use.
+
+## Apps written with Duyo
+
+Clock, Contacts, Phone, Messages, Settings, Camera, Gallery, Music, Video and the small apps
+no longer are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and which settings are gone
+because nothing stood behind them. They have been tried on the phone, on Gecko 123, and
+in part on the new engine.
+
+Three things in the system changed with them, on 28 December:
+
+- **An app in the background knows it.** Since apps keep their last picture for the task
+  view, the phone's engine no longer told them that they are hidden. Camera kept the camera
+  on, and a second one then made the phone's camera driver crash. Every app is told again
+  (`rhea/compat/compat-system.js`).
+- **Music pauses for a call** and goes on after it (`rhea/apps/system/js/rhea_sounds.js`).
+- **The volume buttons take a photo** while the camera is in front (same file).
 
 ## The look
 

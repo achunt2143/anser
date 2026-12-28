@@ -1,0 +1,46 @@
+{
+  "name": "Clock.Alarms",
+  "kind": "rhea.Page",
+  "published": {
+    "alarms": []
+  },
+  "events": {
+    "onNew": "",
+    "onEdit": "",
+    "onSwitch": ""
+  },
+  "components": [
+    {
+      "classes": "clock-top",
+      "components": [
+        {
+          "name": "date",
+          "classes": "clock-date"
+        },
+        {
+          "kind": "rhea.RoundButton",
+          "icon": "add-alarm",
+          "label": "New alarm",
+          "ontap": "addTapped"
+        }
+      ]
+    },
+    {
+      "name": "face",
+      "kind": "Clock.Face",
+      "classes": "clock-face-box",
+      "fit": true,
+      "ontap": "faceTapped"
+    },
+    {
+      "name": "list",
+      "kind": "rhea.List",
+      "classes": "clock-alarms",
+      "itemKind": "Clock.AlarmRow",
+      "itemProps": {
+        "ontap": "rowTapped",
+        "onSwitch": "rowSwitched"
+      }
+    }
+  ]
+}

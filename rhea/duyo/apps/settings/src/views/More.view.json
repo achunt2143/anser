@@ -1,0 +1,17 @@
+{
+  "name": "Settings.More",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "More Information" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "rows" },
+        { "kind": "rhea.Subheader", "content": "Developer Settings" },
+        { "kind": "Kit.Toggle", "setting": "developer.menu.enabled", "content": "Developer Menu" }
+      ]
+    }
+  ]
+}

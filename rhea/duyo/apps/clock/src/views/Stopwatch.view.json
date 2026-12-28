@@ -1,0 +1,32 @@
+{
+  "name": "Clock.Stopwatch",
+  "kind": "rhea.Page",
+  "components": [
+    {
+      "name": "figures",
+      "kind": "Clock.Figures",
+      "classes": "clock-figures"
+    },
+    {
+      "kind": "rhea.ButtonBar",
+      "components": [
+        {
+          "name": "go",
+          "kind": "rhea.Button",
+          "tone": "primary",
+          "ontap": "goTapped"
+        },
+        {
+          "name": "other",
+          "kind": "rhea.Button",
+          "ontap": "otherTapped"
+        }
+      ]
+    },
+    {
+      "name": "laps",
+      "kind": "rhea.List",
+      "itemKind": "Clock.LapRow"
+    }
+  ]
+}

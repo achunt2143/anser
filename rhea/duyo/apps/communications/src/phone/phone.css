@@ -1,0 +1,53 @@
+.call-missed .rhea-item-title, .call-missed > .rhea-icon { color: var(--rh-danger-text); }
+.call-row .rhea-item .rhea-round-button { width: 44px; height: 44px; border-color: transparent; color: var(--rh-text-2); }
+
+.calls { position: relative; }
+.calls-photo { position: absolute; inset: 0; background: var(--rh-tint) center / cover; }
+.calls-photo::before, .calls-photo::after { content: ''; position: absolute; right: -60px; width: 340px; height: 130px; border-radius: 100% 0 100% 0; background: var(--rh-blade); transform: rotate(-24deg); }
+.calls-photo::before { top: 40px; }
+.calls-photo::after { top: 130px; right: -130px; }
+.calls-photo-some::before { inset: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(rgba(20, 28, 34, 0.75), rgba(20, 28, 34, 0.25) 45%, rgba(20, 28, 34, 0.85)); transform: none; }
+.calls-photo-some::after { display: none; }
+.calls > :is(.calls-lines, .calls-keys, .calls-tools, .calls-second, .rhea-button-bar, [data-duyo-kind='Phone.Slide']) { position: relative; }
+/* On the bold colour the button of that colour would not be seen. */
+.calls .rhea-button[data-tone='primary'] { background: var(--rh-bg); color: var(--rh-accent); }
+.calls-lines { display: flex; flex: 1; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 0; padding-top: 36px; overflow: hidden; color: var(--rh-on-tint); }
+.calls-photo-some ~ .calls-lines { color: #ffffff; }
+.calls-lines-small { flex: none; padding-top: 12px; }
+[data-duyo-kind='Phone.Line'] { flex: none; }
+.line { display: block; width: 100%; margin: 0; padding: 10px var(--rh-gutter); border: 0; background: none; color: inherit; font: inherit; text-align: left; opacity: 0.75; }
+.line[data-active] { opacity: 1; }
+.line > b, .line > small, .line > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line > b { font-style: italic; font-weight: 300; line-height: 1.2; }
+.line > small { font-size: 16px; }
+.line > span { margin-top: 6px; font-size: 20px; font-variant-numeric: tabular-nums; }
+.calls-lines-small .line { padding-top: 4px; padding-bottom: 4px; }
+.calls-tools { display: grid; flex: none; grid-template-columns: repeat(3, 1fr); gap: 16px 0; padding: 20px 8px; background: var(--rh-bg); }
+.tool { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--rh-text); font: inherit; font-size: 14px; }
+.tool > i { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border: 2px solid var(--rh-off); border-radius: 50%; }
+.tool:active > i { background: var(--rh-fill); }
+.tool[aria-pressed='true'] > i { border-color: transparent; background: var(--rh-primary); color: var(--rh-on-primary); }
+.tool:disabled { opacity: 0.4; }
+.calls-keys { flex: 1; min-height: 0; background: var(--rh-bg); }
+.calls-typed { flex: none; height: 48px; padding: 0 var(--rh-gutter); font-size: 28px; font-weight: 300; line-height: 48px; text-align: right; }
+.calls-second { flex: none; }
+.calls-second > .rhea-button { width: 100%; }
+[data-duyo-kind='Phone.Slide'] { flex: none; }
+.slide { position: relative; display: flex; align-items: center; justify-content: space-between; height: 104px; margin: 0 16px; touch-action: none; user-select: none; }
+.slide::before { content: ''; position: absolute; left: 32px; right: 32px; height: 2px; background: currentColor; color: var(--rh-on-tint); opacity: 0.35; }
+.slide-end { position: relative; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0; padding: 0; border: 0; border-radius: 50%; }
+.slide-end[data-tone='danger'] { background: var(--rh-danger); color: var(--rh-on-danger); }
+.slide-end[data-tone='primary'] { background: var(--rh-bg); color: var(--rh-accent); }
+.slide[data-near='decline'] .slide-end[data-tone='danger'], .slide[data-near='answer'] .slide-end[data-tone='primary'] { transform: scale(1.2); }
+.slide-handle { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-left: -36px; border-radius: 50%; background: var(--rh-bg); color: var(--rh-text); transition: left var(--rh-time) var(--rh-ease); }
+/* The user went to another app: the system keeps a strip of the window at the top. */
+@media (max-height: 110px) {
+  .calls > :not(.calls-photo):not(.calls-lines) { display: none !important; }
+  .calls-photo { background: var(--rh-text) !important; }
+  .calls-photo::before, .calls-photo::after { display: none; }
+  .calls > .calls-lines { flex-direction: row; justify-content: center; padding: 0; color: var(--rh-bg); }
+  .line { display: flex; align-items: center; gap: 12px; height: 100%; padding: 0 16px; }
+  .line > b { flex: 1; font-size: 18px !important; }
+  .line > small { display: none; }
+  .line > span { flex: none; margin: 0; font-size: 16px; }
+}

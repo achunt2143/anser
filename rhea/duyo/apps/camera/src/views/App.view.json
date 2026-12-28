@@ -1,0 +1,118 @@
+{
+  "name": "Camera.App",
+  "kind": "rhea.App",
+  "family": "media",
+  "classes": "camera",
+  "published": {
+    "picking": false,
+    "secure": false
+  },
+  "components": [
+    {
+      "name": "finder",
+      "kind": "Camera.Finder",
+      "onFocus": "spotTapped",
+      "onZoom": "zoomed"
+    },
+    {
+      "name": "top",
+      "classes": "camera-bar camera-top",
+      "components": [
+        {
+          "name": "flash",
+          "kind": "rhea.RoundButton",
+          "icon": "flash-auto",
+          "label": "Flash: automatic",
+          "ontap": "flashTapped"
+        },
+        {
+          "name": "signs",
+          "classes": "camera-signs",
+          "components": [
+            {
+              "name": "clock",
+              "classes": "camera-clock"
+            },
+            {
+              "name": "near"
+            },
+            {
+              "name": "hdr",
+              "content": "HDR"
+            },
+            {
+              "name": "timer"
+            }
+          ]
+        },
+        {
+          "name": "flip",
+          "kind": "rhea.RoundButton",
+          "icon": "flip",
+          "label": "Front camera",
+          "ontap": "flipTapped"
+        },
+        {
+          "name": "options",
+          "kind": "rhea.RoundButton",
+          "icon": "settings",
+          "label": "Options",
+          "ontap": "optionsTapped"
+        }
+      ]
+    },
+    {
+      "name": "count",
+      "classes": "camera-count",
+      "attributes": {
+        "role": "timer"
+      }
+    },
+    {
+      "name": "problem",
+      "kind": "rhea.Empty",
+      "classes": "camera-problem",
+      "appIcon": "camera",
+      "showing": false
+    },
+    {
+      "name": "bottom",
+      "classes": "camera-bar camera-bottom",
+      "components": [
+        {
+          "name": "last",
+          "kind": "Camera.Last",
+          "onPress": "lastTapped"
+        },
+        {
+          "name": "cancel",
+          "kind": "rhea.RoundButton",
+          "icon": "close",
+          "label": "Cancel",
+          "ontap": "cancelTapped",
+          "showing": false
+        },
+        {
+          "name": "shutter",
+          "kind": "Camera.Shutter",
+          "onPress": "pressed"
+        },
+        {
+          "name": "other",
+          "kind": "rhea.RoundButton",
+          "icon": "video",
+          "label": "Video camera",
+          "ontap": "modeTapped"
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "kind": "Kit.Stack"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

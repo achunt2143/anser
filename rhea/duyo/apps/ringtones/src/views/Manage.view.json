@@ -1,0 +1,24 @@
+{
+  "name": "Ringtones.Manage",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "kind": "rhea.Header",
+      "action": "back",
+      "content": "Manage Tones",
+      "onAction": "closed",
+      "components": [{ "kind": "rhea.HeaderButton", "icon": "plus", "attributes": { "aria-label": "Add" }, "ontap": "addTapped" }]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        { "name": "list", "kind": "rhea.List", "itemKind": "Ringtones.Row", "itemProps": { "more": true, "onChoose": "chosen", "onMore": "moreTapped" } }
+      ]
+    },
+    { "name": "making", "kind": "rhea.Panel", "components": [{ "name": "form", "kind": "Ringtones.Create", "onCreated": "created", "onClosed": "formClosed" }] },
+    { "name": "menu", "kind": "rhea.Menu", "onSelect": "menuChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

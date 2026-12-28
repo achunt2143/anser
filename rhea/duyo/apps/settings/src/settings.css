@@ -1,0 +1,10 @@
+/* What only Settings has; everything else is the pack's. */
+.settings-wallpaper { width: 100%; height: 168px; border-radius: 0; object-fit: cover; }
+.settings-wrong { color: var(--rh-danger); }
+
+/* The passcode: four circles that fill, and circles to touch. */
+.settings-dots { display: flex; justify-content: center; gap: 20px; padding: 8px 0; }
+.settings-dot { width: 18px; height: 18px; border: 2px solid var(--rh-text); border-radius: 50%; box-sizing: border-box; }
+.settings-dot-full { background: var(--rh-text); }
+.settings-keys { display: grid; grid-template-columns: repeat(3, 72px); justify-content: center; gap: 12px 24px; padding: 8px 0 24px; }
+.settings-keys > * { width: 72px; height: 72px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; justify-self: center; font-size: 26px; font-weight: 300; }

@@ -1,0 +1,40 @@
+{
+  "name": "Settings.Display",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Display" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "Kit.Toggle", "setting": "rhea.dark", "content": "Dark mode" },
+        { "kind": "Kit.Toggle", "setting": "screen.orientation.lock", "content": "Lock Orientation" },
+        { "kind": "rhea.Subheader", "content": "Brightness" },
+        { "name": "auto", "onChange": "autoChanged", "kind": "Kit.Toggle", "setting": "screen.automatic-brightness", "content": "Adjust Automatically" },
+        {
+          "name": "brightness",
+          "kind": "rhea.Slider",
+          "label": "Brightness",
+          "min": 10,
+          "max": 100,
+          "onChanging": "brightnessMoved",
+          "onChange": "brightnessMoved"
+        },
+        {
+          "kind": "Kit.Choice",
+          "setting": "screen.timeout",
+          "byDefault": 60,
+          "label": "Screen Timeout",
+          "options": [
+            { "value": 60, "label": "1 minute" },
+            { "value": 120, "label": "2 minutes" },
+            { "value": 300, "label": "5 minutes" },
+            { "value": 600, "label": "10 minutes" },
+            { "value": 0, "label": "Never" }
+          ]
+        }
+      ]
+    }
+  ]
+}

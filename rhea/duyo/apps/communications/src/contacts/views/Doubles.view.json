@@ -1,0 +1,11 @@
+{
+  "name": "Contacts.Doubles",
+  "kind": "duyo.FittableRows",
+  "published": { "contact": null, "people": [] },
+  "events": { "onClosed": "", "onMerged": "" },
+  "components": [
+    { "kind": "rhea.Header", "action": "close", "content": "Duplicates", "onAction": "closeTapped", "components": [{ "name": "merge", "kind": "rhea.HeaderButton", "content": "Merge", "ontap": "mergeTapped" }] },
+    { "name": "page", "kind": "rhea.Page", "components": [{ "name": "text", "classes": "rhea-note" }, { "name": "list" }] },
+    { "name": "none", "kind": "rhea.Empty", "content": "No duplicates", "detail": "No other contact has the same name, number or address.", "showing": false }
+  ]
+}

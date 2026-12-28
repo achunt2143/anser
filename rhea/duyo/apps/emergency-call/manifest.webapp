@@ -1,0 +1,37 @@
+{
+  "name": "Emergency call",
+  "description": "Calls for help from a locked phone",
+  "type": "certified",
+  "role": "system",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "orientation": "default",
+  "fullscreen": true,
+  "permissions": {
+    "audio-channel-notification": {},
+    "audio-channel-system": {},
+    "themeable": {},
+    "telephony": {},
+    "mobileconnection": {},
+    "phonenumberservice": {},
+    "settings": {
+      "access": "readonly"
+    },
+    "contacts": {
+      "access": "readonly"
+    },
+    "moz-extremely-unstable-and-will-change-webcomponents": {}
+  },
+  "datastores-access": {
+    "ice_contacts": {
+      "readonly": true,
+      "description": "The people to call in an emergency"
+    }
+  },
+  "icons": {
+    "284": "/rhea/skin/icons/dialer.svg"
+  }
+}

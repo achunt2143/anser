@@ -1,0 +1,48 @@
+{
+  "name": "Gallery.Open",
+  "kind": "rhea.App",
+  "family": "media",
+  "classes": "gallery-view",
+  "components": [
+    {
+      "name": "frames",
+      "kind": "Kit.Frames",
+      "onTap": "photoTapped",
+      "onFailed": "photoFailed"
+    },
+    {
+      "name": "top",
+      "classes": "kit-over gallery-top",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "action": "close",
+          "onAction": "closeTapped",
+          "components": [
+            {
+              "name": "save",
+              "kind": "rhea.HeaderButton",
+              "content": "Save",
+              "showing": false,
+              "ontap": "saveTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "problem",
+      "kind": "rhea.Empty",
+      "classes": "kit-problem",
+      "appIcon": "gallery",
+      "content": "No picture",
+      "detail": "The picture is broken, or of a kind this phone does not know.",
+      "showing": false
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

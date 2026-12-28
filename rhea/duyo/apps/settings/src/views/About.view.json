@@ -1,0 +1,64 @@
+{
+  "name": "Settings.About",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Device Information"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "number",
+          "kind": "rhea.Item",
+          "content": "Phone Number",
+          "attributes": {
+            "role": "listitem"
+          }
+        },
+        {
+          "name": "model",
+          "kind": "rhea.Item",
+          "content": "Model",
+          "attributes": {
+            "role": "listitem"
+          }
+        },
+        {
+          "name": "software",
+          "kind": "rhea.Item",
+          "content": "Software",
+          "attributes": {
+            "role": "listitem"
+          }
+        },
+        {
+          "kind": "rhea.Item",
+          "content": "More Information",
+          "chevron": true,
+          "ontap": "moreTapped"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "About Anser"
+        },
+        {
+          "classes": "rhea-note",
+          "content": "Anser is a free and open source operating system built on the Web. It carries on the work of Firefox OS."
+        },
+        {
+          "kind": "rhea.Item",
+          "content": "Legal Information",
+          "chevron": true,
+          "ontap": "legalTapped"
+        }
+      ]
+    }
+  ]
+}

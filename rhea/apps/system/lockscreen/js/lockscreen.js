@@ -488,10 +488,17 @@
 
   LockScreen.prototype.invokeSecureApp =
   function ls_invokeSecureApp(name) {
-    var url =
-          window.parent.location.href.replace('system', name),
-        manifestUrl =
-          url.replace(/(\/)*(index.html#?)*$/, '/manifest.webapp');
+    // The system app has an address of another kind than the apps have, so the
+    // app's own is looked up by its name.
+    var manifestUrl = Object.keys(window.applications.installedApps).find(
+      function(manifestURL) {
+        return manifestURL.indexOf('://' + name + '.') !== -1;
+      });
+    if (!manifestUrl) {
+      console.error('no app ' + name + ' for the lock screen');
+      return;
+    }
+    var url = manifestUrl.replace(/manifest\.webapp$/, 'index.html');
 
     url += '#secure';
     window.dispatchEvent(new window.CustomEvent('secure-launchapp',

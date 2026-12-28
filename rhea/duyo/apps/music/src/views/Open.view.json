@@ -1,0 +1,24 @@
+{
+  "name": "Music.Open",
+  "kind": "rhea.App",
+  "family": "media",
+  "components": [
+    {
+      "name": "place",
+      "fit": true
+    },
+    {
+      "name": "problem",
+      "kind": "rhea.Empty",
+      "classes": "kit-problem",
+      "appIcon": "music",
+      "content": "No song",
+      "detail": "The song is broken, or of a kind this phone cannot play.",
+      "showing": false
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

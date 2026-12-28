@@ -1,0 +1,27 @@
+{
+  "name": "Phone.Keypad",
+  "kind": "duyo.FittableRows",
+  "classes": "keypad",
+  "published": { "number": { "default": "" } },
+  "events": { "onCall": "", "onVoicemail": "", "onEmpty": "" },
+  "components": [
+    {
+      "classes": "keypad-top",
+      "components": [
+        { "name": "shown", "kind": "Kit.Number", "onPlace": "placed" },
+        { "name": "back", "kind": "rhea.RoundButton", "icon": "backspace", "label": "Delete", "ontap": "backTapped", "oncontextmenu": "backHeld" }
+      ]
+    },
+    { "name": "found", "kind": "rhea.Item", "classes": "keypad-found", "ontap": "foundTapped" },
+    { "name": "keys", "kind": "Kit.Keys", "fit": true, "voicemail": true, "onPress": "pressed", "onHold": "held", "onRelease": "released" },
+    {
+      "classes": "keypad-bar",
+      "components": [
+        { "name": "add", "kind": "rhea.Button", "icon": "add-person", "attributes": { "aria-label": "Add to contacts" }, "ontap": "addTapped" },
+        { "name": "call", "kind": "rhea.Button", "icon": "phone", "tone": "primary", "attributes": { "aria-label": "Call" }, "ontap": "callTapped" }
+      ]
+    },
+    { "name": "matches", "kind": "rhea.Menu", "onSelect": "matchChosen" },
+    { "name": "person", "kind": "rhea.Menu", "options": [{ "value": "new", "label": "Create new contact" }, { "value": "update", "label": "Add to an existing contact" }], "onSelect": "personChosen" }
+  ]
+}

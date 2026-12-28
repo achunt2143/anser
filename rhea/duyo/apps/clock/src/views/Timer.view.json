@@ -1,0 +1,107 @@
+{
+  "name": "Clock.Timer",
+  "kind": "rhea.Page",
+  "events": {
+    "onStart": ""
+  },
+  "components": [
+    {
+      "name": "setting",
+      "kind": "duyo.Control",
+      "components": [
+        {
+          "kind": "rhea.Wheels",
+          "classes": "clock-wheels",
+          "components": [
+            {
+              "name": "hours",
+              "kind": "rhea.Wheel",
+              "label": "Hours",
+              "max": 23,
+              "onChange": "wheelTurned"
+            },
+            {
+              "tag": "span",
+              "classes": "rhea-wheels-colon",
+              "content": ":"
+            },
+            {
+              "name": "minutes",
+              "kind": "rhea.Wheel",
+              "label": "Minutes",
+              "max": 59,
+              "digits": 2,
+              "onChange": "wheelTurned"
+            }
+          ]
+        },
+        {
+          "classes": "clock-units",
+          "components": [
+            {
+              "content": "hours"
+            },
+            {
+              "content": "minutes"
+            }
+          ]
+        },
+        {
+          "name": "start",
+          "kind": "rhea.Button",
+          "content": "Start",
+          "tone": "primary",
+          "disabled": true,
+          "ontap": "startTapped"
+        },
+        {
+          "name": "sound",
+          "kind": "rhea.Select",
+          "label": "Sound",
+          "value": "morning"
+        },
+        {
+          "name": "vibrate",
+          "kind": "rhea.Switch",
+          "content": "Vibrate",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "running",
+      "kind": "duyo.Control",
+      "showing": false,
+      "components": [
+        {
+          "name": "figures",
+          "kind": "Clock.Figures",
+          "classes": "clock-figures"
+        },
+        {
+          "kind": "rhea.ButtonBar",
+          "components": [
+            {
+              "name": "pause",
+              "kind": "rhea.Button",
+              "content": "Pause",
+              "tone": "primary",
+              "ontap": "pauseTapped"
+            },
+            {
+              "kind": "rhea.Button",
+              "content": "Cancel",
+              "ontap": "cancelTapped"
+            }
+          ]
+        },
+        {
+          "kind": "rhea.Button",
+          "content": "+1 minute",
+          "classes": "clock-plus",
+          "ontap": "plusTapped"
+        }
+      ]
+    }
+  ]
+}

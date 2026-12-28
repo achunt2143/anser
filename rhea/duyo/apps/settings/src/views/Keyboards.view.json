@@ -1,0 +1,28 @@
+{
+  "name": "Settings.Keyboards",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Keyboards"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "rows"
+        },
+        {
+          "kind": "rhea.Button",
+          "content": "Select Keyboards",
+          "ontap": "selectTapped"
+        }
+      ]
+    }
+  ]
+}

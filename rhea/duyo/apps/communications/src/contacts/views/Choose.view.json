@@ -1,0 +1,14 @@
+{
+  "name": "Contacts.Choose",
+  "kind": "duyo.FittableRows",
+  "published": { "people": [], "byLast": false, "confirm": "OK", "single": false },
+  "events": { "onClosed": "", "onChosen": "" },
+  "components": [
+    { "name": "header", "kind": "rhea.Header", "action": "close", "onAction": "closeTapped", "components": [{ "name": "done", "kind": "rhea.HeaderButton", "disabled": true, "ontap": "doneTapped" }] },
+    { "name": "all", "kind": "rhea.ButtonBar", "components": [
+      { "name": "none", "kind": "rhea.Button", "content": "Deselect all", "ontap": "noneTapped" },
+      { "name": "every", "kind": "rhea.Button", "content": "Select all", "ontap": "everyTapped" }
+    ] },
+    { "name": "list", "kind": "Contacts.List", "fit": true, "onPicked": "picked" }
+  ]
+}

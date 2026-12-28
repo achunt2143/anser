@@ -1,0 +1,77 @@
+{
+  "name": "Camera.Options",
+  "kind": "duyo.FittableRows",
+  "published": {
+    "lens": null
+  },
+  "events": {
+    "onChosen": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Options"
+    },
+    {
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "rhea.List",
+          "components": [
+            {
+              "name": "timer",
+              "kind": "rhea.Select",
+              "label": "Self-timer",
+              "options": [
+                {
+                  "value": 0,
+                  "label": "Off"
+                },
+                {
+                  "value": 2,
+                  "label": "2 seconds"
+                },
+                {
+                  "value": 5,
+                  "label": "5 seconds"
+                },
+                {
+                  "value": 10,
+                  "label": "10 seconds"
+                }
+              ],
+              "onChange": "timerChosen"
+            },
+            {
+              "name": "size",
+              "kind": "rhea.Select",
+              "label": "Photo size",
+              "onChange": "sizeChosen"
+            },
+            {
+              "name": "profile",
+              "kind": "rhea.Select",
+              "label": "Video resolution",
+              "onChange": "profileChosen"
+            },
+            {
+              "name": "hdr",
+              "kind": "rhea.Switch",
+              "content": "HDR",
+              "detail": "Light and dark parts are both clear. Without flash.",
+              "onChange": "hdrChanged"
+            },
+            {
+              "name": "grid",
+              "kind": "rhea.Switch",
+              "content": "Grid",
+              "detail": "Lines to hold the phone straight by.",
+              "onChange": "gridChanged"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

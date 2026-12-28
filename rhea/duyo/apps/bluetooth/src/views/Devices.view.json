@@ -1,0 +1,15 @@
+{
+  "name": "Bluetooth.Devices",
+  "kind": "duyo.Control",
+  "published": { "action": "Tap to connect" },
+  "events": { "onPicked": "" },
+  "components": [
+    { "name": "pairedTitle", "kind": "rhea.Subheader", "content": "Paired devices" },
+    { "name": "paired", "kind": "rhea.List", "itemKind": "Bluetooth.Device", "itemProps": { "ontap": "pairedTapped" } },
+    { "kind": "rhea.Subheader", "content": "Devices in the area" },
+    { "name": "around", "kind": "rhea.List", "itemKind": "Bluetooth.Device", "itemProps": { "ontap": "aroundTapped" } },
+    { "name": "searching", "components": [{ "kind": "rhea.Progress" }, { "classes": "rhea-note", "content": "Searching for devices…" }] },
+    { "name": "search", "kind": "rhea.Button", "icon": "refresh", "content": "Search for devices", "ontap": "searchTapped" },
+    { "name": "trouble", "kind": "rhea.Dialog", "title": "Unable to pair devices", "confirmLabel": "OK", "cancelLabel": "" }
+  ]
+}

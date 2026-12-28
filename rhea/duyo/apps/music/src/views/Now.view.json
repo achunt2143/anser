@@ -1,0 +1,122 @@
+{
+  "name": "Music.Now",
+  "kind": "duyo.FittableRows",
+  "classes": "music-player",
+  "published": {
+    "library": null,
+    "player": null,
+    "single": false,
+    "button": ""
+  },
+  "events": {
+    "onClosed": "",
+    "onButton": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "back",
+      "content": "Now playing",
+      "onAction": "backTapped",
+      "components": [
+        {
+          "name": "button",
+          "kind": "rhea.HeaderButton",
+          "ontap": "buttonTapped"
+        }
+      ]
+    },
+    {
+      "name": "disc",
+      "kind": "Music.Disc",
+      "fit": true,
+      "classes": "music-disc-place",
+      "onSeek": "discTurned"
+    },
+    {
+      "classes": "music-words",
+      "components": [
+        {
+          "name": "title",
+          "classes": "music-title"
+        },
+        {
+          "name": "by",
+          "classes": "music-by"
+        }
+      ]
+    },
+    {
+      "classes": "music-times",
+      "components": [
+        {
+          "name": "at",
+          "tag": "span"
+        },
+        {
+          "name": "left",
+          "tag": "span"
+        }
+      ]
+    },
+    {
+      "classes": "music-buttons",
+      "components": [
+        {
+          "name": "previous",
+          "kind": "Music.Arrow",
+          "icon": "previous-track",
+          "label": "Previous",
+          "way": -1
+        },
+        {
+          "name": "toggle",
+          "kind": "rhea.RoundButton",
+          "classes": "music-play",
+          "icon": "play",
+          "label": "Play",
+          "ontap": "toggleTapped"
+        },
+        {
+          "name": "next",
+          "kind": "Music.Arrow",
+          "icon": "next-track",
+          "label": "Next",
+          "way": 1
+        }
+      ]
+    },
+    {
+      "name": "tools",
+      "classes": "kit-tools music-tools",
+      "components": [
+        {
+          "name": "repeat",
+          "kind": "rhea.RoundButton",
+          "icon": "repeat",
+          "label": "Repeat",
+          "ontap": "repeatTapped"
+        },
+        {
+          "name": "shuffle",
+          "kind": "rhea.RoundButton",
+          "icon": "shuffle",
+          "label": "Shuffle",
+          "ontap": "shuffleTapped"
+        },
+        {
+          "name": "stars",
+          "kind": "Music.Stars",
+          "onRate": "rated"
+        },
+        {
+          "kind": "rhea.RoundButton",
+          "icon": "share",
+          "label": "Share",
+          "ontap": "shareTapped"
+        }
+      ]
+    }
+  ]
+}

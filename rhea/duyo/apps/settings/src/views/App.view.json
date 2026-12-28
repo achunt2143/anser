@@ -1,0 +1,231 @@
+{
+  "name": "Settings.App",
+  "kind": "rhea.App",
+  "family": "system",
+  "handlers": {
+    "onPage": "pageAsked"
+  },
+  "components": [
+    {
+      "kind": "rhea.Header",
+      "content": "Settings"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "Network & Connectivity"
+        },
+        {
+          "kind": "Kit.Toggle",
+          "setting": "airplaneMode.enabled",
+          "content": "Airplane Mode"
+        },
+        {
+          "kind": "Kit.Toggle",
+          "setting": "geolocation.enabled",
+          "byDefault": true,
+          "content": "Geolocation"
+        },
+        {
+          "name": "wifi",
+          "kind": "Kit.Item",
+          "content": "Wi-Fi",
+          "chevron": true,
+          "data": "Wifi",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "calls",
+          "kind": "Kit.Item",
+          "content": "Call Settings",
+          "chevron": true,
+          "data": "Calls",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "messages",
+          "kind": "Kit.Item",
+          "content": "Messaging Settings",
+          "chevron": true,
+          "data": "Messages",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "data",
+          "kind": "Kit.Item",
+          "content": "Cellular & Data",
+          "chevron": true,
+          "data": "Data",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "bluetooth",
+          "kind": "Kit.Item",
+          "content": "Bluetooth",
+          "chevron": true,
+          "data": "Bluetooth",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "nfc",
+          "kind": "Kit.Toggle",
+          "setting": "nfc.enabled",
+          "content": "NFC"
+        },
+        {
+          "name": "hotspot",
+          "kind": "Kit.Item",
+          "content": "Internet Sharing",
+          "chevron": true,
+          "data": "Hotspot",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Personalization"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Sound",
+          "chevron": true,
+          "data": "Sound",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Display",
+          "chevron": true,
+          "data": "Display",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Home Screens",
+          "chevron": true,
+          "data": "Home",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Search",
+          "chevron": true,
+          "data": "Search",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Navigation",
+          "chevron": true,
+          "data": "Navigation",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Notifications",
+          "chevron": true,
+          "data": "Notifications",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Date & Time",
+          "chevron": true,
+          "data": "Time",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "language",
+          "kind": "Kit.Item",
+          "content": "Language",
+          "chevron": true,
+          "data": "Language",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Keyboards",
+          "chevron": true,
+          "data": "Keyboards",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Privacy & Security"
+        },
+        {
+          "name": "lock",
+          "kind": "Kit.Item",
+          "content": "Screen Lock",
+          "chevron": true,
+          "data": "Lock",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "sim",
+          "kind": "Kit.Item",
+          "content": "SIM Security",
+          "chevron": true,
+          "data": "Sim",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Browsing Privacy",
+          "chevron": true,
+          "data": "Privacy",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Device"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Device Information",
+          "chevron": true,
+          "data": "About",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "storage",
+          "kind": "Kit.Item",
+          "content": "Storage",
+          "chevron": true,
+          "data": "Storage",
+          "ontap": "rowTapped"
+        },
+        {
+          "kind": "Kit.Item",
+          "content": "Downloads",
+          "chevron": true,
+          "data": "Downloads",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "battery",
+          "kind": "Kit.Item",
+          "content": "Battery",
+          "chevron": true,
+          "data": "Battery",
+          "ontap": "rowTapped"
+        },
+        {
+          "name": "developer",
+          "kind": "Kit.Item",
+          "content": "Developer",
+          "chevron": true,
+          "data": "Developer",
+          "ontap": "rowTapped"
+        }
+      ]
+    },
+    {
+      "name": "pages",
+      "kind": "Kit.Stack"
+    }
+  ]
+}

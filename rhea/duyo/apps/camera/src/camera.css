@@ -1,0 +1,57 @@
+.camera { --turn: 0deg; background: #000; }
+.camera[data-turn='-90'] { --turn: -90deg; }
+.camera[data-turn='90'] { --turn: 90deg; }
+.camera[data-turn='180'] { --turn: 180deg; }
+.camera[data-turn='-180'] { --turn: -180deg; }
+.camera-finder { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
+.camera-finder video { width: 100%; height: 100%; object-fit: cover; }
+.camera-finder video[data-mirrored] { transform: scaleX(-1); }
+
+/* Thirds, as thin as can be seen on light and dark. */
+.camera-grid { position: absolute; inset: 0; pointer-events: none; }
+.camera-grid::before, .camera-grid::after { position: absolute; border: 0 solid rgba(255, 255, 255, 0.55); content: ''; }
+.camera-grid::before { inset: 0 33.33%; border-inline-width: 1px; }
+.camera-grid::after { inset: 33.33% 0; border-block-width: 1px; }
+
+.camera-spot { position: absolute; width: 72px; height: 72px; margin: -36px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; pointer-events: none; }
+.camera-spot[data-state='looking'] { animation: camera-spot 0.6s ease-in-out infinite alternate; }
+.camera-spot[data-state='sharp'] { border-color: #7dfa9c; }
+.camera-spot[data-state='blurred'] { border-color: #ff6b5e; }
+@keyframes camera-spot { from { transform: scale(1.2); } }
+
+.camera-blink { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; animation: camera-blink 0.25s; }
+@keyframes camera-blink { from { opacity: 0.9; } }
+
+/* The buttons, over and under the picture. */
+.camera-bar { position: absolute; inset-inline: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 0 20px; }
+.camera-top { inset-block-start: 0; gap: 12px; height: 80px; background: linear-gradient(rgba(20, 28, 34, 0.7), transparent); }
+.camera-bottom { inset-block-end: 0; height: 128px; background: linear-gradient(transparent, rgba(20, 28, 34, 0.75)); }
+.camera-bar .rhea-round-button { flex: none; border-color: rgba(255, 255, 255, 0.55); background: rgba(20, 28, 34, 0.45); color: #fff; }
+.camera-bar .rhea-round-button:active { background: rgba(255, 255, 255, 0.3); }
+.camera-bar .rhea-round-button svg, .camera-last { transform: rotate(var(--turn)); transition: transform var(--rh-time) var(--rh-ease); }
+.camera-bar [data-none] { visibility: hidden; }
+
+.camera-signs { display: flex; flex: 1; align-items: center; justify-content: center; gap: 12px; color: #fff; font: 500 15px/1 var(--rh-font); font-variant-numeric: tabular-nums; }
+.camera-clock { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+.camera-clock::before { width: 12px; height: 12px; border-radius: 50%; background: #ff4d42; content: ''; animation: camera-blinking 1s steps(2, jump-none) infinite; }
+@keyframes camera-blinking { to { opacity: 0.2; } }
+
+.camera-shutter { display: flex; flex: none; align-items: center; justify-content: center; width: 84px; height: 84px; margin: 0; padding: 0; border: 4px solid #fff; border-radius: 50%; background: none; }
+.camera-shutter span { width: 66px; height: 66px; border-radius: 50%; background: #fff; transition: transform 0.12s var(--rh-ease), border-radius 0.12s; }
+.camera-shutter[data-mode='video'] span { background: var(--rh-tint); }
+.camera-shutter:active span { transform: scale(0.9); }
+.camera-shutter[data-active] span { border-radius: 14%; transform: scale(0.5); }
+.camera-shutter:disabled { opacity: 0.5; }
+
+.camera-last { position: relative; display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 56px; height: 56px; margin: 0; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 50%; background: none; color: #fff; }
+span.camera-last { visibility: hidden; }
+.camera-last img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: camera-new 0.25s var(--rh-ease); }
+.camera-last svg { position: relative; }
+@keyframes camera-new { from { transform: scale(0.4); opacity: 0; } }
+
+.camera-count { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; color: #fff; font: italic 300 180px/1 var(--rh-font); text-shadow: 0 0 24px rgba(0, 0, 0, 0.5); transform: rotate(var(--turn)); pointer-events: none; }
+.camera-problem { position: absolute; inset: 80px 0 128px; color: #fff; pointer-events: none; }
+
+.camera-taken { position: absolute; inset: 0; background: #000; }
+.camera-taken-top { inset-block-start: 0; }
+.camera-taken-bottom { inset-block-end: 0; }

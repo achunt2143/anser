@@ -1,0 +1,9 @@
+{
+  "name": "Wallpaper.Pick",
+  "kind": "rhea.App",
+  "family": "media",
+  "components": [
+    { "kind": "rhea.Header", "action": "close", "content": "Select wallpaper", "onAction": "closed" },
+    { "kind": "rhea.Page", "components": [{ "name": "list", "classes": "wallpaper-list" }] }
+  ]
+}

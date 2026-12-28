@@ -1,0 +1,39 @@
+{
+  "name": "Contacts.App",
+  "kind": "rhea.App",
+  "published": { "mode": { "default": "people", "allowed": ["people", "pick", "task"] }, "inside": { "default": false } },
+  "family": "people",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "content": "Contacts",
+      "search": true,
+      "onSearch": "searchTapped",
+      "onAction": "actionTapped",
+      "components": [
+        { "name": "add", "kind": "rhea.HeaderButton", "icon": "plus", "attributes": { "aria-label": "Add contact" }, "ontap": "addTapped" },
+        { "name": "settings", "kind": "rhea.HeaderButton", "icon": "settings", "attributes": { "aria-label": "Settings" }, "ontap": "settingsTapped" }
+      ]
+    },
+    { "name": "words", "kind": "rhea.Field", "type": "search", "placeholder": "Search", "showing": false, "oninput": "wordsChanged" },
+    { "name": "list", "kind": "Contacts.List", "fit": true, "onPicked": "picked" },
+    {
+      "name": "empty",
+      "kind": "rhea.Empty",
+      "fit": true,
+      "appIcon": "contacts",
+      "content": "No contacts",
+      "detail": "Add somebody, or bring your contacts from a memory card.",
+      "showing": false,
+      "components": [
+        { "name": "firstOne", "kind": "rhea.Button", "content": "Add contact", "tone": "primary", "ontap": "addTapped" },
+        { "name": "bring", "kind": "rhea.Button", "content": "Import Contacts", "ontap": "settingsTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "values", "kind": "rhea.Menu", "title": "Choose one", "onSelect": "valueChosen" },
+    { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "sayClosed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

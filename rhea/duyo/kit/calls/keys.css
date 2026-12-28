@@ -1,0 +1,24 @@
+[data-duyo-kind='Kit.Keys'] { display: flex; min-height: 0; }
+.keys { display: grid; flex: 1; grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); touch-action: none; user-select: none; }
+.key { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0 0 0 28px; border: 0; border-bottom: 1px solid var(--rh-line); background: none; color: var(--rh-text); font-family: inherit; text-align: left; }
+.key > b { width: 32px; font-size: 44px; font-weight: 300; line-height: 1; }
+.key > small { overflow: hidden; color: var(--rh-text-2); font-size: 13px; }
+.key[data-down] { background: var(--rh-fill); }
+@media (max-width: 340px) { .key { padding-left: 18px; } }
+[data-duyo-kind='Kit.Number'] { flex: 1; min-width: 0; }
+.dialled { display: flex; flex: 1; align-items: center; justify-content: flex-end; min-width: 0; height: 100%; overflow: hidden; font-weight: 300; line-height: 1; white-space: pre; }
+.dialled > span { position: relative; flex: none; padding: 12px 0; }
+.dialled > span[data-at]::before, .dialled > i { content: ''; width: 2px; height: 1em; background: var(--rh-accent); }
+.dialled > span[data-at]::before { position: absolute; left: -1px; top: 12px; }
+.dialled > i { flex: none; margin-left: 2px; }
+/* The number above the keys, somebody it may be, and the strips below them. */
+.keypad-top { display: flex; flex: none; align-items: center; gap: 12px; height: 84px; padding: 0 12px 0 var(--rh-gutter); }
+.keypad-top > .rhea-round-button { border-color: transparent; }
+.keypad [data-off] { visibility: hidden; }
+.keypad-found { flex: none; min-height: 60px; border-top: 1px solid var(--rh-line); border-bottom: 1px solid var(--rh-line); }
+.keypad-found[data-off] { visibility: visible; border-color: transparent transparent var(--rh-line); }
+.keypad-found[data-off] > * { visibility: hidden; }
+.keypad-bar { display: flex; flex: none; height: 64px; }
+.keypad-bar > .rhea-button { flex: 1; width: auto; height: 64px; margin: 0; }
+.keypad-bar > .rhea-button:first-child { flex: 0 0 96px; }
+.keypad-bar > .rhea-button[data-off] { visibility: visible; pointer-events: none; opacity: 0.35; }

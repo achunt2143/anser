@@ -1,0 +1,7 @@
+.tone[data-playing='true'] .rhea-item-title { color: var(--rh-accent); }
+.tone > .rhea-round-button { width: 40px; height: 40px; border-color: transparent; }
+.song { display: flex; align-items: center; gap: 16px; padding: 20px var(--rh-gutter); }
+.song-text { flex: 1; min-width: 0; }
+.song-title { overflow: hidden; font-size: 22px; font-weight: 300; text-overflow: ellipsis; white-space: nowrap; }
+.song-artist { color: var(--rh-text-2); }
+.song .rhea-picture:not(:has(img)) { background: none; }

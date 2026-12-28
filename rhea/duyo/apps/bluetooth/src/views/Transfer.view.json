@@ -1,0 +1,11 @@
+{
+  "name": "Bluetooth.Transfer",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    { "kind": "rhea.Header", "action": "close", "content": "Send to", "onAction": "closed" },
+    { "name": "page", "kind": "rhea.Page" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Bluetooth is disabled", "content": "Do you want to turn Bluetooth on?", "confirmLabel": "Turn On", "tone": "primary", "onConfirm": "turnOnConfirmed", "onCancel": "closed" },
+    { "name": "failed", "kind": "rhea.Dialog", "title": "Bluetooth file transfer failed", "content": "Check that the Bluetooth settings are correct.", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "closed" }
+  ]
+}

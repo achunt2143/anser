@@ -1,0 +1,89 @@
+{
+  "name": "Settings.Join",
+  "kind": "duyo.Control",
+  "events": {
+    "onDone": ""
+  },
+  "components": [
+    {
+      "name": "dialog",
+      "kind": "rhea.Dialog",
+      "confirmLabel": "OK",
+      "onConfirm": "confirmed",
+      "onCancel": "cancelled",
+      "components": [
+        {
+          "name": "hint",
+          "classes": "rhea-note",
+          "showing": false
+        },
+        {
+          "name": "ssid",
+          "kind": "rhea.Field",
+          "label": "SSID",
+          "maxLength": 32,
+          "oninput": "typed"
+        },
+        {
+          "name": "lock",
+          "kind": "rhea.Select",
+          "label": "Security",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "WEP",
+              "label": "WEP"
+            },
+            {
+              "value": "WPA-PSK",
+              "label": "WPA-PSK"
+            },
+            {
+              "value": "WPA-EAP",
+              "label": "WPA-EAP"
+            }
+          ],
+          "onChange": "lockChosen"
+        },
+        {
+          "name": "eap",
+          "kind": "rhea.Select",
+          "label": "EAP method",
+          "options": [
+            {
+              "value": "PEAP",
+              "label": "PEAP"
+            },
+            {
+              "value": "TTLS",
+              "label": "TTLS"
+            }
+          ],
+          "onChange": "typed"
+        },
+        {
+          "name": "identity",
+          "kind": "rhea.Field",
+          "label": "Username",
+          "oninput": "typed"
+        },
+        {
+          "name": "password",
+          "kind": "rhea.Field",
+          "label": "Password",
+          "type": "password",
+          "oninput": "typed"
+        },
+        {
+          "name": "shown",
+          "kind": "rhea.Checkbox",
+          "content": "Show password",
+          "onChange": "shownChanged"
+        }
+      ]
+    }
+  ]
+}

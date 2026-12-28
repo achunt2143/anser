@@ -99,7 +99,7 @@ class Modem(dbus.service.Object):
     @dbus.service.method(O + 'VoiceCallManager')
     def HoldAndAnswer(self): self.hold('active', 'held'); self.hold('waiting', 'active')
     @dbus.service.method(O + 'VoiceCallManager')
-    def HangupMultiparty(self): [c.over('local') for c in list(self.calls) if c.p['Multiparty']]
+    def HangupMultiparty(self): [c.over('local') for c in [c for c in self.calls if c.p['Multiparty']]]  # chosen first: the last one alone is no conference any more
     @dbus.service.method(O + 'VoiceCallManager', out_signature='ao')
     def CreateMultiparty(self):
         for c in self.calls: c.p['Multiparty'] = True; c.PropertyChanged('Multiparty', True); c.p['State'] == 'active' or c.become('active')

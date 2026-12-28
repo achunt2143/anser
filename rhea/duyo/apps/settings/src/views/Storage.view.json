@@ -1,0 +1,23 @@
+{
+  "name": "Settings.Storage",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Storage" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "rhea.Subheader", "content": "Media" },
+        { "name": "music", "kind": "rhea.Item", "content": "Music", "attributes": { "role": "listitem" } },
+        { "name": "pictures", "kind": "rhea.Item", "content": "Pictures", "attributes": { "role": "listitem" } },
+        { "name": "videos", "kind": "rhea.Item", "content": "Movies", "attributes": { "role": "listitem" } },
+        { "kind": "rhea.Subheader", "content": "Phone" },
+        { "name": "bar", "kind": "rhea.Progress", "attributes": { "aria-label": "Used" } },
+        { "name": "used", "kind": "rhea.Item", "content": "Used", "attributes": { "role": "listitem" } },
+        { "name": "left", "kind": "rhea.Item", "content": "Space left", "attributes": { "role": "listitem" } },
+        { "name": "total", "kind": "rhea.Item", "content": "Total space", "attributes": { "role": "listitem" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "FM Radio",
+  "description": "FM Radio",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "fmradio": {},
+    "settings": {
+      "access": "readonly"
+    },
+    "speaker-control": {},
+    "audio-channel-content": {}
+  },
+  "locales": {
+    "en-US": {
+      "name": "FM Radio",
+      "description": "FM Radio"
+    }
+  },
+  "default_locale": "en-US",
+  "icons": {
+    "284": "/rhea/skin/icons/fm.svg"
+  },
+  "orientation": "default"
+}

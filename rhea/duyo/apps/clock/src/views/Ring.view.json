@@ -1,0 +1,30 @@
+{
+  "name": "Clock.Ring",
+  "kind": "rhea.App",
+  "family": "quiet",
+  "classes": "clock-ring",
+  "attributes": { "role": "alertdialog", "aria-label": "Alarm" },
+  "components": [
+    {
+      "classes": "clock-ring-body",
+      "components": [
+        { "classes": "clock-bell", "components": [{ "kind": "rhea.Icon", "icon": "bell", "size": 56 }] },
+        {
+          "classes": "clock-digits",
+          "components": [
+            { "name": "figures", "tag": "span" },
+            { "name": "half", "tag": "small" }
+          ]
+        },
+        { "name": "words", "classes": "clock-ring-label" }
+      ]
+    },
+    {
+      "kind": "rhea.ButtonBar",
+      "components": [
+        { "name": "snooze", "kind": "rhea.Button", "content": "Snooze", "ontap": "snoozeTapped" },
+        { "kind": "rhea.Button", "content": "Stop", "tone": "primary", "ontap": "stopTapped" }
+      ]
+    }
+  ]
+}

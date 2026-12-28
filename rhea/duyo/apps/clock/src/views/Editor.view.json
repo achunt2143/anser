@@ -1,0 +1,110 @@
+{
+  "name": "Clock.Editor",
+  "kind": "rhea.Panel",
+  "published": {
+    "alarm": null
+  },
+  "events": {
+    "onSave": "",
+    "onDelete": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "close",
+      "onAction": "closeTapped",
+      "components": [
+        {
+          "kind": "rhea.HeaderButton",
+          "content": "Done",
+          "ontap": "doneTapped"
+        }
+      ]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "label",
+          "kind": "rhea.Field",
+          "label": "Name",
+          "placeholder": "Alarm name",
+          "maxLength": 50
+        },
+        {
+          "name": "time",
+          "kind": "rhea.TimeField",
+          "label": "Time"
+        },
+        {
+          "name": "days",
+          "kind": "rhea.Select",
+          "label": "Repeat",
+          "multiple": true,
+          "onChange": "daysPicked"
+        },
+        {
+          "name": "sound",
+          "kind": "rhea.Select",
+          "label": "Sound",
+          "onChange": "soundPicked"
+        },
+        {
+          "name": "snooze",
+          "kind": "rhea.Select",
+          "label": "Snooze",
+          "options": [
+            {
+              "value": 5,
+              "label": "5 minutes"
+            },
+            {
+              "value": 10,
+              "label": "10 minutes"
+            },
+            {
+              "value": 15,
+              "label": "15 minutes"
+            },
+            {
+              "value": 20,
+              "label": "20 minutes"
+            }
+          ]
+        },
+        {
+          "name": "vibrate",
+          "kind": "rhea.Switch",
+          "content": "Vibrate"
+        },
+        {
+          "name": "volume",
+          "kind": "rhea.Slider",
+          "label": "System alarm volume",
+          "max": 15,
+          "onChange": "volumeChanged"
+        },
+        {
+          "fit": true,
+          "classes": "clock-gap"
+        },
+        {
+          "name": "remove",
+          "kind": "rhea.Button",
+          "content": "Delete alarm",
+          "tone": "danger",
+          "ontap": "removeTapped"
+        }
+      ]
+    },
+    {
+      "name": "ask",
+      "kind": "rhea.Dialog",
+      "title": "Delete this alarm?",
+      "confirmLabel": "Delete",
+      "tone": "danger",
+      "onConfirm": "removeConfirmed"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "Settings.Apns",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "APN Settings"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "list",
+          "kind": "rhea.RadioGroup",
+          "onChange": "chosen"
+        },
+        {
+          "name": "none",
+          "showing": false,
+          "classes": "rhea-note",
+          "content": "Nothing is known for this SIM card. Your operator can tell you its access point."
+        },
+        {
+          "kind": "rhea.Button",
+          "content": "Add New APN",
+          "ontap": "addTapped"
+        }
+      ]
+    },
+    {
+      "name": "editor",
+      "kind": "rhea.Dialog",
+      "title": "APN Editor",
+      "confirmLabel": "OK",
+      "components": [
+        {
+          "name": "apn",
+          "kind": "rhea.Field",
+          "label": "APN"
+        },
+        {
+          "name": "user",
+          "kind": "rhea.Field",
+          "label": "Identifier"
+        },
+        {
+          "name": "password",
+          "kind": "rhea.Field",
+          "label": "Password",
+          "type": "password"
+        }
+      ],
+      "onConfirm": "added"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Settings.Time",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Date & Time" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "auto", "kind": "Kit.Toggle", "setting": "time.clock.automatic-update.enabled", "byDefault": true, "content": "Set Automatically" },
+        { "name": "date", "kind": "rhea.DateField", "label": "Date", "onChange": "dateChosen" },
+        { "name": "time", "kind": "rhea.TimeField", "label": "Time", "onChange": "timeChosen" },
+        { "kind": "rhea.Subheader", "content": "Time Zone" },
+        { "name": "region", "kind": "rhea.Select", "label": "Region", "onChange": "regionChosen" },
+        { "name": "city", "kind": "rhea.Select", "label": "City", "onChange": "cityChosen" },
+        { "kind": "rhea.Subheader", "content": "Format" },
+        {
+          "name": "format",
+          "kind": "rhea.Select",
+          "label": "Time Format",
+          "options": [{ "value": "auto", "label": "Use Default" }, { "value": "12", "label": "12-hour" }, { "value": "24", "label": "24-hour" }],
+          "onChange": "formatChosen"
+        }
+      ]
+    }
+  ]
+}

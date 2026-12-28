@@ -1,0 +1,88 @@
+{
+  "name": "Settings.Calls",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Call Settings"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "voicemail",
+          "kind": "rhea.Item",
+          "content": "Voicemail",
+          "chevron": true,
+          "ontap": "voicemailTapped"
+        },
+        {
+          "name": "waiting",
+          "kind": "rhea.Switch",
+          "content": "Call Waiting",
+          "disabled": true,
+          "onChange": "waitingChanged"
+        },
+        {
+          "name": "hide",
+          "kind": "rhea.Select",
+          "label": "Caller ID",
+          "disabled": true,
+          "options": [
+            {
+              "value": 0,
+              "label": "Network default"
+            },
+            {
+              "value": 1,
+              "label": "Hide number"
+            },
+            {
+              "value": 2,
+              "label": "Show number"
+            }
+          ],
+          "onChange": "hideChosen"
+        },
+        {
+          "name": "divert",
+          "kind": "rhea.Item",
+          "content": "Call Forwarding",
+          "chevron": true,
+          "ontap": "divertTapped"
+        },
+        {
+          "name": "bar",
+          "kind": "rhea.Item",
+          "content": "Call Barring",
+          "chevron": true,
+          "ontap": "barTapped"
+        }
+      ]
+    },
+    {
+      "name": "mailbox",
+      "kind": "rhea.Dialog",
+      "title": "Voicemail",
+      "confirmLabel": "OK",
+      "components": [
+        {
+          "name": "number",
+          "kind": "rhea.Field",
+          "label": "Voicemail Number",
+          "type": "tel"
+        }
+      ],
+      "onConfirm": "mailboxConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

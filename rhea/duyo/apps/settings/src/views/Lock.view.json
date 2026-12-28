@@ -1,0 +1,136 @@
+{
+  "name": "Settings.Lock",
+  "kind": "duyo.FittableRows",
+  "events": {
+    "onPage": ""
+  },
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Screen Lock"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "on",
+          "kind": "rhea.Switch",
+          "content": "Lock Screen",
+          "onChange": "onChanged"
+        },
+        {
+          "name": "more",
+          "components": [
+            {
+              "name": "code",
+              "kind": "rhea.Switch",
+              "content": "Passcode Lock",
+              "onChange": "codeChanged"
+            },
+            {
+              "name": "coded",
+              "components": [
+                {
+                  "kind": "Kit.Choice",
+                  "setting": "lockscreen.passcode-lock.timeout",
+                  "byDefault": 0,
+                  "label": "Require Passcode",
+                  "options": [
+                    {
+                      "value": 0,
+                      "label": "Immediately"
+                    },
+                    {
+                      "value": 60,
+                      "label": "After 1 minute"
+                    },
+                    {
+                      "value": 300,
+                      "label": "After 5 minutes"
+                    },
+                    {
+                      "value": 900,
+                      "label": "After 15 minutes"
+                    },
+                    {
+                      "value": 1800,
+                      "label": "After 30 minutes"
+                    },
+                    {
+                      "value": 3600,
+                      "label": "After 1 hour"
+                    }
+                  ]
+                },
+                {
+                  "kind": "rhea.Button",
+                  "content": "Change Passcode",
+                  "ontap": "changeTapped"
+                }
+              ]
+            },
+            {
+              "name": "fingers",
+              "components": [
+                {
+                  "kind": "rhea.Subheader",
+                  "content": "Fingerprints"
+                },
+                {
+                  "name": "rows"
+                },
+                {
+                  "name": "add",
+                  "kind": "rhea.Button",
+                  "content": "Add a fingerprint",
+                  "ontap": "addTapped"
+                },
+                {
+                  "name": "adding",
+                  "showing": false,
+                  "components": [
+                    {
+                      "classes": "rhea-note",
+                      "content": "Touch the reader on the back of the phone, lift your finger, and repeat."
+                    },
+                    {
+                      "name": "learned",
+                      "kind": "rhea.Progress",
+                      "attributes": {
+                        "aria-label": "Learned"
+                      },
+                      "max": 1
+                    },
+                    {
+                      "kind": "rhea.Button",
+                      "content": "Cancel",
+                      "ontap": "stopTapped"
+                    }
+                  ]
+                },
+                {
+                  "classes": "rhea-note",
+                  "content": "A finger on the reader unlocks the phone. With a passcode, the phone still asks for it after a restart and after too many unknown fingers."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ask",
+      "kind": "rhea.Dialog",
+      "title": "Fingerprints",
+      "confirmLabel": "Delete",
+      "tone": "danger",
+      "onConfirm": "deleteConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

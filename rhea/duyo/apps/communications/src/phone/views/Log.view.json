@@ -1,0 +1,30 @@
+{
+  "name": "Phone.Log",
+  "kind": "duyo.FittableRows",
+  "events": { "onCall": "", "onInfo": "", "onKeys": "" },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "content": "Call log",
+      "onAction": "chooseEnded",
+      "components": [
+        { "name": "choose", "kind": "rhea.HeaderButton", "icon": "edit", "attributes": { "aria-label": "Select calls" }, "ontap": "chooseTapped" },
+        { "name": "delete", "kind": "rhea.HeaderButton", "content": "Delete", "showing": false, "ontap": "deleteTapped" }
+      ]
+    },
+    { "name": "which", "kind": "rhea.Tabs", "tabs": ["All", "Missed"], "onChange": "show" },
+    {
+      "name": "all",
+      "kind": "rhea.ButtonBar",
+      "showing": false,
+      "components": [
+        { "name": "none", "kind": "rhea.Button", "content": "Deselect all", "ontap": "noneTapped" },
+        { "name": "every", "kind": "rhea.Button", "content": "Select all", "ontap": "everyTapped" }
+      ]
+    },
+    { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "rows", "kind": "rhea.List", "itemKind": "Phone.Row", "itemProps": { "onPicked": "picked", "onHeld": "held", "onInfo": "infoTapped" } }] },
+    { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "dialer", "showing": false, "components": [{ "kind": "rhea.Button", "content": "Dial a number", "tone": "primary", "ontap": "keysTapped" }] },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Clear selected calls?", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" }
+  ]
+}

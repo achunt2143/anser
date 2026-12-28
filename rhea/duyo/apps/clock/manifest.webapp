@@ -1,0 +1,40 @@
+{
+  "name": "Clock",
+  "description": "Alarms, a timer and a stopwatch",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "alarms": {},
+    "settings": {
+      "access": "readwrite"
+    },
+    "attention": {},
+    "audio-channel-alarm": {}
+  },
+  "datastores-owned": {
+    "alarms": {
+      "access": "readwrite",
+      "description": "The alarms data store for the Data Store API."
+    }
+  },
+  "locales": {
+    "en-US": {
+      "name": "Clock",
+      "description": "Alarms, a timer and a stopwatch"
+    }
+  },
+  "default_locale": "en-US",
+  "orientation": "default",
+  "messages": [
+    {
+      "alarm": "/index.html"
+    }
+  ],
+  "icons": {
+    "284": "/rhea/skin/icons/clock.svg"
+  }
+}

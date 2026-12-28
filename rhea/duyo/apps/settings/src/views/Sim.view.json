@@ -1,0 +1,87 @@
+{
+  "name": "Settings.Sim",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "SIM Security"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "classes": "rhea-note",
+          "content": "A SIM PIN prevents access to the SIM card cellular data networks. When it’s enabled, any device containing the SIM card will request the PIN upon restart. It is not the same as the passcode used to unlock the device."
+        },
+        {
+          "name": "on",
+          "kind": "rhea.Switch",
+          "content": "SIM PIN",
+          "disabled": true,
+          "onChange": "onChanged"
+        },
+        {
+          "name": "change",
+          "kind": "rhea.Item",
+          "content": "Change PIN",
+          "chevron": true,
+          "showing": false,
+          "ontap": "changeTapped"
+        }
+      ]
+    },
+    {
+      "name": "enter",
+      "kind": "rhea.Dialog",
+      "title": "Enter SIM PIN",
+      "confirmLabel": "OK",
+      "onCancel": "enterCancelled",
+      "components": [
+        {
+          "name": "pin",
+          "kind": "rhea.Field",
+          "label": "PIN",
+          "type": "password",
+          "maxLength": 8
+        }
+      ],
+      "onConfirm": "entered"
+    },
+    {
+      "name": "new",
+      "kind": "rhea.Dialog",
+      "title": "Change PIN",
+      "confirmLabel": "Change",
+      "components": [
+        {
+          "name": "now",
+          "kind": "rhea.Field",
+          "label": "SIM PIN",
+          "type": "password",
+          "maxLength": 8
+        },
+        {
+          "name": "next",
+          "kind": "rhea.Field",
+          "label": "New PIN",
+          "type": "password",
+          "maxLength": 8
+        },
+        {
+          "name": "again",
+          "kind": "rhea.Field",
+          "label": "Confirm new PIN",
+          "type": "password",
+          "maxLength": 8
+        }
+      ],
+      "onConfirm": "changed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

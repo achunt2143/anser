@@ -1,0 +1,16 @@
+{
+  "name": "Settings.Navigation",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Navigation" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "kind": "Kit.Toggle", "setting": "edgesgesture.enabled", "content": "Edge Swipe Navigation" },
+        { "classes": "rhea-note", "content": "Drag from the left or right edge of the screen to jump between apps." }
+      ]
+    }
+  ]
+}

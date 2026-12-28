@@ -415,7 +415,16 @@
       browser.preserveLayers(true);
       // Hidden by a style, it would lose its picture too (window.css).
       frame.setAttribute('keeps-picture', '');
+      // But only a page whose frame is hidden is told so (nsDocShell::
+      // ActivenessMaybeChanged): one that thinks it is seen keeps its camera
+      // on. So it is hidden for this moment, in which nothing is drawn.
+      const hide = value => {
+        frame.style.visibility = value;
+        return win.getComputedStyle(frame).visibility; // takes effect now
+      };
+      hide('hidden');
       frame.active = false;
+      hide('');
       if (frame.getAttribute('mozapptype') === 'homescreen') {
         return;
       }
@@ -537,6 +546,18 @@
 
   const viewOf = browser => browser ? browser.closest('web-view') : null;
 
+  // See "Kinds of windows" in compat.js.
+  function kindOfWindow({ openWindowInfo }) {
+    const page = openWindowInfo && openWindowInfo.parent &&
+      openWindowInfo.parent.currentWindowGlobal;
+    const actor = page && page.getExistingActor('RheaBus');
+    const kind = actor && actor.rheaWindow;
+    if (kind) {
+      actor.rheaWindow = '';
+    }
+    return kind;
+  }
+
   const windowProvider = {
     openURI(url, info) {
       return this.createContentWindow(url, info);
@@ -551,7 +572,7 @@
     },
     createContentWindowInFrame(url, params, where, flags, name) {
       return openWindow(viewOf(params.openerBrowser), url, name,
-        params.features, params.openWindowInfo);
+        params.features || kindOfWindow(params), params.openWindowInfo);
     },
     canClose: () => true
   };

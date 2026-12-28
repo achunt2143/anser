@@ -1,0 +1,20 @@
+{
+  "name": "Settings.Search",
+  "kind": "duyo.FittableRows",
+  "components": [
+    { "kind": "Kit.Back", "content": "Search" },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        { "name": "engine", "kind": "rhea.Select", "label": "Search Engine", "onChange": "engineChosen" },
+        { "kind": "Kit.Toggle", "setting": "search.suggestions.enabled", "content": "Search Suggestions" },
+        {
+          "classes": "rhea-note",
+          "content": "The characters you type when entering a search are sent to multiple search providers and will be used to send back search suggestions."
+        }
+      ]
+    }
+  ]
+}

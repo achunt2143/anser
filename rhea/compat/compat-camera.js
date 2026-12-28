@@ -22,6 +22,11 @@
   const NUMBERS = { back: { camera: 0, angle: 90 },
     front: { camera: 1, angle: 270 } };
   const opened = new Map(); // number -> CameraControl
+  // To start small there has to be another way to know the largest.
+  const SMALLER = 'getCapabilities' in MediaStreamTrack.prototype ?
+    { '720p': [1280, 720], '480p': [720, 480] } : {};
+  const RESTART_MS = 4000;
+  const OLD_MS = 300;
 
   const size = (width, height) => ({ width, height });
   const failure = name => Object.assign(new Error(name), { name });
@@ -74,16 +79,23 @@
   }
 
   class CameraControl extends EventTarget {
-    constructor(stream, name, about) {
+    constructor(stream, name, about, small) {
       super();
       this.stream = stream;
       this.camera = name;
       this._track = stream.getVideoTracks()[0];
       const now = this._track.getSettings();
-      const width = Math.max(now.width, now.height);
-      const height = Math.min(now.width, now.height);
-      const sizes = HEIGHTS.filter(h => h < height).map(h =>
-        size(Math.round(width / height * h / 2) * 2, h));
+      let width = Math.max(now.width, now.height);
+      let height = Math.min(now.width, now.height);
+      this._height = height;
+      if (small) {
+        const able = this._track.getCapabilities();
+        width = Math.min(1920, able.width.max);
+        height = Math.min(1080, able.height.max);
+      }
+      // A phone's 480p is 720 wide, as on Android; it has no other.
+      const sizes = HEIGHTS.filter(h => h < height).map(h => size(
+        about && h === 480 ? 720 : Math.round(width / height * h / 2) * 2, h));
       this.capabilities = capabilitiesOf(this._track,
         [size(width, height), ...sizes], about);
       this._phone = about ? NUMBERS[name] : null;
@@ -152,13 +164,49 @@
       };
     }
 
-    setConfiguration(options) {
+    /** The stream in the size of the video, or for photos as large as it was. */
+    _resize({ mode, previewSize, recorderProfile }) {
+      const { width, height } = mode === 'video' && recorderProfile ?
+        this.capabilities.recorderProfiles[recorderProfile].video : previewSize;
+      if (height !== this._height) {
+        this._height = height;
+        this._resizing = this._track.applyConstraints({
+          width: { ideal: width }, height: { ideal: height }
+        }).then(() => this._arrived(height),
+          e => console.warn('camera: ' + e.message));
+      }
+      return this._resizing;
+    }
+
+    /** A phone starts its camera anew for another size: nearly 3 seconds. */
+    async _arrived(height) {
+      const video = document.createElement('video');
+      video.muted = true;
+      await new Promise(done => {
+        // The last pictures from before come in the new size, too, at once.
+        const since = performance.now() + OLD_MS;
+        const look = (now, picture) =>
+          performance.now() > since &&
+            Math.min(picture.width, picture.height) === height ?
+            done() : video.requestVideoFrameCallback(look);
+        if (video.requestVideoFrameCallback) {
+          video.requestVideoFrameCallback(look);
+        }
+        setTimeout(done, RESTART_MS);
+        video.srcObject = this.stream;
+        video.play().catch(done);
+      });
+      video.srcObject = null;
+    }
+
+    async setConfiguration(options) {
       const configuration = this._configuration(options);
       // As the hardware did: the preview stops, then starts in the new mode.
       fire(this, 'previewstatechange', { newState: 'stopped' });
+      await this._resize(configuration);
       setTimeout(() =>
         fire(this, 'previewstatechange', { newState: 'started' }));
-      return Promise.resolve(configuration);
+      return configuration;
     }
 
     getPictureSize() { return this._pictureSize; }
@@ -238,6 +286,7 @@
       if (this._recorder) {
         throw failure('NS_ERROR_IN_PROGRESS');
       }
+      await this._resizing;
       let sound = null;
       try {
         sound = await media.getUserMedia({ audio: true });
@@ -321,20 +370,25 @@
     getListOfCameras: () => ['back', 'front'],
 
     async getCamera(name, options) {
+      const { mode, recorderProfile } = options || {};
+      const small = mode === 'video' && SMALLER[recorderProfile];
+      const [width, height] = small || [1920, 1080];
       const stream = await media.getUserMedia({
         video: {
           facingMode: { ideal: name === 'front' ? 'user' : 'environment' },
-          width: { ideal: 1920 }, height: { ideal: 1080 }
+          width: { ideal: width }, height: { ideal: height }
         }
       });
       const about = wishes && await camera('about', NUMBERS[name]).catch(e => {
         console.warn('camera: ' + e.message);
       });
-      const control = new CameraControl(stream, name, about);
+      const control = new CameraControl(stream, name, about, small);
       if (control.capabilities.maxFocusAreas) {
         control.focusMode = 'continuous-picture';
       }
-      return { camera: control, configuration: control._configuration(options) };
+      const configuration = control._configuration(options);
+      await control._resize(configuration);
+      return { camera: control, configuration };
     }
   };
 

@@ -1,0 +1,22 @@
+.gallery-main { height: 100%; }
+.gallery-view, .gallery-edit { background: #000; }
+.gallery-view { position: absolute; inset: 0; }
+.gallery-top { inset-block-start: 0; }
+.gallery-bottom { inset-block-end: 0; }
+
+.gallery-crop { display: flex; align-items: center; justify-content: center; height: 100%; overflow: hidden; touch-action: none; user-select: none; }
+.gallery-crop img { display: block; }
+
+/* All around the frame it is darker. Its corners are round, as everything one takes hold of. */
+.gallery-frame { position: absolute; box-sizing: border-box; border: 1px solid #fff; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6); }
+.gallery-frame > span { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: radial-gradient(#fff 10px, transparent 11px); }
+[data-corner='nw'] { left: 0; top: 0; }
+[data-corner='ne'] { left: 100%; top: 0; }
+[data-corner='sw'] { left: 0; top: 100%; }
+[data-corner='se'] { left: 100%; top: 100%; }
+
+.gallery-tool { flex: none; padding: 8px 0 0; background: var(--rh-strip); }
+.gallery-choices { display: flex; height: 56px; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.gallery-choices > .rhea-button { flex: 1 0 auto; width: auto; height: 56px; padding: 0 14px; background: none; font-size: 16px; }
+.gallery-choices > .rhea-button[aria-pressed='true'] { color: var(--rh-accent); font-weight: 500; box-shadow: inset 0 -4px var(--rh-tint); }
+.gallery-edit .kit-tools > [aria-pressed='true'] { background: var(--rh-fill); color: var(--rh-accent); }

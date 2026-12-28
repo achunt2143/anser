@@ -1,0 +1,45 @@
+{
+  "name": "Settings.Messages",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Messaging Settings"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "Cell Broadcast Messages"
+        },
+        {
+          "name": "broadcast",
+          "kind": "rhea.Switch",
+          "content": "Cell Broadcast",
+          "onChange": "broadcastChanged"
+        },
+        {
+          "name": "alerts",
+          "kind": "rhea.Switch",
+          "content": "Emergency Alert",
+          "onChange": "alertsChanged"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Information"
+        },
+        {
+          "name": "center",
+          "kind": "rhea.Item",
+          "content": "Service Center",
+          "attributes": {
+            "role": "listitem"
+          }
+        }
+      ]
+    }
+  ]
+}

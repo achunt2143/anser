@@ -152,7 +152,7 @@ const commands = {
         manager.removeMessageListener(id, got);
         resolve(data);
       });
-      manager.loadFrameScript('data:,' + encodeURIComponent('(' + script +
+      manager.loadFrameScript('data:;charset=utf-8,' + encodeURIComponent('(' + script +
         ')(' + JSON.stringify(id) + ',' + JSON.stringify(args[1]) + ')'),
         false);
     });
@@ -177,7 +177,7 @@ try {
     }
   }
 } catch (e) {
-  console.error(e.message.replace(/data:,\S+/g, 'test').slice(0, 600));
+  console.error(e.message.replace(/data:[^,]*,\S+/g, 'test').slice(0, 600));
   process.exitCode = 1;
 }
 await send('WebDriver:DeleteSession').catch(() => {});

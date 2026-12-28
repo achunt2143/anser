@@ -1,0 +1,29 @@
+{
+  "name": "Bookmark.Save",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "Add to Home",
+      "onAction": "closed",
+      "components": [{ "name": "done", "kind": "rhea.HeaderButton", "content": "Add", "ontap": "doneTapped" }]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "classes": "bookmark-site",
+          "components": [
+            { "name": "icon", "kind": "rhea.Picture", "shape": "round", "size": 60, "components": [{ "kind": "rhea.Icon", "icon": "globe", "size": 30 }] },
+            { "name": "address", "classes": "bookmark-address" }
+          ]
+        },
+        { "name": "title", "kind": "rhea.Field", "label": "Name", "oninput": "nameChanged" }
+      ]
+    },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

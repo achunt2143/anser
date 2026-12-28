@@ -1,0 +1,38 @@
+{
+  "name": "Messages.Conversation",
+  "kind": "duyo.FittableRows",
+  "published": { "threadId": 0, "number": "" },
+  "events": { "onClosed": "", "onForward": "", "onSaid": "" },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "back",
+      "onAction": "closeTapped",
+      "components": [
+        { "name": "call", "kind": "rhea.HeaderButton", "icon": "phone", "attributes": { "aria-label": "Call" }, "ontap": "callTapped" },
+        { "name": "more", "kind": "rhea.HeaderButton", "icon": "menu", "attributes": { "aria-label": "Actions" }, "ontap": "moreTapped" },
+        { "name": "delete", "kind": "rhea.HeaderButton", "content": "Delete", "showing": false, "ontap": "deleteTapped" }
+      ]
+    },
+    {
+      "name": "all",
+      "kind": "rhea.ButtonBar",
+      "showing": false,
+      "components": [
+        { "name": "none", "kind": "rhea.Button", "content": "Deselect all", "ontap": "noneTapped" },
+        { "name": "every", "kind": "rhea.Button", "content": "Select all", "ontap": "everyTapped" }
+      ]
+    },
+    { "name": "whose", "classes": "whose" },
+    { "name": "talk", "kind": "Messages.Talk", "fit": true, "onLink": "linkTapped", "onOptions": "messageHeld", "onPick": "messagePicked" },
+    { "name": "composer", "kind": "Messages.Composer", "onType": "typed", "onSend": "sendTapped" },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "actions", "kind": "rhea.Menu", "onSelect": "actionChosen" },
+    { "name": "options", "kind": "rhea.Menu", "title": "Message options", "onSelect": "optionChosen" },
+    { "name": "links", "kind": "rhea.Menu", "onSelect": "linkChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete messages", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "again", "kind": "rhea.Dialog", "title": "Message not sent", "content": "The message could not be sent. Try again?", "confirmLabel": "Resend", "onConfirm": "resend" },
+    { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "" }
+  ]
+}

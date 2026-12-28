@@ -1,0 +1,15 @@
+{
+  "name": "Clock.AlarmRow",
+  "kind": "rhea.Item",
+  "classes": "clock-alarm",
+  "events": {
+    "onSwitch": ""
+  },
+  "components": [
+    {
+      "name": "enabled",
+      "kind": "rhea.Switch",
+      "onChange": "switched"
+    }
+  ]
+}

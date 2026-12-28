@@ -1,0 +1,63 @@
+{
+  "name": "Gallery",
+  "description": "Photos and the videos of the camera",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "orientation": "default",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "device-storage:pictures": {
+      "access": "readwrite"
+    },
+    "device-storage:videos": {
+      "access": "readwrite"
+    },
+    "audio-channel-content": {}
+  },
+  "activities": {
+    "browse": {
+      "filters": {
+        "type": "photos"
+      },
+      "disposition": "window"
+    },
+    "pick": {
+      "filters": {
+        "type": [
+          "image/*",
+          "image/jpeg",
+          "image/png"
+        ]
+      },
+      "disposition": "inline",
+      "returnValue": true,
+      "href": "/index.html#pick"
+    },
+    "open": {
+      "filters": {
+        "type": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/bmp"
+        ]
+      },
+      "disposition": "inline",
+      "returnValue": true,
+      "href": "/open.html"
+    }
+  },
+  "icons": {
+    "284": "/rhea/skin/icons/gallery.svg"
+  },
+  "locales": {
+    "en-US": {
+      "name": "Gallery",
+      "description": "Photos and the videos of the camera"
+    }
+  },
+  "default_locale": "en-US"
+}

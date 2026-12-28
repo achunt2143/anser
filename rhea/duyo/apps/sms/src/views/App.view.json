@@ -1,0 +1,35 @@
+{
+  "name": "Messages.App",
+  "kind": "rhea.App",
+  "family": "people",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "content": "Messages",
+      "onAction": "chooseEnded",
+      "components": [
+        { "name": "write", "kind": "rhea.HeaderButton", "icon": "compose", "attributes": { "aria-label": "New message" }, "ontap": "writeTapped" },
+        { "name": "more", "kind": "rhea.HeaderButton", "icon": "menu", "attributes": { "aria-label": "Actions" }, "ontap": "moreTapped" },
+        { "name": "delete", "kind": "rhea.HeaderButton", "content": "Delete", "showing": false, "ontap": "deleteTapped" }
+      ]
+    },
+    {
+      "name": "all",
+      "kind": "rhea.ButtonBar",
+      "showing": false,
+      "components": [
+        { "name": "none", "kind": "rhea.Button", "content": "Deselect all", "ontap": "noneTapped" },
+        { "name": "every", "kind": "rhea.Button", "content": "Select all", "ontap": "everyTapped" }
+      ]
+    },
+    { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "rows", "kind": "rhea.List", "itemKind": "Messages.Row", "itemProps": { "onPicked": "picked", "onHeld": "held" } }] },
+    { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "sms", "content": "No messages", "detail": "Start a conversation now", "showing": false, "components": [{ "kind": "rhea.Button", "content": "New message", "tone": "primary", "ontap": "writeTapped" }] },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "actions", "kind": "rhea.Menu", "title": "Messages", "options": [{ "value": "select", "label": "Select" }, { "value": "settings", "label": "Settings" }], "onSelect": "actionChosen" },
+    { "name": "options", "kind": "rhea.Menu", "onSelect": "optionChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete messages", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "say", "kind": "rhea.Dialog", "confirmLabel": "OK", "cancelLabel": "", "onConfirm": "sayClosed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Music.Pick",
+  "kind": "rhea.App",
+  "family": "media",
+  "components": [
+    {
+      "kind": "duyo.FittableRows",
+      "classes": "music-main",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "action": "close",
+          "content": "Select song",
+          "onAction": "closeTapped",
+          "components": [
+            {
+              "name": "done",
+              "kind": "rhea.HeaderButton",
+              "content": "Done",
+              "disabled": true,
+              "ontap": "doneTapped"
+            }
+          ]
+        },
+        {
+          "name": "words",
+          "kind": "rhea.Field",
+          "type": "search",
+          "placeholder": "Search",
+          "oninput": "wordsChanged"
+        },
+        {
+          "name": "page",
+          "kind": "rhea.Page",
+          "fit": true,
+          "components": [
+            {
+              "name": "songs",
+              "kind": "Kit.Shelf",
+              "onChoose": "songTapped"
+            }
+          ]
+        },
+        {
+          "name": "empty",
+          "kind": "rhea.Empty",
+          "fit": true,
+          "appIcon": "music",
+          "content": "No music found",
+          "showing": false
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

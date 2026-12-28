@@ -1,0 +1,29 @@
+{
+  "name": "Bluetooth.Panel",
+  "kind": "duyo.Control",
+  "components": [
+    { "name": "on", "kind": "rhea.Switch", "content": "Bluetooth", "onChange": "onChanged" },
+    { "name": "off", "classes": "rhea-note", "content": "Turn Bluetooth on to view devices in the area." },
+    {
+      "name": "more",
+      "components": [
+        { "name": "visible", "kind": "rhea.Switch", "content": "Visible to all", "onChange": "visibleChanged" },
+        { "name": "rename", "kind": "rhea.Item", "content": "Rename my device", "chevron": true, "ontap": "renameTapped" },
+        { "name": "address", "kind": "rhea.Item", "content": "Bluetooth Address", "attributes": { "role": "listitem" } },
+        { "name": "place" }
+      ]
+    },
+    { "name": "menu", "kind": "rhea.Menu", "onSelect": "menuChosen" },
+    { "name": "unpair", "kind": "rhea.Dialog", "title": "Unpair a connected device?", "content": "You are currently connected to this device. Unpairing will also disconnect from it.", "confirmLabel": "Unpair", "tone": "danger", "onConfirm": "unpairConfirmed" },
+    {
+      "name": "naming",
+      "kind": "rhea.Dialog",
+      "title": "Change device name",
+      "content": "This name will appear on your other Bluetooth devices",
+      "confirmLabel": "OK",
+      "onConfirm": "named",
+      "components": [{ "name": "name", "kind": "rhea.Field", "label": "New name", "maxLength": 20 }]
+    },
+    { "name": "trouble", "kind": "rhea.Dialog", "title": "Unable to connect devices", "content": "Check that the device you’re trying to connect with is still in range and has Bluetooth turned on.", "confirmLabel": "OK", "cancelLabel": "" }
+  ]
+}

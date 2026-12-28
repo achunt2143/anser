@@ -1,0 +1,13 @@
+{
+  "name": "Phone.Network",
+  "kind": "duyo.Control",
+  "components": [
+    {
+      "name": "said",
+      "kind": "rhea.Dialog",
+      "onConfirm": "answered",
+      "onCancel": "over",
+      "components": [{ "name": "reply", "kind": "rhea.Field", "label": "Type your response", "showing": false }]
+    }
+  ]
+}

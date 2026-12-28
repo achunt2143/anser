@@ -1,0 +1,67 @@
+{
+  "name": "Bluetooth Manager",
+  "type": "certified",
+  "role": "system",
+  "launch_path": "/settings.html",
+  "description": "Bluetooth Manager",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "locales": {
+    "en-US": {
+      "name": "Bluetooth",
+      "description": "Bluetooth"
+    }
+  },
+  "default_locale": "en-US",
+  "icons": {
+    "60": "/style/icons/Bluetooth_60.png",
+    "90": "/style/icons/Bluetooth_90.png",
+    "120": "/style/icons/Bluetooth_120.png",
+    "135": "/style/icons/Bluetooth_135.png"
+  },
+  "orientation": "default",
+  "activities": {
+    "share": {
+      "filters": {
+        "blobs": {
+          "required": true
+        }
+      },
+      "disposition": "inline",
+      "returnValue": true,
+      "href": "/transfer.html"
+    },
+    "share-via-bluetooth-only": {
+      "filters": {
+        "type": "text/vcard",
+        "blobs": {
+          "required": true
+        }
+      },
+      "disposition": "inline",
+      "returnValue": true,
+      "href": "/transfer.html"
+    }
+  },
+  "messages": [
+    {
+      "bluetooth-pairing-request": "/message.html"
+    },
+    {
+      "bluetooth-cancel": "/message.html"
+    }
+  ],
+  "permissions": {
+    "attention": {},
+    "bluetooth": {},
+    "device-storage:sdcard": {
+      "access": "readonly"
+    },
+    "settings": {
+      "access": "readwrite"
+    },
+    "desktop-notification": {}
+  }
+}

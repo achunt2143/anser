@@ -1,0 +1,166 @@
+{
+  "name": "Music.App",
+  "kind": "rhea.App",
+  "family": "media",
+  "components": [
+    {
+      "kind": "duyo.FittableRows",
+      "classes": "music-main",
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "content": "Music",
+          "search": true,
+          "onSearch": "searchTapped",
+          "onAction": "searchClosed"
+        },
+        {
+          "name": "words",
+          "kind": "rhea.Field",
+          "type": "search",
+          "placeholder": "Search",
+          "showing": false,
+          "oninput": "wordsChanged"
+        },
+        {
+          "name": "progress",
+          "kind": "rhea.Progress",
+          "label": "Looking for songs",
+          "showing": false
+        },
+        {
+          "name": "homePage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "home",
+              "kind": "Kit.Shelf",
+              "columns": 2,
+              "onChoose": "albumTapped"
+            }
+          ]
+        },
+        {
+          "name": "playlistsPage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "playlists",
+              "kind": "rhea.List"
+            }
+          ]
+        },
+        {
+          "name": "artistsPage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "artists",
+              "kind": "Kit.Shelf",
+              "shape": "round",
+              "onChoose": "artistTapped"
+            }
+          ]
+        },
+        {
+          "name": "albumsPage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "albums",
+              "kind": "Kit.Shelf",
+              "onChoose": "albumTapped"
+            }
+          ]
+        },
+        {
+          "name": "songsPage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "songs",
+              "kind": "Kit.Shelf",
+              "onChoose": "songTapped"
+            }
+          ]
+        },
+        {
+          "name": "foundPage",
+          "kind": "rhea.Page",
+          "fit": true,
+          "showing": false,
+          "components": [
+            {
+              "name": "found",
+              "kind": "Kit.Shelf",
+              "onChoose": "foundTapped"
+            }
+          ]
+        },
+        {
+          "name": "nothing",
+          "kind": "rhea.Empty",
+          "fit": true,
+          "content": "No music found",
+          "showing": false
+        },
+        {
+          "name": "empty",
+          "kind": "rhea.Empty",
+          "fit": true,
+          "appIcon": "music",
+          "content": "Add songs to get started",
+          "detail": "Load songs on to the memory card.",
+          "showing": false
+        },
+        {
+          "name": "now",
+          "kind": "rhea.Item",
+          "classes": "music-now",
+          "showing": false,
+          "ontap": "nowTapped",
+          "components": [
+            {
+              "name": "toggle",
+              "kind": "rhea.RoundButton",
+              "icon": "play",
+              "label": "Play",
+              "ontap": "toggleTapped"
+            }
+          ]
+        },
+        {
+          "name": "tabs",
+          "kind": "rhea.Tabs",
+          "tabs": [
+            "Home",
+            "Playlists",
+            "Artists",
+            "Albums",
+            "Songs"
+          ],
+          "onChange": "tabChosen"
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "kind": "Kit.Stack"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

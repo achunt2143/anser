@@ -1,0 +1,62 @@
+{
+  "name": "Phone.Calls",
+  "kind": "rhea.App",
+  "family": "people",
+  "classes": "calls",
+  "components": [
+    { "name": "photo", "classes": "calls-photo" },
+    { "name": "lines", "classes": "calls-lines" },
+    {
+      "name": "tones",
+      "kind": "duyo.FittableRows",
+      "classes": "calls-keys",
+      "showing": false,
+      "components": [
+        { "name": "typed", "classes": "calls-typed" },
+        { "kind": "Kit.Keys", "fit": true, "onPress": "keyPressed", "onRelease": "keyReleased" }
+      ]
+    },
+    {
+      "name": "tools",
+      "classes": "calls-tools",
+      "components": [
+        { "name": "mute", "kind": "Phone.Tool", "icon": "mic-off", "label": "Mute", "onUsed": "muteTapped" },
+        { "name": "keys", "kind": "Phone.Tool", "icon": "keypad", "label": "Keypad", "onUsed": "keysTapped" },
+        { "name": "speaker", "kind": "Phone.Tool", "icon": "sound", "label": "Speaker", "onUsed": "speakerTapped" },
+        { "name": "add", "kind": "Phone.Tool", "icon": "plus", "label": "Add call", "onUsed": "addTapped" },
+        { "name": "merge", "kind": "Phone.Tool", "icon": "merge", "label": "Merge", "onUsed": "mergeTapped" },
+        { "name": "hold", "kind": "Phone.Tool", "icon": "pause", "label": "Hold", "onUsed": "holdTapped" }
+      ]
+    },
+    {
+      "name": "bottom",
+      "kind": "rhea.ButtonBar",
+      "components": [
+        { "name": "hide", "kind": "rhea.Button", "content": "Hide keypad", "showing": false, "ontap": "hideTapped" },
+        { "name": "end", "kind": "rhea.Button", "icon": "end-call", "content": "End call", "tone": "danger", "ontap": "endTapped" }
+      ]
+    },
+    {
+      "name": "incoming",
+      "kind": "rhea.ButtonBar",
+      "showing": false,
+      "components": [
+        { "kind": "rhea.Button", "icon": "end-call", "content": "Decline", "tone": "danger", "ontap": "endTapped" },
+        { "kind": "rhea.Button", "icon": "phone", "content": "Answer", "tone": "primary", "ontap": "answerTapped" }
+      ]
+    },
+    { "name": "slide", "kind": "Phone.Slide", "showing": false, "onAnswer": "answerTapped", "onDecline": "endTapped" },
+    {
+      "name": "second",
+      "classes": "calls-second",
+      "showing": false,
+      "components": [
+        { "kind": "rhea.Button", "content": "Hold and answer", "tone": "primary", "ontap": "holdAnswerTapped" },
+        { "kind": "rhea.Button", "content": "End and answer", "ontap": "endAnswerTapped" },
+        { "kind": "rhea.Button", "content": "Ignore call", "ontap": "ignoreTapped" }
+      ]
+    },
+    { "name": "pages", "kind": "Kit.Stack" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

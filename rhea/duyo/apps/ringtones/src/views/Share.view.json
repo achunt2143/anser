@@ -1,0 +1,9 @@
+{
+  "name": "Ringtones.Share",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    { "name": "form", "kind": "Ringtones.Create", "onCreated": "created", "onClosed": "closed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

@@ -1754,6 +1754,22 @@
     });
   }
 
+  // ---- Kinds of windows ----------------------------------------------------
+
+  // window.open(url, name, 'attention') asks for a window that covers the lock
+  // screen. Newer engines keep the third argument to themselves, so the page
+  // tells the system the kind first; compat-system.js asks for it.
+  if (!isSystem && bus) {
+    const open = win.open;
+    define(win, 'open', function(url, name, features, ...rest) {
+      if (features) {
+        // Not through call(): it has to go out before the window does.
+        bus.call('frame.window', { kind: String(features) }).catch(() => {});
+      }
+      return open.call(win, url, name, features, ...rest);
+    });
+  }
+
   // ---- Shadow DOM v0 -----------------------------------------------------
   // `modernize.mjs` turned <content select="x"> into <slot data-select="x">.
   // Those slots get a name here, and matching children are sent to it. All

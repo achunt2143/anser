@@ -1,0 +1,65 @@
+{
+  "name": "Settings.Known",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Manage Networks"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "mac",
+          "kind": "rhea.Item",
+          "content": "MAC Address",
+          "attributes": {
+            "role": "listitem"
+          }
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Known Networks"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "none",
+          "showing": false,
+          "classes": "rhea-note",
+          "content": "No networks are known yet."
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Hidden Networks"
+        },
+        {
+          "kind": "rhea.Item",
+          "content": "Join Hidden Network",
+          "chevron": true,
+          "ontap": "hiddenTapped"
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "kind": "Settings.Join",
+      "onDone": "joinDone"
+    },
+    {
+      "name": "ask",
+      "kind": "rhea.Dialog",
+      "title": "Forget network?",
+      "confirmLabel": "Forget",
+      "tone": "danger",
+      "onConfirm": "forgetConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

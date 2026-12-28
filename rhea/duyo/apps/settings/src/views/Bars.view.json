@@ -1,0 +1,87 @@
+{
+  "name": "Settings.Bars",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Call Barring"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "name": "asking",
+          "classes": "rhea-note",
+          "content": "Requesting network info…"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Passcode"
+        },
+        {
+          "kind": "rhea.Item",
+          "content": "Change passcode",
+          "chevron": true,
+          "ontap": "changeTapped"
+        }
+      ]
+    },
+    {
+      "name": "enter",
+      "kind": "rhea.Dialog",
+      "title": "Enter passcode",
+      "confirmLabel": "OK",
+      "content": "In case you don’t know your passcode, please contact your carrier",
+      "components": [
+        {
+          "name": "code",
+          "kind": "rhea.Field",
+          "label": "Passcode",
+          "type": "password",
+          "maxLength": 4
+        }
+      ],
+      "onCancel": "enterCancelled",
+      "onConfirm": "entered"
+    },
+    {
+      "name": "change",
+      "kind": "rhea.Dialog",
+      "title": "Change passcode",
+      "confirmLabel": "Change",
+      "components": [
+        {
+          "name": "now",
+          "kind": "rhea.Field",
+          "label": "Current passcode",
+          "type": "password",
+          "maxLength": 4
+        },
+        {
+          "name": "next",
+          "kind": "rhea.Field",
+          "label": "New passcode",
+          "type": "password",
+          "maxLength": 4
+        },
+        {
+          "name": "again",
+          "kind": "rhea.Field",
+          "label": "Confirm passcode",
+          "type": "password",
+          "maxLength": 4
+        }
+      ],
+      "onConfirm": "changeConfirmed"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

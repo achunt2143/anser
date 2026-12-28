@@ -1,0 +1,16 @@
+{
+  "name": "Settings.Downloads",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Downloads",
+      "components": [{ "name": "clear", "kind": "rhea.HeaderButton", "content": "Clear", "ontap": "clearTapped" }]
+    },
+    { "name": "page", "kind": "rhea.Page", "fit": true, "components": [{ "name": "rows" }] },
+    { "name": "empty", "kind": "rhea.Empty", "fit": true, "appIcon": "browser", "content": "No downloads", "showing": false },
+    { "name": "menu", "kind": "rhea.Menu", "onSelect": "menuChosen" },
+    { "name": "ask", "kind": "rhea.Dialog", "title": "Delete download?", "confirmLabel": "Delete", "tone": "danger", "onConfirm": "deleteConfirmed" },
+    { "name": "toast", "kind": "rhea.Toast" }
+  ]
+}

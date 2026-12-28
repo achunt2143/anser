@@ -1,0 +1,75 @@
+{
+  "name": "Video",
+  "description": "Plays videos",
+  "type": "certified",
+  "launch_path": "/index.html",
+  "orientation": "default",
+  "developer": {
+    "name": "Anser",
+    "url": "https://github.com/achunt2143/anser"
+  },
+  "permissions": {
+    "device-storage:videos": {
+      "access": "readwrite"
+    },
+    "device-storage:sdcard": {
+      "access": "readonly"
+    },
+    "audio-channel-content": {}
+  },
+  "activities": {
+    "pick": {
+      "filters": {
+        "type": [
+          "video/*",
+          "video/webm",
+          "video/mp4",
+          "video/3gpp",
+          "video/3gpp2",
+          "video/ogg"
+        ]
+      },
+      "disposition": "inline",
+      "returnValue": true,
+      "href": "/index.html#pick"
+    },
+    "view": {
+      "filters": {
+        "type": [
+          "video/webm",
+          "video/mp4",
+          "video/3gpp",
+          "video/3gpp2",
+          "video/ogg"
+        ]
+      },
+      "href": "/view.html",
+      "disposition": "inline",
+      "returnValue": true
+    },
+    "open": {
+      "filters": {
+        "type": [
+          "video/webm",
+          "video/mp4",
+          "video/3gpp",
+          "video/3gpp2",
+          "video/ogg"
+        ]
+      },
+      "href": "/view.html",
+      "disposition": "inline",
+      "returnValue": true
+    }
+  },
+  "icons": {
+    "284": "/rhea/skin/icons/video.svg"
+  },
+  "locales": {
+    "en-US": {
+      "name": "Video",
+      "description": "Plays videos"
+    }
+  },
+  "default_locale": "en-US"
+}

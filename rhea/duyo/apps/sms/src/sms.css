@@ -1,0 +1,39 @@
+/* The list: a dot for what is not read yet. */
+.thread .rhea-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread .rhea-item-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread .rhea-item { position: relative; padding-left: 28px; }
+.thread-new .rhea-item-title { font-weight: 500; }
+.thread-new .rhea-item-detail { color: var(--rh-text); }
+.thread-new .rhea-item::before { content: ''; position: absolute; top: calc(50% - 6px); left: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--rh-accent); }
+.thread { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+
+/* A conversation */
+[data-duyo-kind='Messages.Talk'] { display: flex; flex-direction: column; min-height: 0; }
+.talk { flex: 1; min-height: 0; padding-bottom: 12px; overflow-y: auto; overscroll-behavior: contain; }
+.talk-day { margin-bottom: 10px; }
+.talk-row:not(:first-child) > .talk-day { margin-top: 10px; }
+.talk-row { display: flex; flex-direction: column; }
+.talk-message { align-self: flex-start; max-width: 84%; min-width: 72px; margin: 4px 0; padding: 10px 14px 8px var(--rh-gutter); background: var(--rh-strip); }
+.talk-message[data-mine] { align-self: flex-end; padding: 10px var(--rh-gutter) 8px 14px; background: color-mix(in srgb, var(--rh-tint) 34%, var(--rh-bg)); }
+.talk-message > p { margin: 0; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+.talk-message a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.talk-message > footer { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; color: var(--rh-text-2); font-size: 14px; }
+.talk-failed { display: inline-flex; align-items: center; gap: 4px; color: var(--rh-danger); }
+.talk[data-choosing] .talk-message[aria-checked='true'] { box-shadow: inset 0 0 0 3px var(--rh-accent); }
+.talk[data-choosing] .talk-message a { pointer-events: none; }
+.whose { overflow: hidden; padding: 8px var(--rh-gutter); color: var(--rh-text-2); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Writing */
+.composer { display: flex; align-items: flex-end; border-top: 1px solid var(--rh-line); background: var(--rh-strip); }
+.composer > textarea { flex: 1; min-width: 0; max-height: 33vh; padding: 16px 8px 16px var(--rh-gutter); border: 0; outline: 0; background: none; color: var(--rh-text); font: 400 18px/1.35 var(--rh-font); resize: none; }
+.composer > div { display: flex; flex: none; flex-direction: column; align-items: center; width: 68px; padding: 5px 0; }
+.composer button { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--rh-primary); color: var(--rh-on-tint); }
+.composer button:disabled { background: var(--rh-fill); color: var(--rh-text-2); }
+.composer small { color: var(--rh-text-2); font-size: 13px; line-height: 1.3; }
+
+/* Whom it is for */
+.to { display: flex; align-items: flex-start; border-bottom: 1px solid var(--rh-line); }
+.to > div { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-height: 34vh; padding: 9px 0 9px var(--rh-gutter); overflow-y: auto; }
+.to input { flex: 1 1 130px; min-width: 0; height: 42px; padding: 0; border: 0; outline: 0; background: none; color: var(--rh-text); font: 400 18px var(--rh-font); }
+.to-person { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--rh-tint) 34%, var(--rh-bg)); color: var(--rh-text); font: 400 17px var(--rh-font); }
+.to-contacts { display: flex; flex: none; align-items: center; justify-content: center; width: 60px; height: 60px; border: 0; background: none; color: var(--rh-accent); }
