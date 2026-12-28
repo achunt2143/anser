@@ -18,7 +18,7 @@
         {
           "classes": "song",
           "components": [
-            { "name": "cover", "kind": "rhea.Picture", "size": 72, "components": [{ "kind": "rhea.AppIcon", "icon": "music", "size": 72 }] },
+            { "name": "cover", "kind": "rhea.Picture", "size": 72, "bare": true, "components": [{ "kind": "rhea.AppIcon", "icon": "music", "size": 72 }] },
             { "classes": "song-text", "components": [{ "name": "title", "classes": "song-title" }, { "name": "artist", "classes": "song-artist" }] },
             { "name": "play", "kind": "rhea.RoundButton", "icon": "play", "label": "Play", "ontap": "playTapped" }
           ]

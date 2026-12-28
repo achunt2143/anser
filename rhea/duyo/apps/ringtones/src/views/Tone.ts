@@ -33,16 +33,17 @@ kind({
                 kind: 'rhea.Item',
                 classes: 'tone',
                 ontap: 'toneTapped',
-                components: [this['more'] ? { kind: 'rhea.RoundButton', icon: 'more', label: `More about ${tone!.name}`, ontap: 'moreTapped' } : { name: 'tick', kind: 'rhea.Icon', icon: 'tick' }],
+                components: [this['more'] ? { kind: 'rhea.RoundButton', icon: 'more', size: 'small', tone: 'bare', label: `More about ${tone!.name}`, ontap: 'moreTapped' } : { name: 'tick', kind: 'rhea.Icon', icon: 'tick' }],
               },
             ],
         { owner: this },
       );
     }
     if (!tone) return;
-    const { tone: line, tick } = this.$ as unknown as Record<string, import('@duyojs/duyo').Component>;
+    const { tone: line, tick } = this.$ as unknown as Record<string, import('@duyojs/duyo').Component & { setCurrent(value: boolean): void }>;
     line!.setContent(tone.name);
     line!.set('detail', tone.detail ?? '');
+    line!.setCurrent(!!playing);
     line!.set('attributes', { 'data-playing': String(!!playing), ...(tick ? { role: 'radio', 'aria-checked': String(!!chosen) } : { 'aria-pressed': String(!!playing) }) });
     tick?.setShowing(!!chosen);
   },
