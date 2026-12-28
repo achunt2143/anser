@@ -10,7 +10,7 @@ export default view(spec, {
   create() {
     this.inherited();
     this.$.list.createComponents(
-      WALLPAPERS.map((src, index) => ({ kind: 'rhea.Picture', src, attributes: { role: 'button', tabindex: 0, 'aria-label': `Wallpaper ${index + 1}` }, ontap: 'pictureTapped' })),
+      WALLPAPERS.map((src, index) => ({ kind: 'rhea.Picture', src, ratio: '9 / 14', attributes: { role: 'button', tabindex: 0, 'aria-label': `Wallpaper ${index + 1}` }, ontap: 'pictureTapped' })),
       { owner: this },
     );
     onActivity((activity) => (this.activity = activity));
