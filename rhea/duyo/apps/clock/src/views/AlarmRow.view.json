@@ -2,6 +2,7 @@
   "name": "Clock.AlarmRow",
   "kind": "rhea.Item",
   "classes": "clock-alarm",
+  "large": true,
   "events": {
     "onSwitch": ""
   },

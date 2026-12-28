@@ -22,8 +22,8 @@
     {
       "kind": "rhea.ButtonBar",
       "components": [
-        { "name": "snooze", "kind": "rhea.Button", "content": "Snooze", "ontap": "snoozeTapped" },
-        { "kind": "rhea.Button", "content": "Stop", "tone": "primary", "ontap": "stopTapped" }
+        { "name": "snooze", "kind": "rhea.Button", "content": "Snooze", "size": "large", "over": true, "ontap": "snoozeTapped" },
+        { "kind": "rhea.Button", "content": "Stop", "tone": "primary", "size": "large", "over": true, "ontap": "stopTapped" }
       ]
     }
   ]

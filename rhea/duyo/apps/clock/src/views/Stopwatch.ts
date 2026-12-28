@@ -10,6 +10,7 @@ kind({
   name: 'Clock.LapRow',
   kind: 'rhea.Item',
   classes: 'clock-lap',
+  strongValue: true,
   itemChanged() {
     const lap = this['item'] as Lap;
     this['setContent'](`Lap ${lap.id}`);
