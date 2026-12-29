@@ -71,7 +71,8 @@ Where it may lead: [one-system.md](one-system.md).
     ./run-with-pyxis.sh gnome-calculator     and a program of the computer
 
 It opens one window. Where it looks for Pyxis is in the script. Echo runs in a closed box,
-so nothing on the computer changes. The engine needs Pyxis's changes as well:
+so nothing on the computer changes. The engine needs Pyxis's changes as well, as a patch in `engine-esr153/vela`.
+**That patch is not in this repository**: it belongs to Pyxis and has not been published in this version. With it:
 
     WITH_VELA=1 ./get-sources.sh engine-esr153
     ./build-esr153.sh                        Anser's program

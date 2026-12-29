@@ -20,7 +20,7 @@ LINKS = {SYS + 'default.target': '/' + LIB + 'anser.target',
          SYS + 'sysinit.target.wants/anser-way-back.service': '/' + LIB + 'anser-way-back.service'}
 VERSION = open(os.path.join(here, '../../VERSION')).read().strip()
 FILES = {'etc/hostname': 'anser\n',
-         'etc/os-release': f'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser {VERSION}"\nVERSION_ID={VERSION}\n'}
+         'etc/os-release': f'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser {VERSION.replace("-", " ")}"\nVERSION_ID={VERSION}\n'}
 
 PIONEER = 'usr/share/luneos/adaptations/pioneer/deviceinfo'
 CHANGED = ('etc/passwd', 'etc/group', 'etc/bluetooth/main.conf', PIONEER)

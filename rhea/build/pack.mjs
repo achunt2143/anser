@@ -319,15 +319,17 @@ const settings = JSON.parse(addresses(fs.readFileSync(
 Object.assign(settings, JSON.parse(addresses(fs.readFileSync(
   path.join(rhea, 'build/config/rhea-settings.json'), 'utf8'))));
 // What Settings > Device Information says. The engine adds its own version.
+// VERSION may be '1.0-beta': the system compares only the number of it.
 const version = fs.readFileSync(path.join(rhea, '../VERSION'), 'utf8').trim();
+const number = version.replace(/-.*/, '');
 let commit = '';
 try {
   commit = execFileSync('git', ['describe', '--always', '--dirty', '--exclude=*'],
     { cwd: rhea, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 } catch (e) { /* not from a checkout */ }
 Object.assign(settings, {
-  'deviceinfo.os': version,
-  'deviceinfo.software': `Anser ${version}`,
+  'deviceinfo.os': number,
+  'deviceinfo.software': `Anser ${version.replace('-', ' ')}`,
   'deviceinfo.build_number': commit
 });
 settings['wallpaper.image'] = 'data:image/jpeg;base64,' +
@@ -394,7 +396,7 @@ data_path = "${daemon}/apps-data"
 uds_path = "${daemon}/apps.sock"
 cert_type = "test"
 updater_socket = "${daemon}/updater.sock"
-user_agent = "Mozilla/5.0 (Mobile; rv:153.0) Gecko/153.0 Firefox/153.0 Anser/${version}"
+user_agent = "Mozilla/5.0 (Mobile; rv:153.0) Gecko/153.0 Firefox/153.0 Anser/${number}"
 allow_remove_preloaded = false
 
 [procmanager_service]

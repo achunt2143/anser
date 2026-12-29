@@ -130,8 +130,7 @@ strips and lists from edge to edge.
 
 - **Groups on Home:** the headings can be folded, but not renamed, added or
   removed.
-- **Restart in the power menu:** on a computer it quits Anser but does not start it again. The
-  phone restarts, but into LuneOS ([dual boot](dual-boot.md)).
+- **Restart in the power menu** leads to LuneOS on the phone, on purpose ([dual boot](dual-boot.md)).
 
 ## On the Xperia XA2 (H3113)
 

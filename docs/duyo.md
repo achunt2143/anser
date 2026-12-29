@@ -107,13 +107,12 @@ the work: "Reset phone", app permissions, mono sound and the screen reader first
 
 Two limits come from the engine and not from the apps:
 
-- On the phone a film in 720p (H.264) plays with about half of its pictures left out. The
-  phone's own videos are WebM.
+- On the phone a film in 720p (H.264) plays with about half of its pictures left out
+  ([video.md](video.md)).
 - A video filmed with the phone held sideways is kept lying on its side.
 
-And one from the phone: its processor compresses the videos, so a film in 1080p has only
-about 9 to 12 pictures a second. In 720p it has 23 to 25. The size is chosen in Camera's
-options; 1080p is what it starts with. Changing the size starts the camera anew, which takes
+Videos are recorded by the phone's video chip since 28 December: 29.5 pictures a second in
+1080p, which is what Camera starts with. The size is chosen in its options. Changing the size starts the camera anew, which takes
 nearly 3 seconds, and nothing can be taken until then.
 
 ## How it is built
@@ -124,8 +123,8 @@ Gaia's of the same name. `GAIA_APPS="clock fm" node rhea/build/pack.mjs` packs G
 these once more, to compare.
 
 Duyo comes from npm (1.4.0). Rhea's look is a package of its own, `@duyojs/rhea`, in the
-repository `duyo-packs`, which is expected in `src/duyo-packs`. `get-sources.sh packs` fetches it as soon
-as it is published, which it is **not yet**. Without it, `rhea/build.sh` says so and packs Gaia's apps.
+repository [duyo-packs](https://github.com/achunt2143/duyo-packs), which is expected in `src/duyo-packs`.
+`get-sources.sh packs` fetches it. Without it, `rhea/build.sh` says so and packs Gaia's apps.
 
 Usage (`rhea/duyo/apps/costcontrol`) and the operator's push messages (`rhea/duyo/apps/wappush`)
 were written with `@duyojs/rhea` on 29 December, without adding parts to the pack:
@@ -143,4 +142,5 @@ and viewed-message rules in IndexedDB, and saves provisioned APNs into `ril.data
 
 1. What only Gaia's apps needed goes: their folders, sheets and what is then unused of the
    compatibility layer.
-2. Rhea as a whole design system: the plan is in `duyo-packs`, `docs/next-steps.md`.
+2. Rhea as a whole design system: what is done and what is next is in
+   [duyo-packs](https://github.com/achunt2143/duyo-packs/blob/main/docs/next-steps.md).

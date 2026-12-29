@@ -7,7 +7,8 @@
 #   ./get-sources.sh packs           only Rhea's look, the pack that the apps are drawn with
 #                                    (PACKS=<address or folder> takes it from there)
 #   WITH_VELA=1 ./get-sources.sh engine-esr153   with the changes of Pyxis's engine, too,
-#                                    on a branch "shared" (see docs/pyxis.md)
+#                                    on a branch "shared", if they are in engine-esr153/vela
+#                                    (not part of this repository: see docs/pyxis.md)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 get() { # name, folder, version, address ...
@@ -31,7 +32,8 @@ finish() { # name, folder, unfinished folder
   local name=$1 dir=$2 part=$3
   [ ! -d "$name/patches" ] || git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
     am -q --whitespace=nowarn "$PWD/$name/patches/"*.patch || { echo "$name: a patch does not fit"; return 1; }
-  if [ -n "$WITH_VELA" ] && [ -d "$name/vela" ]; then
+  if [ -n "$WITH_VELA" ] && [ "$name" = engine-esr153 ]; then
+    [ -d "$name/vela" ] || { echo "$name: Vela's changes are not in $name/vela (docs/pyxis.md)"; return 1; }
     git -C "$part" checkout -q -B shared
     git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
       am -q --whitespace=nowarn "$PWD/$name/vela/"*.patch || { echo "$name: Vela's changes do not fit"; return 1; }
@@ -62,7 +64,7 @@ for what; do
   case $what in
     service) get service api-daemon 258e11dafa1020acd5a92d3ae3563e566b685ef1 \
       https://github.com/capyloon/api-daemon;;
-    packs) get packs duyo-packs ccc6f16ea0712bb3bc62eca08a5420746a3cee73 \
+    packs) get packs duyo-packs 866f66d13bdadb74f2781bd6eb5785f273ea6bae \
       "${PACKS:-https://github.com/achunt2143/duyo-packs}";;
     engine-esr153) firefox 153.9.0esr \
       ddfc6ee6a3c1ee1af70630a09e1273325dfaec3de3ee42dd56e0c5397b04fd56;;

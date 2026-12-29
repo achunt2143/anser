@@ -84,7 +84,7 @@ the difference; outside `anser/` they change little.
 5. **The phone.** Done on 28 December 2026: about as fast as before, and `phone/tests` pass
    (`docs/status.md`).
 6. **gecko-b2g 123 is gone.** Done on 29 December 2026: its patches, its build script and the
-   workarounds made for it. They are in this repository's history, up to commit `c5e2d33`.
+   workarounds made for it. They are in this repository's history, up to commit `28de70c`.
 
 A copy of gecko-b2g as it was when Anser began is at
 [achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g); nothing is developed there.
