@@ -44,8 +44,9 @@ Every part, how it was tried, and what was measured: [docs/status.md](docs/statu
 
 ## Try it on Linux
 
-You need about 40 GB of disk space, some patience for the engine, and the tools listed under [Build tools](#build-tools).
-So far this has been done on one computer only, with Ubuntu, so expect to fit `mozconfig-esr153` to yours.
+You need about 30 GB of disk space, the tools listed under [Build tools](#build-tools), and some patience: with 12 threads
+and 30 GB of memory, the engine takes 36 minutes. So far this has been done on one computer only, with Ubuntu, so expect to
+fit `mozconfig-esr153` to yours.
 
 ```sh
 git clone https://github.com/achunt2143/anser ~/anser
