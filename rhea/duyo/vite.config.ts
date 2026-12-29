@@ -46,8 +46,8 @@ export default defineConfig({
   plugins: [duyoViews({ dir: root }), gaiaFiles(), ...ownPlugins],
   resolve: { alias: { '#kit': join(here, 'kit') }, dedupe: ['react', 'react-dom'] },
   build: {
-    // The phone's engine is Gecko 123.
-    target: 'firefox123',
+    // Anser's engine.
+    target: 'firefox153',
     outDir: join(here, 'out', app),
     emptyOutDir: true,
     // Packed as it is; the apps are read from the device, so nothing is won by many small files.

@@ -2,7 +2,8 @@
 # Fetches the projects that Anser changes, each at one exact version, and puts
 # Anser's patches on top. What is in src/ already is left as it is.
 #   ./get-sources.sh                 the engine and the service
-#   ./get-sources.sh engine-esr153   the new engine, on Firefox ESR 153
+#   ./get-sources.sh engine-esr153   only the engine, on Firefox ESR 153
+#   ./get-sources.sh service         only the service
 #   WITH_VELA=1 ./get-sources.sh engine-esr153   with the changes of Pyxis's engine, too,
 #                                    on a branch "shared" (see docs/pyxis.md)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
@@ -54,11 +55,9 @@ firefox() { # version, checksum
   finish "$name" "$dir" "$part"
 }
 
-[ $# -gt 0 ] || set -- engine service
+[ $# -gt 0 ] || set -- engine-esr153 service
 for what; do
   case $what in
-    engine) get engine gecko-b2g 01c461731c5d86c0e2c8ffef05f55e25092c0858 \
-      https://github.com/capyloon/gecko-b2g https://github.com/achunt2143/gecko-b2g;;
     service) get service api-daemon 258e11dafa1020acd5a92d3ae3563e566b685ef1 \
       https://github.com/capyloon/api-daemon;;
     engine-esr153) firefox 153.9.0esr \

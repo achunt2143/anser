@@ -73,7 +73,6 @@ run-engine)
   # engine draws without the graphics chip.
   export EGL_PLATFORM=wayland GLIBC_TUNABLES=glibc.rtld.optional_static_tls=32768
   export GSETTINGS_SCHEMA_DIR=$A/share/glib-2.0/schemas GSETTINGS_BACKEND=memory LD_LIBRARY_PATH=$A/engine:$A/lib
-  engine=$A/engine/anser; [ -x $engine ] || engine=$A/engine/b2g  # b2g: Gecko 123, until December 2026
-  as $engine --no-remote --profile "${ANSER_PROFILE:-$A/run/profile}" --type=session $DEV ;;
+  as $A/engine/anser --no-remote --profile "${ANSER_PROFILE:-$A/run/profile}" --type=session $DEV ;;
 *) echo "usage: anser.sh start [dev] | stop | log | check | own" ;;
 esac

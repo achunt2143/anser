@@ -22,7 +22,7 @@
   define(win, 'systemLocation', new URL('http://system.localhost:' +
     Services.prefs.getIntPref('rhea.port', 8081) + '/'));
 
-  // Newer engines have a Scheduler of their own. The system app looks for its
+  // The engine has a Scheduler of its own. The system app looks for its
   // module of that name first, and would take the engine's for it.
   delete win.Scheduler;
 

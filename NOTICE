@@ -13,13 +13,11 @@ own licences, which are next to them.
 rhea/skin/fonts/ has Fira Sans, Copyright 2012-2015 The Mozilla Foundation and
 Telefonica S.A., under the SIL Open Font License 1.1 (see OFL.txt there).
 
-engine/patches/ changes gecko-b2g (https://github.com/capyloon/gecko-b2g), a
-version of Mozilla's Gecko kept by KaiOS Technologies and the Capyloon project,
-and is licensed under the Mozilla Public License 2.0 (see engine/LICENSE).
-
 engine-esr153/patches/ changes Firefox ESR 153 (https://www.mozilla.org/firefox/)
 and is licensed under the Mozilla Public License 2.0 (see engine-esr153/LICENSE).
-Parts of it come from gecko-b2g.
+Parts of it come from gecko-b2g (https://github.com/capyloon/gecko-b2g), a version
+of Mozilla's Gecko kept by KaiOS Technologies and the Capyloon project, under the
+same licence.
 
 service/patches/ changes api-daemon (https://github.com/capyloon/api-daemon) by
 the Capyloon project, licensed under the Apache License, Version 2.0.

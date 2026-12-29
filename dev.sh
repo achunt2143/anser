@@ -1,14 +1,10 @@
 #!/bin/bash
 # Restart Anser with remote control and wait until it answers. For development.
-#   ANSER_ENGINE=esr153 ./dev.sh    the new engine, on port 2829, next to the old one
-A="$HOME/anser"
-case "$ANSER_ENGINE" in
-  esr153) EXE=gecko-esr153/obj-anser/dist/bin/anser; PORT=2829; PID="$A/run/esr153.pid"
-    MORE=-remote-allow-system-access;; # newer versions ask for it
-  *) EXE=gecko-b2g/obj-anser/dist/bin/b2g; PORT=2828; PID="$A/run/b2g.pid";;
-esac
+#   ./dev.sh         start it, or start it again, on port 2828 (a phone is on 2829)
+#   ./dev.sh stop    end it
+A="$HOME/anser"; PORT="${MARIONETTE_PORT:-2828}"; PID="$A/run/anser.pid"
 # Stops only the instance that this script started.
-BIN="$(readlink -f "$A/src/$EXE")"
+BIN="$(readlink -f "$A/src/gecko-esr153/obj-anser/dist/bin/anser")"
 OLD=$(cat "$PID" 2>/dev/null)
 if [ -n "$OLD" ] && [ "$(readlink "/proc/$OLD/exe")" = "$BIN" ]; then
   kill "$OLD"
@@ -20,7 +16,7 @@ if ss -ltn | grep -q "127.0.0.1:$PORT "; then
   echo "port $PORT is still taken by another instance:"; ss -ltnp | grep "$PORT"; exit 1
 fi
 [ "$1" = stop ] && exit
-ANSER_DEV=1 MARIONETTE_PORT=$PORT ANSER_ARGS="--marionette $MORE" setsid "$A/run.sh" > /dev/null 2>&1 < /dev/null &
+ANSER_DEV=1 MARIONETTE_PORT=$PORT ANSER_ARGS="--marionette -remote-allow-system-access" setsid "$A/run.sh" > /dev/null 2>&1 < /dev/null &
 for _ in $(seq 60); do
   sleep 1
   if ss -ltn | grep -q "127.0.0.1:$PORT "; then

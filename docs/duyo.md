@@ -107,9 +107,8 @@ the work: "Reset phone", app permissions, mono sound and the screen reader first
 
 Two limits come from the engine and not from the apps:
 
-- Gecko 123, the phone's engine until 28 December, played no H.264, so most `.mp4` films did
-  not appear in Video there. Firefox ESR 153 plays them. On the phone a film in 720p played
-  with about half of its pictures left out. The phone's own videos are WebM.
+- On the phone a film in 720p (H.264) plays with about half of its pictures left out. The
+  phone's own videos are WebM.
 - A video filmed with the phone held sideways is kept lying on its side.
 
 And one from the phone: its processor compresses the videos, so a film in 1080p has only

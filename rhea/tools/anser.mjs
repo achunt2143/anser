@@ -10,6 +10,10 @@
  *   node tools/anser.mjs app settings 'return ...'   run code in an open app
  *   node tools/anser.mjs wait ms
  * Several commands can be chained with "--".
+ *
+ * "shot" draws the page anew. What is half see-through in an app, such as a switch
+ * that is off limits, is then cut off at the bottom; on the display it is whole.
+ * phone/tests/frames.sh shows what the display really gets.
  */
 import net from 'node:net';
 import fs from 'node:fs';

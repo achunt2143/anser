@@ -394,7 +394,7 @@ data_path = "${daemon}/apps-data"
 uds_path = "${daemon}/apps.sock"
 cert_type = "test"
 updater_socket = "${daemon}/updater.sock"
-user_agent = "Mozilla/5.0 (Mobile; rv:123.0) Gecko/123.0 Firefox/123.0 Anser/0.1"
+user_agent = "Mozilla/5.0 (Mobile; rv:153.0) Gecko/153.0 Firefox/153.0 Anser/${version}"
 allow_remove_preloaded = false
 
 [procmanager_service]

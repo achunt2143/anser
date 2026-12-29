@@ -19,18 +19,19 @@ The scripts expect it in `~/anser` (a link is enough).
     (cd rhea/build && npm ci)
 
 Then build it (below). So far this has been done on one computer only, with Ubuntu;
-expect to fit `mozconfig-anser` to yours. It wants about 20 GB for the engine.
+expect to fit `mozconfig-esr153` to yours. The engine wants about 35 GB of disk space.
 
 ## Run it
 
     ./run.sh            # 390x844 window
     ./run.sh 412x915    # another size
 
-    ANSER_ENGINE=esr153 ./run.sh    # on the new engine, Firefox ESR 153
-
 `run.sh` starts the app server (`run-daemon.sh`) if it is not running yet, then
-the engine. All data is kept in `run/profile`, for the new engine in
-`run/profile-esr153`.
+the engine, Firefox ESR 153. All data is kept in `run/profile-esr153`; `run/profile`
+has the built apps.
+
+Until 29 December 2026 it started an older engine, Gecko 123, which kept its data in
+`run/profile`. That data is not used any more, but it is still there: nothing deletes it.
 
 ## Parts
 
@@ -40,18 +41,16 @@ the engine. All data is kept in `run/profile`, for the new engine in
 | `rhea/duyo/` | Rhea's apps written anew with Duyo, one after the other: [docs/duyo.md](docs/duyo.md) | Apache-2.0 |
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
-| `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
-| `engine-esr153/patches/` | The new engine, on the phone, too: a small application of Anser's own on Firefox 153.9.0esr | MPL-2.0 |
+| `engine-esr153/patches/` | The engine: a small application of Anser's own on Firefox 153.9.0esr | MPL-2.0 |
 | `service/patches/` | Anser's changes to the background service, on top of `258e11daf` | Apache-2.0 |
 | `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
-| `src/gecko-b2g/` | The first engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |
+| `src/gecko-esr153/` | Firefox ESR 153 with these changes (not in this repository) | MPL-2.0 |
 | `src/api-daemon/` | Device services and app server, in Rust (not in this repository) | Apache-2.0 |
 
 ## Build it
 
     (cd src/api-daemon && cargo build --release)   # app server
-    ./build-engine.sh        # the engine; log in logs/build.log
-    ./get-sources.sh engine-esr153 && ./build-esr153.sh   # the new engine
+    ./build-esr153.sh        # the engine; log in logs/build-esr153.log
     rhea/build.sh            # every app into run/profile
     rhea/build.sh clock      # one app
     node rhea/build/pack.mjs # enough after a change to rhea/compat or rhea/skin
@@ -63,11 +62,10 @@ the engine. All data is kept in `run/profile`, for the new engine in
 system app) and `app <name>` (inside an app), joined with `--`. `logfilter.sh`
 shows the log without the usual noise.
 
-The engine needs what `mozconfig-anser` names: Mozilla's clang 19 and system roots in
-`~/.mozbuild`, Rust 1.75, cbindgen 0.26 in `tools/bin`, and Python 3.11.
-
-The new engine is built with `mozconfig-esr153`: a current Rust and Mozilla's own
-tools. Its script waits until there is enough memory, since the last step takes much.
+The engine needs what `mozconfig-esr153` names: Mozilla's clang 19, system roots, nasm and sccache in
+`~/.mozbuild`, a current Rust from rustup, cbindgen 0.29.4 in `~/.mozbuild/cbindgen-esr153`, and
+Python 3.12 from pyenv (`env-esr153.sh`). Its script waits until there is enough memory, since the
+last step takes much.
 
 What works and what does not is in [docs/status.md](docs/status.md), what is left
 for 1.0 in [docs/1.0.md](docs/1.0.md), the longer road in [docs/plan.md](docs/plan.md).

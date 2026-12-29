@@ -2,14 +2,14 @@
 # Start Anser in a window: the app server, then the engine with Rhea.
 #   ./run.sh            phone-sized window (390x844)
 #   ./run.sh 412x915    another size
-#   ANSER_ENGINE=esr153 ./run.sh    on the new engine, with a profile of its own
 A="$HOME/anser"; SIZE="${1:-390x844}"
-case "$ANSER_ENGINE" in
-  esr153) TREE=gecko-esr153; NAME=anser; PROFILE="$A/run/profile-esr153";;
-  *) TREE=gecko-b2g; NAME=b2g; PROFILE="$A/run/profile";;
-esac
-BIN="$A/src/$TREE/obj-anser/dist/bin"
-[ -d "$A/run/profile/webapps/system" ] || "$A/rhea/build.sh" || exit 1
+BIN="$A/src/gecko-esr153/obj-anser/dist/bin"
+# The build puts the apps here. Until December 2026 it was the old engine's
+# profile, too; what one kept there then is left alone.
+BUILT="$A/run/profile"
+PROFILE="$A/run/profile-esr153"
+[ -x "$BIN/anser" ] || { echo "The engine is not built yet: ./build-esr153.sh"; exit 1; }
+[ -d "$BUILT/webapps/system" ] || "$A/rhea/build.sh" || exit 1
 mkdir -p "$A/logs"
 
 if ! curl -s -o /dev/null -m 2 http://system.localhost:8081/manifest.webapp; then
@@ -22,13 +22,10 @@ if ! curl -s -o /dev/null -m 2 http://system.localhost:8081/manifest.webapp; the
   done
 fi
 
-# The new engine shows the same apps; its data and settings are its own.
-if [ "$PROFILE" != "$A/run/profile" ]; then
-  mkdir -p "$PROFILE/rhea"
-  ln -sfn ../profile/webapps "$PROFILE/webapps"
-  cp "$A"/run/profile/rhea/{registry,settings-default}.json "$PROFILE/rhea/"
-  cp "$A/run/profile/user.js" "$PROFILE/user.js"
-fi
+mkdir -p "$PROFILE/rhea"
+ln -sfn ../profile/webapps "$PROFILE/webapps"
+cp "$BUILT"/rhea/{registry,settings-default}.json "$PROFILE/rhea/"
+cp "$BUILT/user.js" "$PROFILE/user.js"
 
 # Without a camera, the engine's moving test picture stands in for one.
 USERJS="$PROFILE/user.js"
@@ -50,5 +47,5 @@ install -Dm644 -t "$BIN/fonts" "$A"/rhea/skin/fonts/*.ttf
 rm -rf "$PROFILE/startupCache"
 cd "$BIN" || exit 1
 MOZ_ENABLE_WAYLAND=1 LD_LIBRARY_PATH="$BIN" \
-  "$BIN/$NAME" --no-remote --profile "$PROFILE" \
-  --type=desktop --size="$SIZE" ${ANSER_ARGS} 2>&1 | tee "$A/logs/run${ANSER_ENGINE:+-$ANSER_ENGINE}.log"
+  "$BIN/anser" --no-remote --profile "$PROFILE" \
+  --type=desktop --size="$SIZE" ${ANSER_ARGS} 2>&1 | tee "$A/logs/run.log"

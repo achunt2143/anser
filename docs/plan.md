@@ -2,7 +2,7 @@
 
 Anser brings back Firefox OS: its interface, on an engine of today. It is an
 experiment, but one that should last. Written 24 December 2026, brought up to date on
-27 December.
+29 December.
 
 - **Anser** is the system, the repository and the app ID prefix (`org.anser.*`).
   Anser is the brightest star in Vulpecula, "the little fox".
@@ -14,7 +14,7 @@ experiment, but one that should last. Written 24 December 2026, brought up to da
 | Layer | Used | Instead of |
 | --- | --- | --- |
 | Interface | Gaia 2.6 (July 2016), its apps moving to Duyo | 2.5; or the last `master`, which had lost most of the apps |
-| Engine | Firefox ESR 153, with what Anser needs on top | gecko-b2g 123, the first one, still what `./run.sh` starts |
+| Engine | Firefox ESR 153, with what Anser needs on top | gecko-b2g 123, the first one, until December 2026 |
 | Service | `api-daemon`, for apps and settings | the device interfaces that Gecko dropped |
 | Phone | the drivers and base system of LuneOS (Halium) | building Android with Gonk |
 
@@ -26,7 +26,7 @@ that time.
 carried it on up to 123, and Capyloon built on that. It was the newest engine found
 that can still run one system app that holds all others, which is how Gaia works. It
 showed that Gaia can live on a modern engine. Nobody has worked on it since August
-2024, so it gets no security fixes: it is a stepping stone.
+2024, so it gets no security fixes: it was a stepping stone.
 
 ## The missing interfaces
 
@@ -83,21 +83,20 @@ the difference; outside `anser/` they change little.
 4. **The sandbox is on.** Done, as strict as Firefox has it on Linux.
 5. **The phone.** Done on 28 December 2026: about as fast as before, and `phone/tests` pass
    (`docs/status.md`).
-6. **gecko-b2g 123 goes.** Next: on a computer it is still what `./run.sh` starts without
-   `ANSER_ENGINE=esr153`, and what `build-engine.sh` builds.
+6. **gecko-b2g 123 is gone.** Done on 29 December 2026: its patches, its build script and the
+   workarounds made for it. They are in this repository's history, up to commit `c5e2d33`.
 
-It gets no more changes. A copy of it as it was when
-Anser began is at [achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g);
-nothing is developed there.
+A copy of gecko-b2g as it was when Anser began is at
+[achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g); nothing is developed there.
 
 ## How changes to other projects are kept
 
-As patches in this repository (`engine/patches`, `engine-esr153/patches`, `service/patches`) on one exact
+As patches in this repository (`engine-esr153/patches`, `service/patches`) on one exact
 version. `get-sources.sh` puts the two together.
 
 ## Risks
 
-- **Security:** the new engine has today's fixes and its sandbox, but every new ESR version
+- **Security:** the engine has today's fixes and its sandbox, but every new ESR version
   has to be merged and built here. The phone's drivers are old and get no fixes; its kernel (4.19-cip) still does.
 - **Calls and texts** have only been tried against a stand-in.
 - **Names:** a first look at trademarks is in [names.md](names.md): Anser looks free, Rhea has a neighbour. Domains have not been checked.

@@ -1,6 +1,6 @@
 # Status
 
-As of 28 December 2026. Everything under "Works" was tried on the running
+As of 29 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
 ![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
@@ -10,10 +10,10 @@ The apps: [2026-12-26-feathers.png](progress/2026-12-26-feathers.png).
 The first modern look, of 24 December, is in
 [2026-12-24-before-and-after.png](progress/2026-12-24-before-and-after.png).
 
-## The new engine
+## The engine
 
-Rhea runs on **Firefox ESR 153**: since 27 December on a computer
-(`ANSER_ENGINE=esr153 ./run.sh`), since 28 December on the phone.
+Rhea runs on **Firefox ESR 153**, on a computer (`./run.sh`) and on the phone. Until the end of
+December 2026 it ran on Gecko 123, which is gone since the 29th.
 
 ![Home, Phone, a website, the open apps and Messages](progress/2026-12-27-firefox-esr-153.png)
 
@@ -178,13 +178,13 @@ answers.
 | It opens again | 0.43-0.51 s | 0.35 s |
 
 What was wrong: the engine's test of the graphics driver failed, so nothing the
-driver had prepared was kept (patch 0013); every file from the background
+driver had prepared was kept (now in patch 0003); every file from the background
 service came 40 ms late (`service/patches/0001`); opening the tray restyled
 everything on the screen; the processor slowed down between touches. What is
 left: closing the tray with the round button pauses for about 0.1 s, and each app
 start spends about 0.3 s in the compatibility layer and in measuring titles.
 
-The new engine is about as fast, measured with the same apps on 28 December. The time is
+Firefox ESR 153 is about as fast, measured with the same apps on 28 December. The time is
 from the touch on, in milliseconds: the app has opened / it is opened again.
 
 | | Gecko 123 | ESR 153 |
@@ -217,7 +217,7 @@ task view they stay and start again. With 1.7 GB taken by a test program the pho
 answered within 0.12 s; with 1.9 GB, which nothing can make up for, Anser itself was
 started again (`phone/tests/memory.py`).
 
-The new engine takes about 70 MB more for itself, and still leaves as much memory free. Its
+Firefox ESR 153 takes about 70 MB more for itself, and still leaves as much memory free. Its
 main process grows while apps are changed quickly and shrinks again at rest. On Firefox ESR
 153.9.0 (29 December), three rounds of `phone/tests/stress.sh` across 14 apps had 0 crashes and
 0 restarts (`856 MB` free), `memory.py` closed 14 of 16 background processes while keeping the
@@ -256,8 +256,7 @@ Anser is made by very few people, and nobody from outside has examined it. What 
 **What protects you**
 
 - The engine is Firefox ESR 153.9.0, with that version's security fixes. Websites and apps run in its
-  sandbox, each site in a process of its own. (Gecko 123, which `./run.sh` still starts on a computer,
-  has neither the fixes nor the sandbox.)
+  sandbox, each site in a process of its own.
 - Certificates that were withdrawn are refused, and dangerous extensions are blocked. Both lists come
   from Mozilla's public server, once a day, without an account. Until 28 December neither was in use,
   though this page only said that they get no updates.
@@ -269,7 +268,7 @@ Anser is made by very few people, and nobody from outside has examined it. What 
 **What does not**
 
 - **Nothing is encrypted.** Whoever holds the phone can read its storage, with or without the passcode. On a
-  computer, the data is in `run/profile`.
+  computer, the data is in `run/profile-esr153`.
 - **No updates by themselves.** A fix reaches you when somebody builds a new version and you install it.
 - **No warnings about fake or dangerous websites.** Firefox gets them from Google, for which every maker needs
   an account and a key.
@@ -296,15 +295,10 @@ reads the short form at the end of the first-time setup and in Settings > Device
 - The phone plays H.264 in 720p with about half of the pictures left out, on the
   processor; ways to move playing to the video chip are compared in [video.md](video.md).
 - When Home starts anew, the calendar and the clock come a moment after the others.
-- The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
-  "Failed to retrieve icon". No visible effect has been found.
-- The old engine's user agent still says `Firefox/123.0 B2GOS/4.0`. The new one says
-  `Mobile`, so websites send their phone pages.
-- On the old engine, a page in fullscreen sits a little too low.
+- The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget",
+  "Failed to retrieve icon" and, at a start, "Failed to load icon". No visible effect has been found.
 - A swipe between apps that begins on a row which scrolls sideways moves that row, too: the
   engine scrolls it by itself, before anybody can tell it that the finger is Rhea's.
-- On the old engine, a touch in the outermost 20 pixels at the left and right never reaches
-  an app.
 - Android's own programs, such as `dumpsys`, must not be started from `adb shell` on the phone:
   one that crashes starts a crash reporter that crashes, too, and so on without end.
 
@@ -312,8 +306,7 @@ reads the short form at the end of the first-time setup and in Settings > Device
 
 **What 1.0 needs, point by point, is in [1.0.md](1.0.md).** The longer list:
 
-1. The new engine for `./run.sh`, too, and Gecko 123 goes.
-2. One source for this engine and Pyxis's: [pyxis.md](pyxis.md).
-3. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
+1. One source for this engine and Pyxis's: [pyxis.md](pyxis.md).
+2. On the Xperia XA2: try calls, texts and mobile data with a SIM card, then
    picture messages. The Pixel 6a can follow.
-4. Android apps: [android-apps-plan.md](android-apps-plan.md).
+3. Android apps: [android-apps-plan.md](android-apps-plan.md).

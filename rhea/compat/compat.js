@@ -6,7 +6,7 @@
  * on, so the apps themselves can stay close to their original source.
  *
  * Shared state and anything that crosses between apps goes through the
- * engine's RheaBus actor (b2g/components/RheaBus.sys.mjs in gecko-b2g).
+ * engine's RheaBus actor (anser/ in the engine's source).
  */
 (function(win) {
   'use strict';
@@ -1427,9 +1427,6 @@
   // seen keeps the screen on.
   let wakeLocks = 0;
   define(nav, 'requestWakeLock', topic => {
-    if (nav.b2g && nav.b2g.requestWakeLock) {
-      return nav.b2g.requestWakeLock(topic); // engine 123
-    }
     const id = ++wakeLocks;
     let wanted = true;
     let state = null;
@@ -1779,7 +1776,7 @@
   // ---- Kinds of windows ----------------------------------------------------
 
   // window.open(url, name, 'attention') asks for a window that covers the lock
-  // screen. Newer engines keep the third argument to themselves, so the page
+  // screen. The engine keeps the third argument to itself, so the page
   // tells the system the kind first; compat-system.js asks for it.
   if (!isSystem && bus) {
     const open = win.open;
