@@ -38,8 +38,8 @@ What the phone needed:
 - **Each app has a process of its own.** The engine's remote control had saved test settings
   into the profile, some of which weakened protections. They are gone and no longer come.
 
-Known fault: Phone shows its start picture for 2 seconds. The engine does not report when
-that one page draws for the first time.
+Known fault: apps cannot keep the phone awake (`navigator.requestWakeLock` does nothing on this
+engine). Only a playing video or sound does.
 
 New with it, on both engines: the keyboard takes touches only where its keys are, by
 Rhea's own means; the Home button can be seen in fullscreen; a history suggestion no
