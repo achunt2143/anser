@@ -18,8 +18,9 @@ DROP = {LIB + 'local-fs.target.wants/' + x for x in
 MORE = re.compile(r'usr/sbin/spotify-webos-service|var/lib/waydroid/|usr/lib/node_modules/|usr/share/doc/')
 LINKS = {SYS + 'default.target': '/' + LIB + 'anser.target',
          SYS + 'sysinit.target.wants/anser-way-back.service': '/' + LIB + 'anser-way-back.service'}
+VERSION = open(os.path.join(here, '../../VERSION')).read().strip()
 FILES = {'etc/hostname': 'anser\n',
-         'etc/os-release': 'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser 0.1"\nVERSION_ID=0.1\n'}
+         'etc/os-release': f'NAME="Anser"\nID=anser\nID_LIKE=luneos\nPRETTY_NAME="Anser {VERSION}"\nVERSION_ID={VERSION}\n'}
 
 PIONEER = 'usr/share/luneos/adaptations/pioneer/deviceinfo'
 CHANGED = ('etc/passwd', 'etc/group', 'etc/bluetooth/main.conf', PIONEER)

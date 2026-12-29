@@ -7,8 +7,12 @@ set -e; cd "$(dirname "$(readlink -f "$0")")/../../out/phone"
 adb shell '[ -x /userdata/anser/engine/anser ]' || { echo "run phone/push.sh first"; exit 1; }
 S=$(sha256sum < anser.img | cut -c1-64)
 if [ "$(adb shell 'sha256sum < /userdata/anser.img 2>/dev/null' | cut -c1-64)" != "$S" ]; then
-  [ "$(adb shell 'df -m /userdata | tail -n 1' | awk '{print $4}')" -gt 2500 ] || { echo "too little room on the phone"; exit 1; }
-  gzip -1 -c anser.img > anser.img.gz; adb push anser.img.gz /userdata/anser.img.gz > /dev/null; rm anser.img.gz
+  gzip -1 -c anser.img > anser.img.gz
+  # Room for the packed copy, the new image next to the old one, and 200 MB to breathe.
+  NEED=$(( ($(stat -c %s anser.img) + $(stat -c %s anser.img.gz)) / 1048576 + 200 ))
+  ROOM=$(adb shell 'df -m /userdata | tail -n 1' | awk '{print $4}')
+  [ "$ROOM" -gt "$NEED" ] || { rm anser.img.gz; echo "too little room on the phone: $ROOM MB, $NEED needed"; exit 1; }
+  adb push anser.img.gz /userdata/anser.img.gz > /dev/null; rm anser.img.gz
   adb shell 'cd /userdata && gzip -dc anser.img.gz > anser.img.new && rm anser.img.gz && sync'
   [ "$(adb shell 'sha256sum < /userdata/anser.img.new' | cut -c1-64)" = "$S" ] || { echo "the copy is damaged"; exit 1; }
   adb shell 'chmod 644 /userdata/anser.img.new && mv /userdata/anser.img.new /userdata/anser.img && sync'  # LuneOS's shell lets everybody write
