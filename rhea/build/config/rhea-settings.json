@@ -1,5 +1,5 @@
 {
-  "ftu.manifestURL": "http://ftu.localhost:8081/manifest.webapp",
+  "ftu.manifestURL": "http://ftu.localhost/manifest.webapp",
   "lockscreen.enabled": true,
   "rhea.dark": false,
   "screen.timeout": 0,
@@ -14,5 +14,6 @@
   "devtools.pseudolocalization.enabled": false,
   "latecustomization.url": "",
   "tethering.wifi.ssid": "Anser",
-  "search.marketplace.url": ""
+  "search.marketplace.url": "",
+  "search.suggestions.enabled": false
 }

@@ -79,6 +79,25 @@ describe('the start page', () => {
   });
 });
 
+describe('Device Information', () => {
+  it('says which version this is, and what is not safe', async () => {
+    await app();
+    act(() => {
+      set.phone.setSetting('deviceinfo.software', 'Anser 0.9');
+      set.phone.setSetting('deviceinfo.platform_version', '153.9.0');
+    });
+    await touch('Device Information');
+    expect(detail('Software')).toBe('Anser 0.9');
+    await touch('More Information');
+    expect(detail('Platform Version')).toBe('153.9.0');
+    await act(async () => void fireEvent.click(screen.getAllByRole('button', { name: 'Back' }).at(-1)!));
+    await settle(60);
+    await touch('Safety');
+    expect(texts('h1').at(-1)).toBe('Safety');
+    expect(document.body.textContent).toContain('Nothing stored here is encrypted');
+  });
+});
+
 describe('Wi-Fi', () => {
   it('lists each network once, the one in use first', async () => {
     await page('Wi-Fi');

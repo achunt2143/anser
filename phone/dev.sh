@@ -20,7 +20,7 @@ grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' |
 sed -i "s|\"[^\"]*/prebuilts/http_root\"|\"$TO/run/daemon/http_root\"|" "$K/run/daemon.toml"
 cat "$H/phone/phone.js" >> "$K/run/profile/user.js"; cp "$H/phone/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 # A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
-sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/' "$K/run/profile/rhea/settings-default.json"
+sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/; s/"deviceinfo.product_manufacturer":""/"deviceinfo.product_manufacturer":"Sony"/' "$K/run/profile/rhea/settings-default.json"
 # Anser's own scripts in the engine: its build only links to them.
 (cd "$B"; find . -type l -lname '*/gecko-esr153/anser/*' -print0 | tar -chf - --null -T -) | tar -xf - -C "$K/engine"
 [ -z "$ENGINE" ] || "$HOME/.mozbuild/clang/bin/llvm-strip" -o "$K/engine/libxul.so" "$B/libxul.so"

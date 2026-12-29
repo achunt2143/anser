@@ -59,6 +59,7 @@ it('asks for one thing after the other, tells the system of each, and goes', asy
   expect(title()).toBe('Import Contacts');
   await next();
   screen.getByRole('heading', { name: 'You’re all set' });
+  expect(text('.setup-safety')).toContain('not encrypted');
   expect(told()).toEqual(['started', '#languages', '#data_3g', '#wifi', '#date_and_time', '#geolocation', '#import_contacts', 'done']);
   expect(closed).not.toHaveBeenCalled();
   await tap('Get started');
@@ -163,5 +164,6 @@ it('brings contacts from the SIM card and from files, once', async () => {
 it('says only that all went well after an update', async () => {
   await begin('absent', { 'deviceinfo.os': '2.6', 'deviceinfo.previous_os': '2.5' });
   await screen.findByRole('heading', { name: 'You’re up to date' });
+  expect(document.querySelector<HTMLElement>('.setup-safety')!.style.display).toBe('none');
   expect(told().at(-1)).toBe('done');
 });

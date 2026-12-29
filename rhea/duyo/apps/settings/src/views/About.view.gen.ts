@@ -14,7 +14,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'legalTapped' | 'moreTapped';
+export type Handlers = 'legalTapped' | 'moreTapped' | 'safetyTapped';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

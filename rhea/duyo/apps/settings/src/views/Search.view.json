@@ -12,7 +12,7 @@
         { "kind": "Kit.Toggle", "setting": "search.suggestions.enabled", "content": "Search Suggestions" },
         {
           "kind": "rhea.Note",
-          "content": "The characters you type when entering a search are sent to multiple search providers and will be used to send back search suggestions."
+          "content": "When this is on, what you type in the address bar is sent to the search engine you chose, which sends suggestions back. It is never sent from a private window."
         }
       ]
     }

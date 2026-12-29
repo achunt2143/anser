@@ -48,7 +48,7 @@ grep -rlF "$K" "$K/run" --include='*.toml' --include='*.js' --include='*.json' |
 sed -i "s|\"[^\"]*/prebuilts/http_root\"|\"$TO/run/daemon/http_root\"|" "$K/run/daemon.toml"
 cat "$HERE/phone.js" >> "$K/run/profile/user.js"
 # A window on a computer stays on; a phone's screen goes off, and then the phone sleeps.
-sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/' "$K/run/profile/rhea/settings-default.json"
+sed -i 's/"screen.timeout":0/"screen.timeout":60/; s/"deviceinfo.product_model":""/"deviceinfo.product_model":"Xperia XA2"/; s/"deviceinfo.product_manufacturer":""/"deviceinfo.product_manufacturer":"Sony"/' "$K/run/profile/rhea/settings-default.json"
 cp "$HERE/anser.sh" "$K/anser.sh"; chmod +x "$K/anser.sh"
 [ ! -e "$HERE/image/work/anser-slot" ] || cp "$HERE/image/work/anser-slot" "$K/anser-slot"
 ! grep -rnF -e "$HOME" -e "$A" "$K/run/daemon.toml" "$K/run/profile/user.js" || { echo "a path of this computer is left"; exit 1; }

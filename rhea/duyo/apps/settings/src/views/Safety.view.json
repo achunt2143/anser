@@ -1,0 +1,45 @@
+{
+  "name": "Settings.Safety",
+  "kind": "duyo.FittableRows",
+  "components": [
+    {
+      "kind": "Kit.Back",
+      "content": "Safety"
+    },
+    {
+      "name": "page",
+      "kind": "rhea.Page",
+      "fit": true,
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "What protects you"
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "Websites and apps run closed off from each other and from the rest of the phone, as in Firefox. Certificates that were withdrawn are refused; the list comes from Mozilla once a day, and the request says nothing about you."
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "What does not"
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "Nothing stored here is encrypted. A passcode locks the screen, but whoever has the phone in their hands can get at your data."
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "There are no automatic updates. Security fixes come with a new version of Anser, which has to be installed by hand."
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "Anser does not warn you about fake or dangerous websites. Look at the address before you type a password."
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "On a phone, the drivers are its maker’s. When the maker stops fixing them, nobody else can."
+        }
+      ]
+    }
+  ]
+}

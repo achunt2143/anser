@@ -7,6 +7,8 @@ export type Named = {
   title: Instance<"duyo.Control">;
   /** duyo.Control */
   text: Instance<"duyo.Control">;
+  /** duyo.Control */
+  safety: Instance<"duyo.Control">;
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */

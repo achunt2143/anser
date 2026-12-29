@@ -24,7 +24,7 @@ interface Said {
 
 /** So long nothing more was typed, before the words go to the search engine. */
 const PAUSE = 400;
-const NOTICE = 'notice-shown';
+const ASKED = 'suggestions-asked';
 
 /** index.html: what there is for the words in the address bar. */
 export default view(spec, {
@@ -87,8 +87,10 @@ export default view(spec, {
   async suggest() {
     const { typed, engine } = this as unknown as { typed: string; engine?: Engine };
     if (!typed || !engine || !this.asks || !navigator.onLine) return;
-    if (!(await settings.get('search.suggestions.enabled', true))) return;
-    if (typed.length > 2 && !(await kept.get(NOTICE, false)) && typed === this.typed) this.$.notice.setShowing(true);
+    if (!(await settings.get('search.suggestions.enabled', false))) {
+      if (typed.length > 2 && !(await kept.get(ASKED, false)) && typed === this.typed) this.$.notice.setShowing(true);
+      return;
+    }
     const list = await suggestions(engine, typed).catch(() => []);
     if (this.destroyed || typed !== this.typed || engine !== this.engine) return;
     this.$.words.setItems([...new Set([typed, ...list])].map((id) => ({ id })));
@@ -101,7 +103,7 @@ export default view(spec, {
     this.$.found.setShowing(false);
   },
   submit(input: string) {
-    this.closeNotice();
+    this.$.notice.setShowing(false); // no answer: it asks again another time
     const address = addressOf(input);
     if (address) return openPage(address);
     if (input.trim()) this.search(input.trim());
@@ -119,18 +121,18 @@ export default view(spec, {
     this.afterwards = undefined;
     if (this.typed) void this.suggest();
   },
-  closeNotice() {
+  async answered(wanted: boolean) {
     this.$.notice.setShowing(false);
-    void kept.set(NOTICE, true);
-  },
-  noticeRead() {
-    this.closeNotice();
     (this.bar as Port | undefined)?.postMessage({ action: 'focus' });
+    await Promise.all([kept.set(ASKED, true), settings.set({ 'search.suggestions.enabled': wanted })]);
+    if (wanted && !this.destroyed) await this.suggest();
+  },
+  suggestionsWanted() {
+    void this.answered(true);
     return true;
   },
-  settingsTapped() {
-    this.closeNotice();
-    void activity('configure', { target: 'device', section: 'search' }).catch(() => {});
+  suggestionsRefused() {
+    void this.answered(false);
     return true;
   },
   offlineTapped() {

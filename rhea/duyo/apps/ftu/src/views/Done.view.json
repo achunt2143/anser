@@ -21,6 +21,12 @@
           "name": "text",
           "tag": "p",
           "content": "You can change the language, date/time and Wi-Fi connection in settings."
+        },
+        {
+          "name": "safety",
+          "tag": "p",
+          "classes": "setup-safety",
+          "content": "What you keep on this device is not encrypted, and updates do not come by themselves. Settings > Device Information > Safety says what that means for you."
         }
       ]
     },

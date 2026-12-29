@@ -10,6 +10,7 @@
  * and, next to the profile,   daemon.toml   for the api-daemon.
  * User data in the profile (settings, contacts, sdcard) is left alone.
  */
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -315,7 +316,20 @@ fs.writeFileSync(path.join(data, 'registry.json'),
 const settings = JSON.parse(addresses(fs.readFileSync(
   path.join(process.env.RHEA_OUT || path.join(anser, 'out'),
     'gaia-profile/settings.json'), 'utf8')));
-Object.assign(settings, json(path.join(rhea, 'build/config/rhea-settings.json')));
+Object.assign(settings, JSON.parse(addresses(fs.readFileSync(
+  path.join(rhea, 'build/config/rhea-settings.json'), 'utf8'))));
+// What Settings > Device Information says. The engine adds its own version.
+const version = fs.readFileSync(path.join(rhea, '../VERSION'), 'utf8').trim();
+let commit = '';
+try {
+  commit = execFileSync('git', ['describe', '--always', '--dirty', '--exclude=*'],
+    { cwd: rhea, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+} catch (e) { /* not from a checkout */ }
+Object.assign(settings, {
+  'deviceinfo.os': version,
+  'deviceinfo.software': `Anser ${version}`,
+  'deviceinfo.build_number': commit
+});
 settings['wallpaper.image'] = 'data:image/jpeg;base64,' +
   fs.readFileSync(path.join(rhea, 'skin/wallpaper.jpg')).toString('base64');
 fs.writeFileSync(path.join(data, 'settings-default.json'),

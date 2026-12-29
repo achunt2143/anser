@@ -28,13 +28,13 @@
           "showing": false,
           "components": [
             {
-              "content": "Search suggestions are on: what you type here is sent to the search engine. You can turn them off in Settings."
+              "content": "Show search suggestions? What you type here is then sent to the search engine while you type. You can change this in Settings."
             },
             {
               "classes": "search-notice-answers",
               "components": [
-                { "kind": "rhea.Button", "shape": "round", "tone": "primary", "content": "OK", "ontap": "noticeRead" },
-                { "kind": "rhea.Button", "shape": "round", "content": "Settings", "ontap": "settingsTapped" }
+                { "kind": "rhea.Button", "shape": "round", "tone": "primary", "content": "Yes", "ontap": "suggestionsWanted" },
+                { "kind": "rhea.Button", "shape": "round", "content": "No", "ontap": "suggestionsRefused" }
               ]
             }
           ]

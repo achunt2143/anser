@@ -17,12 +17,13 @@ let asked: string[];
 const opened = vi.fn();
 beforeEach(async () => {
   phone = pretendPhone();
+  phone.setSetting('search.suggestions.enabled', true);
   dressed = dressUp(phone);
   asked = pretendEngine();
   opened.mockReset();
   vi.stubGlobal('open', opened);
   Object.assign(URL, { createObjectURL: () => 'blob:', revokeObjectURL: () => {} });
-  await kept.set('notice-shown', false);
+  await kept.set('suggestions-asked', false);
   await kept.set('shouldSuppressPrivateDialog', false);
 });
 
@@ -79,17 +80,29 @@ it('asks the search engine only when nothing more is typed, and never for an add
   expect([asked.length, words()]).toEqual([1, ['quiet']]);
 });
 
-it('says once that words are sent, and gives the address bar its cursor back', async () => {
+it('sends nothing before the question is answered with yes, and gives the address bar its cursor back', async () => {
+  phone.setSetting('search.suggestions.enabled', undefined);
   await begin();
   await type('feather');
-  await tap('OK');
-  expect(phone.ports['search-results']!.sent).toEqual([{ action: 'focus' }]);
+  act(() => dressed.port.say({ action: 'submit', input: 'feather' })); // that is no answer
   await type('feathers');
-  expect(screen.queryByRole('button', { name: 'OK' })).toBeNull();
-  await kept.set('notice-shown', false);
+  expect([asked, words()]).toEqual([[], ['feathers']]);
+  await tap('Yes');
+  await settle(20);
+  expect(phone.ports['search-results']!.sent).toEqual([{ action: 'focus' }]);
+  expect(phone.settings['search.suggestions.enabled']).toBe(true);
+  expect([asked.length, words()[0]]).toEqual([1, 'feathers']);
   await type('feather');
-  await tap('Settings');
-  expect(phone.activities).toEqual([{ name: 'configure', data: { target: 'device', section: 'search' } }]);
+  expect([asked.length, screen.queryByRole('button', { name: 'Yes' })]).toEqual([2, null]);
+});
+
+it('does not ask again after a no', async () => {
+  phone.setSetting('search.suggestions.enabled', undefined);
+  await begin();
+  await type('feather');
+  await tap('No');
+  await type('feathers');
+  expect([asked, phone.settings['search.suggestions.enabled'], screen.queryByRole('button', { name: 'Yes' })]).toEqual([[], false, null]);
 });
 
 it('opens addresses, and searches for the rest with the engine that was chosen', async () => {

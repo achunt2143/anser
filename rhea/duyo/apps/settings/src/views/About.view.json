@@ -54,6 +54,12 @@
         },
         {
           "kind": "rhea.Item",
+          "content": "Safety",
+          "chevron": true,
+          "ontap": "safetyTapped"
+        },
+        {
+          "kind": "rhea.Item",
           "content": "Legal Information",
           "chevron": true,
           "ontap": "legalTapped"

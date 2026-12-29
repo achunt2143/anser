@@ -27,6 +27,7 @@ import './Known.js';
 import './Language.js';
 import './Layouts.js';
 import './Legal.js';
+import './Safety.js';
 import './Lock.js';
 import './Messages.js';
 import './More.js';

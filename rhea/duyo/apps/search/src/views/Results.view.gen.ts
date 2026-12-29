@@ -28,7 +28,7 @@ export type Named = {
 };
 
 /** Handlers the spec names. The code-behind must implement every one. */
-export type Handlers = 'engineChosen' | 'engineTapped' | 'noticeRead' | 'offlineTapped' | 'placeTapped' | 'settingsTapped' | 'thingOpened' | 'wordsTapped';
+export type Handlers = 'engineChosen' | 'engineTapped' | 'offlineTapped' | 'placeTapped' | 'suggestionsRefused' | 'suggestionsWanted' | 'thingOpened' | 'wordsTapped';
 
 /** `this` inside the code-behind. */
 export type Self = ViewComponent<Named>;

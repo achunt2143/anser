@@ -17,6 +17,10 @@ export default view(spec, {
     this.doPage({ page: 'More' });
     return true;
   },
+  safetyTapped() {
+    this.doPage({ page: 'Safety' });
+    return true;
+  },
   legalTapped() {
     this.doPage({ page: 'Legal' });
     return true;
