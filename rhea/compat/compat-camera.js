@@ -374,7 +374,7 @@
       }
     }
 
-    _finishRecording(rec, failed) {
+    _finishRecording(rec, failed, after) {
       if (rec.done) {
         return;
       }
@@ -385,17 +385,30 @@
       if (failed) {
         this._state('MediaRecorderFailed');
         this._state('Stopped');
+        if (after) {
+          after();
+        }
         return;
       }
+      if (after) {
+        this._closing = true;
+      }
+      const finish = bad => {
+        this._closing = false;
+        if (bad) {
+          this._state('MediaRecorderFailed');
+        }
+        this._state('Stopped');
+        if (after) {
+          after();
+        }
+      };
       const empty = new Blob([], { type: 'video/mp4' });
       const saving = rec.storage.appendNamed ?
         rec.storage.appendNamed(empty, rec.path) :
         rec.storage.addNamed(empty, rec.path);
-      saving.onsuccess = () => this._state('Stopped');
-      saving.onerror = () => {
-        this._state('MediaRecorderFailed');
-        this._state('Stopped');
-      };
+      saving.onsuccess = () => finish(false);
+      saving.onerror = () => finish(true);
     }
 
     _state(newState) {
@@ -438,7 +451,14 @@
   }
 
   if (wishes) {
-    eventHooks.set('camera', ({ what, camera: number, limit, error }) => {
+    const closeCamera = number => {
+      const control = opened.get(number);
+      if (control) {
+        opened.delete(number);
+        fire(control, 'close', { reason: 'HardwareReleased' });
+      }
+    };
+    eventHooks.set('camera', ({ what, camera: number, limit, error, cut }) => {
       const control = opened.get(number);
       if (!control) {
         return;
@@ -455,7 +475,11 @@
           rec.limited = true;
           control._state('FileSizeLimitReached');
         }
-        control._finishRecording(rec, !!error);
+        control._finishRecording(rec, !!error,
+          cut ? () => closeCamera(number) : null);
+      } else if (what === 'closed' && !control._recording &&
+          !control._closing) {
+        closeCamera(number);
       }
     });
   }

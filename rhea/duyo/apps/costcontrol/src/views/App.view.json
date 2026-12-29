@@ -1,0 +1,193 @@
+{
+  "name": "Usage.App",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "name": "main",
+      "fit": true,
+      "classes": "usage-main",
+      "showing": false,
+      "components": [
+        {
+          "name": "header",
+          "kind": "rhea.Header",
+          "content": "Usage",
+          "components": [
+            {
+              "name": "settingsBtn",
+              "kind": "rhea.HeaderButton",
+              "icon": "settings",
+              "attributes": {
+                "aria-label": "Settings"
+              },
+              "ontap": "openSettings"
+            }
+          ]
+        },
+        {
+          "name": "tabs",
+          "kind": "rhea.Tabs",
+          "tabs": ["Balance", "Internet"],
+          "selected": 0,
+          "onChange": "tabChanged"
+        },
+        {
+          "name": "balancePage",
+          "kind": "rhea.Page",
+          "showing": false,
+          "components": [
+            {
+              "name": "topupBanner",
+              "kind": "rhea.Banner",
+              "content": "Your top-up is being processed.",
+              "open": false
+            },
+            {
+              "name": "balanceError",
+              "kind": "rhea.Banner",
+              "tone": "danger",
+              "open": false
+            },
+            {
+              "classes": "usage-credit-card",
+              "components": [
+                {
+                  "name": "creditAmount",
+                  "classes": "usage-credit-amount",
+                  "content": "Not available"
+                },
+                {
+                  "name": "creditMeta",
+                  "classes": "usage-credit-meta",
+                  "content": "Never"
+                }
+              ]
+            },
+            {
+              "classes": "usage-balance-actions",
+              "components": [
+                {
+                  "name": "updateBtn",
+                  "kind": "rhea.Button",
+                  "tone": "primary",
+                  "icon": "refresh",
+                  "content": "Update",
+                  "ontap": "updateBalanceTapped"
+                },
+                {
+                  "name": "topupUssdBtn",
+                  "kind": "rhea.Button",
+                  "icon": "phone",
+                  "content": "Open top-up menu",
+                  "showing": false,
+                  "ontap": "topupUssdTapped"
+                },
+                {
+                  "name": "topupCodeBtn",
+                  "kind": "rhea.Button",
+                  "icon": "keypad",
+                  "content": "Use top-up code",
+                  "showing": false,
+                  "ontap": "topupCodeTapped"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "telephonyPage",
+          "kind": "rhea.Page",
+          "showing": false,
+          "components": [
+            {
+              "name": "telephonyPeriod",
+              "kind": "rhea.Note"
+            },
+            {
+              "name": "callsItem",
+              "kind": "rhea.Item",
+              "icon": "phone",
+              "content": "Calls made",
+              "strongValue": true
+            },
+            {
+              "name": "smsItem",
+              "kind": "rhea.Item",
+              "icon": "message",
+              "content": "SMS sent",
+              "strongValue": true
+            },
+            {
+              "name": "billingItem",
+              "kind": "rhea.Item",
+              "icon": "calendar",
+              "content": "Billing cycle ends",
+              "detail": "Tracking will reset on this date",
+              "strongValue": true
+            }
+          ]
+        },
+        {
+          "name": "dataPage",
+          "kind": "rhea.Page",
+          "showing": false,
+          "components": [
+            {
+              "name": "chart",
+              "kind": "Usage.Chart"
+            },
+            {
+              "name": "mobileToggle",
+              "kind": "rhea.Checkbox",
+              "content": "Mobile usage",
+              "checked": true,
+              "onChange": "mobileToggleChanged"
+            },
+            {
+              "name": "wifiToggle",
+              "kind": "rhea.Checkbox",
+              "content": "Wi-Fi usage",
+              "checked": false,
+              "onChange": "wifiToggleChanged"
+            },
+            {
+              "kind": "rhea.Subheader",
+              "content": "Mobile usage per app"
+            },
+            {
+              "name": "noAppsNote",
+              "kind": "rhea.Note",
+              "content": "You have not used any mobile data yet. Usage for each application will show up here when you do.",
+              "showing": false
+            },
+            {
+              "name": "appList",
+              "kind": "rhea.List",
+              "itemKind": "Usage.AppUsageRow",
+              "keyField": "manifestURL",
+              "itemProps": {
+                "ontap": "appRowTapped"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nonReady",
+      "kind": "rhea.Empty",
+      "appIcon": "costcontrol",
+      "fit": true,
+      "showing": false
+    },
+    {
+      "name": "stack",
+      "kind": "rhea.Stack"
+    },
+    {
+      "name": "toast",
+      "kind": "rhea.Toast"
+    }
+  ]
+}

@@ -1,11 +1,63 @@
 """Photos in full size, videos on the video chip, flash, focus and zoom: hands
 wishes for a camera on to the program that runs it (anser-camera), which is
 there while it is in use."""
-import json, os, re, socket, time
+import json, os, re, socket, struct, time
 
 PHOTOS = '/run/anser/photos'
 SDCARD = '/userdata/anser/run/profile/rhea/sdcard'
 USER, GROUP = 5599, 505
+PART_NAME = re.compile(r'^\.(.+\.mp4)\.\d+\.part$', re.I)
+
+
+def remove(path):
+    try: os.unlink(path)
+    except FileNotFoundError: pass
+
+
+def recover_part(part, final):
+    """Keeps whole MP4 fragments from an interrupted recording, or removes the leftover."""
+    if not os.path.isfile(part): return False
+    if os.path.exists(final): remove(part); return False
+    has_moov = has_media = False
+    good_end = pos = 0
+    try:
+        total = os.path.getsize(part)
+        with open(part, 'rb') as f:
+            while pos + 8 <= total:
+                size, kind = struct.unpack('>I4s', f.read(8))
+                hdr = 8
+                if size == 1:
+                    if pos + 16 > total: break
+                    size, hdr = struct.unpack('>Q', f.read(8))[0], 16
+                if size < hdr or pos + size > total: break
+                if kind == b'moov':
+                    has_moov = True
+                    if has_media: good_end = pos + size
+                elif kind == b'mdat' and size > hdr:
+                    has_media = True
+                    if has_moov: good_end = pos + size
+                elif kind == b'mfra' and has_moov and has_media:
+                    good_end = pos + size
+                pos += size
+                f.seek(pos)
+        if has_moov and has_media and good_end > 0:
+            if good_end < total: os.truncate(part, good_end)
+            os.replace(part, final)
+            if os.geteuid() == 0: os.chown(final, USER, GROUP)
+            return True
+    except OSError:
+        pass
+    remove(part)
+    return False
+
+
+def sweep_parts(root=SDCARD):
+    """Recovers or removes `.part` files left behind when the battery ran empty or the camera died."""
+    if not os.path.isdir(root): return
+    for folder, _, files in os.walk(root):
+        for name in files:
+            m = PART_NAME.match(name)
+            if m: recover_part(os.path.join(folder, name), os.path.join(folder, m[1]))
 
 
 def video_files(name, root=SDCARD):
@@ -33,11 +85,12 @@ def video_files(name, root=SDCARD):
 
 class Camera:
     def __init__(self, d):
-        self.d, self.lines, self.number = d, {}, 0
+        self.d, self.lines, self.recording, self.number = d, {}, {}, 0
         if os.path.exists('/run/anser/cameras') or os.path.exists('/dev/hwbinder'): d.update('camera', True)
         os.makedirs(PHOTOS, 0o700, exist_ok=True)
         if os.geteuid() == 0: os.chown(PHOTOS, USER, USER)
         for old in os.listdir(PHOTOS): os.unlink(f'{PHOTOS}/{old}')
+        sweep_parts()
 
     def line(self, camera):
         """The connection to the program of this camera."""
@@ -54,12 +107,19 @@ class Camera:
             if not data:
                 self.lines.pop(camera, None); s.close()
                 for done, failed in one['asked'].values(): failed('AbortError')
+                cut = self.recording.pop(camera, None)
+                if cut:
+                    saved = recover_part(cut[1], cut[0])
+                    self.d.tell({'event': 'camera', 'what': 'recorded', 'camera': camera, 'cut': True,
+                                 **({} if saved else {'error': 'AbortError'})})
+                self.d.tell({'event': 'camera', 'what': 'closed', 'camera': camera})
                 return False
             *lines, one['rest'] = (one['rest'] + data).split(b'\n')
             for l in lines:
                 answer = json.loads(l)
                 if 'event' in answer:
                     what = answer.pop('event')
+                    if what == 'recorded': self.recording.pop(camera, None)
                     answer.pop('file', None); answer.pop('message', None)
                     self.d.tell({**answer, 'event': 'camera', 'what': what, 'camera': camera}); continue
                 done, failed = one['asked'].pop(answer.pop('id'), (None, None))
@@ -94,14 +154,27 @@ class Camera:
         self.ask(a, saved, failed, do='photo', file=path, width=a.get('width'), height=a.get('height'), turn=a.get('turn'))
 
     def op_camera_record(self, a, done, failed):
+        camera = int(a['camera'])
         final, part = video_files(a.get('path'))
-        self.ask(a, done, failed, do='record', file=final, part=part,
+        self.recording[camera] = (final, part)
+        def bad(why):
+            if self.recording.get(camera) == (final, part): self.recording.pop(camera, None)
+            remove(part)
+            failed(why)
+        self.ask(a, done, bad, do='record', file=final, part=part,
                  width=a.get('width'), height=a.get('height'), rate=a.get('rate'),
                  bits=a.get('bitsPerSecond'), turn=a.get('turn'), bytes=a.get('bytes'))
 
     def op_camera_stop(self, a, done, failed):
-        def stopped(answer): answer.pop('file', None); done(answer)
-        self.ask(a, stopped, failed, do='stop')
+        camera = int(a['camera'])
+        def stopped(answer):
+            self.recording.pop(camera, None)
+            answer.pop('file', None); done(answer)
+        def bad(why):
+            cut = self.recording.pop(camera, None)
+            if cut and recover_part(cut[1], cut[0]): return done({'cut': True})
+            failed(why)
+        self.ask(a, stopped, bad, do='stop')
 
 
 def start(d): return Camera(d)

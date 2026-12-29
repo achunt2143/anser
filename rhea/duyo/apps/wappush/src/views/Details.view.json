@@ -1,0 +1,29 @@
+{
+  "name": "WapPush.Details",
+  "kind": "duyo.Control",
+  "published": {
+    "heading": "",
+    "rows": []
+  },
+  "events": {
+    "onClosed": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back",
+      "onClosed": "backTapped"
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "list",
+          "kind": "rhea.List",
+          "itemKind": "WapPush.DetailRow",
+          "keyField": "id"
+        }
+      ]
+    }
+  ]
+}

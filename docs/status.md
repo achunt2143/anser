@@ -38,8 +38,11 @@ What the phone needed:
 - **Each app has a process of its own.** The engine's remote control had saved test settings
   into the profile, some of which weakened protections. They are gone and no longer come.
 
-Known fault: apps cannot keep the phone awake (`navigator.requestWakeLock` does nothing on this
-engine). Only a playing video or sound does.
+- **Apps keep the phone and its screen awake** when they ask (`navigator.requestWakeLock` in
+  `rhea/compat/compat.js` and `RheaBus.sys.mjs`, patch 0018). `screen` counts only while the
+  app can be seen, and every lock ends on `unlock()`, when the app closes, or when its process
+  dies. Tried on the phone with the stopwatch over its 60-second screen timeout, in the
+  background, and with `kill -9`.
 
 New with it, on both engines: the keyboard takes touches only where its keys are, by
 Rhea's own means; the Home button can be seen in fullscreen; a history suggestion no
@@ -57,7 +60,8 @@ daily use.
 ## Apps written with Duyo
 
 Clock, Contacts, Phone, Messages, Settings, Camera, Gallery, Music, Video, Calendar, E-Mail,
-Search, first-time setup and the small apps no longer are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
+Search, Usage, first-time setup and the small apps (including operator push messages) no longer
+are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
 which settings are gone because nothing stood behind them. They have been tried on the
 phone, on both engines, and on a computer, also next to Pyxis's programs.
 
@@ -214,7 +218,11 @@ answered within 0.12 s; with 1.9 GB, which nothing can make up for, Anser itself
 started again (`phone/tests/memory.py`).
 
 The new engine takes about 70 MB more for itself, and still leaves as much memory free. Its
-main process grows while apps are changed quickly and shrinks again at rest.
+main process grows while apps are changed quickly and shrinks again at rest. On Firefox ESR
+153.9.0 (29 December), three rounds of `phone/tests/stress.sh` across 14 apps had 0 crashes and
+0 restarts (`856 MB` free), `memory.py` closed 14 of 16 background processes while keeping the
+slowest small command at `0.15 s`, and `crashes.py` brought all ten services back in `0.3` to
+`5.7 s` with Wi-Fi, Bluetooth and the modem as before.
 
 **After a crash** each service is back within 0.3 to 5 s, sound in up to 11 s, and
 what was on is on again (`phone/tests/crashes.py`). Bluetooth stays off if it was off:

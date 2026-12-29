@@ -1,0 +1,36 @@
+{
+  "name": "Usage.Widget",
+  "kind": "rhea.App",
+  "family": "system",
+  "classes": "usage-widget-app",
+  "components": [
+    {
+      "name": "statusRow",
+      "kind": "rhea.Item",
+      "icon": "sim",
+      "showing": false,
+      "ontap": "statusTapped"
+    },
+    {
+      "name": "panels",
+      "classes": "usage-widget-panels",
+      "showing": false,
+      "components": [
+        {
+          "name": "dataCard",
+          "kind": "rhea.Item",
+          "icon": "data",
+          "strongValue": true,
+          "ontap": "openDataTab"
+        },
+        {
+          "name": "rightCard",
+          "kind": "rhea.Item",
+          "strongValue": true,
+          "showing": false,
+          "ontap": "openRightTab"
+        }
+      ]
+    }
+  ]
+}

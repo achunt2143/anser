@@ -1,0 +1,11 @@
+.wappush-text {
+  padding: 20px 16px 12px;
+  font-size: var(--rh-size-body);
+  line-height: 1.5;
+  color: var(--rh-text);
+  overflow-wrap: anywhere;
+}
+
+.wappush-link {
+  padding: 8px 16px 20px;
+}

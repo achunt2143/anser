@@ -17,7 +17,7 @@ the rest, one bold colour per family, thin italic titles.
 
 ![Settings, written with Duyo, on the Xperia XA2](progress/2026-12-28-settings-in-duyo.png)
 
-| App | State on 28 December 2026 |
+| App | State on 29 December 2026 |
 | --- | --- |
 | Clock, FM Radio, Wallpaper, Ringtones, Bluetooth, Bookmark, choosing a downloaded file, Emergency alerts | converted |
 | Contacts, Phone with its call window, Emergency call | converted |
@@ -26,7 +26,7 @@ the rest, one bold colour per family, thin italic titles.
 | Camera, Gallery, Music, Video | converted |
 | Search, first-time setup, Calendar | converted |
 | E-Mail | converted; the part that fetches and sends mail is still Gaia's, mended |
-| Usage, push messages from the operator | still Gaia's, and nothing on Anser gives them data |
+| Usage, push messages from the operator | converted; tested with stand-in data until Anser counts data bytes or forwards WAP push |
 | Lock screen, status bar, tray, task view, Home, keyboard | stay as they are for now: they are the shell, not apps |
 
 ![Camera, Gallery and Music in a browser, with invented pictures and songs](progress/2026-12-28-media-in-duyo.png)
@@ -128,10 +128,20 @@ Duyo comes from npm (1.4.0). Rhea's look is a package of its own, `@duyojs/rhea`
 repository `duyo-packs`, which is expected in `src/duyo-packs`. It is **not published yet**, so
 `get-sources.sh` cannot fetch it. Without it, `rhea/build.sh` says so and packs Gaia's apps.
 
+Usage (`rhea/duyo/apps/costcontrol`) and the operator's push messages (`rhea/duyo/apps/wappush`)
+were written with `@duyojs/rhea` on 29 December, without adding parts to the pack:
+Usage draws its cumulative Mobile and Wi-Fi chart as an SVG `Usage.Chart` kind styled with `--rh-*`
+tokens (replacing Gaia's seven stacked `<canvas>` layers and separate `fte.html` and `settings.html`
+frames with views on `rhea.Stack`), keeps `widget.html` for the notification tray and
+`message_handler.html` for background SMS, call and alarm events, and preserves Vivo and Movistar
+prepaid/postpaid configs alongside data-only tracking. WAP Push parses SI, SL and OMA Client
+Provisioning XML (`w2` and `w4` APNs and logical/physical proxies), verifies `USERPIN` MACs with
+a small built-in SHA-1/HMAC-SHA1 in place of Gaia's bundled CryptoJS, applies WAP-167 out-of-order
+and viewed-message rules in IndexedDB, and saves provisioned APNs into `ril.data.cp.apns` and
+`ril.data.apnSettings`. Both bring `pretend.ts` stand-ins for browsers and tests.
+
 ## Next
 
-1. Whether Usage and the operator's push messages are worth writing anew: nothing on Anser gives
-   them data yet.
-2. What only Gaia's apps needed goes: their folders, sheets and what is then unused of the
+1. What only Gaia's apps needed goes: their folders, sheets and what is then unused of the
    compatibility layer.
-3. Rhea as a whole design system: the plan is in `duyo-packs`, `docs/next-steps.md`.
+2. Rhea as a whole design system: the plan is in `duyo-packs`, `docs/next-steps.md`.

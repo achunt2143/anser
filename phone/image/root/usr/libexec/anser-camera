@@ -213,13 +213,13 @@ def build_recorder(wish, with_sound):
         if all(Gst.ElementFactory.find(e) for e in (asrc.split()[0], 'audioconvert', 'avenc_aac', 'aacparse')):
             sound = (f'{asrc} ! audio/x-raw,rate=48000,channels=1 ! '
                      'queue max-size-buffers=4 max-size-bytes=0 max-size-time=0 ! '
-                     'audioconvert ! avenc_aac bitrate=128000 ! aacparse ! mux.audio_0  ')
+                     'audioconvert ! avenc_aac bitrate=128000 ! aacparse name=aparse ! mux.audio_0  ')
     return Gst.parse_launch(
         f'appsrc name=vsrc is-live=true format=time block=false max-bytes={width * height * 3} '
         f'caps=video/x-raw,format=NV21,width={width},height={height},framerate={rate}/1 ! '
-        f'videoconvert n-threads=2 ! {scale}{venc} ! video/x-h264 ! h264parse ! {orient}'
+        f'videoconvert n-threads=2 ! {scale}{venc} ! video/x-h264 ! h264parse name=vparse ! {orient}'
         'queue max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! mux.video_0  '
-        f'{sound}mp4mux name=mux ! filesink async=false location={json.dumps(wish["part"])}')
+        f'{sound}mp4mux name=mux fragment-duration=1000 ! filesink async=false location={json.dumps(wish["part"])}')
 
 
 def record(asker, wish):
@@ -247,10 +247,11 @@ def record(asker, wish):
         log('recording without sound')
 
     lock = threading.Lock()
-    vsrc, asrc, mux = rec.get_by_name('vsrc'), rec.get_by_name('asrc'), rec.get_by_name('mux')
+    vsrc, asrc = rec.get_by_name('vsrc'), rec.get_by_name('asrc')
+    vparse, aparse = rec.get_by_name('vparse'), rec.get_by_name('aparse')
     limit = max(int(wish.get('bytes') or 0), 0)
     bits = max(int(wish.get('bits') or int(wish.get('width') or width) * int(wish.get('height') or height) * 5), 100_000)
-    headroom = min(limit // 2, max(98304, bits // 12)) if limit else 0
+    headroom = min(limit // 2, max(65536, bits // 15)) if limit else 0
     one = {
         'pipe': rec, 'vsrc': vsrc, 'asrc': asrc, 'part': part, 'file': final, 'lock': lock,
         'origin': None, 'ended': None, 'v_pts': -1, 'a_pts': None, 'frames': 0, 'bytes': 0,
@@ -310,7 +311,8 @@ def record(asker, wish):
         return Gst.FlowReturn.OK
 
     if asrc: asrc.get_static_pad('src').add_probe(Gst.PadProbeType.BUFFER, on_audio)
-    mux.get_static_pad('src').add_probe(Gst.PadProbeType.BUFFER, on_mux)
+    vparse.get_static_pad('src').add_probe(Gst.PadProbeType.BUFFER, on_mux)
+    if aparse: aparse.get_static_pad('src').add_probe(Gst.PadProbeType.BUFFER, on_mux)
     rbus = rec.get_bus(); rbus.add_signal_watch()
     rbus.connect('message', on_rec_bus, one)
     tap.set_property('emit-signals', True)

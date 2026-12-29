@@ -421,4 +421,20 @@ describe('compat-camera', () => {
     expect(desktop.saved).toEqual([['add', 'DCIM/100MZLLA/VID_0001.webm', 4]]);
     expect(states).toEqual(['Started', 'Stopped']);
   });
+
+  it('saves a cut-off recording first and closes the camera after', async () => {
+    const env = makeEnv(true, (op) =>
+      Promise.resolve(op === 'camera.about' ? { sizes: [[4000, 3000]], zooms: [1], areas: 1, modes: {}, angle: 90, video: true } : { done: true }));
+    const { camera } = await env.nav.mozCameras.getCamera('back', { mode: 'video', recorderProfile: '1080p' });
+    const events: string[] = [];
+    camera.addEventListener('recorderstatechange', (e) => events.push((e as Event & { newState: string }).newState));
+    camera.addEventListener('close', () => events.push('close'));
+    await camera.startRecording({ rotation: 0 }, env.store, 'DCIM/100MZLLA/VID_0002.mp4');
+    const hook = env.hooks.get('camera')!;
+    hook({ what: 'recorded', camera: 0, cut: true });
+    hook({ what: 'closed', camera: 0 });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(env.saved).toEqual([['append', 'DCIM/100MZLLA/VID_0002.mp4', 0]]);
+    expect(events).toEqual(['Started', 'Stopped', 'close']);
+  });
 });
