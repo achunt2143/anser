@@ -1423,13 +1423,35 @@
     define(nav, 'getBattery', () => Promise.resolve(battery));
   }
 
-  // The engine lets go of them by itself when the page ends.
+  // The engine lets go of them by itself when the page ends. Only what can be
+  // seen keeps the screen on.
+  let wakeLocks = 0;
   define(nav, 'requestWakeLock', topic => {
-    try {
-      return nav.b2g.requestWakeLock(topic);
-    } catch (e) {
-      return { topic, unlock() {} };
+    if (nav.b2g && nav.b2g.requestWakeLock) {
+      return nav.b2g.requestWakeLock(topic); // engine 123
     }
+    const id = ++wakeLocks;
+    let wanted = true;
+    let state = null;
+    const tell = () => {
+      const next = !wanted ? null : !doc.hidden;
+      if (next !== state) {
+        state = next;
+        call(next === null ? 'awake.let' : 'awake.hold',
+          { topic, id, visible: !!next })
+          .catch(e => console.warn(`${topic} stays as it is: ${e.message}`));
+      }
+    };
+    doc.addEventListener('visibilitychange', tell);
+    tell();
+    return {
+      topic,
+      unlock() {
+        wanted = false;
+        doc.removeEventListener('visibilitychange', tell);
+        tell();
+      }
+    };
   });
   // No modem yet: a phone without SIM cards, rather than one that lacks the
   // interface. The telephony service takes these places later.

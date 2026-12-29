@@ -1,0 +1,58 @@
+From 3c9799346dd17b459579b811c4482a9fef34f7ab Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Tue, 29 Dec 2026 00:22:52 -0500
+Subject: [PATCH] Anser: apps can keep the phone and the screen awake
+
+---
+ anser/components/RheaBus.sys.mjs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/anser/components/RheaBus.sys.mjs b/anser/components/RheaBus.sys.mjs
+index 8abc985..e8070b2 100644
+--- a/anser/components/RheaBus.sys.mjs
++++ b/anser/components/RheaBus.sys.mjs
+@@ -629,6 +629,9 @@ export const RheaBus = {
+   forget(actor) {
+     this._actors.delete(actor);
+     lazy.RheaSockets.forget(actor);
++    for (const lock of actor.rheaLocks?.values() ?? []) {
++      lock.unlock();
++    }
+     if (actor.rheaSounds?.length) {
+       this._onSound();
+     }
+@@ -1041,6 +1044,31 @@ export const RheaBus = {
+       );
+     },
+ 
++    // navigator.requestWakeLock(): the page keeps the phone awake until it says
++    // so or ends. Only a visible page keeps the screen on; a hidden lock has no
++    // window, which the engine counts as in the background.
++    "awake.hold"(actor, app, { topic, id, visible = true }) {
++      if (!["cpu", "screen", "wifi", "high-priority"].includes(topic)) {
++        throw new Error(`No such wake lock: ${topic}`);
++      }
++      const system = visible
++        ? [...this._actors].find(a => a.rheaIsSystem)
++        : null;
++      const locks = (actor.rheaLocks ??= new Map());
++      const old = locks.get(id);
++      locks.set(
++        id,
++        Cc["@mozilla.org/power/powermanagerservice;1"]
++          .getService(Ci.nsIPowerManagerService)
++          .newWakeLock(topic, system?.browsingContext.window ?? null)
++      );
++      old?.unlock();
++    },
++    "awake.let"(actor, app, { id }) {
++      actor.rheaLocks?.get(id)?.unlock();
++      actor.rheaLocks?.delete(id);
++    },
++
+     // Network sockets, for mail.
+     "socket.open"(actor, app, wanted) {
+       this._requirePermission(actor, app, "tcp-socket");
+-- 
+2.53.0
+
