@@ -36,6 +36,10 @@ beforeEach(async () => {
   phone.contacts.set('1', { id: '1', name: ['Ada King'], givenName: ['Ada'], familyName: ['King'], email: [{ type: ['home'], value: 'king@example.org' }] });
 });
 
+// These tests wait by the clock (`settle(60)`), not for the list itself. While the computer is busy, with other
+// checks or a build beside them, 60 ms can be too short. Then one of them fails, a different one each time, often the
+// first with "Cannot read properties of undefined (reading 'getAttribute')". Seen several times in December 2026, and
+// each time it passed alone: `npx vitest run apps/email`. If it passes there, E-Mail is fine.
 const start = async () => {
   open({ kind: 'Mail.App' }, mailPack);
   await settle(60);

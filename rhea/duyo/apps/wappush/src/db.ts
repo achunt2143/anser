@@ -68,16 +68,15 @@ export function db(): Promise<IDBDatabase> {
   return opened;
 }
 
-function syncIdb(action: (database: IDBDatabase) => Promise<void>): void {
-  void db().then(action).catch(() => undefined);
+/** Writes a change. Without a database, what is in memory has to do. */
+function syncIdb(action: (database: IDBDatabase) => Promise<void>): Promise<void> {
+  return db().then(action).catch(() => undefined);
 }
 
-/** Closes the cached connection and performs a fresh startup sweep of viewed messages. */
+/** Forgets everything but the database, as when the app is started anew. */
 export async function resetDbConnection(): Promise<void> {
-  for (const ts of [...memViewed]) {
-    memMessages.delete(ts);
-    memViewed.delete(ts);
-  }
+  memMessages.clear();
+  memViewed.clear();
   if (opened) {
     const database = await opened.catch(() => null);
     database?.close();
@@ -88,11 +87,13 @@ export async function resetDbConnection(): Promise<void> {
 
 /** Stores a WAP Push message following WAP-167 6.2 out-of-order and delete rules. */
 export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome> {
+  // The app is started anew for each message: what came before is only in the database.
+  await db().catch(() => undefined);
   const message = structuredClone(incoming);
 
   if (!message.id) {
     memMessages.set(message.timestamp, message);
-    syncIdb(async (database) => {
+    await syncIdb(async (database) => {
       const tx = database.transaction(MESSAGES, 'readwrite');
       const finish = done(tx);
       tx.objectStore(MESSAGES).put(message);
@@ -109,7 +110,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
         memMessages.delete(old.timestamp);
         memViewed.delete(old.timestamp);
       }
-      syncIdb(async (database) => {
+      await syncIdb(async (database) => {
         const tx = database.transaction([MESSAGES, VIEWED], 'readwrite');
         const finish = done(tx);
         for (const old of sameId) {
@@ -121,7 +122,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
       return { status: 'discard', deleted: sameId };
     }
     memMessages.set(message.timestamp, message);
-    syncIdb(async (database) => {
+    await syncIdb(async (database) => {
       const tx = database.transaction(MESSAGES, 'readwrite');
       const finish = done(tx);
       tx.objectStore(MESSAGES).put(message);
@@ -137,7 +138,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
       memViewed.delete(existing.timestamp);
       message.timestamp = existing.timestamp;
       if (message.action === 'delete') {
-        syncIdb(async (database) => {
+        await syncIdb(async (database) => {
           const tx = database.transaction([MESSAGES, VIEWED], 'readwrite');
           const finish = done(tx);
           tx.objectStore(MESSAGES).delete(existing.timestamp);
@@ -147,7 +148,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
         return { status: 'discard', deleted: [existing] };
       }
       memMessages.set(message.timestamp, message);
-      syncIdb(async (database) => {
+      await syncIdb(async (database) => {
         const tx = database.transaction(MESSAGES, 'readwrite');
         const finish = done(tx);
         tx.objectStore(MESSAGES).put(message);
@@ -163,7 +164,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
       memMessages.delete(old.timestamp);
       memViewed.delete(old.timestamp);
     }
-    syncIdb(async (database) => {
+    await syncIdb(async (database) => {
       const tx = database.transaction([MESSAGES, VIEWED], 'readwrite');
       const finish = done(tx);
       for (const old of sameId) {
@@ -176,7 +177,7 @@ export async function putMessage(incoming: StoredWapMessage): Promise<PutOutcome
   }
 
   memMessages.set(message.timestamp, message);
-  syncIdb(async (database) => {
+  await syncIdb(async (database) => {
     const tx = database.transaction(MESSAGES, 'readwrite');
     const finish = done(tx);
     tx.objectStore(MESSAGES).put(message);
@@ -193,7 +194,7 @@ export async function retrieveMessage(timestamp: string): Promise<StoredWapMessa
   if (!found) throw new Error(`Message with id ${timestamp} not found`);
   if (found.type !== 'text/vnd.wap.connectivity-xml') {
     memViewed.add(key);
-    syncIdb(async (database) => {
+    void syncIdb(async (database) => {
       const tx = database.transaction(VIEWED, 'readwrite');
       const finish = done(tx);
       tx.objectStore(VIEWED).put(found);
@@ -208,7 +209,7 @@ export async function deleteByTimestamp(timestamp: string): Promise<StoredWapMes
   const found = memMessages.get(key);
   memMessages.delete(key);
   memViewed.delete(key);
-  syncIdb(async (database) => {
+  await syncIdb(async (database) => {
     const tx = database.transaction([MESSAGES, VIEWED], 'readwrite');
     const finish = done(tx);
     tx.objectStore(MESSAGES).delete(key);

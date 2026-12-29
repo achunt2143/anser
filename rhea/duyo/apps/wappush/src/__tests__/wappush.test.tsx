@@ -197,6 +197,32 @@ describe('parsing and authentication', () => {
   });
 });
 
+describe('a new start for each message', () => {
+  const indication = (words: string, created: string, more = '') =>
+    parseMessage(
+      { sender: '+100', contentType: 'text/vnd.wap.si', content: `<si><indication si-id="b" created="${created}"${more}>${words}</indication></si>` },
+      Date.parse(created),
+    )!;
+
+  it('knows the messages of the start before, and has written its own when it is done', async () => {
+    const first = indication('First', '2026-12-28T10:00:00Z');
+    expect((await putMessage(first)).status).toBe('new');
+
+    await resetDbConnection();
+    expect((await putMessage(indication('Older', '2026-12-28T09:00:00Z'))).status).toBe('discard');
+
+    await resetDbConnection();
+    expect((await putMessage(indication('Newer', '2026-12-28T11:00:00Z'))).status).toBe('update');
+
+    await resetDbConnection();
+    const gone = await putMessage(indication('', '2026-12-28T12:00:00Z', ' action="delete"'));
+    expect(gone.deleted.map((message) => message.text)).toEqual(['Newer']);
+
+    await resetDbConnection();
+    await expect(retrieveMessage(first.timestamp)).rejects.toThrow(/not found/);
+  });
+});
+
 describe('SI and SL messages in the app', () => {
   it('opens with no diagnostics, posts a notice for medium priority, opens on tap, and launches links', async () => {
     phone.answerActivity = () => null;

@@ -183,7 +183,8 @@ export function mutateSettings(
       lastDataUsage: patch.lastDataUsage ? { ...current.lastDataUsage, ...patch.lastDataUsage } : current.lastDataUsage,
     };
     cache.set(keyFor(id), next);
-    void kept.set(keyFor(id), next).catch(() => undefined);
+    // Waited for: the page behind a message closes itself as soon as this is done.
+    await kept.set(keyFor(id), next).catch(() => undefined);
     if (!silent) {
       try {
         localStorage.setItem(SYNC_KEY, `${id}#${Date.now()}_${Math.random()}`);
