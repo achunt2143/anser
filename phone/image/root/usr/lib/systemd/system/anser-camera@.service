@@ -3,7 +3,7 @@ Description=Pictures from a camera
 CollectMode=inactive-or-failed
 
 [Service]
-Environment=XDG_RUNTIME_DIR=/tmp/xdg
+Environment=XDG_RUNTIME_DIR=/tmp/xdg PULSE_SERVER=unix:/run/pulse/native
 ExecStart=/usr/bin/gst-droid-env /usr/libexec/anser-camera
 StandardInput=socket
 StandardOutput=socket

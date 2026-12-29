@@ -147,7 +147,7 @@ LuneOS: [dual boot](dual-boot.md). It also runs as an app inside LuneOS
 | Wi-Fi | connected to a real network; the list stays put while it searches |
 | Hotspot | opens, with a password of its own. No guest has joined yet |
 | Bluetooth | switch, search, pairing asked from here, sound to a headset, files. Little of it tried with a real device |
-| Cameras | both: photos in full size (23 and 8 megapixels), flash, focus, video with sound. Tried in a dark room |
+| Cameras | both: photos in full size (23 and 8 megapixels), flash, focus, video with sound in 1080p on the video chip ([video.md](video.md)). Tried in a dark room |
 | Clock and time zone | right after a start, and kept |
 | Location | from the satellites, for apps that ask |
 | Sensors, rotation | turning the screen, light, nearness to the ear |
@@ -285,11 +285,8 @@ reads the short form at the end of the first-time setup and in Settings > Device
   groups.
 - Changing quickly between apps holds about 7 MB more each time, which comes back
   after a few seconds of rest.
-- The phone records videos with only about 9 to 12 pictures a second in 1080p, though the
-  camera sends nearly 30: the engine compresses them on the processor, with the same settings
-  as the old engine. In 720p, which can be chosen in Camera's options, it is 25 a second.
-- The phone plays H.264 in 720p with about half of the pictures left out, also on the
-  processor.
+- The phone plays H.264 in 720p with about half of the pictures left out, on the
+  processor; ways to move playing to the video chip are compared in [video.md](video.md).
 - When Home starts anew, the calendar and the clock come a moment after the others.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget" and
   "Failed to retrieve icon". No visible effect has been found.

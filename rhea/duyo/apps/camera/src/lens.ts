@@ -10,7 +10,7 @@ export type Flash = 'auto' | 'on' | 'off';
 
 /** The old camera interface (rhea/compat/compat-camera.js), as far as it is used here. */
 export interface Control extends EventTarget {
-  capabilities: { pictureSizes: Size[]; recorderProfiles: Record<string, { video: Size }>; flashModes: string[]; sceneModes: string[]; zoomRatios: number[]; maxFocusAreas: number };
+  capabilities: { pictureSizes: Size[]; recorderProfiles: Record<string, { containerFormat?: string; video: Size }>; flashModes: string[]; sceneModes: string[]; zoomRatios: number[]; maxFocusAreas: number };
   flashMode: string;
   sceneMode: string;
   zoom: number;
@@ -140,6 +140,9 @@ export class Lens {
   get profile(): string | undefined {
     const wanted = this.options.profile[this.facing];
     return this.profiles.includes(wanted) ? wanted : this.profiles[0];
+  }
+  get ending(): string {
+    return this.control?.capabilities.recorderProfiles[this.profile ?? '']?.containerFormat || videoEnding();
   }
   get flashes(): Flash[] {
     const modes = this.control?.capabilities.flashModes ?? [];
