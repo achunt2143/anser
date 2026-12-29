@@ -3,9 +3,9 @@
 As of 29 December 2026. Everything under "Works" was tried on the running
 build, in a 390x844 window on Ubuntu (Wayland), mostly by simulated touch.
 
-![Home, Home scrolled, and the tray](progress/2026-12-26-home-and-shade.png)
+![The lock screen, Home, the tray, Calendar and Settings](progress/2026-12-29-anser.png)
 
-The apps: [2026-12-26-feathers.png](progress/2026-12-26-feathers.png).
+Home and the tray more closely: [2026-12-26-home-and-shade.png](progress/2026-12-26-home-and-shade.png). The apps: [2026-12-26-feathers.png](progress/2026-12-26-feathers.png).
 
 The first modern look, of 24 December, is in
 [2026-12-24-before-and-after.png](progress/2026-12-24-before-and-after.png).
@@ -295,6 +295,7 @@ reads the short form at the end of the first-time setup and in Settings > Device
 - The phone plays H.264 in 720p with about half of the pictures left out, on the
   processor; ways to move playing to the video chip are compared in [video.md](video.md).
 - When Home starts anew, the calendar and the clock come a moment after the others.
+- Pictures taken by remote control (`anser.mjs shot`) cut off what is half see-through. On the display it is whole.
 - The log shows `NO_SUBSCRIBERS`, "No port for MediaPlaybackWidget",
   "Failed to retrieve icon" and, at a start, "Failed to load icon". No visible effect has been found.
 - A swipe between apps that begins on a row which scrolls sideways moves that row, too: the

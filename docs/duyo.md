@@ -124,8 +124,8 @@ Gaia's of the same name. `GAIA_APPS="clock fm" node rhea/build/pack.mjs` packs G
 these once more, to compare.
 
 Duyo comes from npm (1.4.0). Rhea's look is a package of its own, `@duyojs/rhea`, in the
-repository `duyo-packs`, which is expected in `src/duyo-packs`. It is **not published yet**, so
-`get-sources.sh` cannot fetch it. Without it, `rhea/build.sh` says so and packs Gaia's apps.
+repository `duyo-packs`, which is expected in `src/duyo-packs`. `get-sources.sh packs` fetches it as soon
+as it is published, which it is **not yet**. Without it, `rhea/build.sh` says so and packs Gaia's apps.
 
 Usage (`rhea/duyo/apps/costcontrol`) and the operator's push messages (`rhea/duyo/apps/wappush`)
 were written with `@duyojs/rhea` on 29 December, without adding parts to the pack:

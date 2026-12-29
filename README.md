@@ -1,8 +1,10 @@
 # Anser
 
 A revival of Firefox OS: Gaia 2.6, the last and best-looking version, on a
-modern Gecko. **Anser** is the system, **Rhea** is its interface. Rhea is becoming part of the design
-system of Duyo, and its apps are being written anew with it: [docs/duyo.md](docs/duyo.md).
+modern Gecko. **Anser** is the system, **Rhea** is its interface. Its apps are written anew with Duyo,
+in Rhea's own design system: [docs/duyo.md](docs/duyo.md).
+
+![The lock screen, Home, the tray, Calendar and Settings](docs/progress/2026-12-29-anser.png)
 
 It runs in a phone-sized window on Linux, and on one phone, the Sony Xperia XA2,
 as a system of its own next to LuneOS ([docs/dual-boot.md](docs/dual-boot.md)).
@@ -15,7 +17,7 @@ The scripts expect it in `~/anser` (a link is enough).
 
     git clone https://github.com/achunt2143/anser ~/anser
     cd ~/anser
-    ./get-sources.sh         # engine and service, with Anser's patches on top
+    ./get-sources.sh         # engine and service, with Anser's patches on top, and Rhea's look
     (cd rhea/build && npm ci)
 
 Then build it (below). So far this has been done on one computer only, with Ubuntu;
@@ -38,7 +40,7 @@ Until 29 December 2026 it started an older engine, Gecko 123, which kept its dat
 | Folder | What it is | Licence |
 | --- | --- | --- |
 | `rhea/` | The interface: Gaia 2.6 with a compatibility layer and a new look | Apache-2.0 |
-| `rhea/duyo/` | Rhea's apps written anew with Duyo, one after the other: [docs/duyo.md](docs/duyo.md) | Apache-2.0 |
+| `rhea/duyo/` | Rhea's apps, written anew with Duyo: [docs/duyo.md](docs/duyo.md) | Apache-2.0 |
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine-esr153/patches/` | The engine: a small application of Anser's own on Firefox 153.9.0esr | MPL-2.0 |
@@ -46,6 +48,7 @@ Until 29 December 2026 it started an older engine, Gecko 123, which kept its dat
 | `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
 | `src/gecko-esr153/` | Firefox ESR 153 with these changes (not in this repository) | MPL-2.0 |
 | `src/api-daemon/` | Device services and app server, in Rust (not in this repository) | Apache-2.0 |
+| `src/duyo-packs/` | Rhea's look, which the apps are drawn with (not in this repository) | Apache-2.0 |
 
 ## Build it
 

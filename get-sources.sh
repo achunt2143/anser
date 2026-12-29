@@ -1,9 +1,11 @@
 #!/bin/bash
 # Fetches the projects that Anser changes, each at one exact version, and puts
 # Anser's patches on top. What is in src/ already is left as it is.
-#   ./get-sources.sh                 the engine and the service
+#   ./get-sources.sh                 the engine, the service and Rhea's look
 #   ./get-sources.sh engine-esr153   only the engine, on Firefox ESR 153
 #   ./get-sources.sh service         only the service
+#   ./get-sources.sh packs           only Rhea's look, the pack that the apps are drawn with
+#                                    (PACKS=<address or folder> takes it from there)
 #   WITH_VELA=1 ./get-sources.sh engine-esr153   with the changes of Pyxis's engine, too,
 #                                    on a branch "shared" (see docs/pyxis.md)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
@@ -27,7 +29,7 @@ get() { # name, folder, version, address ...
 
 finish() { # name, folder, unfinished folder
   local name=$1 dir=$2 part=$3
-  git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
+  [ ! -d "$name/patches" ] || git -C "$part" -c user.name=Anser -c user.email=anser@localhost -c commit.gpgsign=false \
     am -q --whitespace=nowarn "$PWD/$name/patches/"*.patch || { echo "$name: a patch does not fit"; return 1; }
   if [ -n "$WITH_VELA" ] && [ -d "$name/vela" ]; then
     git -C "$part" checkout -q -B shared
@@ -55,11 +57,13 @@ firefox() { # version, checksum
   finish "$name" "$dir" "$part"
 }
 
-[ $# -gt 0 ] || set -- engine-esr153 service
+[ $# -gt 0 ] || set -- engine-esr153 service packs
 for what; do
   case $what in
     service) get service api-daemon 258e11dafa1020acd5a92d3ae3563e566b685ef1 \
       https://github.com/capyloon/api-daemon;;
+    packs) get packs duyo-packs ccc6f16ea0712bb3bc62eca08a5420746a3cee73 \
+      "${PACKS:-https://github.com/achunt2143/duyo-packs}";;
     engine-esr153) firefox 153.9.0esr \
       ddfc6ee6a3c1ee1af70630a09e1273325dfaec3de3ee42dd56e0c5397b04fd56;;
     *) echo "unknown: $what"; false;;
