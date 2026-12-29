@@ -14,7 +14,9 @@ export default view(
         this.$.text.setContent('You’re ready to enjoy your updated phone.');
         this.$.safety.setShowing(false);
       }
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#7a1f0a');
+      const bar = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+      // A colour of its own, which no band under it changes.
+      if (bar) Object.assign(bar, { content: '#7a1f0a' }).dataset['own'] = 'yes';
     },
     beginTapped() {
       window.close();
