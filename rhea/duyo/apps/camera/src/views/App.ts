@@ -10,7 +10,7 @@ import countSound from '../../sounds/countdown.opus';
 import shutterSound from '../../sounds/shutter.opus';
 import type { Spot } from '../finder.js';
 import { onHeld, type Held } from '../held.js';
-import { Lens, OPTIONS, videoEnding, type Mode, type Options } from '../lens.js';
+import { Lens, OPTIONS, type Mode, type Options } from '../lens.js';
 import { nextName } from '../names.js';
 import { fileOf, look, type Taken } from '../taken.js';
 import spec from './App.view.json';
@@ -203,7 +203,7 @@ export default view(spec, {
       } else {
         const asked = (this.activity as Activity<Wanted> | null)?.source.data.maxFileSizeBytes ?? Infinity;
         this.sound(startSound);
-        await lens.record(await nextName('videos', videoEnding()), this.held as Held, Math.floor(Math.min(asked, free, 4e9)), !!this['picking']);
+        await lens.record(await nextName('videos', lens.ending), this.held as Held, Math.floor(Math.min(asked, free, 4e9)), !!this['picking']);
       }
     } catch (error) {
       console.warn(`Nothing was taken: ${String(error)}`);

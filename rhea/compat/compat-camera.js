@@ -40,15 +40,17 @@
     const able = track.getCapabilities ? track.getCapabilities() : {};
     const { flash = [], focus = [], scene = [] } = about ? about.modes : {};
     const touch = about ? about.areas : 0;
+    const mp4 = !!(about && about.video) ||
+      MediaRecorder.isTypeSupported(VIDEO_TYPES[0]);
     const profiles = {};
     for (const { width, height } of sizes.filter(s => s.height <= 1080)) {
       profiles[`${height}p`] = {
         name: `${height}p`,
-        containerFormat: 'mp4',
-        mimeType: 'video/mp4',
-        audio: { codec: 'aac', bitsPerSecond: 128000, samplesPerSecond: 48000,
-          channels: 1 },
-        video: { codec: 'h264', bitsPerSecond: width * height * 5,
+        containerFormat: mp4 ? 'mp4' : 'webm',
+        mimeType: mp4 ? 'video/mp4' : 'video/webm',
+        audio: { codec: mp4 ? 'aac' : 'opus', bitsPerSecond: 128000,
+          samplesPerSecond: 48000, channels: 1 },
+        video: { codec: mp4 ? 'h264' : 'vp8', bitsPerSecond: width * height * 5,
           framesPerSecond: 30, width, height, size: size(width, height) }
       };
     }
@@ -98,7 +100,12 @@
         about && h === 480 ? 720 : Math.round(width / height * h / 2) * 2, h));
       this.capabilities = capabilitiesOf(this._track,
         [size(width, height), ...sizes], about);
-      this._phone = about ? NUMBERS[name] : null;
+      this._phone = about ? {
+        camera: NUMBERS[name].camera,
+        angle: typeof about.angle === 'number' ?
+          about.angle : NUMBERS[name].angle,
+        video: !!about.video
+      } : null;
       if (about) {
         opened.set(this._phone.camera, this);
       }
@@ -283,17 +290,50 @@
     }
 
     async startRecording(options, storage, path) {
-      if (this._recorder) {
+      if (this._recorder || this._recording) {
         throw failure('NS_ERROR_IN_PROGRESS');
       }
       await this._resizing;
+      const { video } = this.capabilities.recorderProfiles[this._profile];
+      const { maxFileSizeBytes, createPoster, rotation } = options || {};
+      if (this._phone && this._phone.video) {
+        await this._changing;
+        const turn = (this._phone.angle + (rotation || 0) + 360) % 360;
+        const rec = this._recording = {
+          path, storage, stopping: null, limited: false, done: false
+        };
+        try {
+          await camera('record', {
+            camera: this._phone.camera, path,
+            width: video.width, height: video.height,
+            rate: video.framesPerSecond, bitsPerSecond: video.bitsPerSecond,
+            turn, bytes: maxFileSizeBytes || 0
+          });
+        } catch (e) {
+          if (this._recording === rec) {
+            this._recording = null;
+          }
+          if (!String(e && e.message || e).includes('NotSupportedError')) {
+            throw e;
+          }
+          this._phone.video = false;
+        }
+        if (this._recording === rec) {
+          this._state('Started');
+          if (createPoster) {
+            this._capture(video.size, rotation, 'image/jpeg').then(
+              data => fire(this, 'poster', { data }),
+              () => this._state('PosterFailed'));
+          }
+          return;
+        }
+      }
       let sound = null;
       try {
         sound = await media.getUserMedia({ audio: true });
       } catch (e) {
         console.warn('Recording without sound: ' + e.message);
       }
-      const { video } = this.capabilities.recorderProfiles[this._profile];
       const recorder = this._recorder = new MediaRecorder(
         new MediaStream([this._track, ...(sound ? sound.getTracks() : [])]), {
           mimeType: VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t)),
@@ -301,7 +341,6 @@
         });
       const parts = [];
       let bytes = 0;
-      const { maxFileSizeBytes, createPoster } = options || {};
       recorder.ondataavailable = ({ data }) => {
         parts.push(data);
         bytes += data.size;
@@ -329,10 +368,34 @@
       });
       this._state('Started');
       if (createPoster) {
-        this._capture(video.size, options.rotation, 'image/jpeg').then(
+        this._capture(video.size, rotation, 'image/jpeg').then(
           data => fire(this, 'poster', { data }),
           () => this._state('PosterFailed'));
       }
+    }
+
+    _finishRecording(rec, failed) {
+      if (rec.done) {
+        return;
+      }
+      rec.done = true;
+      if (this._recording === rec) {
+        this._recording = null;
+      }
+      if (failed) {
+        this._state('MediaRecorderFailed');
+        this._state('Stopped');
+        return;
+      }
+      const empty = new Blob([], { type: 'video/mp4' });
+      const saving = rec.storage.appendNamed ?
+        rec.storage.appendNamed(empty, rec.path) :
+        rec.storage.addNamed(empty, rec.path);
+      saving.onsuccess = () => this._state('Stopped');
+      saving.onerror = () => {
+        this._state('MediaRecorderFailed');
+        this._state('Stopped');
+      };
     }
 
     _state(newState) {
@@ -340,28 +403,59 @@
     }
 
     stopRecording() {
+      if (this._recording && !this._recording.stopping) {
+        const rec = this._recording;
+        rec.stopping = camera('stop', { camera: this._phone.camera }).then(
+          answer => {
+            if (answer && answer.limit && !rec.limited) {
+              rec.limited = true;
+              this._state('FileSizeLimitReached');
+            }
+            this._finishRecording(rec, false);
+          },
+          () => this._finishRecording(rec, true));
+      }
       if (this._recorder && this._recorder.state !== 'inactive') {
         this._recorder.stop();
       }
     }
 
-    pauseRecording() { this._recorder.pause(); }
-    resumeRecording() { this._recorder.resume(); }
+    pauseRecording() { if (this._recorder) { this._recorder.pause(); } }
+    resumeRecording() { if (this._recorder) { this._recorder.resume(); } }
 
     release() {
       this.stopRecording();
-      if (this._phone && opened.get(this._phone.camera) === this) {
-        opened.delete(this._phone.camera);
-      }
-      this.stream.getTracks().forEach(track => track.stop());
-      return Promise.resolve();
+      const stopping = this._recording && this._recording.stopping;
+      const close = () => {
+        if (this._phone && opened.get(this._phone.camera) === this) {
+          opened.delete(this._phone.camera);
+        }
+        this.stream.getTracks().forEach(track => track.stop());
+      };
+      return stopping ? stopping.then(close, close) :
+        (close(), Promise.resolve());
     }
   }
 
   if (wishes) {
-    eventHooks.set('camera', ({ what, camera: number }) => {
-      if (what === 'shutter' && opened.has(number)) {
-        fire(opened.get(number), 'shutter');
+    eventHooks.set('camera', ({ what, camera: number, limit, error }) => {
+      const control = opened.get(number);
+      if (!control) {
+        return;
+      }
+      if (what === 'shutter') {
+        fire(control, 'shutter');
+      } else if (what === 'limit' && control._recording &&
+          !control._recording.limited) {
+        control._recording.limited = true;
+        control._state('FileSizeLimitReached');
+      } else if (what === 'recorded' && control._recording) {
+        const rec = control._recording;
+        if (limit && !rec.limited) {
+          rec.limited = true;
+          control._state('FileSizeLimitReached');
+        }
+        control._finishRecording(rec, !!error);
       }
     });
   }

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { kept } from '#kit/db.js';
 import { mediaPack } from '#kit/media/index.js';
 import { pretendActivity, pretendPhone, pretendPort, type PretendPhone } from '#kit/pretend.js';
@@ -7,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cameraPack } from '../finder.js';
 import { heldAs } from '../held.js';
-import { sizeLabel } from '../lens.js';
+import { sizeLabel, type Control } from '../lens.js';
 import { nextName } from '../names.js';
 import { pretendCameras, type PretendCamera } from '../pretend.js';
 import '../views/App.js';
@@ -94,6 +96,12 @@ describe('Camera', () => {
     expect(names()).toHaveLength(2);
     await seen('visible');
     expect(cameras).toHaveLength(2);
+    (now().capabilities.recorderProfiles['1080p'] as { containerFormat?: string }).containerFormat = 'mp4';
+    await tap('Record video');
+    await settle(20);
+    await tap('Stop');
+    await settle(20);
+    expect(names()).toContain('DCIM/100MZLLA/VID_0009.mp4');
   });
 
   it('takes nothing while the camera changes to another size', async () => {
@@ -310,4 +318,107 @@ it('names sizes, and goes on to the next folder after 9999', async () => {
   expect([sizeLabel({ width: 4608, height: 3456 }), sizeLabel({ width: 1920, height: 1080 }), sizeLabel({ width: 640, height: 480 }), sizeLabel({ width: 1000, height: 700 })]).toEqual(['16 MP, 4:3', '2 MP, 16:9', '0.3 MP, 4:3', '0.7 MP']);
   await kept.set('dcf_key', { file: 9999, dir: 100 });
   expect([await nextName('pictures', 'jpg'), await nextName('videos', 'webm')]).toEqual(['DCIM/100MZLLA/IMG_9999.jpg', 'DCIM/101MZLLA/VID_0001.webm']);
+});
+
+describe('compat-camera', () => {
+  const code = readFileSync(resolve(import.meta.dirname, '../../../../../compat/compat-camera.js'), 'utf8');
+
+  function makeEnv(hasPhone: boolean, responder?: (op: string, args: Record<string, unknown>) => Promise<unknown>) {
+    const calls: Array<[string, Record<string, unknown>]> = [];
+    const hooks = new Map<string, (detail: Record<string, unknown>) => void>();
+    let trackStopped = false;
+    const track = Object.assign(new EventTarget(), {
+      getSettings: () => ({ width: 1080, height: 1920 }),
+      getCapabilities: () => ({ width: { max: 1920 }, height: { max: 1080 } }),
+      applyConstraints: () => Promise.resolve(),
+      stop: () => { trackStopped = true; },
+    });
+    const fakeMedia = {
+      getUserMedia: () => Promise.resolve({ getVideoTracks: () => [track], getTracks: () => [track] }),
+    };
+    class FakeRecorder extends EventTarget {
+      static isTypeSupported = (t: string) => t.startsWith('video/webm');
+      state = 'inactive';
+      mimeType = 'video/webm;codecs=vp8,opus';
+      onstart: (() => void) | null = null;
+      onstop: (() => void) | null = null;
+      ondataavailable: ((e: { data: Blob }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      start() {
+        this.state = 'recording';
+        this.onstart?.();
+      }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['webm']) });
+        this.onstop?.();
+      }
+    }
+    const nav = { mediaDevices: fakeMedia } as unknown as Navigator & { mozCameras: { getCamera(name: string, opts?: object): Promise<{ camera: Control }> } };
+    const win = {
+      navigator: nav,
+      __rheaCompat: hasPhone ? {
+        device: (part: string) => part === 'camera',
+        eventHooks: hooks,
+        call: (_bus: string, { op, args }: { op: string; args: Record<string, unknown> }) => {
+          calls.push([op, args]);
+          return responder ? responder(op, args) : Promise.resolve({});
+        },
+      } : undefined,
+    };
+    new Function('window', 'navigator', 'MediaRecorder', 'MediaStream', 'MediaStreamTrack', 'HTMLMediaElement', code)(
+      win, nav, FakeRecorder, class {}, class {}, { prototype: {} },
+    );
+    const saved: Array<[string, string, number]> = [];
+    const makeReq = (kind: string, blob: Blob, path: string) => {
+      saved.push([kind, path, blob.size]);
+      const req = { onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
+      queueMicrotask(() => req.onsuccess?.());
+      return req;
+    };
+    const store = {
+      addNamed: (blob: Blob, path: string) => makeReq('add', blob, path),
+      appendNamed: (blob: Blob, path: string) => makeReq('append', blob, path),
+    };
+    return { nav, calls, hooks, saved, store, isTrackStopped: () => trackStopped };
+  }
+
+  it('records MP4 through the phone video chip and waits on release', async () => {
+    let finishStop!: (v: unknown) => void;
+    const env = makeEnv(true, (op) => {
+      if (op === 'camera.about') return Promise.resolve({ sizes: [[4000, 3000]], zooms: [1], areas: 1, modes: {}, angle: 90, video: true });
+      if (op === 'camera.stop') return new Promise((r) => { finishStop = r; });
+      return Promise.resolve({ done: true });
+    });
+    const { camera } = await env.nav.mozCameras.getCamera('back', { mode: 'video', recorderProfile: '1080p' });
+    expect(camera.capabilities.recorderProfiles['1080p']).toMatchObject({ containerFormat: 'mp4', mimeType: 'video/mp4' });
+    const states: string[] = [];
+    camera.addEventListener('recorderstatechange', (e) => states.push((e as Event & { newState: string }).newState));
+    await camera.startRecording({ rotation: 90, maxFileSizeBytes: 500_000 }, env.store, 'DCIM/100MZLLA/VID_0001.mp4');
+    expect(states).toEqual(['Started']);
+    expect(env.calls.find(([op]) => op === 'camera.record')?.[1]).toMatchObject({
+      camera: 0, path: 'DCIM/100MZLLA/VID_0001.mp4', width: 1920, height: 1080, turn: 180, bytes: 500_000,
+    });
+    const releasing = camera.release();
+    expect(env.isTrackStopped()).toBe(false);
+    finishStop({ limit: true });
+    await releasing;
+    await new Promise((r) => setTimeout(r, 10));
+    expect(env.isTrackStopped()).toBe(true);
+    expect(env.saved).toEqual([['append', 'DCIM/100MZLLA/VID_0001.mp4', 0]]);
+    expect(states).toEqual(['Started', 'FileSizeLimitReached', 'Stopped']);
+  });
+
+  it('falls back to MediaRecorder where there is no video chip', async () => {
+    const desktop = makeEnv(false);
+    const { camera } = await desktop.nav.mozCameras.getCamera('back', { mode: 'video' });
+    expect(camera.capabilities.recorderProfiles['1080p']).toMatchObject({ containerFormat: 'webm' });
+    const states: string[] = [];
+    camera.addEventListener('recorderstatechange', (e) => states.push((e as Event & { newState: string }).newState));
+    await camera.startRecording({ rotation: 0 }, desktop.store, 'DCIM/100MZLLA/VID_0001.webm');
+    camera.stopRecording();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(desktop.saved).toEqual([['add', 'DCIM/100MZLLA/VID_0001.webm', 4]]);
+    expect(states).toEqual(['Started', 'Stopped']);
+  });
 });
