@@ -243,18 +243,34 @@ What is new: after a drop the phone plugs itself in again when it came back too 
 
 ## Safety
 
-**Do not use this for everyday browsing or for real accounts.**
+Anser is made by very few people, and nobody from outside has examined it. What that means:
 
-- The new engine has today's security fixes and the sandbox. The phone's kernel and drivers
-  are old and get none. Gecko 123, which `./run.sh` still starts on a computer, has neither.
-- Mozilla's remote settings updates are off (`services.settings.server` is a
-  dummy), so block lists do not refresh.
-- Bundled apps get the permissions in their manifests without asking, and may
-  open windows.
-- App data in `run/profile` is not encrypted.
-- Search suggestions are on, as in Gaia 2.6: what is typed in the address bar
-  goes to the chosen search engine (Google at first). Settings > Search turns
-  it off.
+**What protects you**
+
+- The engine is Firefox ESR 153.9.0, with that version's security fixes. Websites and apps run in its
+  sandbox, each site in a process of its own. (Gecko 123, which `./run.sh` still starts on a computer,
+  has neither the fixes nor the sandbox.)
+- Certificates that were withdrawn are refused, and dangerous extensions are blocked. Both lists come
+  from Mozilla's public server, once a day, without an account. Until 28 December neither was in use,
+  though this page only said that they get no updates.
+- What is typed in the address bar goes to the search engine only while typing if one said yes to that. It asks
+  once; Settings > Search changes it. Private windows never do it.
+- The phone's kernel is Linux 4.19 of the line that the Civil Infrastructure Platform still repairs (built
+  on 27 November 2026). It comes from LuneOS; a newer one has to be taken over by hand.
+
+**What does not**
+
+- **Nothing is encrypted.** Whoever holds the phone can read its storage, with or without the passcode. On a
+  computer, the data is in `run/profile`.
+- **No updates by themselves.** A fix reaches you when somebody builds a new version and you install it.
+- **No warnings about fake or dangerous websites.** Firefox gets them from Google, for which every maker needs
+  an account and a key.
+- **Sony's drivers** for graphics, camera, Wi-Fi and the modem had their last fixes in February 2021. The
+  processor is open to Spectre and Meltdown, as the kernel says itself.
+- Bundled apps get the permissions in their manifests without asking, and may open windows.
+
+So: use accounts whose loss you could bear, and nothing on the phone that a finder must not see. A new user
+reads the short form at the end of the first-time setup and in Settings > Device Information > Safety.
 
 ## Removed from Gaia 2.6
 

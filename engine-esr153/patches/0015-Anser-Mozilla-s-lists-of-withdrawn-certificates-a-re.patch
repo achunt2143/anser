@@ -1,0 +1,114 @@
+From e39735390316e46a8af53250373cf3c7d8fcb697 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 19:06:42 -0500
+Subject: [PATCH 15/16] Anser: Mozilla's lists of withdrawn certificates; a
+ restart keeps the window's size
+
+Until now the engine never loaded the lists, not even the ones that come with it.
+Settings shows the engine's version, and the lists come once a day.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/app/anser.js               |  3 ++-
+ anser/chrome/content/shell.js    | 31 ++++++++++++++++++++++++-------
+ anser/components/RheaBus.sys.mjs |  2 ++
+ 3 files changed, 28 insertions(+), 8 deletions(-)
+
+diff --git a/anser/app/anser.js b/anser/app/anser.js
+index 87e7b1d..6ffc6f9 100644
+--- a/anser/app/anser.js
++++ b/anser/app/anser.js
+@@ -55,6 +55,8 @@ pref("media.autoplay.default", 0);
+ pref("media.videocontrols.picture-in-picture.enabled", false);
+ 
+ // ---- Nothing goes out unless the user opens it ----
++// Except once a day to Mozilla's public server, without an account: its lists of
++// withdrawn certificates, dangerous extensions and graphics drivers with faults.
+ pref("app.normandy.enabled", false);
+ pref("app.update.enabled", false);
+ pref("browser.safebrowsing.malware.enabled", false);
+@@ -69,7 +71,6 @@ pref("geo.provider.network.url", "");
+ pref("network.captive-portal-service.enabled", false);
+ pref("network.connectivity-service.enabled", false);
+ pref("network.predictor.enabled", false);
+-pref("services.settings.server", "data:,#remote-settings-dummy/v1");
+ pref("toolkit.telemetry.enabled", false);
+ pref("toolkit.telemetry.unified", false);
+ pref("toolkit.telemetry.server", "");
+diff --git a/anser/chrome/content/shell.js b/anser/chrome/content/shell.js
+index 39c283b..6a5d053 100644
+--- a/anser/chrome/content/shell.js
++++ b/anser/chrome/content/shell.js
+@@ -15,6 +15,12 @@ const { AnserAlerts } = ChromeUtils.importESModule(
+ const { AnserFiles } = ChromeUtils.importESModule(
+   "resource://gre/modules/AnserFiles.sys.mjs"
+ );
++const lazy = {};
++ChromeUtils.defineESModuleGetters(lazy, {
++  Blocklist: "resource://gre/modules/Blocklist.sys.mjs",
++  RemoteSecuritySettings:
++    "resource://gre/modules/psm/RemoteSecuritySettings.sys.mjs",
++});
+ 
+ /** Makes the system app's folder in the profile chrome://system/content/. */
+ function registerSystemApp() {
+@@ -52,15 +58,22 @@ var shell = {
+     this.contentBrowser = frame;
+   },
+ 
+-  /** The value of --name=value on the command line. */
++  /**
++   * The value of --name=value on the command line. An Anser that restarts itself
++   * has no command line, so the value waits for it in the environment.
++   */
+   option(name) {
++    const kept = `ANSER_OPTION_${name.toUpperCase()}`;
++    let value = null;
+     try {
+-      return window.arguments[0]
++      value = window.arguments[0]
+         .QueryInterface(Ci.nsICommandLine)
+         .handleFlagWithParam(name, false);
+-    } catch (e) {
+-      return null;
++    } catch (e) {}
++    if (value) {
++      Services.env.set(kept, value);
+     }
++    return value || Services.env.get(kept) || null;
+   },
+ 
+   async start() {
+@@ -93,9 +106,13 @@ var shell = {
+     // What waits for the first window of a browser: remote control, extensions.
+     Services.obs.notifyObservers(window, "browser-delayed-startup-finished");
+     Services.obs.notifyObservers(window, "extensions-late-startup");
+-    Services.tm.idleDispatchToMainThread(() =>
+-      Services.obs.notifyObservers(null, "browser-idle-startup-tasks-finished")
+-    );
++    Services.tm.idleDispatchToMainThread(() => {
++      Services.obs.notifyObservers(null, "browser-idle-startup-tasks-finished");
++      // Mozilla's lists: without them, the engine takes certificates that were
++      // withdrawn and extensions that turned out to be dangerous.
++      lazy.RemoteSecuritySettings.init();
++      lazy.Blocklist.loadBlocklistAsync();
++    });
+   },
+ };
+ 
+diff --git a/anser/components/RheaBus.sys.mjs b/anser/components/RheaBus.sys.mjs
+index b5fd350..8abc985 100644
+--- a/anser/components/RheaBus.sys.mjs
++++ b/anser/components/RheaBus.sys.mjs
+@@ -196,6 +196,8 @@ export const RheaBus = {
+     }
+     this._grantPermissions();
+     this._defaults = await readJSON("settings-default.json", {});
++    this._defaults["deviceinfo.platform_version"] = Services.appinfo.version;
++    this._defaults["deviceinfo.platform_build_id"] = Services.appinfo.appBuildID;
+     this._settings = await readJSON("settings.json", {});
+     this._settingsFile = new SavedFile("settings.json", () => this._settings);
+     this._followDarkSetting();
+-- 
+2.53.0
+

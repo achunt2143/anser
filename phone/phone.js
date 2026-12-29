@@ -29,3 +29,6 @@ user_pref("dom.ipc.processPrelaunch.delayMs", 300);
 // Nobody drags a scroll bar on a phone, and a tap on the edge of a page is meant for
 // what is there, not for the bar over it (AnserStartup.sys.mjs in the engine).
 user_pref("apz.drag.enabled", false);
+// Of the certificates that were withdrawn, the ones that matter most, as in Firefox
+// for Android: the full list is over 20 MB at first.
+user_pref("security.pki.crlite_channel", "compat");

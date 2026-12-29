@@ -6,7 +6,8 @@ system of Duyo, and its apps are being written anew with it: [docs/duyo.md](docs
 
 It runs in a phone-sized window on Linux, and on one phone, the Sony Xperia XA2,
 as a system of its own next to LuneOS ([docs/dual-boot.md](docs/dual-boot.md)).
-This is development work, not something for every day.
+This is development work, not something for every day. Data is not encrypted, updates do not come
+by themselves, and there are no warnings about dangerous websites: [what is safe and what is not](docs/status.md#safety).
 
 ## Get it
 
@@ -40,7 +41,7 @@ the engine. All data is kept in `run/profile`, for the new engine in
 | `rhea/compat/` | Stand-ins for Firefox OS interfaces that Gecko dropped | Apache-2.0 |
 | `rhea/skin/` | The new look: one base sheet, one sheet per app, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
 | `engine/patches/` | Anser's changes to the engine, on top of `01c461731c` | MPL-2.0 |
-| `engine-esr153/patches/` | The new engine, on the phone, too: a small application of Anser's own on Firefox 153.8.0esr | MPL-2.0 |
+| `engine-esr153/patches/` | The new engine, on the phone, too: a small application of Anser's own on Firefox 153.9.0esr | MPL-2.0 |
 | `service/patches/` | Anser's changes to the background service, on top of `258e11daf` | Apache-2.0 |
 | `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
 | `src/gecko-b2g/` | The first engine: capyloon/gecko-b2g, Gecko 123 (not in this repository) | MPL-2.0 |

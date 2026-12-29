@@ -61,8 +61,8 @@ for what; do
       https://github.com/capyloon/gecko-b2g https://github.com/achunt2143/gecko-b2g;;
     service) get service api-daemon 258e11dafa1020acd5a92d3ae3563e566b685ef1 \
       https://github.com/capyloon/api-daemon;;
-    engine-esr153) firefox 153.8.0esr \
-      824d5e0bbcae30825ee4ec3267d21018b01d33ac2fda50065de8c41153d4ec85;;
+    engine-esr153) firefox 153.9.0esr \
+      ddfc6ee6a3c1ee1af70630a09e1273325dfaec3de3ee42dd56e0c5397b04fd56;;
     *) echo "unknown: $what"; false;;
   esac || exit 1
 done

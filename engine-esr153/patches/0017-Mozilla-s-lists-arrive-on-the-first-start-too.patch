@@ -1,0 +1,47 @@
+From 78a3833f9d3ceb318359a1bbc15391238b89ca90 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 19:45:53 -0500
+Subject: [PATCH] Mozilla's lists arrive on the first start, too
+
+An empty list that is up to date ended the first poll with an error, so the list of
+withdrawn certificates waited until the next day.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/chrome/content/shell.js                  | 4 +++-
+ services/settings/RemoteSettingsClient.sys.mjs | 4 ++++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/anser/chrome/content/shell.js b/anser/chrome/content/shell.js
+index 6a5d053..020ef41 100644
+--- a/anser/chrome/content/shell.js
++++ b/anser/chrome/content/shell.js
+@@ -112,7 +112,9 @@ var shell = {
+       // withdrawn and extensions that turned out to be dangerous.
+       lazy.RemoteSecuritySettings.init();
+       lazy.Blocklist.loadBlocklistAsync();
+-    });
++      // Even if nothing is ever idle: they are fetched for the first time after
++      // 30 seconds, and who asks later than that waits until the next day.
++    }, 10000);
+   },
+ };
+ 
+diff --git a/services/settings/RemoteSettingsClient.sys.mjs b/services/settings/RemoteSettingsClient.sys.mjs
+index f84cdf9..4c44231 100644
+--- a/services/settings/RemoteSettingsClient.sys.mjs
++++ b/services/settings/RemoteSettingsClient.sys.mjs
+@@ -759,6 +759,10 @@ export class RemoteSettingsClient extends EventEmitter {
+             // Local data is the data loaded from dump. We will need this later
+             // to compute the sync result.
+             localRecords = importedFromDump;
++          } else if (imported === 0) {
++            // An empty list is local data, too. Without it, the first poll ends
++            // with an error, and nobody hears that it is over.
++            localRecords = [];
+           }
+           collectionLastModified = await this.db.getLastModified();
+         } catch (e) {
+-- 
+2.53.0
+

@@ -1,0 +1,28 @@
+From 9ae5283cb489012aeada43add7f66ef460600de2 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 28 Dec 2026 19:07:41 -0500
+Subject: [PATCH 16/16] Anser: version 153.9.0
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ anser/config/version.txt         | 2 +-
+ anser/config/version_display.txt | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/anser/config/version.txt b/anser/config/version.txt
+index d7e3f38..fe90e47 100644
+--- a/anser/config/version.txt
++++ b/anser/config/version.txt
+@@ -1 +1 @@
+-153.8.0
++153.9.0
+diff --git a/anser/config/version_display.txt b/anser/config/version_display.txt
+index 70362e8..1177d8f 100644
+--- a/anser/config/version_display.txt
++++ b/anser/config/version_display.txt
+@@ -1 +1 @@
+-153.8.0esr
++153.9.0esr
+-- 
+2.53.0
+

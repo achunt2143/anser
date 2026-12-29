@@ -98,6 +98,6 @@ version. `get-sources.sh` puts the two together.
 ## Risks
 
 - **Security:** the new engine has today's fixes and its sandbox, but every new ESR version
-  has to be merged and built here. The phone's kernel and drivers are old and get no fixes.
+  has to be merged and built here. The phone's drivers are old and get no fixes; its kernel (4.19-cip) still does.
 - **Calls and texts** have only been tried against a stand-in.
-- **Names:** trademarks and domains for Anser and Rhea have not been checked.
+- **Names:** a first look at trademarks is in [names.md](names.md): Anser looks free, Rhea has a neighbour. Domains have not been checked.
