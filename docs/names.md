@@ -1,19 +1,21 @@
-# The names Anser and Rhea
+# Project names
 
-Looked up on 28 December 2026 in search engines and in public lists of US trademarks (Justia, markinton.com). That is
-a first look, not a legal search: the registers themselves (USPTO, EUIPO, WIPO) were not searched, and nobody with legal
-training has read this.
+On 28 December 2026, the project reviewed search results and public US trademark listings on Justia and markinton.com for **Anser** and **Rhea**. These notes record the results at the time. The review didn't include direct searches of the USPTO, EUIPO or WIPO registers or a legal assessment.
 
-| Name | Found | How close it is |
+## Anser
+
+The initial search found no phone operating system or app platform using the name. It did turn up several other uses.
+
+| Search result | Reference | Field |
 | --- | --- | --- |
-| **Anser** | No phone, operating system or app platform of that name | |
-| | ANSER, US registration 1906358, Westinghouse Electric: a program that analyses measurements of eddy currents. Alive | Software, but for inspecting machines |
-| | ANSER, US registration 7657178, and application 97696247, Anser Coding: machines that print codes on packages | Partly in the same class (9), another trade |
-| | ANSER SOFTWARE, ANSERIT and an ANSER for accounting: given up or cancelled | |
-| **Rhea** | RHEA, SiPearl (filed in December 2019, US 79279583; one list says registered in 2023, in classes 9 and 42): a European processor, sold as Rhea1 | Classes 9 and 42 are computers and software. **The closest one** |
-| | RHEA, US application 98473617, Provindre: dead | |
-| | A program for research in biology on GitHub | |
+| ANSER, Westinghouse Electric | US registration 1906358 | Eddy-current inspection software |
+| ANSER, Anser Coding | US registration 7657178 and application 97696247 | Industrial package printers |
+| ANSER SOFTWARE, ANSERIT and an accounting product named ANSER | Listed as abandoned or cancelled | Software and accounting |
 
-**What follows from it.** Nothing found speaks against **Anser** as the name of the system. **Rhea** is best kept as what
-it is now: the name of the interface inside Anser, not of a product that is offered by itself, and never next to
-processors or servers. Before anything is sold under either name, somebody with legal training should search the registers.
+## Rhea
+
+SiPearl's RHEA processor was the closest result in computing. The listings referenced US serial number 79279583, classes 9 and 42, and the Rhea1 processor. Other results included a Provindre filing (US serial number 98473617) and a biology research project on GitHub.
+
+## Project usage
+
+Anser is the operating system. Rhea is the interface within Anser. The preliminary search didn't establish trademark availability or check domain names. A formal review remains open before commercial use.

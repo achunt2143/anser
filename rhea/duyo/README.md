@@ -1,84 +1,74 @@
-# Rhea's apps in Duyo
+# Developing Rhea apps
 
-Each folder in `apps/` is one app. Why they are here: [docs/duyo.md](../../docs/duyo.md).
+Each folder under [apps](apps) is a Duyo package. See the [app overview](../../docs/duyo.md) for the migration from Gaia and the [build instructions](../../README.md#try-it-on-linux) for the initial setup.
 
-    node build.mjs clock        # one app into out/clock
-    node build.mjs              # all of them
-    APP=clock npx vite          # in a browser at 127.0.0.1:5194, with a pretend phone
-    npm test                    # all tests
-    npm run typecheck           # views and types
-    npx duyo-views apps kit     # after a change to a *.view.json
-    node build.mjs --pack       # after a change to the Rhea pack
+## Build and preview
 
-`node ../build/pack.mjs` then puts them into Anser's profile. On the phone:
-`phone/dev.sh clock`.
+Run these commands from `rhea/duyo/` after fetching the Rhea component pack.
 
-## An app
+```sh
+node build.mjs clock       # build Clock into out/clock
+node ../build/pack.mjs     # package the output for Anser
+APP=clock npx vite         # preview with simulated device APIs
+```
 
-| File | What it is |
+Vite defaults to `http://127.0.0.1:5194`. The preview is useful for layout and interaction tests. Check device integration in Anser itself. From the repository root, `phone/dev.sh clock` deploys to an existing development phone.
+
+```sh
+node build.mjs             # build all Duyo apps
+node build.mjs --pack      # refresh the local component pack
+npm run views              # regenerate view bindings
+npm run typecheck          # check bindings, TypeScript and Rhea conventions
+npm test                   # run Vitest
+```
+
+Run the build and type checks sequentially. Both use the local component pack. The test suite treats Duyo warnings as failures.
+
+## App structure
+
+| File | Purpose |
 | --- | --- |
-| `manifest.webapp` | as on Firefox OS: name, icon, permissions, the requests it answers |
-| `index.html` and others | its windows; most apps have one |
-| `src/views/X.view.json` | what a page consists of, made of `rhea.*` parts |
-| `src/views/X.ts` | what it does |
-| `src/views/X.view.gen.ts` | written by `duyo-views`, not by hand |
-| `src/pretend.ts` | a phone for the browser and the tests, without a phone |
-| `public/` | files it brings along; `gaia.json` lists more from `rhea/shared` |
-| `vite.plugin.mjs` | only where an app needs more from the build: E-Mail's bundles its engine |
+| `manifest.webapp` | Name, icons, permissions and supported activities |
+| `index.html` | Main window entry point. Apps with multiple windows can have additional HTML files. |
+| `src/views/X.view.json` | View structure and component properties |
+| `src/views/X.ts` | Behaviour and event handlers |
+| `src/views/X.view.gen.ts` | Generated bindings. Edit the view definition and rerun `npm run views`. |
+| `src/pretend.ts` | Simulated phone services for previews and tests |
+| `public/` | Static assets. A `gaia.json` file can also identify assets from `rhea/shared`. |
+| `vite.plugin.mjs` | Optional build steps such as bundling the mail engine |
 
-A page's own rules are few. Where a rule would help other apps, it belongs in the pack
-(`packages/rhea` in duyo-packs).
+Keep app-specific styling with the view. Shared components and styles belong in `packages/rhea` in [duyo-packs](https://github.com/achunt2143/duyo-packs).
 
-## The kit
+## Shared APIs
 
-What the apps share, imported from `#kit`:
+The compatibility layer in `rhea/compat/` loads before the apps and provides interfaces such as `navigator.mozSettings`. Import shared helpers from `#kit`.
 
-- **the phone:** `settings`, `activity` and `onActivity` (one app asks another),
-  `storage`, `answer` (turns the old requests into promises), contacts, calls;
-- **`Kit.Stack`:** pages that slide over each other. A page goes when it raises
-  `onClosed`;
-- **`Kit.Item`, `Kit.Button`, `Kit.Switch`** and others: Rhea's parts that carry `data`,
-  read with `dataOf(sender)`;
-- **`Kit.Toggle`, `Kit.Choice`:** a switch and a list that show one of the phone's
-  settings and follow it;
-- **`Kit.Back`:** a header whose arrow closes the page;
-- **`notice()`, `takeNotices()`** (`#kit/notes.js`): notices in the tray, and taking them back;
-- **`kept`** (`#kit/db.js`): small things to remember from one start to the next;
+- `settings` and `storage` wrap device APIs. `answer` converts legacy requests into promises.
+- `activity` and `onActivity` let apps request and handle actions across package boundaries.
+- `rhea.Stack` manages navigation. A page emits `onClosed` when it closes. `Kit.Back` adds a back button to the header.
+- `Kit.Item`, `Kit.Button` and `Kit.Switch` carry data that handlers read with `dataOf(sender)`.
+- `Kit.Toggle` and `Kit.Choice` follow a system setting and update it when the user makes a selection.
+- `#kit/notes.js` provides `notice()` and `takeNotices()`. It tracks notifications locally because `Notification.get()` returns no entries in Anser.
+- `kept` in `#kit/db.js` persists small values across launches.
 
-The interfaces of the phone (`navigator.mozSettings`, `mozTelephony` and so on) still come
-from `rhea/compat`, which is loaded before every app.
+## Media
 
-## Pictures, videos and songs
+Pass `mediaPack` from `#kit/media/index.js` to `start()`. Camera, Gallery, Music and Video share the following tools.
 
-What Camera, Gallery, Music and Video share, from `#kit/media/index.js`; give `mediaPack` to
-`start()`:
+| API | Purpose |
+| --- | --- |
+| `library()` | Index files, cache metadata and detect new media |
+| `rhea.Shelf`, `rhea.Pager` | Virtualised lists and grids, fullscreen photos, swiping and zoom |
+| `rhea.Player`, `Kit.Player`, `Kit.Facts` | Video playback, controls and file details |
+| `drawn()` in `drawn.ts` | Crop, filter or resize a picture |
+| `tagsOf()` in `tags.ts` | Read track, artist, album and cover metadata |
+| `remote()` in `remote.ts` | Connect the tray player and headset controls |
+| `save()`, `share()` | Save media or send it to another app |
 
-- **`library()`:** all files of a kind with what is known of them, kept from one time to the
-  next. It looks for new ones by itself;
-- **`Kit.Shelf`:** thousands of them in a list or a grid, of which only the visible are drawn;
-- **`Kit.Frames`:** one picture over the whole screen, swiped and enlarged with two fingers;
-- **`Kit.Film`, `Kit.Player`:** a video with its controls, alone or as a page;
-- **`Kit.Facts`:** what is known of a file, line by line;
-- **`drawn()`:** a picture cut, coloured or made smaller, with what the camera wrote in it;
-- **`tagsOf()`:** title, artist, album and cover of a song;
-- **`remote()`:** the player in the tray and the buttons of a headset;
-- **`save()`, `share()`:** to the phone, or to another app.
+## Email testing
 
-## E-Mail
+E-Mail uses Gaia's worker from `rhea/apps/email/js/ext`. The adapter in `apps/email/src/engine.ts` connects the worker to sockets, storage and alarms. For a temporary IMAP, POP3 and SMTP server, run `python3 apps/email/tests/mail_server.py --help`.
 
-Its engine is Gaia's, in `rhea/apps/email/js/ext`: `src/engine.ts` says what of it is used.
-It runs in a worker and asks the page for sockets, files and alarms. For trying it, a server
-for IMAP, POP3 and SMTP that forgets everything when it ends:
+## Runtime behaviour
 
-    python3 apps/email/tests/mail_server.py --help
-
-## Worth knowing
-
-- The engine is Firefox ESR 153, on the phone and on a computer. Chrome is good for a quick
-  look at a page; what counts is how it runs in Anser.
-- `npm run typecheck` and `build.mjs` must not run at the same time.
-- `Notification.get()` answers nothing, so `#kit/notes.js` keeps its own list of an app's notices.
-- On the phone, `window.open` lets other events run before it returns. A window that
-  must open once needs a guard.
-- A changed manifest counts only after a restart: the system keeps a copy.
-- The tests fail on any warning from Duyo, such as a property a part does not have.
+Restart Anser after changing a manifest so the shell reloads its cached copy. On the phone, `window.open` can process other events before it returns. Guard against duplicate opens when a window must be unique.

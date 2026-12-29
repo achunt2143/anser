@@ -1,75 +1,26 @@
-# Anser on the Xperia XA2
+# First phone port
 
-The plan from before the first build, 26 December 2026. Since then Anser runs on the phone inside LuneOS ([status](status.md)), and its own system for the second slot is built ([dual boot](dual-boot.md)).
+**Historical notes · 26 December 2026.** The Sony Xperia XA2 was the development device for the first port. For the current configuration, see [dual boot](dual-boot.md) and the [hardware test report](status.md#phone-hardware).
 
-## In short
+## Why start with LuneOS?
 
-- **LuneOS already starts on the XA2.** Support was added in October, and an update was proposed two days ago. Its authors tested it on two models, H4113 and H3123.
-- **Dual boot looks possible.** The phone has two start-up slots, so LuneOS can take one and Anser the other.
-- **The biggest unknown is the picture:** whether Anser's engine can draw through Sony's graphics driver. That gets tested first.
+LuneOS already ran on the development phone. Its kernel, Android driver container and libhybris integration let the project test Rhea on hardware before building a separate system image.
 
-## What already works on the phone, under LuneOS
+The original LuneOS reports covered the H4113 and H3123 variants. They described working display, touch, buttons, audio, Wi-Fi, Bluetooth, camera, sensors and vibration. GPS and fingerprint support were partial, and the modem tests didn't include a SIM. An early build also experienced memory exhaustion after 30 minutes to 2.5 hours. Those observations came from LuneOS testing. Anser's own results cover the H3113.
 
-| Part | Reported state |
-|---|---|
-| Screen, touch, keys, sound | works |
-| Wi-Fi, Bluetooth | works |
-| Camera, sensors, vibration | works |
-| Modem | starts; calls, SMS and data not tried (no SIM was in the phone) |
-| GPS, fingerprint | partly |
-| Memory | the October version ran out after 30 minutes to 2.5 hours; the camera app is suspected |
+## What the first build established
 
-Anser would use the same base: the Linux kernel, the drivers and the small Android part that runs them. It does not need its own Sony drivers.
+The main uncertainty was graphics. Could Gecko draw through the Android driver stack quickly enough for a touch interface? The first test ran Anser as a window inside LuneOS. Home rendered with GPU acceleration and responded to touch. That made it practical to continue with a separate boot image.
 
-## How dual boot would work
+The port then progressed through three stages.
 
-| | Slot A | Slot B |
-|---|---|---|
-| Start-up image (`boot`) | LuneOS | Anser |
-| Drivers (`vendor`) | LineageOS 24 | LineageOS 24, same version |
-| System file on the shared 20 GB storage | `rootfs.img` | `anser.img` |
+1. Cross-compile the engine and api-daemon for ARM64 and package the runtime with Rhea.
+2. Use the second boot slot and a separate `anser.img` on shared storage. Retain LuneOS in slot A for recovery and reuse its Android driver image.
+3. Connect hardware services to Rhea, starting with Wi-Fi, brightness, battery and audio, then Bluetooth, cameras and the modem.
 
-- Both systems share one storage area and one copy of the Android part.
-- The start-up script looks for a file called `rootfs.img`. Anser's copy gets a small change to look for `anser.img`.
-- You would switch from the computer with one `fastboot` command at first. A "Restart into LuneOS" button can come later.
-- LuneOS's installer writes both slots, so LuneOS goes on first and Anser second.
+The initial plan assumed a computer would select the boot slot. The implemented launcher selects Anser from LuneOS for one boot. Early startup then restores LuneOS as the default. The [boot notes](dual-boot.md#boot-and-recovery) explain why the port needed a custom slot utility.
 
-Still to check on the phone: that Sony's bootloader accepts switching slots by command, and that it doesn't fall back to the other slot after a few starts. It may do that if a system never reports a successful start.
-
-## Where it stood on 26 December 2026
-
-All five steps are done since; the state is in [status.md](status.md).
-
-Step 1 is done. Step 2 was not needed: the phone already ran LuneOS. Step 3, the
-go/no-go point, is passed in a simpler way than planned: Anser runs inside LuneOS
-as an ordinary window, drawn by the graphics chip, and takes touch. Next is step 4
-(slot B) or step 5 (hardware). Details: [status.md](status.md).
-
-## Steps
-
-1. **Build the engine for the phone's processor** (64-bit ARM), on the computer. The engine's source already has settings for ARM Linux phones. Done when the engine and its background service start in an ARM emulator.
-2. **Put LuneOS on the phone.** Try its test image first; that one runs from memory and changes nothing on the phone. Done when LuneOS works and the old start-up image is saved on the computer.
-3. **Run Anser inside LuneOS.** Copy it over USB and start it in place of LuneOS's own interface, through a small full-screen display program. Done when Rhea's Home is on the phone's screen and touch works. **This is the go/no-go point.**
-4. **Make Anser its own system** in slot B. Done when both systems start and you can switch between them.
-5. **Connect the hardware to Rhea,** in this order: Wi-Fi, brightness and battery, sound, Bluetooth, camera, then calls and SMS.
-
-After step 4 you would have a phone that starts Rhea and runs its apps. Without step 5 the Wi-Fi switch does nothing and there are no calls.
-
-## Risks
-
-- **Graphics.** The engine has to draw through Android's driver by way of a translation layer (libhybris). Sailfish's browser, built on the same engine family, does this on Sony phones, with many patches. If it fails, the processor can draw instead, but on this phone that would be slow.
-- **Memory.** The phone has 3 GB, and the memory problem above is not solved yet.
-- **Security.** The engine is from early 2024 and runs without its sandbox. Use it as a test phone, not with your main accounts.
-
-## What the phone needs first
-
-- An unlocked bootloader. Unlocking erases the phone. Not every XA2 allows it: dial `*#*#7378423#*#*`, then Service info > Configuration, and look for "Bootloader unlock allowed: Yes".
-- LineageOS 24, which itself needs Sony's last Android 9 firmware, with the same version in both slots.
-- Everything on it saved elsewhere: installing LuneOS erases the phone's storage.
-
-## Way back
-
-Put the saved LineageOS start-up image back in both slots and erase the storage. LineageOS then starts as new.
+The original prototype used Gecko 123. Anser moved to Firefox ESR 153 before the beta. The [architecture notes](plan.md) cover that transition.
 
 ## Sources
 

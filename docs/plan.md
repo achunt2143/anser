@@ -1,102 +1,43 @@
-# Plan
+# Anser architecture
 
-Anser brings back Firefox OS: its interface, on an engine of today. It is an
-experiment, but one that should last. Written 24 December 2026, brought up to date on
-29 December.
+How much of the Firefox OS interface could still run on a current browser engine?
 
-- **Anser** is the system, the repository and the app ID prefix (`org.anser.*`).
-  Anser is the brightest star in Vulpecula, "the little fox".
-- **Rhea** is the interface: lock screen, Home and the built-in apps. In Greek myth,
-  Rhea is Gaia's daughter.
+The first prototype used a Gecko fork that could host Gaia's system app. The beta runs on Firefox ESR 153 with a small application of its own. That change lets the project update Gecko independently of the old Firefox OS runtime.
 
-## What it is made of, and why
+## How the pieces fit together
 
-| Layer | Used | Instead of |
-| --- | --- | --- |
-| Interface | Gaia 2.6 (July 2016), its apps moving to Duyo | 2.5; or the last `master`, which had lost most of the apps |
-| Engine | Firefox ESR 153, with what Anser needs on top | gecko-b2g 123, the first one, until December 2026 |
-| Service | `api-daemon`, for apps and settings | the device interfaces that Gecko dropped |
-| Phone | the drivers and base system of LuneOS (Halium) | building Android with Gonk |
+| Layer | Role |
+| --- | --- |
+| Rhea | Gaia 2.6 provides the shell, Home and keyboard. Duyo provides the framework for the new apps. |
+| Gecko | The `anser/` application in the patched Firefox tree hosts Rhea and integrates browser features with the shell. |
+| Compatibility layer | Scripts in `rhea/compat/` expose APIs that Gaia and the new apps expect. |
+| api-daemon | Capyloon's Rust service serves the apps and provides services such as settings and contacts. |
+| Phone system | Anser boots its own system image. Device services connect Rhea to the hardware. |
 
-**Why not the engine of 2016?** It has missed ten years of security fixes, many of
-today's sites do not work in it, and on phones it was built into Android versions of
-that time.
+The first phone image reused kernel, display and driver components from LuneOS and Halium. Anser can run on its own. The [dual-boot setup](dual-boot.md) kept a separate LuneOS installation available for recovery during development.
 
-**Why gecko-b2g 123 first?** Mozilla took the Firefox OS part out of Gecko after 2016. KaiOS
-carried it on up to 123, and Capyloon built on that. It was the newest engine found
-that can still run one system app that holds all others, which is how Gaia works. It
-showed that Gaia can live on a modern engine. Nobody has worked on it since August
-2024, so it gets no security fixes: it was a stepping stone.
+For example, Camera requests a recording through the compatibility layer. On the phone, a service passes frames to the hardware encoder and saves an MP4. On the desktop, the same app uses MediaRecorder. The [video notes](video.md) trace both paths.
 
-## The missing interfaces
+## From Gaia to Rhea
 
-Gaia 2.6 has about 510,000 lines of app and shared code, tests excluded. It makes roughly 1,090 calls to about 35 device APIs that modern Gecko no longer has. Eight of them account for 78%:
+Gaia 2.6 retained the apps and shell that made Firefox OS recognisable. It also depended heavily on device APIs that Firefox no longer exposes. An early inventory counted roughly 1,090 references across 35 APIs. Settings alone accounted for about 320.
 
-| Old API | Calls | Modern replacement |
-|---|---|---|
-| `mozSettings` | 320 | api-daemon `settings` |
-| `mozApps` | 108 | api-daemon `apps` |
-| `mozMobileConnections` | 105 | `navigator.b2g.mobileConnections` |
-| `mozSetMessageHandler` | 92 | service worker system messages |
-| `mozIccManager` | 74 | `navigator.b2g.iccManager` |
-| `mozContacts` | 57 | api-daemon `contacts` |
-| `getDeviceStorage` | 49 | B2G device storage |
-| `mozTelephony` | 44 | `navigator.b2g.telephony` |
+The prototype loaded a compatibility script before each app. That kept the shell running while individual apps moved to TypeScript and React. Today they share a [small app library](../rhea/duyo/README.md) for settings, storage, contacts and communication between apps. The [migration notes](duyo.md) describe the remaining Gaia dependencies.
 
-So one compatibility script, loaded before each app, can cover most of this without rewriting the apps. Other old features also need work:
+The names reflect that history. Rhea is Gaia's daughter in Greek mythology. Anser is a star in Vulpecula, the Little Fox. The system uses the `org.anser.*` namespace.
 
-- `<iframe mozbrowser>` (about 210 references, mostly in the system app) becomes gecko-b2g's `<web-view>`.
-- `document.registerElement`, `createShadowRoot` and `<content>` (about 125 uses) need converting to current web components.
-- `MozActivity` (87 uses) becomes `WebActivity`.
+## Moving to Firefox ESR
 
-## Rhea joins Duyo
+The first build used gecko-b2g 123, a continuation of Mozilla's phone engine by KaiOS and Capyloon. It supported Gaia's model of a system app hosting other apps. Keeping that fork would have left the project responsible for bringing an older engine up to date.
 
-Decided on 27 December 2026: Rhea's look becomes a pack of Duyo's design system, and all
-of its apps are written anew with Duyo. The everyday ones are done, among them Phone,
-Contacts, Messages and Settings, and so are Camera, Gallery, Music, Video, Calendar, E-Mail,
-Search and first-time setup. Later, Duyo Designer learns to draw Rhea's apps. How far it is and what was
-left out: [duyo.md](duyo.md).
+On 27 December 2026, Rhea started on Firefox ESR 153. Anser's patches add the host application alongside Firefox's `browser/` directory. They connect the keyboard, pickers, permission prompts, notifications, downloads, fullscreen controls and task previews to the shell.
 
-This also settles most of the table above: what an app needs from the phone it asks for
-through a small kit, and the compatibility layer shrinks with every app that moves.
+The phone build followed on 28 December. On 29 December, ESR became the default and the old build scripts and patches were removed. The earlier implementation remains in Git history and the [gecko-b2g archive](https://github.com/achunt2143/gecko-b2g).
 
-## The way to a modern engine
+## Maintaining the build
 
-Anser's engine work moves to **Firefox ESR 153**, the base that
-[Pyxis](https://github.com/achunt2143/pyxis) already uses for its engine, Vela. Anser
-stays a system of its own and shares that base. Later, both can share one repository:
-the exact version of Firefox, the way to build it, and three sets of patches, one for
-both and one for each. A security update is then done once. The two sets fit together,
-and Rhea runs on Pyxis's display server, with Pyxis's apps on its Home: [pyxis.md](pyxis.md).
-Where that may lead: [one-system.md](one-system.md).
+[The source script](../get-sources.sh) verifies the Firefox source archive, checks out pinned commits of api-daemon and duyo-packs, and applies patches from `engine-esr153/patches/` and `service/patches/`. Existing source directories are skipped. Updating the pinned version alone won't refresh a local checkout.
 
-gecko-b2g is **not** rebased from 123 to 153. Its front end was not carried over either:
-what Rhea needs of it fits into an application of its own, `anser/`, of about 4,600
-lines, next to `browser/` in a clean ESR 153. The patches in `engine-esr153/patches` make
-the difference; outside `anser/` they change little.
+The [Pyxis prototype](pyxis.md) showed that Anser and Vela could build from the same ESR source tree. A shared patch set could reduce the work of adopting security updates. The [cross-device proposal](one-system.md) describes what else the two systems could share.
 
-1. **It starts.** Done on 27 December 2026.
-2. **Apps open,** each in a process of its own. Done.
-3. **What Rhea needs of the engine:** keyboard, lists and pickers, questions,
-   notifications, files, downloads, fullscreen, the picture for the task view. Done, and
-   tried on a computer.
-4. **The sandbox is on.** Done, as strict as Firefox has it on Linux.
-5. **The phone.** Done on 28 December 2026: about as fast as before, and `phone/tests` pass
-   (`docs/status.md`).
-6. **gecko-b2g 123 is gone.** Done on 29 December 2026: its patches, its build script and the
-   workarounds made for it. They are in this repository's history, up to commit `28de70c`.
-
-A copy of gecko-b2g as it was when Anser began is at
-[achunt2143/gecko-b2g](https://github.com/achunt2143/gecko-b2g); nothing is developed there.
-
-## How changes to other projects are kept
-
-As patches in this repository (`engine-esr153/patches`, `service/patches`) on one exact
-version. `get-sources.sh` puts the two together.
-
-## Risks
-
-- **Security:** the engine has today's fixes and its sandbox, but every new ESR version
-  has to be merged and built here. The phone's drivers are old and get no fixes; its kernel (4.19-cip) still does.
-- **Calls and texts** have only been tried against a stand-in.
-- **Names:** a first look at trademarks is in [names.md](names.md): Anser looks free, Rhea has a neighbour. Domains have not been checked.
+For current priorities, see the [1.0 checklist](1.0.md) and [test report](status.md).

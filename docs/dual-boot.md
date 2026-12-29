@@ -1,96 +1,92 @@
-# Anser next to LuneOS on the Xperia XA2
+# Optional dual boot with LuneOS
 
-The phone has two start-up slots. **Slot A stays LuneOS and is never written.** Slot B gets Anser's own system.
+Anser can run as the only operating system on a phone. On the Sony Xperia XA2 (H3113, `pioneer`) used for development, LuneOS stayed installed as a recovery option. The scripts below reproduce that specific setup. The layout and recovery commands assume LuneOS in slot A and Anser in slot B. The image deployment script checks the device codename. The slot utility modifies the partition table.
 
-| | LuneOS (slot A) | Anser (slot B) |
-|---|---|---|
-| Start-up image | `boot_a` | `boot_b`: the same kernel, a changed start-up script |
-| System | `/userdata/rootfs.img` | `/userdata/anser.img` |
-| Its data | `luneos-data`, `android-data`, `cache` | `anser-data`, `anser-android`, `anser-cache` |
-| Android's drivers | `/userdata/android-rootfs.img`, read only | the same file |
-| Anser itself | `/userdata/anser` | the same folder, so settings and apps are shared |
+> [!WARNING]
+> Back up the phone and its original boot images before working with slots. The scripts depend on device-specific files outside Git and don't automate a first installation. Using the wrong images or layout can leave the phone unable to boot.
 
-`anser.img` is LuneOS's base (systemd, the driver container, the display program) without LuneOS's interface and services.
+## Storage layout
 
-## Way back
+| Component | LuneOS (slot A) | Anser (slot B) |
+| --- | --- | --- |
+| Boot partition | `boot_a` | `boot_b` with the LuneOS kernel and modified boot scripts |
+| System image | `/userdata/rootfs.img` | `/userdata/anser.img` |
+| Data directories | `luneos-data`, `android-data`, `cache` | `anser-data`, `anser-android`, `anser-cache` |
+| Android driver image | `/userdata/android-rootfs.img` | Same read-only image |
 
-Anser's system is chosen for **one start only**. The first thing its start-up script does, before it opens any storage, is make LuneOS the next system again. A service tries a second time later. So any restart leads to LuneOS, also after a crash or an empty battery.
+For this port, the image builder copies selected components from the LuneOS installation, including systemd, the Android driver container and display services. Anser boots its own image and starts Rhea directly. The engine, apps and profile live under `/userdata/anser`, so they also work when Anser runs as a window in LuneOS.
 
-If the phone hangs before that point (dark for more than two minutes): hold the power button until it vibrates. If it still doesn't come back to LuneOS, turn it off, hold volume up and plug it into the computer (blue light), then:
+## Boot and recovery
 
-    fastboot set_active a
-    fastboot reboot
+The LuneOS launcher selects slot B for one boot. Early in startup, Anser tries to mark slot A active again. The `anser-way-back` service repeats the attempt. A normal restart returns to LuneOS. An early boot failure can interrupt that sequence.
 
-To remove Anser completely: delete `anser*` in `/userdata` and write `phone/backup/boot_b.img` back to `boot_b`.
+If the display stays dark for more than two minutes, hold the power button until the phone vibrates. If LuneOS still doesn't start, power off, hold Volume Up and connect USB. On this device the blue light indicates fastboot mode. With LuneOS confirmed in slot A, use the following recovery commands.
 
-## Why not qbootctl
+```sh
+fastboot set_active a
+fastboot reboot
+```
 
-LuneOS carries `qbootctl` to choose a slot. On this phone `qbootctl -s` always fails with "Couldn't find required partition dtbo_a": the XA2 has no such partition. `phone/slot/anser-slot.c` does it instead. It changes the "active" marks and the types of each pair in the partition table, nothing else; a then b then a gives the first table byte for byte. It refuses if either copy of the table is damaged. `phone/slot/build.sh` tries it on copies of the phone's table.
+LuneOS's `qbootctl -s` failed because this layout lacks `dtbo_a`. [anser-slot](../phone/slot/anser-slot.c) checks both partition table copies and updates the slot flags and partition types. Tests on saved tables verified that switching from A to B and back restored the original bytes. The bootloader also completed a round trip on 26 December 2026.
 
-The phone's start-up program follows these marks: tried on the phone on 26 December 2026, from slot A to B and back. It counts a try on `boot_b` (`3b` becomes `7b`) and otherwise leaves the table alone. LuneOS's types and marks come back as they were.
+## Build inputs
 
-## Building
+Start with the [desktop toolchain and app build](../README.md#try-it-on-linux). Reproducing this dual-boot build also requires ADB, fastboot, an ARM64 sysroot, the Rust `aarch64-unknown-linux-gnu` target for 1.75.0 and a running LuneOS installation with USB debugging.
 
-    phone/image/pull-base.sh       LuneOS's base from the phone, reading only
-    phone/slot/build.sh            the slot switch, with its tests
-    phone/image/build-image.py     out/phone/anser.img
-    phone/image/make-boot.py       out/phone/anser-boot.img, from phone/backup/boot_b.img
-    phone/image/push-image.sh      copies anser.img to the phone
-    phone/image/push-image.sh try  and starts it once over USB, writing no slot
+The following inputs must come from the device or the porting workspace.
 
-`phone/image/vm/` holds the scripts of the virtual phone (used from `phone/image/work/vm`, with QEMU, an ARM kernel and a made-up driver container next to them). It found three faults before anything reached the phone: `qbootctl`, a circle in the start order that left out a different service each time, and the display starting before the phone's settings were read.
+- `phone/backup/boot_b.img` and its extracted ramdisk in `phone/backup/rd/` for `make-boot.py`
+- `phone/image/work/vm/gpt-head.bin` and `gpt-tail.bin` for the slot tests
+- A working installation under `/userdata/anser` for `phone/push.sh`, including the existing `run/profile` directory
 
-## Start it
+### Build on the host
 
-In LuneOS: tap the **Anser** icon, then "Restart into Anser". If Anser can't be started, the app says why and nothing is changed.
+Run from the repository root with the phone in LuneOS. Inspect each step before proceeding. The base extraction uses a temporary bind mount on the device.
 
-The app is in `phone/luneos-app`: a page in LuneOS's own look and a small service that calls `anser.sh`. LuneOS's installer puts it with the
-apps one installs oneself, so LuneOS's system stays as it is, and it can be removed like any other app. With LuneOS running and the phone on USB:
+```sh
+phone/make-sysroot.sh
+rustup target add --toolchain 1.75.0 aarch64-unknown-linux-gnu
+phone/build-engine.sh
+phone/build-daemon.sh
+phone/image/pull-base.sh
+phone/slot/build.sh
+phone/make-kit.sh
+python3 phone/image/build-image.py
+python3 phone/image/make-boot.py
+```
 
-    phone/luneos-app/install.sh          # or: install.sh remove
+The outputs are the application kit in `out/phone/anser/`, the system image `anser.img` and the boot image `anser-boot.img` under `out/phone/`.
 
-Without the app, as root:
+### Update an existing installation
 
-    sh /userdata/anser/anser.sh own
+- `phone/push.sh` replaces the engine, libraries and packaged apps after checking the transferred files. It runs under LuneOS or Anser. Use `phone/push.sh keep` to retain the previous engine and a profile copy if no previous backup exists.
+- `phone/image/push-image.sh` updates the system image and supporting files from LuneOS. Adding `try` boots the host's boot image once via fastboot. This still writes files to `/userdata`.
+- Neither command flashes `boot_b`. The original port installed and verified that partition separately. The launcher checks its contents against `anser-boot.img`, so changing the boot image requires a matching partition update.
 
-The phone restarts into Anser, about a minute to the lock screen. The next restart, from Anser's power menu or otherwise, is LuneOS again. Before it changes the slot, the command checks that `boot_b` holds Anser's start-up image, whole; takes LuneOS's list of computers allowed over USB along; and notes what the phone's clock is behind by, because that clock only counts from 1970.
+For incremental development, `phone/dev.sh clock` updates Clock on a running Anser system. Set `ANSER_RHEA` to package apps from a different Rhea checkout.
 
-`boot_b` was written with `dd` from LuneOS, and read back. Its old content, the same as `boot_a`, is in `phone/backup/boot_b.img`.
+To restore a saved engine and profile, stop `anser-screen` and `anser`, move the current `engine` and `run/profile` aside under `/userdata/anser`, restore `engine-old` and `run/profile-old` to the original names, then restart the services. Keep the displaced profile if you need newer data.
 
-## After a change
+## Launch from LuneOS
 
-- **The engine:** `phone/build-engine.sh` builds Firefox ESR 153 for the phone (about half an hour the first time).
-- **Anser itself:** `phone/make-kit.sh`, then `phone/push.sh`, from LuneOS or while Anser runs. The new kit is checked before it takes the old one's place. `phone/push.sh keep` keeps the old engine as `engine-old` and a copy of the profile as `run/profile-old`.
-- **Its system:** `phone/image/build-image.py`, then `phone/image/push-image.sh`, only from LuneOS.
+Run `phone/luneos-app/install.sh` over USB to install the launcher. Open **Anser** and tap **Restart into Anser**. The test device took about a minute to reach the lock screen. The equivalent root command on the phone is `sh /userdata/anser/anser.sh own`.
 
-Then `anser.sh own`, and `phone/tests/parts.py` to check the parts. While working on it, `phone/dev.sh [app…] [engine]` sends only what changed to a phone that runs Anser, and starts it with remote control.
+The launcher checks the system image, boot partition and active slot before switching. It also copies LuneOS's authorised ADB keys and records the clock offset and time zone. Use `phone/luneos-app/install.sh remove` to remove the launcher. This leaves the phone images and profile in place.
 
-`ANSER_RHEA=<folder>` packs the apps from another copy of `rhea/`. Whatever is packed replaces the apps on the phone.
+## Services and diagnostics
 
-To go back to the kept engine, as root on the phone: stop `anser-screen` and `anser`, move `engine` and `run/profile` in `/userdata/anser` aside, give `engine-old` and `run/profile-old` their names, and start both again. What was changed on the phone since then is in the profile moved aside.
+| Service | Responsibility |
+| --- | --- |
+| `anser-screen`, `anser-daemon`, `anser` | Display, app server and Rhea runtime |
+| `anser-devices` | Hardware operations over a local socket, with modules under `/usr/libexec/anser.d` |
+| `ofono` | SIM, calls, SMS and data, including the QTI modem plugin |
+| `dummy_netd` | Supplies the interface Android's `netmgrd` expects before establishing mobile data |
+| `luneos-clatd` | IPv4 connectivity on IPv6-only mobile networks |
+| `anser-camera.socket`, `anser-camera@.service` | On-demand camera capture through GStreamer |
+| `anser-memory` | Releases memory by closing background processes under pressure |
 
-## What Anser's system adds to LuneOS's base
+Run [parts.py](../phone/tests/parts.py) on the phone to check hardware service responses. The suspend module arms a wake timer for the next alarm. USB activity and wake locks can prevent suspend. For debugging, set `"sleep": false` in `/userdata/anser/devices.json` and restart Anser.
 
-| Service | What it does |
-|---|---|
-| `anser-screen`, `anser-daemon`, `anser` | the display, the background service, Anser |
-| `anser-devices` | everything of the phone that Anser itself has no rights over: battery, Wi-Fi (connman), sound (PulseAudio), vibration, clock. The rest has one file each in `/usr/libexec/anser.d`: calls, texts and data (ofono), Bluetooth (bluez), sensors, GPS, camera light and focus, FM radio, headset button, fingerprint reader, hotspot, NFC (nfcd), sleep. Only Anser's user may open its socket, and it does only what its `op_…` functions say |
-| `ofono` | the modem; LuneOS's own, with its part for calls over LTE (`extPlugin = qti`) |
-| `dummy_netd` | LuneOS's own. The radio's data manager (`netmgrd`) waits for Android's `netd` before it does anything; this stands in for it. **Without it there is no mobile data**: the radio answers every request with status 4100 and never asks the network |
-| `luneos-clatd` | LuneOS's own: old addresses (IPv4) on mobile networks that only have new ones |
-| `anser-camera.socket`, `anser-cameras` | pictures from the cameras, through GStreamer's `droidcamsrc`; runs only while a camera is open |
-| `anser-way-back` | makes LuneOS the next system |
+[The simulated modem](../phone/tests/fake_modem.py) can replace oFono during isolated tests. It accepts commands such as `ring 5550100` and `text 5550100 Hello`. On the host, `python3 phone/tests/access_point.py` tests APN selection on a private D-Bus session. Automatic selection uses the provider database. A manual choice applies to the current SIM.
 
-## Sleep
-
-While the screen is off and nothing is going on, the phone stands still (`anser.d/sleep.py`). It stays awake during calls, radio, hotspot, file transfers, for apps that ask for it, and always while it is plugged into a computer. The next alarm is known to the clock chip and wakes it. If sleep ever makes trouble, turn it off in `/userdata/anser/devices.json` with `"sleep": false` and start Anser again.
-
-## The modem without a SIM card
-
-`phone/tests/fake_modem.py` takes ofono's place on the phone and plays card, network and callers: stop `ofono`, start the script, and type `ring 5550100` or `text 5550100 Hello`. `phone/tests/access_point.py` tries on the computer which access point mobile data gets.
-
-`phone/tests/radio_data.py` asks the radio for a data connection by hand, also without a card. Its answer tells where a fault is: `4100` comes from the phone itself, anything else from the modem or the network.
-
-## The access point
-
-ofono finds the one that fits the card (`/usr/share/mobile-broadband-provider-info`). In Settings that is "Automatic". One that somebody picks there goes to ofono in its place, for this card only.
+[The radio diagnostic](../phone/tests/radio_data.py) bypasses oFono and can consume mobile data. Status `4100` indicates a local failure before the request reaches the network. Check `netmgrd`, its socket and `dummy_netd` first.

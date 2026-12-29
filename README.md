@@ -1,135 +1,103 @@
 # Anser
 
-**Firefox OS, back on an engine of today.**
+Anser is an independent revival of Firefox OS. It pairs the original Gaia shell with a new set of web apps and a runtime built on Firefox ESR 153.
 
-![The lock screen, Home, the tray, Calendar and Settings](docs/pictures/anser.png)
+![Lock screen, Home, notification tray, Calendar and Settings](docs/pictures/anser.png)
 
-Firefox OS was a phone system made of the web. Mozilla gave it up in 2016, and the open engine that others carried on from
-it has stood still since 2024. Anser takes its last and best-looking version, puts it on Firefox ESR 153, and
-draws it anew: round icons, thin italic titles, one bold colour for each family of apps.
+The interface is called **Rhea**. If you used Firefox OS, you'll recognise the round icons, italic headings and edge-to-edge lists. Home now shows your next calendar event, and you can search for an app or open a website from the same field. Pull down the tray to reply to a message, return a missed call or see what's playing.
 
-It runs on two things today: in a phone-sized window on Linux, and on a real phone, the Sony Xperia XA2, next to LuneOS.
-
-- **Anser** is the system. In the sky, it is the brightest star of Vulpecula, the little fox.
-- **Rhea** is its interface. In Greek myth, she is Gaia's daughter, and Gaia was the interface of Firefox OS.
+You can [run Anser in a Linux desktop window](#try-it-on-linux) or explore the [phone port](#running-on-a-phone). Both use the same shell and apps.
 
 > [!WARNING]
-> **This is 1.0 beta, for people who like to build things.** Calls and mobile data have not been tried with an operator
-> that accepts the phone. Nothing on it is encrypted, and it does not update itself. Do not make it your only phone.
-> [What is safe and what is not](docs/status.md#safety)
+> **Anser 1.0 beta is for development and testing.** Calls and general internet access over mobile data remain unverified. Don't rely on Anser for emergency calls. Anser doesn't encrypt local app data or install system updates automatically. Use test accounts and keep a separate phone available. [Security and privacy](docs/status.md#safety)
 
-## What it does
+## Built-in apps
 
-![Messages, Contacts, E-Mail, Gallery, Music and Clock, with made-up people and pictures](docs/pictures/apps.png)
+![Messages, Contacts, E-Mail, Gallery, Music and Clock with sample data](docs/pictures/apps.png)
 
-**Twenty-two apps, written anew.** Phone, Contacts, Messages, E-Mail, Calendar, Camera, Gallery, Music, Video, Clock,
-Settings and the rest no longer are the code of 2016. They are built with [Duyo](https://github.com/achunt2143/duyo) and
-Rhea's own set of parts, [duyo-packs](https://github.com/achunt2143/duyo-packs). [More about the apps](docs/duyo.md)
+Rhea includes Phone, Contacts, Messages, E-Mail, Calendar, Camera, Gallery, Music, Video and Clock. The apps share a set of [UI components](https://github.com/achunt2143/duyo-packs) built with [Duyo](https://github.com/achunt2143/duyo), TypeScript and React. The shell, Home and keyboard still use Gaia code.
 
-**A Home that knows the day.** The time, the date and the next event on top, a search field that finds apps and websites,
-and groups that fold into one strip.
-
-**The web as it is now.** Every website runs in the sandbox and with the fixes of Firefox ESR 153.9.0.
-
-**A real phone, on the Xperia XA2:**
-
-| | |
-| --- | --- |
-| Works | Display and graphics chip, touch, sound, Wi-Fi, both cameras, video in 1080p, location, sensors, sleep with alarms that wake it |
-| Works, tried only in part | Bluetooth, hotspot, fingerprint reader, NFC, FM radio, headphones |
-| Open | Calls, texts and mobile data: they work against a stand-in modem, and texts arrived with a real card. AT&T, the only operator tried, does not accept this phone |
-| Missing | Picture messages, languages other than English, Android apps |
-
-Every part, how it was tried, and what was measured: [docs/status.md](docs/status.md).
+The beta is available in US English. MMS, the SIM toolkit and Android apps are outside the scope of 1.0. See [Rhea's apps](docs/duyo.md) for a breakdown of features and limitations.
 
 ## Try it on Linux
 
-You need about 30 GB of disk space, the tools listed under [Build tools](#build-tools), and some patience: with 12 threads
-and 30 GB of memory, the engine takes 36 minutes. So far this has been done on one computer only, with Ubuntu, so expect to
-fit `mozconfig-esr153` to yours.
+The desktop build opens a 390 × 844 window on Wayland. It's the easiest way to explore Rhea, work on an app or test a change to the engine. If there's no video device, the camera uses a test pattern. Mobile service and hardware controls require the phone port.
+
+### Build tools
+
+The build scripts assume an Ubuntu-style environment with a systemd user session and a checkout at `~/anser` (a symlink works). The beta build was tested on one Ubuntu workstation. Allow several tens of gigabytes for source, build output and caches.
+
+Check [mozconfig-esr153](mozconfig-esr153) and [env-esr153.sh](env-esr153.sh) before building. The build uses the following tools.
+
+- Git, curl, tar with xz support, Node.js 20.11 or later at `/usr/bin/node`, and npm
+- Python 3.12.12 in `~/.pyenv/versions/` and rustup with stable Rust for Gecko and Rust 1.75.0 for the daemon
+- Mozilla's Clang and LLD, NASM, sccache, and the x86-64 Trixie and WASI sysroots under `~/.mozbuild/`
+- cbindgen 0.29.4 at `~/.mozbuild/cbindgen-esr153/bin/cbindgen`
+
+### Build and run
 
 ```sh
 git clone https://github.com/achunt2143/anser ~/anser
 cd ~/anser
-./get-sources.sh               # what belongs to others
+mkdir -p logs
+rustup toolchain install stable 1.75.0
+./get-sources.sh
 (cd src/api-daemon && cargo +1.75.0 build --release --locked -p daemon)
-./build-esr153.sh              # the engine
+./build-esr153.sh
 (cd rhea/build && npm ci)
-rhea/build.sh                  # the apps
-./run.sh                       # or ./run.sh 412x915
+./rhea/build.sh
+./run.sh
 ```
 
-The scripts expect all of it in `~/anser`; a link is enough. The engine's log is `logs/build-esr153.log`, and what you do in
-Anser is kept in `run/profile-esr153`.
+The engine build waits for about 8 GB of available memory and pauses under memory pressure. Follow its progress in `logs/build-esr153.log`.
 
-## Put it on a phone
+Use `./run.sh 412x915` to change the window size. The build stages apps in `run/profile/webapps`. The desktop runtime uses `run/profile-esr153` for its browser profile.
 
-Only the **Sony Xperia XA2 (H3113)** with [LuneOS](https://www.webos-ports.org) on it. LuneOS stays as it is. Anser goes
-into the phone's second start-up slot, an app in LuneOS restarts into it, and every restart leads back to LuneOS. That is on
-purpose: whatever goes wrong, you get your phone back.
+## Running on a phone
 
-There is no finished image to download. It would contain parts of LuneOS and Sony's drivers, and nobody has checked whether
-those may be passed on. You build it from your own phone: [docs/dual-boot.md](docs/dual-boot.md). It is a description for
-people who know `fastboot`, not yet a guide for everyone.
+Anser is a standalone phone operating system. It boots directly into Rhea and uses its own system services to control hardware such as the display, cameras and wireless radios.
 
-## How it is put together
+Tests on the reference device covered touch, Wi-Fi, audio, both cameras, GPS and alarms during suspend. The rear camera recorded 1080p video at about 29.5 fps. Playback still uses software decoding and can drop frames. [Hardware test results](docs/status.md#phone-hardware) distinguish device tests from simulations.
 
-| Folder | What it is | Licence |
-| --- | --- | --- |
-| `rhea/` | The interface: Gaia 2.6, with a new look | Apache-2.0 |
-| `rhea/duyo/` | Rhea's apps, written with Duyo | Apache-2.0 |
-| `rhea/compat/` | Stand-ins for the interfaces of Firefox OS that the engine no longer has | Apache-2.0 |
-| `rhea/skin/` | The look of what is still Gaia's, icons, wallpaper, the Fira Sans font | Apache-2.0, font OFL-1.1 |
-| `engine-esr153/patches/` | The engine: a small application of Anser's own on Firefox ESR 153 | MPL-2.0 |
-| `service/patches/` | Anser's changes to the background service | Apache-2.0 |
-| `phone/` | Building for the phone, Anser's own system for it, and tests | Apache-2.0 |
+The beta is available as source code. The [phone build notes](docs/dual-boot.md) document the optional dual-boot setup used during development and the device-specific assumptions in the build scripts.
 
-`get-sources.sh` puts what belongs to others into `src/`, each at one exact version, with Anser's patches on top:
+## Development
 
-| Folder | What it is | Licence |
-| --- | --- | --- |
-| `src/gecko-esr153/` | Firefox ESR 153.9.0 | MPL-2.0 |
-| `src/api-daemon/` | The background service, in Rust: apps, settings, contacts | Apache-2.0 |
-| `src/duyo-packs/` | The parts that Rhea's apps are drawn with | Apache-2.0 |
-
-## Work on it
+Run these commands from the repository root after the initial build.
 
 ```sh
-rhea/build.sh clock        # one app
-node rhea/build/pack.mjs   # after a change to rhea/compat or rhea/skin
-./dev.sh                   # start again, with remote control
+node rhea/duyo/build.mjs clock  # rebuild Clock
+node rhea/build/pack.mjs        # package apps, compatibility code and styles
+./dev.sh                       # start with remote control enabled
 ./dev.sh stop
-cd rhea/duyo && npm test   # the tests of the apps
+(cd rhea/duyo && npm test)
 ```
 
-An app can also be opened in any browser, with a pretend phone behind it: `cd rhea/duyo && APP=clock npx vite`.
+To preview Clock in a browser with simulated device APIs, run `(cd rhea/duyo && APP=clock npx vite)`. See the [app development guide](rhea/duyo/README.md) for the project structure and test tools.
 
-`rhea/tools/anser.mjs` drives a running Anser: `shot`, `tap`, `swipe`, `js` (in the system) and `app <name>` (inside an app),
-joined with `--`. `logfilter.sh` shows the log without the usual noise.
+Use `node rhea/tools/anser.mjs` to capture screenshots, send taps and swipes, or run JavaScript in the shell or an app. `./logfilter.sh` filters the runtime log.
 
-### Build tools
+### Source tree
 
-The engine needs what `mozconfig-esr153` names: Mozilla's clang 19, system roots, nasm and sccache in `~/.mozbuild`, a
-current Rust from rustup, cbindgen 0.29.4 in `~/.mozbuild/cbindgen-esr153`, and Python 3.12 from pyenv (`env-esr153.sh`).
-Its script waits until there is enough memory, since the last step takes much.
-
-The background service needs an older Rust, next to the current one: `rustup toolchain install 1.75.0`. The apps need
-Node.js 20.11 or newer.
-
-## Read on
-
-| | |
+| Path | Contents |
 | --- | --- |
-| [Status](docs/status.md) | What works, what does not, what is safe |
-| [What 1.0 needs](docs/1.0.md) | The checklist, point by point |
-| [Release notes](docs/releases/1.0-beta.md) | What is in 1.0 beta |
-| [Plan](docs/plan.md) | Why it is built this way, and the road here |
-| [Rhea's apps](docs/duyo.md) | What was written anew, and what was left out |
-| [Dual boot](docs/dual-boot.md) | Anser next to LuneOS on one phone |
-| [Rhea and Pyxis](docs/pyxis.md) | The same interface on a desktop's display server |
+| `rhea/apps/`, `rhea/skin/` | Gaia 2.6 shell, original apps, styles, icons and fonts |
+| `rhea/duyo/` | Rhea apps and shared TypeScript code |
+| `rhea/compat/` | Firefox OS APIs used by the shell and apps |
+| `engine-esr153/patches/` | Anser's Gecko application and changes to Firefox ESR |
+| `service/patches/` | Changes to Capyloon's Rust service, api-daemon |
+| `phone/` | Cross-compilation, system images, hardware services and tests |
 
-## Thanks
+`get-sources.sh` fetches pinned versions of Firefox ESR 153.9.0, api-daemon and duyo-packs into `src/` and applies the local patches. It skips existing source directories.
 
-Gaia and Gecko are the work of Mozilla and of many volunteers. KaiOS Technologies and the Capyloon project kept Firefox OS's
-engine going for years after that, and Capyloon wrote api-daemon. LuneOS and Halium made the Xperia XA2 a phone on which one
-can try such things. Anser is not affiliated with or endorsed by any of them. Licences: [NOTICE](NOTICE).
+## Documentation
+
+- [Beta release notes](docs/releases/1.0-beta.md) · [Test results and known issues](docs/status.md) · [1.0 checklist](docs/1.0.md)
+- [Architecture and project history](docs/plan.md) · [App migration](docs/duyo.md) · [Video recording and playback](docs/video.md)
+- [Pyxis desktop integration](docs/pyxis.md) · [Cross-device plans](docs/one-system.md) · [Android app proposal](docs/android-apps-plan.md)
+
+## Credits and licensing
+
+Anser builds on Gaia and Gecko by Mozilla and the Firefox OS community. KaiOS Technologies and Capyloon continued development of Gecko for phones. Capyloon also created api-daemon. The first phone port reused components from LuneOS and Halium.
+
+Anser is independent of these projects. See [NOTICE](NOTICE) for attribution and licensing details.

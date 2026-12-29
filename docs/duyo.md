@@ -1,146 +1,58 @@
-# Rhea and Duyo
+# Rhea's built-in apps
 
-Since 27 December 2026 Rhea is becoming part of the design system of
-[Duyo](https://github.com/achunt2143/duyo), a framework for apps in TypeScript
-and React by the same author. Two things follow from that:
+Rhea uses [Duyo](https://github.com/achunt2143/duyo), a TypeScript and React framework, for its built-in apps. The [Rhea component library](https://github.com/achunt2143/duyo-packs) provides headers, switches, lists, wheels and pickers. Apps share the same typography and layout, with a distinct colour for each family.
 
-- **Rhea's look is a pack of Duyo's**, next to its others: about 30 parts such as
-  headers with the two feather blades, strips, switches, wheels and pickers, with the
-  colours of each family of apps. Any Duyo app can use it.
-- **Rhea's apps are written anew with Duyo.** Gaia's code for them goes, and with it, app
-  by app, what the compatibility layer and `rhea/skin/apps` hold for it.
+![Settings in Rhea](progress/2026-12-28-settings-in-duyo.png)
 
-The rules of the look stay: circles for what one touches, strips from edge to edge for
-the rest, one bold colour per family, thin italic titles.
+## What changed
 
-## How far it is
+As of 29 December 2026, [the app directory](../rhea/duyo/apps) contains 22 packages. A package can provide several screens or launchers. For example, Phone and Contacts share `communications` but appear separately in the task view.
 
-![Settings, written with Duyo, on the Xperia XA2](progress/2026-12-28-settings-in-duyo.png)
-
-| App | State on 29 December 2026 |
+| Area | Apps and features |
 | --- | --- |
-| Clock, FM Radio, Wallpaper, Ringtones, Bluetooth, Bookmark, choosing a downloaded file, Emergency alerts | converted |
-| Contacts, Phone with its call window, Emergency call | converted |
-| Messages | converted |
-| Settings | converted |
-| Camera, Gallery, Music, Video | converted |
-| Search, first-time setup, Calendar | converted |
-| E-Mail | converted; the part that fetches and sends mail is still Gaia's, mended |
-| Usage, push messages from the operator | converted; tested with stand-in data until Anser counts data bytes or forwards WAP push |
-| Lock screen, status bar, tray, task view, Home, keyboard | stay as they are for now: they are the shell, not apps |
+| Communication | Contacts, Phone, emergency dialler, Messages, E-Mail |
+| Media | Camera, Gallery, Music, Video, FM Radio |
+| Organisation | Clock, Calendar, Search, bookmarks |
+| System | Settings, first-time setup, Bluetooth, wallpaper, ringtones, download picker |
+| Network | Usage, emergency alerts, WAP Push |
 
-![Camera, Gallery and Music in a browser, with invented pictures and songs](progress/2026-12-28-media-in-duyo.png)
+The lock screen, status bar, notification tray, task view, Home and keyboard still use Gaia. E-Mail also retains Gaia's mail engine in a worker. The new interface handles messages and folders, while the worker requests sockets, storage and alarms through the app.
 
-The two kinds run side by side, and nothing shows which is which. The converted ones
-came to about 23,000 lines and 4,400 they share, in place of about 250,000 of Gaia's; a
-part of the difference is what was left out, below. The 60,000 lines of E-Mail's engine stay.
+![Camera, Gallery and Music in a browser with sample media](progress/2026-12-28-media-in-duyo.png)
 
-Tried on the Xperia XA2, on its first engine, with a pretend network in place of a SIM card
-(`phone/tests/fake_modem.py`): alarms and the timer; calls in and out, a second caller, a
-conference; texts; an emergency alert; saving and removing a bookmark; choosing a ringtone
-and a wallpaper; and every page of Settings, with the passcode set, wanted by the lock
-screen, changed and taken away. On Firefox ESR 153, on a computer: every page of Settings,
-the four media apps, and the first pages of the others.
+## Test coverage
 
-On the phone with Firefox ESR 153: every app opens; a call that comes in over the lock
-screen while music plays, which pauses and goes on; the names of the open apps; a photo and
-a video in each size. Next to Pyxis's programs, on a computer: going to a program and back,
-the volume buttons with a program and with Camera in front, typing and the copy menu.
+**Phone and system apps.** Tests with a simulated modem covered incoming and outgoing calls, a second caller, conferencing, SMS and emergency alerts. Other checks covered alarms, timers, bookmarks, wallpapers, ringtones and setting, changing and removing a passcode. On ESR 153, all apps opened and an incoming simulated call paused music on the lock screen. See the [carrier test results](status.md#calls-sms-and-mobile-data) for physical SIM coverage.
 
-The media apps, on the same phone: a photo of 12 megapixels that lies on its side, seen
-upright, made sepia and saved; a film played, also with the screen turned; songs with
-covers, the player in the tray, a pause for a call and on again after it; photos with both
-cameras (23 and 8 megapixels), with the volume button, a video, one that was left with Home
-while it was made, and a photo handed to Settings. It was dark: how the pictures look by
-day has not been judged.
+**Camera and media.** Tests covered both cameras, volume-button capture, recording at different sizes and leaving Camera during a recording. Gallery displayed a rotated 12 MP photo upright, applied a sepia filter and saved the result. Other tests covered sharing a photo with Settings, rotating the display during playback, album art and tray controls.
 
-The last four, on the same phone: search from Home; first-time setup from the first page to the
-last, without a SIM card; an account in Calendar with its events in month, week and day, and an
-event of one's own; an account in E-Mail, reading, answering, and mail that comes while the
-screen is off and opens from its notice.
+The hardware encoder recorded 1080p video at about 29.5 fps on the rear camera. Changing resolution restarts the camera and took nearly three seconds. The recorder writes orientation metadata. Landscape capture still needs a physical test. [Recording and playback details](video.md)
 
-E-Mail and Calendar were tried on a computer against stand-in servers
-(`rhea/duyo/apps/email/tests/mail_server.py`). E-Mail: IMAP and POP3, accounts found and set up
-by hand, reading with quotes, attachments and web pages in mail, writing, drafts, an address
-that is refused, stars, moving, deleting, search, new mail in the background with its notice,
-a password that is refused later, a mail asked for by another app. Calendar: days, weeks and
-months, repeating events, reminders, and an account whose events are fetched, made, changed
-and deleted.
+**Search and setup.** Tests covered searching from Home and completing setup without a SIM. Search suggestions require consent and skip private windows and recognised addresses.
 
-**Not tried:** a real mail or calendar account; E-Mail with ActiveSync (Exchange); the SIM card's
-steps in first-time setup with a real card; the camera with the phone held sideways (only its tests cover it), HDR, a real SIM card, a new finger on the reader, Bluetooth with a real device,
-FM Radio with headphones, a guest in the hotspot, and dialling from the emergency screen,
-which only its own tests cover.
+**E-Mail and Calendar.** Tests used simulated servers. Mail coverage included IMAP, POP3, account discovery and manual setup, HTML, attachments, drafts, replies, invalid recipients, search, background notifications and password failures. Calendar tests covered month, week and day views, recurring events, reminders and creating, editing and deleting synced events. Live accounts and Exchange ActiveSync remain unverified.
 
-## Left out on purpose
+**Usage and WAP Push.** Browser tests used simulated data. Usage can display cumulative mobile and Wi-Fi totals, with a tray widget and background event handler. WAP Push parses service indications, service loading messages and provisioning XML. Live traffic counters and delivery from a carrier still need integration.
 
-Settings that did nothing on Anser are gone instead of being drawn anew:
+## Differences from Gaia
 
-- **Settings:** the whole page Accessibility (colour filter, mono sound, screen reader),
-  Do Not Track, tracking protection, safe browsing, Firefox Accounts, Find My Device,
-  usage reports, the user guide, app permissions, USB storage, "Reset phone", software
-  updates, themes and add-ons, achievements, Wi-Fi certificates and WPS, fixed dialling,
-  the second SIM card, more languages, and most of the developer switches.
-- **Phone:** calling a contact by its place on the SIM card (`12#`), Bluetooth as the
-  sound's way out during a call, copy and paste in the number, the second SIM card.
-- **Contacts:** import from Facebook, Gmail and Outlook, and to and from the SIM card.
-  Files (vCard) work.
-- **Messages:** pictures, attachments and subjects. Anser has no picture messages yet.
-- **Camera, Gallery, Music, Video:** sending by holding two phones together (NFC), and the
-  place where a photo was taken, which Anser never wrote into it. Gallery saves a changed
-  photo with at most 12 megapixels.
-- **Search:** results from the closed Marketplace, usage counts, Mozilla's preloaded sites, a
-  search engine chosen by the SIM card. Words go to the search engine after a short pause, and
-  never those of an address or a private window.
-- **First-time setup:** the tour, the newsletter, Firefox Accounts, contacts from Gmail and
-  Outlook, usage reports, the second SIM card.
-- **Calendar:** signing in with Google. Repeating events are shown but, as in Gaia, not made or
-  changed. Events are fetched from 30 days back.
-- **E-Mail:** the sign-in pages of Google and Microsoft. Google's mail works with a password made
-  for one app; Microsoft lets in only programs that are registered with it, and Anser is not.
-  Attachments are not forwarded, as in Gaia, but now it says so. Search looks only through the
-  mail on the phone.
-- **All of them:** languages other than English. Before, too, only English was built.
+The migration removed controls that depended on missing services. These are the main user-visible differences.
 
-Some of these were useful on Firefox OS and should come back once something in Anser does
-the work: "Reset phone", app permissions, mono sound and the screen reader first.
+| Area | Limitations in the beta |
+| --- | --- |
+| Settings | No screen reader, mono audio, colour filters, per-app permission editor, factory reset, USB storage mode or update UI. Several developer, network and account settings were removed. |
+| Phone and Contacts | No second SIM, SIM contact transfer, SIM speed dial, number-field clipboard controls or in-call Bluetooth selector. Contacts supports vCard files. Online imports from Facebook, Gmail and Outlook were removed. |
+| Messages | SMS only. No MMS, attachments or subjects. |
+| Media | No NFC sharing or photo geotagging. Edited photos are limited to 12 MP. Video playback still uses the CPU. |
+| Search and setup | No Marketplace results, preloaded sites, carrier-selected search engine, Firefox Accounts, newsletter, usage reporting or guided tour. |
+| Calendar | No Google sign-in. Recurring events can be viewed but can't be created or edited. Sync includes the previous 30 days. |
+| E-Mail | No Google or Microsoft web sign-in. Forwarding omits attachments and warns the user. Search covers locally stored mail. |
+| Language | US English only. |
 
-Two limits come from the engine and not from the apps:
+## Building and comparing apps
 
-- On the phone a film in 720p (H.264) plays with about half of its pictures left out
-  ([video.md](video.md)).
-- A video filmed with the phone held sideways is kept lying on its side.
+Run `./get-sources.sh packs` to fetch `@duyojs/rhea` into `src/duyo-packs`. The normal `./rhea/build.sh` build packages the Duyo apps in place of the corresponding Gaia apps. Without the pack, the script falls back to Gaia.
 
-Videos are recorded by the phone's video chip since 28 December: 29.5 pictures a second in
-1080p, which is what Camera starts with. The size is chosen in its options. Changing the size starts the camera anew, which takes
-nearly 3 seconds, and nothing can be taken until then.
+For a comparison build, run `GAIA_APPS="clock fm" node rhea/build/pack.mjs` from the repository root. Run the packer again without `GAIA_APPS` to restore the default selection.
 
-## How it is built
-
-`rhea/duyo` holds the apps; see its [README](../rhea/duyo/README.md). `rhea/build.sh`
-builds them along with Gaia's, and `rhea/build/pack.mjs` takes a converted app instead of
-Gaia's of the same name. `GAIA_APPS="clock fm" node rhea/build/pack.mjs` packs Gaia's of
-these once more, to compare.
-
-Duyo comes from npm (1.4.0). Rhea's look is a package of its own, `@duyojs/rhea`, in the
-repository [duyo-packs](https://github.com/achunt2143/duyo-packs), which is expected in `src/duyo-packs`.
-`get-sources.sh packs` fetches it. Without it, `rhea/build.sh` says so and packs Gaia's apps.
-
-Usage (`rhea/duyo/apps/costcontrol`) and the operator's push messages (`rhea/duyo/apps/wappush`)
-were written with `@duyojs/rhea` on 29 December, without adding parts to the pack:
-Usage draws its cumulative Mobile and Wi-Fi chart as an SVG `Usage.Chart` kind styled with `--rh-*`
-tokens (replacing Gaia's seven stacked `<canvas>` layers and separate `fte.html` and `settings.html`
-frames with views on `rhea.Stack`), keeps `widget.html` for the notification tray and
-`message_handler.html` for background SMS, call and alarm events, and preserves Vivo and Movistar
-prepaid/postpaid configs alongside data-only tracking. WAP Push parses SI, SL and OMA Client
-Provisioning XML (`w2` and `w4` APNs and logical/physical proxies), verifies `USERPIN` MACs with
-a small built-in SHA-1/HMAC-SHA1 in place of Gaia's bundled CryptoJS, applies WAP-167 out-of-order
-and viewed-message rules in IndexedDB, and saves provisioned APNs into `ril.data.cp.apns` and
-`ril.data.apnSettings`. Both bring `pretend.ts` stand-ins for browsers and tests.
-
-## Next
-
-1. What only Gaia's apps needed goes: their folders, sheets and what is then unused of the
-   compatibility layer.
-2. Rhea as a whole design system: what is done and what is next is in
-   [duyo-packs](https://github.com/achunt2143/duyo-packs/blob/main/docs/next-steps.md).
+The [developer guide](../rhea/duyo/README.md) covers individual builds, tests and shared code. The [component roadmap](https://github.com/achunt2143/duyo-packs/blob/main/docs/next-steps.md) tracks work on the design system.
