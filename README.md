@@ -48,17 +48,18 @@ You need about 40 GB of disk space, some patience for the engine, and the tools 
 So far this has been done on one computer only, with Ubuntu, so expect to fit `mozconfig-esr153` to yours.
 
 ```sh
-git clone https://github.com/achunt2143/anser ~/anser    # the scripts expect it there; a link is enough
+git clone https://github.com/achunt2143/anser ~/anser
 cd ~/anser
-./get-sources.sh                                         # the engine, the background service and Rhea's parts
+./get-sources.sh                              # what belongs to others
+(cd src/api-daemon && cargo build --release)  # the background service
+./build-esr153.sh                             # the engine
 (cd rhea/build && npm ci)
-(cd src/api-daemon && cargo build --release)             # the background service
-./build-esr153.sh                                        # the engine; its log is logs/build-esr153.log
-rhea/build.sh                                            # the apps
-./run.sh                                                 # a window of 390x844; or ./run.sh 412x915
+rhea/build.sh                                 # the apps
+./run.sh                                      # or ./run.sh 412x915
 ```
 
-What you do in it is kept in `run/profile-esr153`.
+The scripts expect all of it in `~/anser`; a link is enough. The engine's log is `logs/build-esr153.log`, and what you do in
+Anser is kept in `run/profile-esr153`.
 
 ## Put it on a phone
 
@@ -93,10 +94,11 @@ people who know `fastboot`, not yet a guide for everyone.
 ## Work on it
 
 ```sh
-rhea/build.sh clock          # builds one app
-node rhea/build/pack.mjs     # enough after a change to rhea/compat or rhea/skin
-./dev.sh                     # starts Anser again, with remote control; ./dev.sh stop ends it
-cd rhea/duyo && npm test     # the tests of the apps
+rhea/build.sh clock        # one app
+node rhea/build/pack.mjs   # after a change to rhea/compat or rhea/skin
+./dev.sh                   # start again, with remote control
+./dev.sh stop
+cd rhea/duyo && npm test   # the tests of the apps
 ```
 
 An app can also be opened in any browser, with a pretend phone behind it: `cd rhea/duyo && APP=clock npx vite`.
