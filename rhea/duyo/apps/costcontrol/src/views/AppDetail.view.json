@@ -1,0 +1,32 @@
+{
+  "name": "Usage.AppDetail",
+  "kind": "duyo.Control",
+  "published": {
+    "entry": null,
+    "chart": null,
+    "summary": ""
+  },
+  "events": {
+    "onClosed": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back",
+      "onClosed": "backTapped"
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "graphic",
+          "kind": "Usage.Chart"
+        },
+        {
+          "name": "info",
+          "kind": "rhea.Note"
+        }
+      ]
+    }
+  ]
+}

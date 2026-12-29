@@ -1,0 +1,107 @@
+{
+  "name": "WapPush.App",
+  "kind": "rhea.App",
+  "family": "system",
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "action": "close",
+      "content": "WAP Push message",
+      "onAction": "closeTapped",
+      "components": [
+        {
+          "name": "next",
+          "kind": "rhea.HeaderButton",
+          "content": "Next",
+          "showing": false,
+          "ontap": "nextTapped"
+        }
+      ]
+    },
+    {
+      "name": "messagePage",
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "messageText",
+          "classes": "wappush-text"
+        },
+        {
+          "name": "linkWrap",
+          "classes": "wappush-link",
+          "showing": false,
+          "components": [
+            {
+              "name": "link",
+              "kind": "rhea.Button",
+              "tone": "accent",
+              "icon": "globe",
+              "ontap": "linkTapped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cpPage",
+      "kind": "rhea.Page",
+      "showing": false,
+      "components": [
+        {
+          "name": "apnList",
+          "kind": "rhea.List",
+          "itemKind": "WapPush.ApnRow",
+          "keyField": "id",
+          "itemProps": {
+            "ontap": "apnTapped"
+          },
+          "showing": false
+        },
+        {
+          "name": "singleDetails",
+          "kind": "rhea.List",
+          "itemKind": "WapPush.DetailRow",
+          "keyField": "id",
+          "showing": false
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "kind": "rhea.Stack"
+    },
+    {
+      "name": "installDialog",
+      "kind": "rhea.Dialog",
+      "title": "OTA Access Point Configuration",
+      "content": "Your carrier is sharing configuration information with you. Do you want to install it?",
+      "cancelLabel": "Cancel",
+      "confirmLabel": "Accept",
+      "tone": "primary",
+      "onConfirm": "installAccepted",
+      "onCancel": "installCancelled"
+    },
+    {
+      "name": "quitDialog",
+      "kind": "rhea.Dialog",
+      "title": "OTA Access Point Configuration",
+      "content": "The message has not been processed yet, do you really want to quit?",
+      "cancelLabel": "Cancel",
+      "confirmLabel": "Quit",
+      "tone": "danger",
+      "onConfirm": "quitConfirmed",
+      "onCancel": "quitCancelled"
+    },
+    {
+      "name": "finishDialog",
+      "kind": "rhea.Dialog",
+      "title": "OTA Access Point Configuration",
+      "cancelLabel": "",
+      "confirmLabel": "Finish",
+      "tone": "primary",
+      "onConfirm": "finishTapped",
+      "onCancel": "finishTapped"
+    }
+  ]
+}

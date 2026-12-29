@@ -1,0 +1,195 @@
+{
+  "name": "Usage.Settings",
+  "kind": "duyo.Control",
+  "published": {
+    "iccId": "",
+    "operator": null,
+    "mobileTotal": 0,
+    "wifiTotal": 0
+  },
+  "events": {
+    "onClosed": "",
+    "onChanged": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "content": "Settings",
+      "components": [
+        {
+          "name": "done",
+          "kind": "rhea.HeaderButton",
+          "content": "Done",
+          "ontap": "doneTapped"
+        }
+      ]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "planSelect",
+          "kind": "rhea.Select",
+          "label": "My phone and Internet plan is",
+          "options": [
+            { "value": "prepaid", "label": "Prepaid" },
+            { "value": "postpaid", "label": "Postpaid" }
+          ],
+          "value": "postpaid",
+          "showing": false,
+          "onChange": "planChanged"
+        },
+        {
+          "name": "telephonyGroup",
+          "showing": false,
+          "components": [
+            {
+              "kind": "rhea.Subheader",
+              "content": "Phone Activity"
+            },
+            {
+              "name": "telephonySummary",
+              "kind": "rhea.Item",
+              "wrap": true
+            },
+            {
+              "classes": "usage-settings-action",
+              "components": [
+                {
+                  "kind": "rhea.Button",
+                  "content": "Reset phone activity",
+                  "ontap": "askResetTelephony"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "balanceGroup",
+          "showing": false,
+          "components": [
+            {
+              "kind": "rhea.Subheader",
+              "content": "Balance"
+            },
+            {
+              "name": "balanceSummary",
+              "kind": "rhea.Item",
+              "wrap": true
+            },
+            {
+              "name": "lowLimitSwitch",
+              "kind": "rhea.Switch",
+              "content": "Low balance alert",
+              "onChange": "lowLimitChanged"
+            },
+            {
+              "name": "lowLimitField",
+              "kind": "rhea.Field",
+              "label": "When balance is below",
+              "type": "number",
+              "oninput": "lowThresholdTyped"
+            }
+          ]
+        },
+        {
+          "kind": "rhea.Subheader",
+          "content": "Data usage"
+        },
+        {
+          "name": "dataSummary",
+          "kind": "rhea.Item",
+          "wrap": true
+        },
+        {
+          "classes": "usage-settings-action",
+          "components": [
+            {
+              "kind": "rhea.Button",
+              "content": "Reset data usage",
+              "ontap": "openResetDataMenu"
+            }
+          ]
+        },
+        {
+          "name": "dataLimitSwitch",
+          "kind": "rhea.Switch",
+          "content": "Data use alert",
+          "onChange": "dataLimitSwitched"
+        },
+        {
+          "name": "dataLimitField",
+          "kind": "rhea.Field",
+          "label": "When use is above",
+          "type": "number",
+          "oninput": "dataLimitTyped"
+        },
+        {
+          "name": "dataLimitUnit",
+          "kind": "rhea.Segmented",
+          "label": "Data limit unit",
+          "options": ["MB", "GB"],
+          "value": "GB",
+          "onChange": "dataLimitUnitChanged"
+        },
+        {
+          "name": "reportHead",
+          "kind": "rhea.Subheader",
+          "content": "Internet data report"
+        },
+        {
+          "name": "periodSelect",
+          "kind": "rhea.Select",
+          "label": "Reset report",
+          "options": [
+            { "value": "monthly", "label": "Monthly" },
+            { "value": "weekly", "label": "Weekly" },
+            { "value": "never", "label": "Never" }
+          ],
+          "value": "monthly",
+          "onChange": "periodChanged"
+        },
+        {
+          "name": "monthdaySelect",
+          "kind": "rhea.Select",
+          "label": "Starting on",
+          "value": "1",
+          "onChange": "resetDayChanged"
+        },
+        {
+          "name": "weekdaySelect",
+          "kind": "rhea.Select",
+          "label": "Starting on",
+          "showing": false,
+          "options": [
+            { "value": "1", "label": "Monday" },
+            { "value": "2", "label": "Tuesday" },
+            { "value": "3", "label": "Wednesday" },
+            { "value": "4", "label": "Thursday" },
+            { "value": "5", "label": "Friday" },
+            { "value": "6", "label": "Saturday" },
+            { "value": "0", "label": "Sunday" }
+          ],
+          "value": "1",
+          "onChange": "resetDayChanged"
+        }
+      ]
+    },
+    {
+      "name": "resetMenu",
+      "kind": "rhea.Menu",
+      "title": "Reset data usage",
+      "onSelect": "resetModeChosen"
+    },
+    {
+      "name": "confirmDialog",
+      "kind": "rhea.Dialog",
+      "title": "Confirmation",
+      "cancelLabel": "Cancel",
+      "confirmLabel": "Yes",
+      "tone": "danger",
+      "onConfirm": "resetConfirmed"
+    }
+  ]
+}

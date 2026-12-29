@@ -60,7 +60,8 @@ daily use.
 ## Apps written with Duyo
 
 Clock, Contacts, Phone, Messages, Settings, Camera, Gallery, Music, Video, Calendar, E-Mail,
-Search, first-time setup and the small apps no longer are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
+Search, Usage, first-time setup and the small apps (including operator push messages) no longer
+are Gaia's but written anew: [duyo.md](duyo.md) says which, what was tried, and
 which settings are gone because nothing stood behind them. They have been tried on the
 phone, on both engines, and on a computer, also next to Pyxis's programs.
 

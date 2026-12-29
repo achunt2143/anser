@@ -1,0 +1,71 @@
+{
+  "name": "Usage.TopUp",
+  "kind": "duyo.Control",
+  "published": {
+    "initialError": ""
+  },
+  "events": {
+    "onClosed": "",
+    "onSent": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back",
+      "content": "Top Up",
+      "onClosed": "backTapped",
+      "components": [
+        {
+          "name": "send",
+          "kind": "rhea.HeaderButton",
+          "content": "Send",
+          "disabled": true,
+          "ontap": "sendTapped"
+        }
+      ]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "Enter the top-up code"
+        },
+        {
+          "name": "code",
+          "kind": "rhea.Field",
+          "label": "Top-up code",
+          "placeholder": "Scratch card code",
+          "type": "number",
+          "oninput": "codeTyped"
+        },
+        {
+          "name": "error",
+          "kind": "rhea.Banner",
+          "tone": "danger",
+          "open": false
+        },
+        {
+          "name": "sending",
+          "classes": "usage-sending",
+          "showing": false,
+          "components": [
+            {
+              "kind": "rhea.Spinner",
+              "label": "Sending top-up code"
+            },
+            {
+              "kind": "rhea.Note",
+              "content": "You will receive a confirmation message"
+            }
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "rhea.Note",
+          "content": "Find it on the scratch card or directly in your receipt."
+        }
+      ]
+    }
+  ]
+}

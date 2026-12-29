@@ -1,0 +1,57 @@
+{
+  "name": "WapPush.Pin",
+  "kind": "duyo.Control",
+  "published": {
+    "heading": "",
+    "needsPin": false,
+    "authInfo": null
+  },
+  "events": {
+    "onAccepted": "",
+    "onFatal": "",
+    "onClosed": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "Kit.Back",
+      "onClosed": "backTapped",
+      "components": [
+        {
+          "name": "done",
+          "kind": "rhea.HeaderButton",
+          "content": "Done",
+          "ontap": "doneTapped"
+        }
+      ]
+    },
+    {
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "kind": "rhea.Subheader",
+          "content": "OTA Access Point Configuration"
+        },
+        {
+          "name": "pin",
+          "kind": "rhea.Field",
+          "label": "PIN",
+          "placeholder": "PIN",
+          "type": "number",
+          "oninput": "pinTyped"
+        },
+        {
+          "name": "error",
+          "kind": "rhea.Banner",
+          "tone": "danger",
+          "content": "PIN is not correct.",
+          "open": false
+        },
+        {
+          "name": "help",
+          "kind": "rhea.Note"
+        }
+      ]
+    }
+  ]
+}

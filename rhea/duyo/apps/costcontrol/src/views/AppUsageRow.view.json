@@ -1,0 +1,13 @@
+{
+  "name": "Usage.AppUsageRow",
+  "kind": "rhea.Item",
+  "strongValue": true,
+  "components": [
+    {
+      "name": "bar",
+      "kind": "rhea.Progress",
+      "classes": "usage-app-bar",
+      "max": 100
+    }
+  ]
+}

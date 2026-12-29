@@ -1,0 +1,151 @@
+{
+  "name": "Usage.Fte",
+  "kind": "duyo.Control",
+  "published": {
+    "iccId": "",
+    "operator": null
+  },
+  "events": {
+    "onDone": ""
+  },
+  "components": [
+    {
+      "name": "header",
+      "kind": "rhea.Header",
+      "content": "Welcome",
+      "onAction": "backTapped",
+      "components": [
+        {
+          "name": "next",
+          "kind": "rhea.HeaderButton",
+          "content": "Next",
+          "ontap": "nextTapped"
+        }
+      ]
+    },
+    {
+      "name": "welcomeStep",
+      "kind": "rhea.Page",
+      "components": [
+        {
+          "name": "welcomeNote",
+          "kind": "rhea.Note"
+        },
+        {
+          "kind": "rhea.Note",
+          "content": "Information shown on Usage comes directly from this device. Check with your mobile service provider for detailed account information."
+        }
+      ]
+    },
+    {
+      "name": "planStep",
+      "kind": "rhea.Page",
+      "showing": false,
+      "components": [
+        {
+          "kind": "rhea.Note",
+          "content": "Select the type of contract you have with your mobile service provider."
+        },
+        {
+          "name": "planChoice",
+          "kind": "rhea.RadioGroup",
+          "options": [
+            { "value": "prepaid", "label": "I’m Pre-paid" },
+            { "value": "postpaid", "label": "I’m Post-paid" }
+          ],
+          "value": "prepaid",
+          "onChange": "planChanged"
+        }
+      ]
+    },
+    {
+      "name": "lowBalanceStep",
+      "kind": "rhea.Page",
+      "showing": false,
+      "components": [
+        {
+          "kind": "rhea.Note",
+          "content": "Set an alert to avoid running out of credit."
+        },
+        {
+          "name": "fteLowSwitch",
+          "kind": "rhea.Switch",
+          "content": "Low balance alert",
+          "value": true,
+          "onChange": "lowSwitchChanged"
+        },
+        {
+          "name": "fteLowInput",
+          "kind": "rhea.Field",
+          "label": "When balance is below",
+          "type": "number",
+          "value": "3",
+          "oninput": "lowInputTyped"
+        }
+      ]
+    },
+    {
+      "name": "reportStep",
+      "kind": "rhea.Page",
+      "showing": false,
+      "components": [
+        {
+          "name": "ftePeriod",
+          "kind": "rhea.Select",
+          "label": "Reset report",
+          "options": [
+            { "value": "monthly", "label": "Monthly" },
+            { "value": "weekly", "label": "Weekly" },
+            { "value": "never", "label": "Never" }
+          ],
+          "value": "monthly",
+          "onChange": "periodChanged"
+        },
+        {
+          "name": "fteMonthday",
+          "kind": "rhea.Select",
+          "label": "Starting on",
+          "value": "1"
+        },
+        {
+          "name": "fteWeekday",
+          "kind": "rhea.Select",
+          "label": "Starting on",
+          "showing": false,
+          "options": [
+            { "value": "1", "label": "Monday" },
+            { "value": "2", "label": "Tuesday" },
+            { "value": "3", "label": "Wednesday" },
+            { "value": "4", "label": "Thursday" },
+            { "value": "5", "label": "Friday" },
+            { "value": "6", "label": "Saturday" },
+            { "value": "0", "label": "Sunday" }
+          ],
+          "value": "1"
+        },
+        {
+          "name": "fteLimitSwitch",
+          "kind": "rhea.Switch",
+          "content": "Data use alert",
+          "value": false,
+          "onChange": "limitSwitchChanged"
+        },
+        {
+          "name": "fteLimitValue",
+          "kind": "rhea.Field",
+          "label": "When use is above",
+          "type": "number",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "fteLimitUnit",
+          "kind": "rhea.Segmented",
+          "label": "Data limit unit",
+          "options": ["MB", "GB"],
+          "value": "GB"
+        }
+      ]
+    }
+  ]
+}
