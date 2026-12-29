@@ -50,12 +50,12 @@ So far this has been done on one computer only, with Ubuntu, so expect to fit `m
 ```sh
 git clone https://github.com/achunt2143/anser ~/anser
 cd ~/anser
-./get-sources.sh                              # what belongs to others
-(cd src/api-daemon && cargo build --release)  # the background service
-./build-esr153.sh                             # the engine
+./get-sources.sh               # what belongs to others
+(cd src/api-daemon && cargo +1.75.0 build --release --locked -p daemon)
+./build-esr153.sh              # the engine
 (cd rhea/build && npm ci)
-rhea/build.sh                                 # the apps
-./run.sh                                      # or ./run.sh 412x915
+rhea/build.sh                  # the apps
+./run.sh                       # or ./run.sh 412x915
 ```
 
 The scripts expect all of it in `~/anser`; a link is enough. The engine's log is `logs/build-esr153.log`, and what you do in
@@ -110,7 +110,10 @@ joined with `--`. `logfilter.sh` shows the log without the usual noise.
 
 The engine needs what `mozconfig-esr153` names: Mozilla's clang 19, system roots, nasm and sccache in `~/.mozbuild`, a
 current Rust from rustup, cbindgen 0.29.4 in `~/.mozbuild/cbindgen-esr153`, and Python 3.12 from pyenv (`env-esr153.sh`).
-Its script waits until there is enough memory, since the last step takes much. The apps need Node.js 20.11 or newer.
+Its script waits until there is enough memory, since the last step takes much.
+
+The background service needs an older Rust, next to the current one: `rustup toolchain install 1.75.0`. The apps need
+Node.js 20.11 or newer.
 
 ## Read on
 
